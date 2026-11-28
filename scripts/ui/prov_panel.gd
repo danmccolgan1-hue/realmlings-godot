@@ -63,6 +63,7 @@ func _key() -> String:
 			out.append(v.build.type + str(v.build.get("slot")))
 		for v in game.pending_in(p):
 			out.append(v.pending.type + str(v.pending.get("slot")))
+	out.append(game.buildings[p].owner if game.explored.has(p) and game.buildings.has(p) else 0)   # (0.19.7: the owner's flag row)
 	var dr = game.dev_rec(p)
 	out.append([dr.lv, int(dr.job.done) if dr.job != null else -1] if dr != null else null)
 	out.append(game.dev_why(p) if b != null and b.owner == Game.LOCAL else game.outpost_btn_why(p))
@@ -156,17 +157,40 @@ func _build() -> void:
 	body.add_child(head)
 	var own := HBoxContainer.new()
 	own.add_theme_constant_override("separation", 5)
-	if b != null:
+	var ob = game.buildings.get(p) if game.explored.has(p) else null   # (0.19.7: a settlement you have explored)
+	var shown_owner = b if b != null else ob if ob != null and game.is_nation(int(ob.owner)) else null
+	if shown_owner != null:
 		var dot := Control.new()
 		dot.custom_minimum_size = Vector2(12, 12)
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var oc := Color(game.player_info(b.owner).color)
+		var oc := Color(game.player_info(shown_owner.owner).color)
 		dot.draw.connect(func(): dot.draw_circle(Vector2(6, 6), 5.5, oc))
 		own.add_child(dot)
-		own.add_child(_lbl("%s%s" % [game.player_info(b.owner).name, " (you)" if b.owner == Game.LOCAL else ""], 14, MUTED))
+		own.add_child(_lbl("%s%s" % [game.player_info(shown_owner.owner).name, " (you)" if shown_owner.owner == Game.LOCAL else ""], 14, MUTED))
 	else:
 		own.add_child(_lbl("Unclaimed" if vis else "Owner unknown", 14, MUTED))
 	body.add_child(own)
+	# 0.19.7: another nation's province you have explored: its race, and its flag (opens Diplomacy on it)
+	if ob != null and int(ob.owner) != Game.LOCAL and game.is_nation(int(ob.owner)):
+		var o := int(ob.owner)
+		var nr := HBoxContainer.new()
+		nr.add_theme_constant_override("separation", 8)
+		var fb := Button.new()
+		fb.focus_mode = Control.FOCUS_NONE
+		fb.custom_minimum_size = Vector2(52, 34)
+		fb.tooltip_text = "The %s: open Diplomacy" % game.player_info(o).name
+		for st in ["normal", "hover", "pressed"]:
+			fb.add_theme_stylebox_override(st, Roster._sb(CHIP_HI if st != "hover" else Color("#fff7d9"), 2, 5, 0))
+		var ft := _tex(Art.nation_flag(game, o), 26)
+		ft.custom_minimum_size = Vector2(40, 26)
+		fb.add_child(ft)
+		ft.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+		fb.pressed.connect(func(): hud.diplomacy.open(o))
+		nr.add_child(fb)
+		var rl := _lbl("%ss" % CountryWindow.RACE_WORD.get(game.race(o), "Realmling"), 15, INK)
+		rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		nr.add_child(rl)
+		body.add_child(nr)
 	# occupied
 	var occ_by = game.occ.get(p)
 	if occ_by != null:
@@ -494,7 +518,7 @@ func _dev_section(b, vis: bool) -> void:
 	elif lv < DV.max:
 		var why = game.dev_why(p)
 		body.add_child(_dev_btn(hud.icon("icons/common/ui_dev.png"), "Develop Province", str(why) if why != null else "To level %d: +1 of each resource · %d min" % [lv + 1, int(DV.time / 60)],
-			game.dev_cost(lv), "" if why == null else str(why), game.start_develop.bind(p), hud._dev_desc(lv)))
+			game.dev_cost(lv), "" if why == null else str(why), func(): game.do("start_develop", [p]), hud._dev_desc(lv)))   # (0.19.7: an order, so every copy develops)
 
 
 func _dev_btn(tex: Texture2D, title: String, small: String, cost: Dictionary, why: String, f: Callable, tip := "") -> Control:

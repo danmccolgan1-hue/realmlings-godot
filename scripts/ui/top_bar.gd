@@ -32,6 +32,8 @@ var nation_sw: TextureRect
 var dip_btn: Button
 var quest_btn: Button   # the Quest Log, under Diplomacy (games with quests only)
 var war_g: Glyph
+var war_box: VBoxContainer   # 0.19.7: a panel per war under Diplomacy, its warscore and bar (web: v96.js renderDipWars)
+var war_key := ""
 var key := ""
 ## 0.19.3: an observer's bar: only the menu, the clock and the map buttons (no resources, research, nation, Armory,
 ## Diplomacy or Quest Log; nothing to pause or go home to).
@@ -241,13 +243,18 @@ func _ready() -> void:
 	war_g.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_KEEP_SIZE, 8)
 	war_g.offset_left = war_g.offset_right - 24
 	left.add_child(dip_btn)
+	war_box = VBoxContainer.new()
+	war_box.add_theme_constant_override("separation", 6)
+	war_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	war_box.hide()
+	left.add_child(war_box)
 	quest_btn = paper_button("", "", "Quest Log (L): your quests, their texts and the relics you still need", func(): hud.quests.toggle(), 54.0)
 	_icon_on(quest_btn, "icons/common/ui_quests.png")
 	left.add_child(quest_btn)
 	for b in [arm, dip_btn, quest_btn]:
 		b.custom_minimum_size = Vector2(140, 54)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_player_only.append_array([strip, research_btn, arm, dip_btn, quest_btn])
+	_player_only.append_array([strip, research_btn, arm, dip_btn, war_box, quest_btn])
 
 
 ## An observer's bar (see `observer`), or a player's again.
@@ -281,6 +288,7 @@ func setup(g: Game) -> void:
 	var L = g.leader_of(Game.LOCAL)
 	nation_l.get_parent().get_parent().tooltip_text = "%s%s" % [P.name, (", led by %s" % L.full) if L != null else ""]
 	dip_btn.visible = not g.nations.is_empty() and not observer
+	war_key = "-"
 	quest_btn.visible = g.quests_on and not observer
 
 
@@ -306,6 +314,7 @@ func _process(_dt: float) -> void:
 	clock_l.text = Game.fmt_time(g.t)
 	if observer:
 		return
+	_refresh_wars(g)
 	play_g.kind = "play" if g.paused else "pause"
 	play_g.queue_redraw()
 	for tr in TREES:
@@ -357,6 +366,63 @@ func _process(_dt: float) -> void:
 	var n := g.wars_of(Game.LOCAL).size()
 	war_g.visible = n > 0
 	dip_btn.tooltip_text = ("At war with %d nation%s. " % [n, "s" if n > 1 else ""] if n else "") + "Diplomacy [Y]: wars, peace, alliances and every other nation"
+
+
+## 0.19.7: the wars you are in, one panel each under Diplomacy: the enemy, your warscore and its bar (a Proxy War:
+## the exhaustion of whoever defends in it). Clicking one opens Diplomacy on that nation. web: v96.js / v105.js
+## renderDipWars. Rebuilt only when a score changes.
+func _refresh_wars(g: Game) -> void:
+	var wars: Array = g.wars_of(Game.LOCAL) if g.started and not g.fallen else []
+	var k := ",".join(wars.map(func(w): return "%d:%s" % [w.id, ("x%d" % g.exhaustion_of(w)) if w.get("proxy") != null else str(g.warscore(w, Game.LOCAL))]))
+	if k == war_key:
+		return
+	war_key = k
+	for c in war_box.get_children():
+		war_box.remove_child(c)
+		c.queue_free()
+	war_box.visible = not wars.is_empty() and not observer
+	for w in wars:
+		var o := Game.foe_of(w, Game.LOCAL)
+		var P := g.player_info(o)
+		var nm := str(P.name)
+		var short := nm.substr(nm.rfind(" of ") + 4) if nm.contains(" of ") else nm
+		var proxy: bool = w.get("proxy") != null
+		var s: int = g.exhaustion_of(w) if proxy else g.warscore(w, Game.LOCAL)
+		var tip := ("Proxy War with the %s: %s exhaustion. Click for Diplomacy" % [nm, "your" if w.proxy == Game.LOCAL else "their"]) if proxy else "War with the %s: warscore %s. Click for Diplomacy" % [nm, DiplomacyWindow._sgn(s)]
+		var b := paper_button("", "", tip, func(): hud.diplomacy.open(o), 40.0)
+		b.custom_minimum_size = Vector2(170, 46)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 3)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 5)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fl := TextureRect.new()
+		fl.texture = Art.nation_flag(g, o)
+		fl.custom_minimum_size = Vector2(20, 14)
+		fl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fl.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(fl)
+		var nl := ink_label(14)
+		nl.text = short
+		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(nl)
+		var sl := ink_label(15, GREEN if s > 0 and not proxy else RED if s < 0 or (proxy and s > 0) else INK)
+		sl.text = ("%d%%" % s) if proxy else DiplomacyWindow._sgn(s)
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(sl)
+		v.add_child(row)
+		var bar: Control = DiplomacyWindow.exh_bar(s) if proxy else DiplomacyWindow.ws_bar(s)
+		bar.custom_minimum_size.y = 10
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(bar)
+		b.add_child(v)
+		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
+		b.custom_minimum_size.x = maxf(170, row.get_combined_minimum_size().x + 16)
+		war_box.add_child(b)
 
 
 static func _icon_on(b: Button, path: String) -> void:

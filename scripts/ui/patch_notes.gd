@@ -5,6 +5,20 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.19.7", "date": "November 28, 2026", "items": [
+		["Occupying provinces", "Taking a province now shows on the map, as in the web game: an Occupying (or Liberating) bar fills under the province in the taker's color while an army stands in it, and an occupied province is hatched in its occupier's color. Occupation itself worked before; nothing on the map showed it."],
+		["Warscore on the main screen", "Every war you are in has its own panel under the Diplomacy button: the enemy's flag and name, your warscore and its bar (a Proxy War shows its exhaustion instead). Click one to open Diplomacy on that nation."],
+		["Swampling capitals", "A capital moved onto its race's home terrain is that terrain for the rules too, not only on the map: Hot Springs can be built in a Swampling capital that started on other land, and Swamplings are faster there. The first player starts on their home terrain by the coast when there is any."],
+		["Digging", "Dig sites, Fallen Stars included, are found by surveying a province, not by exploring it: each nation finds a site with its own survey and is told. Ctrl-right-click with a Wayfinder selected has Dig: it walks there and digs. Dig turns green with a DIGGING badge and a bar to the next roll while it digs, and the Auto switches turn green when on. A relic dug up for a quest you are already on says so, with the count. The Quest Log lists every dig site you have found, each with a Go to button."],
+		["Meeting nations", "A Wayfinder who meets a new nation explores its provinces beside him, so you can see where they are."],
+		["Diplomacy", "Each nation you haven't met yet shows as a shadowy row. A province of another nation shows its race and its flag; the flag opens Diplomacy on that nation."],
+		["Armies", "A Barracks shows a bar while an army retrofits there. Berserkers with two weapons have their own portrait in the outliner and command card (they showed a Realmling Footman), and soldiers in a battle are drawn as their own race. A bandit gang you ran into stays in view where you saw it."],
+		["Multiplayer", "Develop Province, Dismantle Fort and tearing down a building from the province panel now reach every player's game (they only changed your own copy and were undone). Multiplayer games start paused: any player starts them."],
+		["Tooltips", "Tooltips show after 1.5 seconds (they waited 5)."],
+	]},
+	{"v": "Godot 0.19.6", "date": "November 27, 2026", "items": [
+		["Battles in multiplayer", "The strength bar over a battle changed the game itself on the screen of every player who could see the fight, so their copy fell out of step and the whole game was sent to them again every few seconds: the stutter during battles. The bar is only drawn now."],
+	]},
 	{"v": "Godot 0.19.5", "date": "November 27, 2026", "items": [
 		["Automatic Wayfinders", "Automated Scouting now unlocks three switches on each Wayfinder: Auto Explore, Auto Survey and Auto Dig, all off until you turn one on (one at a time). An idle Wayfinder looks outward from where it stands, nearest first and only where it may walk: Explore goes to an unexplored province beside explored land, Survey surveys its own province or the nearest one not yet surveyed, Dig digs at the nearest dig site you can see. With nothing to do it looks again every payday. Any order you give it switches it off. This also ends the slowdown late in a game with the whole map known."],
 		["Hosting online", "The lobby shows the server's address with a Copy button, to send to your friends. Leaving a game from the menu ends it on the server at once (a dropped connection still has 30 seconds to come back), and the server opens a fresh lobby in a few seconds instead of restarting. When no port is free, the message says how many servers answered."],

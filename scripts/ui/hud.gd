@@ -563,6 +563,7 @@ func commands_of(u) -> Array:
 	if game.quests_on and u.kind == game.WAYFINDER and u.owner == Game.LOCAL and out[5] == null:
 		if u.get("dig") != null:
 			out[5] = {"id": "stopdig", "label": "Digging…\nstop", "why": null, "name": "Digging", "icon_path": "icons/common/cmd_dig.png", "glow": true,
+				"bg": ACTIVE_BG, "badge": "DIGGING", "prog": clampf(1.0 - (game.next_tick - game.t) / game.TICK, 0.0, 1.0),   # (to the next roll, every payday)
 				"desc": "%s is digging. Every 10 s there is a chance to unearth what lies here; rarer relics take longer." % u.name, "ok": "Click to stop digging"}
 		else:
 			var dw := Quests.dig_why(game, u)
@@ -581,6 +582,8 @@ func commands_of(u) -> Array:
 	return out
 
 
+const ACTIVE_BG := Color("#bfe3b0")   # (0.19.7: a switch or a task that is on: Dig while digging, Auto modes)
+
 const AUTO_TEXT := {
 	"explore": ["Auto Explore", "walks to the nearest unexplored province beside explored land that it may enter"],
 	"survey": ["Auto Survey", "surveys the province it stands in, then the nearest explored province not yet surveyed"],
@@ -590,7 +593,7 @@ const AUTO_TEXT := {
 func _auto_cell(u: Dictionary, mode: String) -> Dictionary:
 	var on: bool = str(u.get("amode", "")) == mode
 	var T: Array = AUTO_TEXT[mode]
-	return {"id": "auto:" + mode, "label": "%s\n%s" % [T[0], "on" if on else "off"], "why": null, "name": "%s: %s" % [T[0], "On" if on else "Off"],
+	return {"id": "auto:" + mode, "label": "%s\n%s" % [T[0], "ON" if on else "off"], "why": null, "bg": ACTIVE_BG if on else null, "glow": on, "name": "%s: %s" % [T[0], "On" if on else "Off"],
 		"desc": "When idle, the %s %s; with nothing to do it looks again every payday. One automatic mode at a time; any order you give it switches this off. Click to turn it %s." % [game.unit_defs[game.WAYFINDER].name, T[1], "off" if on else "on"]}
 
 
@@ -1168,9 +1171,12 @@ static func icon(path: String) -> Texture2D:
 func unit_icon(kind: String) -> Texture2D:
 	var t := icon("icons/realm/unit_%s.png" % kind.replace(":", "_").replace("-", "_").to_lower())
 	if t == null:   # an Armory design: the portrait of the starting design of its weapon family
-		t = icon("icons/realm/unit_%s.png" % Art.design_art(game, kind).replace("-", "_"))
-	if t == null:
-		t = icon("icons/realm/unit_mage_a.png") if kind == game.MAGE else icon("icons/realm/unit_d_sword.png")
+		var a := Art.design_art(game, kind)
+		t = icon("icons/realm/unit_%s.png" % a.replace("-", "_"))
+		if t == null and a.ends_with("-dw"):   # (0.19.7: two weapons have map art but no portrait: the one-weapon one)
+			t = icon("icons/realm/unit_%s.png" % a.trim_suffix("-dw").replace("-", "_"))
+	if t == null:   # (0.19.7: your own race's footman, not always the Realmlings')
+		t = icon("icons/realm/unit_mage_a.png") if kind == game.MAGE else icon("icons/realm/unit_%s.png" % str(Races.FOOTMAN.get(Art.player_race, "d-sword")).replace("-", "_"))
 	return t
 
 
@@ -1281,7 +1287,7 @@ func _refresh_sel_line() -> void:
 
 ## The province under the mouse, in a card by the pointer. web: game.js hoverAt
 ## Tooltips wait until the mouse has rested this long (the interface's own use the same delay: project.godot).
-const TIP_DELAY := 5.0
+const TIP_DELAY := 1.5   # (0.19.7: was 5 s)
 var _tip_mouse := Vector2(-1, -1)
 var _tip_rest := 0.0
 
@@ -1621,6 +1627,11 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 		items.append({"icon": icon("icons/common/cmd_survey.png"), "name": "Queue survey" if shift else "Survey", "why": why,
 			"small": ("Add to the list (%d already)" % qn) if shift else ("Survey this province" if w.prov == p else "Walk there and survey") + " · Shift to queue",
 			"do": func(): game.do("queue_survey_on", [selection.filter(func(v): return v.kind == game.WAYFINDER and v.owner == Game.LOCAL), p, sh.call()])})
+		if game.quests_on and Quests.dig_seen(game, p):   # 0.19.7: walk there and dig
+			var busy := game.units.any(func(v): return v.get("dig") != null and int(v.dig.prov) == p and v.owner == Game.LOCAL)
+			items.append({"icon": icon("icons/common/cmd_dig.png"), "name": "Dig", "why": "Already being dug" if busy else null,
+				"small": "Dig at this dig site" if w.prov == p else "Walk there and dig",
+				"do": func(): game.do("dig_at", [selection.filter(func(v): return v.kind == game.WAYFINDER and v.owner == Game.LOCAL).slice(0, 1), p])})
 	if not types.is_empty():
 		items.append({"sec": "Build"})
 	for type in types:
@@ -1753,7 +1764,7 @@ func _press_part(c: Dictionary) -> void:
 		game.do("start_develop", [prov])
 	elif id == "dismantle":
 		var lost := game.extras_in(prov).size()
-		_confirm("dismantle:%d" % prov, "Dismantle the fort at %s? It goes back to an outpost and all %d building%s in the province are destroyed. Press again to confirm." % [game.prov_name(prov), lost, "" if lost == 1 else "s"], game.dismantle_fort.bind(prov))
+		_confirm("dismantle:%d" % prov, "Dismantle the fort at %s? It goes back to an outpost and all %d building%s in the province are destroyed. Press again to confirm." % [game.prov_name(prov), lost, "" if lost == 1 else "s"], func(): game.do("dismantle_fort", [prov]))
 	elif id == "xup":
 		var e = part_extra()
 		if e != null:
@@ -1766,7 +1777,7 @@ func _press_part(c: Dictionary) -> void:
 		var e = part_extra()
 		if e != null:
 			var nm: String = game.BUILD_DEFS[e.type].name
-			_confirm("destroy:%d@%d" % [prov, e.slot], "Tear down the %s? Press again to confirm." % nm, game.destroy_extra.bind(prov, e.slot))
+			_confirm("destroy:%d@%d" % [prov, e.slot], "Tear down the %s? Press again to confirm." % nm, func(): game.do("destroy_extra", [prov, e.slot]))
 
 
 # web: game.js the resource bar's title: what you hold, what comes in and what goes out

@@ -154,8 +154,8 @@ func _refresh() -> void:
 		body.add_child(_note("You haven't met anyone yet. Explore with your %ss to find the other nations." % game.unit_defs[game.WAYFINDER].name, 15))
 	for o in met:
 		body.add_child(_section(o))
-	if unmet:
-		body.add_child(_note("%d nation%s you haven't met yet." % [unmet, "s" if unmet > 1 else ""], 14))
+	for i in unmet:   # (0.19.7: a shadowy row for each nation still out there)
+		body.add_child(_unknown_row())
 	_between()
 	_news()
 	scroll.set_deferred("scroll_vertical", sv)
@@ -185,6 +185,52 @@ func _header() -> void:
 
 
 # ------------------------------------------------------------------ a nation's section
+
+## A nation you haven't met: a dark flag and a shadowy figure, no name (0.19.7).
+func _unknown_row() -> PanelContainer:
+	var pc := PanelContainer.new()
+	var bx := UiKit.box(Color("#ece6d6"), 6, 1, LINE)
+	bx.set_content_margin_all(0)
+	pc.add_theme_stylebox_override("panel", bx)
+	pc.custom_minimum_size = Vector2(0, 54)
+	pc.tooltip_text = "A nation you haven't met yet. Explore with your %ss to find it." % game.unit_defs[game.WAYFINDER].name
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_child(h)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(20, 0)
+	h.add_child(pad)
+	var sil := Control.new()
+	sil.custom_minimum_size = Vector2(80, 48)
+	sil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sil.draw.connect(func():
+		var dark := Color("#3a3640", 0.85)
+		var y := sil.size.y / 2
+		sil.draw_rect(Rect2(0, y - 12, 36, 24), dark)   # the flag
+		sil.draw_string(get_theme_default_font(), Vector2(0, y + 6), "?", HORIZONTAL_ALIGNMENT_CENTER, 36, 18, Color("#d8d2c4"))
+		sil.draw_circle(Vector2(61, y - 7), 8.0, dark)   # the figure: a head and shoulders
+		var sh := PackedVector2Array()
+		for i in 13:
+			var a := PI + PI * i / 12.0
+			sh.append(Vector2(61 + cos(a) * 15, y + 17 + sin(a) * 13))
+		sil.draw_colored_polygon(sh, dark))
+	h.add_child(sil)
+	var nv := VBoxContainer.new()
+	nv.add_theme_constant_override("separation", -2)
+	nv.alignment = BoxContainer.ALIGNMENT_CENTER
+	nv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(nv)
+	var nm := UiKit.ink(17)
+	nm.text = "Unknown nation"
+	nm.add_theme_color_override("font_color", MUTED)
+	nv.add_child(nm)
+	var sm := UiKit.ink(13)
+	sm.add_theme_color_override("font_color", MUTED)
+	sm.text = "Not met yet"
+	nv.add_child(sm)
+	return pc
+
 
 func _section(o: int) -> PanelContainer:
 	var N: Dictionary = game.nations[o]
@@ -705,6 +751,11 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 
 # web: war.js wsBar: your share grows right of the middle, theirs left; marks at ±20 and ±50
 func _ws_bar(s: int) -> Control:
+	return ws_bar(s)
+
+
+## (0.19.7: static, for the war panels under the Diplomacy button too)
+static func ws_bar(s: int) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, 14)
 	c.draw.connect(func():
@@ -719,6 +770,17 @@ func _ws_bar(s: int) -> Control:
 			c.draw_line(Vector2(W * f, 0), Vector2(W * f, H), Color(0, 0, 0, 0.25), 1.0)
 		c.draw_line(Vector2(W * (s + 100) / 200.0, -2), Vector2(W * (s + 100) / 200.0, H + 2), UiKit.INK, 3.0)
 		c.draw_rect(Rect2(0, 0, W, H), UiKit.INK, false, 1.5))
+	return c
+
+
+## A Proxy War's exhaustion, 0-100, as a plain bar (the war panels under the Diplomacy button).
+static func exh_bar(e: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, 10)
+	c.draw.connect(func():
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color("#eef0f4"))
+		c.draw_rect(Rect2(0, 0, c.size.x * clampf(e / 100.0, 0, 1), c.size.y), Color("#d0574b"))
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), UiKit.INK, false, 1.5))
 	return c
 
 

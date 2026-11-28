@@ -261,6 +261,22 @@ static func bag(u: Dictionary) -> Array:
 
 ## A relic for nation o, found by unit u (or null) in province p: into a Reliquary with room, else u's bag, else a
 ## chest on the ground. Returns where it went: "reliquary", "bag" or "chest".
+## The quests nation o is on whose goals include relic id (0.19.7).
+static func _active_for(g, o: int, id: String) -> Array:
+	if not g.quests_on or not g.seats.has(o):
+		return []
+	var out := []
+	var L: Dictionary = log_of(g, o)
+	for qid in L:
+		if L[qid].get("state") != "active":
+			continue
+		for x in goals_of(str(qid), L[qid]):
+			if str(x.item) == id:
+				out.append(str(qid))
+				break
+	return out
+
+
 static func give(g, o: int, id: String, u, p: int) -> String:
 	if deposit(g, o, id):
 		return "reliquary"
@@ -394,17 +410,19 @@ static func payday(g) -> void:
 # ---------------------------------------------------------------------------------------------------------------
 # what a player may see
 
-## Whether the current seat sees the dig site in province p: an uncovered one where it has vision, a Fallen Star
-## anywhere it has explored.
+## Whether the current seat sees the dig site in province p. 0.19.7: only once it has surveyed the province (dig
+## sites are found by surveying, not by exploring): an uncovered site, a quest's own site or a Fallen Star.
 static func dig_seen(g, p: int) -> bool:
 	var d = g.digs.get(p)
 	if d == null:
 		return false
 	if d.get("only") != null and int(d.only) != g.ME:
 		return false
-	if d.get("star", false):
-		return g.explored.has(p) or g.reveal_all
-	return d.get("shown", false) and (g.visible.has(p) or g.reveal_all)
+	if g.reveal_all:
+		return true
+	if not g.surveyed.has(p):
+		return false
+	return d.get("star", false) or d.get("shown", false)
 
 
 ## Whether the current seat sees the chest in province p (where it has vision).
@@ -420,10 +438,10 @@ static func chest_seen(g, p: int) -> bool:
 static func uncover(g, u: Dictionary) -> void:
 	var p: int = u.prov
 	var d = g.digs.get(p)
-	if d == null or d.get("shown", false):
+	if d == null or (d.get("only") != null and int(d.only) != int(u.owner)):
 		return
-	d["shown"] = true
-	notice(g, u.owner, "%s found a dig site in %s! Select a %s there and press Dig." % [u.name, g.prov_name(p), _scout_word(g, u.owner)], p)
+	d["shown"] = true   # (0.19.7: each nation finds a site by its own survey, so each is told)
+	notice(g, u.owner, "%s found %s in %s! Select a %s there and press Dig." % [u.name, "a Fallen Star" if d.get("star", false) else "a dig site", g.prov_name(p), _scout_word(g, u.owner)], p)
 
 
 static func _scout_word(g, o: int) -> String:
@@ -437,8 +455,8 @@ static func dig_why(g, u: Dictionary) -> String:
 	var d = g.digs.get(u.prov)
 	if d == null or not (d.get("shown", false) or d.get("star", false)) or (d.get("only") != null and int(d.only) != int(u.owner)):
 		return "No dig site here"
-	if not d.get("star", false) and not g.in_seat(u.owner, func(): return g.visible.has(u.prov)) and g.seats.has(u.owner):
-		return "No dig site here"
+	if g.seats.has(u.owner) and not g.in_seat(u.owner, func(): return dig_seen(g, u.prov)):   # (0.19.7: found by surveying)
+		return "No dig site found here: survey the province first"
 	if u.get("dig") != null:
 		return "Already digging"
 	if u.moving or u.survey != null:
@@ -511,8 +529,18 @@ static func dug_up(g, u: Dictionary, p: int) -> void:
 	for v in g.units:
 		if v.get("dig") != null and int(v.dig.prov) == p:
 			v["dig"] = null
-	var where := give(g, u.owner, id, u, p)
-	tell(g, u.owner, "%s dug up %s in %s! %s" % [u.name, item_name(id), g.prov_name(p), _where_text(where, u)])
+	var o: int = u.owner
+	var before := _active_for(g, o, id)   # (0.19.7: quests already under way that want this relic)
+	var where := give(g, o, id, u, p)
+	tell(g, o, "%s dug up %s in %s! %s" % [u.name, item_name(id), g.prov_name(p), _where_text(where, u)])
+	for qid in before:
+		var st = log_of(g, o).get(qid)
+		var q: Dictionary = quest(qid)
+		var line := ""
+		for x in progress(g, o, qid):
+			if str(x.item) == id:
+				line = " (%s %d/%d%s)" % [x.label, x.have, x.n, ", one more on its way" if where == "bag" else ""]
+		notice(g, o, words(g, o, "%s found for your quest %s%s%s" % [item_name(id), str(q.title), line, "." if st is Dictionary and st.get("state") == "active" else ": quest complete!"]), p)
 	if g.seats.has(u.owner):
 		g.in_seat(u.owner, func(): g.sfx("wn_ally", p))
 
@@ -555,8 +583,10 @@ static func step_stars(g) -> void:
 	g.star_fx.append({"prov": p, "t0": g.t})
 	for o in g.seat_ids():
 		var seen: bool = g.seats[o].explored.has(p) or g.reveal_all
-		if seen:
+		if seen and (g.seats[o].surveyed.has(p) or g.reveal_all):
 			notice(g, o, "A star has fallen in %s! A silver X marks where it landed: send a %s to dig it up." % [g.prov_name(p), _scout_word(g, o)], p)
+		elif seen:   # (0.19.7: the site shows once the province is surveyed)
+			notice(g, o, "A star has fallen in %s! Survey the province to find where it landed." % g.prov_name(p), p)
 		else:
 			tell(g, o, "A star streaks across the sky and falls somewhere beyond your maps.")
 		if seen:
@@ -1352,7 +1382,7 @@ static func ai_own_survey_target(g, N: Dictionary, u: Dictionary, reach: Diction
 const HOWTO := [
 	"[b]Quests and relics[/b] (full maps): each map hides the relics of six quests. A Wayfinder's survey uncovers a province's dig site (a red X, seen by anyone with vision); stand on it and press [b]Dig[/b]: every 10 s there is a chance to unearth the relic (common 20%, uncommon 10%, rare 5%). The longer a Wayfinder keeps digging, the better its odds: at least 10% after 3 minutes, 20% after 4, 30% after 5, 50% after 6, and after 7 minutes the relic is certain.",
 	"[b]Reliquary[/b]: 100 gold and 100 wood, 9 slots, one per province. Relics go straight into a Reliquary with room, wherever they are found; with none, the Wayfinder carries one, and the rest wait in a chest. Picking up a relic starts its quest; the [b]Quest Log[/b] (L, under Diplomacy) shows every text and an icon for each relic it needs, checked once it is in a Reliquary.",
-	"[b]Fallen Stars[/b]: the first falls 30 minutes in, then one every 15 to 25 minutes, marked by a silver X for anyone who has explored the province. Battlegear, Spell Books and Lost Armaments need them.",
+	"[b]Fallen Stars[/b]: the first falls 30 minutes in, then one every 15 to 25 minutes, marked by a silver X for anyone who has surveyed the province. Battlegear, Spell Books and Lost Armaments need them.",
 	"[b]Rewards[/b]: research every 10 s for good, Tier V armor, new weapons, the Shield of Sham, the Triune Staff, and the spells Wall of Flame and Time Warp. The first nation to finish a quest wins it; everyone else who had it fails.",
 	"[b]Mason[/b]: the buildings that need no research come first; [b]Advanced Buildings[/b] (U) opens the ones research unlocks.",
 	"[b]Multiplayer[/b]: Dungeons hold prisoners from the ransom events and Jailbreak; Diplomacy's barter trades relics and prisoners; at 50% warscore you may Raid a Reliquary or Free Prisoners.",

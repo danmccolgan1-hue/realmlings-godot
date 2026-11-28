@@ -127,13 +127,50 @@ static func body_text(g: Game, qid: String) -> String:
 	return Quests.words(g, o, "\n\n".join(parts))
 
 
+## 0.19.7: the dig sites you have found (surveyed), in province order: [province, what, being dug].
+func _sites() -> Array:
+	var out := []
+	for p in game.digs:
+		if Quests.dig_seen(game, int(p)):
+			var d: Dictionary = game.digs[p]
+			out.append([int(p), "Fallen Star" if d.get("star", false) else "Quest dig site" if d.get("only") != null else "Dig site",
+				game.units.any(func(v): return v.get("dig") != null and int(v.dig.prov) == int(p) and v.owner == Game.LOCAL)])
+	out.sort_custom(func(a, b): return a[0] < b[0])
+	return out
+
+
+## One plain line a site, with a Go to button that looks at it (not folded, no texts).
+func _site_rows(sites: Array) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	var h := UiKit.ink(17)
+	h.text = "Dig sites (%d)" % sites.size()
+	v.add_child(h)
+	for s in sites:
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 8)
+		var l := UiKit.ink(15)
+		l.text = "%s in %s%s" % [s[1], game.prov_name(s[0]), " · digging" if s[2] else ""]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l)
+		var b := TopBar.paper_button("Go to", "", "Look at %s" % game.prov_name(s[0]), func(): hud.look_at_prov(s[0], false), 30.0)
+		b.custom_minimum_size = Vector2(72, 30)
+		b.add_theme_font_size_override("font_size", 14)
+		r.add_child(b)
+		v.add_child(r)
+	return v
+
+
 func _refresh() -> void:
 	var ids := entries(game)
-	var k := str(ids) + str(folded) + str(ids.map(func(id): return [game.quest_log[id], Quests.icon_slots(game, game.ME, id)]))
+	var sites := _sites()
+	var k := str(ids) + str(folded) + str(sites) + str(ids.map(func(id): return [game.quest_log[id], Quests.icon_slots(game, game.ME, id)]))
 	if k == key:
 		return
 	key = k
 	UiKit.clear(win.body)
+	if not sites.is_empty():
+		win.body.add_child(_site_rows(sites))
 	if ids.is_empty():
 		var l := UiKit.rich(16, 600)
 		l.text = Quests.words(game, game.ME, "No quests yet. Your Wayfinders find relics by surveying and digging; picking one up starts its quest.")

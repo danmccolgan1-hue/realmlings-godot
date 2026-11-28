@@ -14,6 +14,9 @@ const UK := 1.0
 const SCHOOL_COL := {"life": Color("#3fa34d"), "death": Color("#6b3fa0"), "arcane": Color("#3a6fd8"), "pyro": Color("#e8552a"), "elemental": Color("#2a9fd6")}
 
 var v: MapView
+var shown_f := {}   # battle province -> how full its strength bar is drawn (0.19.6: kept here, not in the battle)
+var _hatch := {}     # province -> its hatching lines (0.19.7: occupied provinces), worked out once per map
+var _hatch_world = null
 
 
 func _init(view: MapView) -> void:
@@ -67,6 +70,7 @@ func _glow(c: Vector2, r: float, ry_k: float, cols: Array, alpha: float) -> void
 
 func draw_under(g: Game, t: float) -> void:
 	_race_magic_under(g, t)
+	_occupied(g)
 	var V: Array = g.world.vertices
 	# forest paths and tunnels (web: magic.js drawMagic)
 	for i in g.paths:
@@ -259,9 +263,10 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	all.sort_custom(func(p, q): return p.y < q.y)
 	for f in all:
 		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(f.o).color)), 0.28))
-		var sp = Art.race_sprite("units", Art.player_race, Art.unit_file(f.k, "d6" if f.dir < 0 else "d2"))
+		var frc := g.race(int(f.o)) if g.is_nation(int(f.o)) else "realm"   # (0.19.7: each side in its own race's art)
+		var sp = Art.race_sprite("units", frc, Art.unit_file(f.k, "d6" if f.dir < 0 else "d2"))
 		if sp == null:
-			sp = Art.race_sprite("units", Art.player_race, Art.unit_file(Art.design_art(g, f.k), "d6" if f.dir < 0 else "d2"))
+			sp = Art.race_sprite("units", frc, Art.unit_file(Art.design_art(g, f.k), "d6" if f.dir < 0 else "d2"))
 		if sp == null and str(f.k).begins_with("m-"):
 			sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + str(f.k), "d6" if f.dir < 0 else "d2"))
 		sp = Art.armored(sp, Art.armor_look(g, str(f.k)))   # 0.19: chain and plate look like it
@@ -304,8 +309,11 @@ func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	var sA := g.raw_strength(sides[order[0]])
 	var sB := g.raw_strength(sides[order[1]])
 	var f := sA / maxf(1, sA + sB)
-	b["shownF"] = f if b.get("shownF") == null else b.shownF + (f - b.shownF) * 0.15
-	var sf: float = b.shownF
+	# (0.19.6: the bar's eased value lives in the view: kept on the battle it changed the game's state on a player's
+	# screen only, so in multiplayer every copy that drew a battle fell out of step and was sent the game again)
+	var bp: int = b.prov
+	shown_f[bp] = f if not shown_f.has(bp) else float(shown_f[bp]) + (f - float(shown_f[bp])) * 0.15
+	var sf: float = shown_f[bp]
 	var outer := StyleBoxFlat.new()
 	outer.bg_color = Color(0.95, 0.89, 0.77, 0.96)
 	outer.set_corner_radius_all(int((h + 6 * k) / 2))
@@ -339,6 +347,76 @@ func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	_outlined(note, Vector2(P.ic[0] - fnt.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x / 2, y + h + 13 * k + fs2 * 0.36), fs2, OL, Color.WHITE)
 
 
+# --- occupation (0.19.7; web: war.js drawWar) ------------------------------------------------------------------
+## An occupied province is hatched in its occupier's color.
+func _occupied(g: Game) -> void:
+	if not is_same(_hatch_world, g.world):
+		_hatch = {}
+		_hatch_world = g.world
+	for p in g.occ:
+		if not g.explored.has(p):
+			continue
+		var col := Color(str(g.player_info(int(g.occ[p])).color))
+		var P: Dictionary = g.G.provs[p]
+		var poly := PackedVector2Array()
+		for q in P.pts:
+			poly.append(Vector2(q[0], q[1]))
+		v.draw_colored_polygon(poly, Color(col, 0.16))
+		if not _hatch.has(p):
+			_hatch[p] = _hatch_lines(poly)
+		var k := maxf(1.0, 0.6 / _z())
+		for seg in _hatch[p]:
+			v.draw_line(seg[0], seg[1], Color(col, 0.45), 5.0 * k)
+
+
+## Diagonal lines 26 apart across the province, cut to its outline.
+static func _hatch_lines(poly: PackedVector2Array) -> Array:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for q in poly:
+		r = r.expand(q)
+	var out := []
+	var gap := 26.0
+	var d := -r.size.y
+	while d < r.size.x:
+		var a := Vector2(r.position.x + d, r.end.y)
+		var b := a + Vector2(r.size.y, -r.size.y)
+		for piece in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, b]), poly):
+			if piece.size() >= 2:
+				out.append([piece[0], piece[piece.size() - 1]])
+		d += gap
+	return out
+
+
+## A province being occupied (or liberated) shows how far along it is: a bar in the taker's color under its center.
+func _occ_bars(g: Game) -> void:
+	var k := maxf(1.0, 0.62 / _z())
+	var fnt := _font()
+	for p in g.occ_prog:
+		if not g.visible.has(p) or not g.buildings.has(p):
+			continue
+		var pr: Dictionary = g.occ_prog[p]
+		var c: Array = g.G.provs[p].ic
+		var w := 150 * k
+		var h := 16 * k
+		var x: float = c[0] - w / 2
+		var y: float = c[1] + 150 + 40 * k
+		var outer := StyleBoxFlat.new()
+		outer.bg_color = Color("#faf1dc")
+		outer.set_corner_radius_all(int(h / 2 + 2 * k))
+		outer.set_border_width_all(int(2.6 * k))
+		outer.border_color = OL
+		v.draw_style_box(outer, Rect2(x - 2 * k, y - 2 * k, w + 4 * k, h + 4 * k))
+		var f := clampf(float(pr.f), 0.0, 1.0)
+		if f > 0.0:
+			var fill := StyleBoxFlat.new()
+			fill.bg_color = Color(str(g.player_info(int(pr.by)).color))
+			fill.set_corner_radius_all(int(h / 2))
+			v.draw_style_box(fill, Rect2(x, y, maxf(h, w * f), h))
+		var label := "Liberating" if int(pr.by) == int(g.buildings[p].owner) else "Occupying"
+		var fs := int(20 * k)
+		_outlined(label, Vector2(c[0] - fnt.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / 2, y - 6 * k), fs, Color.WHITE, OL)
+
+
 func _outlined(s: String, at: Vector2, fs: int, col: Color, ol: Color) -> void:
 	v.draw_string_outline(_font(), at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(2, int(fs * 0.25)), ol)
 	v.draw_string(_font(), at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
@@ -352,6 +430,7 @@ func draw_over(g: Game, t: float) -> void:
 	for b in g.battles:
 		if g.visible.has(b.prov):
 			draw_battle_bar(g, b)
+	_occ_bars(g)
 	_battle_fx(g, t)
 	_spell_fx(g, t)
 	_arrows(g, t)
@@ -444,9 +523,10 @@ func _battle_fx(g: Game, t: float) -> void:
 			var x: float = c.x + dir * (36 + f.r * 30)
 			var y: float = c.y + 22 + f.r * 26
 			var a := maxf(0, 1 - dt / 1.4)
-			var sp = Art.race_sprite("units", Art.player_race, Art.unit_file(str(f.unit), "d6" if dir < 0 else "d2"))
+			var frc := g.race(int(f.owner)) if g.is_nation(int(f.owner)) else "realm"
+			var sp = Art.race_sprite("units", frc, Art.unit_file(str(f.unit), "d6" if dir < 0 else "d2"))
 			if sp == null:
-				sp = Art.race_sprite("units", Art.player_race, Art.unit_file(Art.design_art(g, str(f.unit)), "d6" if dir < 0 else "d2"))
+				sp = Art.race_sprite("units", frc, Art.unit_file(Art.design_art(g, str(f.unit)), "d6" if dir < 0 else "d2"))
 			if sp:
 				var rot := -dir * minf(1.4, dt * 4)
 				var tex: Texture2D = sp.tex

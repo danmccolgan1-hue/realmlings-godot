@@ -15,3 +15,6 @@ Thumbs.db
 
 # scratch test runners
 tests/_*
+
+*.x86_64
+*.patch

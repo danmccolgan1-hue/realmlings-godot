@@ -842,6 +842,8 @@ func _maybe_screenshot() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quests=") and game.quests_on:   # pictures (Godot only): log | reliq | mason | masonadv | scout
 			_quest_shot(a.substr(9))
+		if a.begins_with("--v197="):   # pictures of 0.19.7: dipl | prov | dig
+			_v197_shot(a.substr(7))
 	var b := map.bounds()
 	go_home()   # the game opens on your capital, as the web game's home button frames it
 	for a in OS.get_cmdline_user_args():
@@ -1420,6 +1422,33 @@ func mark_move(at: Vector2) -> void:
 	map.marks.append({"x": at.x, "y": at.y, "t0": Time.get_ticks_msec() / 1000.0})
 	if map.marks.size() > 8:
 		map.marks.pop_front()
+
+
+## Pictures of 0.19.7's interface: Diplomacy with nations not met yet (dipl), another nation's province with its race
+## and flag (prov), a Wayfinder digging and the Quest Log's dig sites (dig).
+func _v197_shot(what: String) -> void:
+	var ids: Array = game.nations.keys()
+	if what == "dipl" and not ids.is_empty():
+		game.met[ids[0]] = true
+		hud.diplomacy.open()
+	elif what == "prov" and not ids.is_empty():
+		var c := game.capital_of(ids[0])
+		game.met[ids[0]] = true
+		game.known[c] = true
+		game.compute_fog()
+		map.layers.refresh()
+		hud.select_province(c, "")
+		await get_tree().process_frame
+		cam.position = Vector2(game.G.provs[c].ic[0], game.G.provs[c].ic[1])
+	elif what == "dig":
+		var w = game.units.filter(func(u): return u.kind == game.WAYFINDER)[0]
+		game.digs[w.prov] = {"item": "star", "shown": true, "star": true}
+		var q: int = game.open_nbr[game.capital][0].q
+		game.digs[q] = {"item": "star", "shown": true, "star": true}
+		game.surveyed[q] = 0
+		Quests.start_dig(game, w)
+		hud.select_unit(w)
+		hud.quests.open()
 
 
 func _exit_tree() -> void:

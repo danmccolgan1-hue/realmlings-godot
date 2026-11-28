@@ -1,0 +1,729 @@
+From a6dca8baae598351cfa2f62f156074cbc1458e14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 27 Nov 2026 13:48:34 -0500
+Subject: [PATCH] 0.19.5: automatic Wayfinders as three switches (Explore,
+ Survey, Dig); hosting online: address in the lobby, leaving ends at once,
+ fresh lobby in place
+
+- Automated Scouting unlocks Auto Explore / Survey / Dig on each Wayfinder, one at a time, off by default (order
+  set_auto_mode; any other order to the Wayfinder switches it off). An idle Wayfinder searches outward ring by ring
+  through provinces it may enter and takes a random pick from the first ring with something to do; with nothing it
+  looks again after a payday. Replaces the whole-map nearest search (the late-game slowdown).
+- The lobby shows the server's address with Copy. A player leaving from the menu says goodbye: the server ends a
+  game it was the last in at once (dropped connections keep the 30 s), and opens a fresh lobby in place
+  (MpServer.fresh_lobby). "No ports available" says how many servers answered.
+- test_play skips the web game's auto-survey recordings (the behaviour is Godot's own now).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01E3VupA7dT3nBG8mnJinLjy
+---
+ docs/HANDOFF_CLAUDE.md      |   7 +-
+ docs/SERVER.md              |   2 +-
+ export_presets.cfg          |   4 +-
+ project.godot               |   2 +-
+ scripts/net/mp_server.gd    |  41 ++++++-
+ scripts/net/net_session.gd  |  17 +++
+ scripts/net/online_ports.gd |   5 +
+ scripts/sim/game.gd         | 223 ++++++++++++++++++++----------------
+ scripts/ui/hud.gd           |  31 +++--
+ scripts/ui/patch_notes.gd   |   4 +
+ scripts/ui/start_screen.gd  |  18 ++-
+ tests/test_play.gd          |   2 +
+ tests/test_server.gd        |  38 ++++--
+ 13 files changed, 273 insertions(+), 121 deletions(-)
+
+diff --git a/docs/HANDOFF_CLAUDE.md b/docs/HANDOFF_CLAUDE.md
+index 16f1ef2..c952271 100644
+--- a/docs/HANDOFF_CLAUDE.md
++++ b/docs/HANDOFF_CLAUDE.md
+@@ -1,4 +1,4 @@
+-# Handoff for a new Claude conversation (2026-11-27, version 0.19.4)
++# Handoff for a new Claude conversation (2026-11-27, version 0.19.5)
+ 
+ Paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md in the
+ realmlings-godot repo (branch `server`) and continue from there." Also read the repo's `CLAUDE.md`.
+@@ -88,6 +88,11 @@ test_quests, test_build.
+   provinces (itself + 39 nearest, ties random); next nations random outside the blocks (players first, then
+   computers). Spawn near players (3+ computers): each player takes the nearest allowed province to the first
+   player's capital, and computers avoid shortest routes between players. Start position option removed.
++- Automatic Wayfinders (0.19.5): `u.amode` "explore"/"survey"/"dig" (one, off by default; order `set_auto_mode`;
++  any other player order naming the Wayfinder switches it off in `Game.apply`). `Game._auto_ring`: rings outward
++  through enterable provinces, random pick in the first ring with a hit; idle → look again after AUTO_IDLE (10 s).
++- Server (0.19.5): a player's `leave()` sends "bye"; if the last player left that way the game ends at once;
++  `MpServer.fresh_lobby()` reopens the lobby in-process (no exit). Lobby shows the server address with Copy.
+ - Map Settings ranges: `<key>_min/_max` for pens, coves, trees, lakes; `Game.roll_map` draws the value from the
+   seed in new_world; lakes 0-5 (`RealmGen` opts.lakes, -1 = the web game's random 1-3; saved in the map mode).
+ - Random race on the Nation page (`opts.random_race`, `StartScreen.resolved_nation()`): race, leader, name, emblem.
+diff --git a/docs/SERVER.md b/docs/SERVER.md
+index 6680484..7fc30fb 100644
+--- a/docs/SERVER.md
++++ b/docs/SERVER.md
+@@ -100,7 +100,7 @@ ssh root@203.0.113.10 "systemctl status realmlings --no-pager"
+ ssh root@203.0.113.10 "journalctl -u realmlings -f"      # its messages as they come; Ctrl+C to stop watching
+ ```
+ 
+-The first line should read `Realmlings server 0.19.4: listening on UDP port 24565`. Joins, departures, starts and
++The first line should read `Realmlings server 0.19.5: listening on UDP port 24565`. Joins, departures, starts and
+ saves appear below it. A longer log is on the Droplet at
+ `/home/realmlings/.local/share/godot/app_userdata/Realmlings/mp_log.txt`.
+ 
+diff --git a/export_presets.cfg b/export_presets.cfg
+index 82458ab..70b8c1e 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -45,8 +45,8 @@ application/modify_resources=true
+ application/icon="res://assets/icon/realmlings.ico"
+ application/console_wrapper_icon=""
+ application/icon_interpolation=4
+-application/file_version="0.19.4.0"
+-application/product_version="0.19.4.0"
++application/file_version="0.19.5.0"
++application/product_version="0.19.5.0"
+ application/company_name="Realmlings"
+ application/product_name="Realmlings"
+ application/file_description="Realmlings, a little fantasy grand strategy game"
+diff --git a/project.godot b/project.godot
+index c8cc1f4..834a660 100644
+--- a/project.godot
++++ b/project.godot
+@@ -12,7 +12,7 @@ config_version=5
+ 
+ config/name="Realmlings"
+ config/description="A little fantasy grand strategy game: explore, settle, research and defend a realm."
+-config/version="0.19.4"
++config/version="0.19.5"
+ run/main_scene="res://scenes/main.tscn"
+ config/features=PackedStringArray("4.7", "GL Compatibility")
+ boot_splash/bg_color=Color(0.184, 0.231, 0.333, 1)
+diff --git a/scripts/net/mp_server.gd b/scripts/net/mp_server.gd
+index 74c5d95..3c52190 100644
+--- a/scripts/net/mp_server.gd
++++ b/scripts/net/mp_server.gd
+@@ -8,7 +8,7 @@ extends Node
+ ## the next player to have joined takes over. Observers may join too (0.19.3): they watch and never host. The game
+ ## is saved every minute of play; after a crash or a restart the server offers it again in the lobby. When the game
+ ## ends (no player is left in it, or no player's nation is left standing), the server keeps a last save of it and
+-## starts again with a fresh lobby (exit EXIT_RESTART: the service brings it back).
++## opens a fresh lobby (fresh_lobby). A crash, or a fresh lobby that can't open, is left to the service.
+ 
+ const AUTOSAVE_EVERY := 60.0   # seconds of play between saves
+ ## 0.19.3: a game with no player left in it (observers don't count) for this long (real seconds) is over: the server
+@@ -29,6 +29,8 @@ var asked_to := {}             # nation -> peer id the question went to
+ var on_quit: Callable          # (tests: called instead of quitting)
+ var _check_t := 0.0
+ var _idle := 0.0
++var _args := []                # the command line's arguments (to start a fresh lobby with them again)
++var restarts := 0              # fresh lobbies opened in place (0.19.4)
+ 
+ 
+ func _ready() -> void:
+@@ -40,6 +42,7 @@ func _ready() -> void:
+ ## Start listening. args: the command line's own arguments (--port=, --password=, --saves=, --name=). Returns why it
+ ## couldn't, or "".
+ func start(args: Array) -> String:
++	_args = args.duplicate()
+ 	var nm := "Realmlings server"
+ 	var pw := ""
+ 	for a in args:
+@@ -93,13 +96,13 @@ func tick(dt: float) -> void:
+ 			_check_asks()
+ 			_check_end()
+ 		_idle = _idle + dt if net.playing_count() == 0 and lock.started and not done else 0.0
+-		if _idle >= idle_reset:
++		if net.playing_count() == 0 and lock.started and not done and _idle >= (0.0 if net.last_left_bye else idle_reset):   # (0.19.4: at once when the last one left on purpose)
+ 			_idle = 0.0
+ 			finish("No player is left in the game: it is over.")
+ 	if quit_t >= 0.0:
+ 		quit_t -= dt
+ 		if quit_t < 0.0:
+-			_quit(EXIT_RESTART)   # (0.19.3: always a fresh lobby after a game, so the port is free for the next one)
++			fresh_lobby()   # (always a fresh lobby after a game, so the port is free for the next one)
+ 
+ 
+ ## A line in the server's output and its log.
+@@ -275,6 +278,38 @@ func finish(why: String, keep := true) -> void:
+ 	quit_t = 3.0   # (time for the message to reach everyone)
+ 
+ 
++## 0.19.4: a fresh, empty lobby on the same port, in this same program (it used to stop and leave it to the service
++## to start it again, which kept the port busy for several seconds more). If that fails, the service does it.
++func fresh_lobby() -> void:
++	if lock != null:
++		lock.stop()
++	lock = null
++	if net != null:
++		net.leave()
++	net = null
++	done = false
++	quit_t = -1.0
++	asks.clear()
++	asked_to.clear()
++	_idle = 0.0
++	_check_t = 0.0
++	next_save = AUTOSAVE_EVERY
++	restarts += 1
++	say("A fresh lobby is open.")
++	if start(_args) != "":
++		_quit(EXIT_RESTART)
++
++
++## Close the server (tests).
++func stop() -> void:
++	if lock != null:
++		lock.stop()
++	lock = null
++	if net != null:
++		net.leave()
++	net = null
++
++
+ func _quit(code: int) -> void:
+ 	if net != null:
+ 		net.leave()
+diff --git a/scripts/net/net_session.gd b/scripts/net/net_session.gd
+index e073d8a..c42ace8 100644
+--- a/scripts/net/net_session.gd
++++ b/scripts/net/net_session.gd
+@@ -66,6 +66,10 @@ var kicked := {}               # the host: names (lower case) removed from this
+ var watch := false
+ ## 0.19.3: Host online: this player only wants a server's lobby nobody is in yet (refused "taken" otherwise).
+ var fresh := false
++## 0.19.4: the last player to leave said goodbye (left from the menu, not a dropped connection): a server ends the
++## game at once instead of waiting for them to come back.
++var last_left_bye := false
++var _byes := {}                # host: peer ids that said goodbye
+ const TAKEN := "Someone else started hosting on this server a moment ago."
+ 
+ ## ENet's timeouts (0.19): generous, so a few seconds of a busy computer (loading a save, an autosave) or a wobbly
+@@ -139,6 +143,13 @@ func listen_lan() -> void:
+ 
+ 
+ func leave() -> void:
++	if peer != null and not is_host and joined and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
++		_send(1, {"t": "bye"})   # (0.19.4: leaving on purpose; see last_left_bye)
++		flush()
++		var t0 := Time.get_ticks_msec()   # (a moment for it to arrive: closing at once loses it)
++		while Time.get_ticks_msec() - t0 < 120 and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
++			peer.poll()
++			OS.delay_msec(5)
+ 	if peer != null:
+ 		peer.close()
+ 	peer = null
+@@ -441,6 +452,10 @@ func poll(dt := 0.016) -> void:
+ 
+ func _handle(from: int, m: Dictionary) -> void:
+ 	match str(m.get("t", "")):
++		"bye":   # 0.19.4: a player is leaving on purpose: gone now (not when the connection times out)
++			if is_host:
++				_byes[from] = true
++				_closed_ids[from] = true
+ 		"probe":   # 0.19.3: Host online asks whether this lobby is free (OnlinePorts); nobody joins
+ 			if is_host:
+ 				_send(from, {"t": "probe_ok", "players": playing_count(), "locked": locked, "version": version, "server": dedicated})
+@@ -659,6 +674,8 @@ func _drop_gone() -> void:
+ 			gone.append(id)
+ 	for id in gone:
+ 		var nm: String = players[id].name
++		if not players[id].get("watch", false):
++			last_left_bye = _byes.has(id)
+ 		players.erase(id)
+ 		picking.erase(id)
+ 		_gone_ids[id] = true
+diff --git a/scripts/net/online_ports.gd b/scripts/net/online_ports.gd
+index 6327ed0..e60af85 100644
+--- a/scripts/net/online_ports.gd
++++ b/scripts/net/online_ports.gd
+@@ -84,4 +84,9 @@ func why_none() -> String:
+ 	var s := "No ports available. Try hosting locally."
+ 	if not other.is_empty() and other.size() == answered.size():
+ 		s += " (The server runs version %s; you have %s.)" % [other[0], mine]
++	elif answered.is_empty():
++		s += " (No game server answered.)"
++	else:   # (0.19.4: how many servers there are, and that they are all busy)
++		s += " (%d game server%s answered on port%s %s; %s busy.)" % [answered.size(), "" if answered.size() == 1 else "s", "" if answered.size() == 1 else "s",
++			", ".join(answered.keys().map(func(p): return str(p))), "it is" if answered.size() == 1 else "all are"]
+ 	return s
+diff --git a/scripts/sim/game.gd b/scripts/sim/game.gd
+index 061a626..b3f33db 100644
+--- a/scripts/sim/game.gd
++++ b/scripts/sim/game.gd
+@@ -815,7 +815,7 @@ func mk_unit(id: int, kind: String, name: String, prov: int, slot: int) -> Dicti
+ 		name = cute_name()
+ 	return {"id": id, "owner": ME, "kind": kind, "name": name, "prov": prov, "slot": slot, "x": xy[0], "y": xy[1], "th": 0.0,
+ 		"path": [], "moving": false, "build": null, "survey": null, "scouting": null, "surveyQueue": [], "pendingSurvey": -1,
+-		"pending": null, "autoWalk": null, "exploreSp": 0.0, "nextAuto": 0.0}
++		"pending": null, "autoWalk": null, "exploreSp": 0.0, "nextAuto": 0.0, "amode": ""}
+ 
+ 
+ # web: game.js slotPos()
+@@ -2538,6 +2538,22 @@ func start_survey(u: Dictionary) -> bool:
+ 
+ 
+ # web: game.js surveyQueued(p)
++## Every province the current seat's Wayfinders are surveying, will survey or are on their way to survey (what
++## survey_queued answers for one province), in one pass over the units.
++func _surveys_queued() -> Dictionary:
++	var out := {}
++	for v in units:
++		if v.kind == WAYFINDER and v.owner == ME:
++			for x in v.surveyQueue:
++				if x is int:
++					out[x] = true
++			if v.pendingSurvey >= 0:
++				out[v.pendingSurvey] = true
++			if v.survey != null:
++				out[int(v.survey.prov)] = true
++	return out
++
++
+ func survey_queued(p: int) -> bool:
+ 	for v in units:
+ 		if v.kind == WAYFINDER and v.owner == ME and (v.surveyQueue.has(p) or v.pendingSurvey == p or (v.survey != null and v.survey.prov == p)):
+@@ -2701,108 +2717,117 @@ func step_survey_queue(u: Dictionary) -> void:
+ 		u.pendingSurvey = p
+ 
+ 
+-# web: govtech.js autoSurvey(u, t): with Automated Scouting, idle Wayfinders survey the nearest known province,
+-# then explore the nearest unknown one
++# --- automatic Wayfinders (0.19.4) -------------------------------------------------------------------------------
++# Automated Scouting unlocks three modes for each Wayfinder, one at a time and all off until the player switches one
++# on (u.amode: "explore", "survey", "dig" or ""). An idle Wayfinder with a mode on looks outward from where it stands,
++# ring by ring (its own province, then the ones next to it, then the next...), spreading only through provinces it
++# may walk into, and takes a random one from the first ring with something to do:
++#   explore: an unexplored province beside explored land that it may enter: it walks there;
++#   survey:  an explored province not yet surveyed: it surveys it (walking there first);
++#   dig:     a dig site the nation can see: it digs there (walking there first).
++# Nothing another of the nation's Wayfinders is already on or heading for. With nothing to do it waits a payday
++# (AUTO_IDLE) before looking again. Any order the player gives it switches its mode off (Game.apply).
++const AUTO_MODES := ["explore", "survey", "dig"]
++const AUTO_IDLE := 10.0
++
+ func auto_survey(u: Dictionary) -> void:
+-	if u.kind != WAYFINDER or u.owner != ME or u.get("auto", true) == false or not has_tech("autoscout") or busy(u) or u.nextAuto > t:
++	if u.kind != WAYFINDER or u.owner != ME or busy(u) or u.nextAuto > t:
+ 		return
+-	u.nextAuto = t + 1
+-	u.autoWalk = {"to": -1}
+-	# The nearest province explored but not surveyed: fewest crossings, then straight-line distance (the first such in
+-	# `explored` on a tie). 0.19.1: the same choice as working out a path to every one of them, which took seconds
+-	# once the whole map was explored (a stall for every player in multiplayer): a cheap lower bound on each one's
+-	# crossings first, then paths only for those that could still win.
+-	var cands := []
+-	for p in explored:
+-		if not surveyed.has(p) and not survey_queued(p):
+-			cands.append(p)
+-	var best := _auto_nearest(u, cands, false)
+-	if best >= 0:
+-		u.surveyQueue.append(best)
++	var mode := str(u.get("amode", ""))
++	if mode == "" or not has_tech("autoscout"):
+ 		return
+-	# none: walk on to the nearest unexplored neighbor of explored land no other Wayfinder is heading for
+-	var front := []
+-	for p in explored:
+-		for n in open_nbr[p]:
+-			var q: int = n.q
+-			if explored.has(q):
+-				continue
+-			var taken := false
+-			for v in units:
+-				if not is_same(v, u) and v.autoWalk != null and v.autoWalk.to == q:
+-					taken = true
+-					break
+-			if not taken:
+-				front.append(q)
+-	var next := _auto_nearest(u, front, true)
+-	if next >= 0:
+-		u.autoWalk = {"to": next}
+-		order(u, next, true)
+-	else:
+-		u.autoWalk = null
++	u.autoWalk = null
++	var p := _auto_ring(u, mode)
++	if p < 0:
++		u.nextAuto = t + AUTO_IDLE
++		return
++	u.nextAuto = t + 1
++	match mode:
++		"survey":
++			u.surveyQueue.append(p)   # (step_survey_queue walks there and surveys)
++		"dig":
++			if p == u.prov:
++				Quests.start_dig(self, u)
++			else:
++				u.autoWalk = {"to": p}
++				order(u, p, true)
++		"explore":
++			u.autoWalk = {"to": p}
++			order(u, p, true)
++
++
++## The province u's mode picks (see the notes above), or -1.
++func _auto_ring(u: Dictionary, mode: String) -> int:
++	var seen := enter_cache(u)
++	var claimed := _auto_claims(u)
++	var visited := {u.prov: true}
++	var ring: Array = [u.prov]
++	while not ring.is_empty():
++		var hits := []
++		var next := []
++		for p in ring:
++			if _auto_wants(u, mode, p, claimed):
++				hits.append(p)
++		if not hits.is_empty():
++			return hits[int(floor(rng.randf() * hits.size()))]
++		for a in ring:
++			if mode == "explore" and not explored.has(a):
++				continue   # (a province to explore is a place to go, not a way through)
++			for n in path_nbr(u, a, false):
++				var b: int = n.q
++				if visited.has(b):
++					continue
++				if explored.has(b):
++					if can_enter(u, b, -2, seen):
++						visited[b] = true
++						next.append(b)
++				elif mode == "explore":
++					u.autoWalk = {"to": b}
++					var ok := can_enter(u, b, b, seen)
++					u.autoWalk = null
++					if ok:
++						visited[b] = true
++						next.append(b)
++		ring = next
++	return -1
+ 
+ 
++func _auto_wants(u: Dictionary, mode: String, p: int, claimed: Dictionary) -> bool:
++	if claimed.has(p):
++		return false
++	match mode:
++		"explore":
++			return not explored.has(p)
++		"survey":
++			return explored.has(p) and not surveyed.has(p)
++		"dig":
++			return explored.has(p) and Quests.dig_seen(self, p) and not units.any(func(v): return v.get("dig") != null and int(v.dig.prov) == p)
++	return false
+ 
+-## auto_survey's choice among cands (in their order): the one with the fewest crossings on u's path, then the
+-## nearest in a straight line, the first on a tie; -1 if none can be reached. walking: u.autoWalk names each one
+-## while its path is found (as the frontier search always did). A breadth-first count of crossings over every
+-## link u could ever use (all neighbors, and a Woodling Wayfinder's tree-ways) never exceeds a real path's, so
+-## candidates are tried from the lowest such bound, and the search stops once no bound can beat the best found.
+-func _auto_nearest(u: Dictionary, cands: Array, walking: bool) -> int:
+-	if cands.is_empty():
+-		return -1
+-	var lb := _hops_bound(u)
+-	var keyed := []
+-	for i in cands.size():
+-		var p: int = cands[i]
+-		if p != u.prov and lb[p] == INF:
+-			continue
+-		var line: float = JS.hypot(G.provs[p].ic[0] - u.x, G.provs[p].ic[1] - u.y)
+-		keyed.append([(0.0 if p == u.prov else float(lb[p])) * 1000 + line, i, p, line])
+-	keyed.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+-	var best := -1
+-	var bd := INF
+-	var bi := -1
+-	for k in keyed:
+-		if k[0] > bd:
+-			break
+-		var p: int = k[2]
+-		if walking:
+-			u.autoWalk = {"to": p}
+-		var hops = [] if p == u.prov else find_path(u, p)
+-		if walking:
+-			u.autoWalk = {"to": -1}
+-		if hops == null:
+-			continue
+-		var d: float = hops.size() * 1000 + k[3]
+-		if d < bd or (d == bd and k[1] < bi):
+-			bd = d
+-			best = p
+-			bi = k[1]
+-	return best
+ 
++## The provinces the current seat's other Wayfinders are surveying, digging, will survey or are heading for.
++func _auto_claims(u: Dictionary) -> Dictionary:
++	var out := _surveys_queued()
++	for v in units:
++		if v.kind == WAYFINDER and v.owner == ME and not is_same(v, u):
++			if v.get("dig") != null:
++				out[int(v.dig.prov)] = true
++			if v.autoWalk != null and int(v.autoWalk.get("to", -1)) >= 0:
++				out[int(v.autoWalk.to)] = true
++	return out
++
++
++## An order: switch the automatic mode of Wayfinders ws to mode ("" for off; the one mode replaces any other).
++func set_auto_mode(ws: Array, mode: String) -> void:
++	if mode != "" and (not mode in AUTO_MODES or not has_tech("autoscout")):
++		return
++	for w in ws:
++		if w is Dictionary and w.kind == WAYFINDER and w.owner == ME:
++			w.amode = mode
++			w.nextAuto = 0.0
++			if mode == "":
++				w.autoWalk = null
+ 
+-## Crossings from u's province to every province over every link u could use (a lower bound on find_path's).
+-func _hops_bound(u: Dictionary) -> Array:
+-	var wood: bool = u.kind == WAYFINDER and is_wd(u.owner)
+-	var d := []
+-	d.resize(G.provs.size())
+-	d.fill(INF)
+-	d[u.prov] = 0
+-	var q: Array = [u.prov]
+-	var i := 0
+-	while i < q.size():
+-		var a: int = q[i]
+-		i += 1
+-		var nb: Array = all_nbr[a]
+-		if wood:
+-			nb = nb + tree_nbr(a)
+-		for n in nb:
+-			var b: int = n if n is int else int(n.q)
+-			if d[b] == INF:
+-				d[b] = d[a] + 1
+-				q.append(b)
+-	return d
+ 
+ func place_ruins(avoid := {}) -> int:
+ 	var r := Mulberry32.from_string(str(world.seed) + ":ruins")
+@@ -11755,7 +11780,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
+ 	"save_design", "delete_design", "retrofit_armies", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest",
+ 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
+ 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
+-	"answer_demand", "set_crop", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup",
++	"answer_demand", "set_crop", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
+ 	"debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak"]
+ 
+ ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
+@@ -11791,6 +11816,12 @@ func apply(cmd: Dictionary):
+ 		return null
+ 	use_seat(o)
+ 	var args: Array = unpack_args(cmd.get("args", []))
++	if type != "set_auto_mode":   # (0.19.4: any order to a Wayfinder switches its automatic mode off)
++		for x in args:
++			for w in (x if x is Array else [x]):
++				if w is Dictionary and w.get("kind") == WAYFINDER and w.get("owner") == o and str(w.get("amode", "")) != "":
++					w.amode = ""
++					w.autoWalk = null
+ 	var r = null
+ 	if args.has(null) and type in ["order", "order_build", "cancel_build", "queue_survey", "cast_spell", "start_spell2",
+ 			"end_quake", "start_path", "split_army", "dismiss", "send_to_rest", "retreat", "retreat_to", "fly_army",
+diff --git a/scripts/ui/hud.gd b/scripts/ui/hud.gd
+index 4381c93..682dd3b 100644
+--- a/scripts/ui/hud.gd
++++ b/scripts/ui/hud.gd
+@@ -495,10 +495,8 @@ func commands_of(u) -> Array:
+ 			elif u.survey != null:
+ 				why = "Surveying…"
+ 			cmd = {"id": id, "label": "Survey", "why": why, "desc": "Walk a loop around this province to reveal its resources and any Hidden Gold Deposit."}
+-		elif id == "auto" and game.has_tech("autoscout"):
+-			var on: bool = u.get("auto", true) != false
+-			cmd = {"id": id, "label": "Auto: %s" % ("on" if on else "off"), "why": null, "name": "Auto-survey: %s" % ("On" if on else "Off"),
+-				"desc": "When idle, Wayfinders walk to the nearest explored province that hasn’t been surveyed and survey it. Click to turn it %s." % ("off" if on else "on")}
++		elif id == "auto" and game.has_tech("autoscout"):   # 0.19.4: Auto Explore (Survey and Dig: cells 6 and 7, below)
++			cmd = _auto_cell(u, "explore")
+ 		elif id == "cancelbuild":
+ 			var b = u.build
+ 			var nm := ""
+@@ -576,9 +574,26 @@ func commands_of(u) -> Array:
+ 			var cell: int = 12 + i
+ 			if cell <= 14 and out[cell] == null:
+ 				out[cell] = _relic_cell(str(b[i]) if i < b.size() else "", "Carries a relic when no Reliquary has room; it goes into one as soon as one has.")
++	if u.kind == game.WAYFINDER and u.owner == Game.LOCAL and game.has_tech("autoscout"):
++		for k in [[6, "survey"], [7, "dig"]]:
++			if out[k[0]] == null:
++				out[k[0]] = _auto_cell(u, k[1])
+ 	return out
+ 
+ 
++const AUTO_TEXT := {
++	"explore": ["Auto Explore", "walks to the nearest unexplored province beside explored land that it may enter"],
++	"survey": ["Auto Survey", "surveys the province it stands in, then the nearest explored province not yet surveyed"],
++	"dig": ["Auto Dig", "digs at the nearest dig site you can see"]}
++
++## A Wayfinder's automatic mode switch (0.19.4): one mode at a time; any order you give switches it off.
++func _auto_cell(u: Dictionary, mode: String) -> Dictionary:
++	var on: bool = str(u.get("amode", "")) == mode
++	var T: Array = AUTO_TEXT[mode]
++	return {"id": "auto:" + mode, "label": "%s\n%s" % [T[0], "on" if on else "off"], "why": null, "name": "%s: %s" % [T[0], "On" if on else "Off"],
++		"desc": "When idle, the %s %s; with nothing to do it looks again every payday. One automatic mode at a time; any order you give it switches this off. Click to turn it %s." % [game.unit_defs[game.WAYFINDER].name, T[1], "off" if on else "on"]}
++
++
+ ## Time Warp: which building in the caster's province (Godot only).
+ func _open_warp_menu(c: Dictionary) -> void:
+ 	var items := []
+@@ -666,10 +681,10 @@ func press(i: int) -> void:
+ 		game.do("order_build", [unit, unit.prov, id.substr(6)])
+ 	elif id == "survey":
+ 		game.do("queue_survey", [unit, unit.prov])
+-	elif id == "auto":
+-		var on: bool = tab_units().any(func(w): return w.get("auto", true) != false)
+-		for w in tab_units():
+-			w.auto = not on
++	elif id.begins_with("auto:"):   # 0.19.4: an order, so every copy of a multiplayer game switches it alike
++		var mode := id.substr(5)
++		var on: bool = tab_units().any(func(w): return str(w.get("amode", "")) == mode)
++		game.do("set_auto_mode", [tab_units(), "" if on else mode])
+ 	elif id == "advanced" or id == "basic":
+ 		mason_adv = id == "advanced"
+ 	elif id == "qspell:flamewall":
+diff --git a/scripts/ui/patch_notes.gd b/scripts/ui/patch_notes.gd
+index b284784..518a966 100644
+--- a/scripts/ui/patch_notes.gd
++++ b/scripts/ui/patch_notes.gd
+@@ -5,6 +5,10 @@ extends Control
+ ## web: v106.js renderPatchNotes
+ 
+ const PORT_NOTES := [
++	{"v": "Godot 0.19.5", "date": "November 27, 2026", "items": [
++		["Automatic Wayfinders", "Automated Scouting now unlocks three switches on each Wayfinder: Auto Explore, Auto Survey and Auto Dig, all off until you turn one on (one at a time). An idle Wayfinder looks outward from where it stands, nearest first and only where it may walk: Explore goes to an unexplored province beside explored land, Survey surveys its own province or the nearest one not yet surveyed, Dig digs at the nearest dig site you can see. With nothing to do it looks again every payday. Any order you give it switches it off. This also ends the slowdown late in a game with the whole map known."],
++		["Hosting online", "The lobby shows the server's address with a Copy button, to send to your friends. Leaving a game from the menu ends it on the server at once (a dropped connection still has 30 seconds to come back), and the server opens a fresh lobby in a few seconds instead of restarting. When no port is free, the message says how many servers answered."],
++	]},
+ 	{"v": "Godot 0.19.4", "date": "November 27, 2026", "items": [
+ 		["Map ranges and lakes", "Peninsulas, coves, trees and the new lakes (0 to 5, each 2 to 3 provinces) each have a Min and a Max on the Map Settings page, in New Game and in the lobby: the island gets a value between them, drawn from its seed (the same seed and settings always make the same island). Every setting reads None, Few, Some, Normal, More or Lots; trees go Normal, More (a fifth of the ruin borders become tree lines) or Lots (a fifth of the ruin and a fifth of the mountain borders)."],
+ 	]},
+diff --git a/scripts/ui/start_screen.gd b/scripts/ui/start_screen.gd
+index 4d2818f..df415cf 100644
+--- a/scripts/ui/start_screen.gd
++++ b/scripts/ui/start_screen.gd
+@@ -441,6 +441,7 @@ var mp_saves_open := false
+ var online: OnlinePorts          # 0.19.3: Host online is asking the server's ports which lobby is free
+ var online_ports := []           # the free ports not tried yet
+ var online_name := ""
++var mp_addr_shown := ""          # 0.19.4: the server's address this lobby is on (shown, with Copy, for the host to pass on)
+ const WATCH_TIP := "Join as an observer: you play no nation and give no orders, but see the whole map and every player's resources, army and provinces"
+ 
+ 
+@@ -626,7 +627,7 @@ func _mp_host_online(nm: String) -> void:
+ func _mp_online_next() -> void:
+ 	var port: int = online_ports.pop_front()
+ 	_mp_join(online_name, "%s:%d" % [OnlinePorts.HOST, port], false, true)
+-	mp_status.text = "Hosting on the server: friends join %s:%d. Connecting…" % [OnlinePorts.HOST, port]
++	mp_status.text = "Hosting on the server: friends join %s:%d (the Address below). Connecting…" % [OnlinePorts.HOST, port]
+ 
+ 
+ func _mp_join(nm: String, address: String, as_watcher := false, fresh := false) -> void:
+@@ -635,6 +636,8 @@ func _mp_join(nm: String, address: String, as_watcher := false, fresh := false)
+ 	net = NetSession.new(nm, _mp_nation())
+ 	net.watch = as_watcher
+ 	net.fresh = fresh
++	var a2 := address.strip_edges()
++	mp_addr_shown = a2 if a2.count(":") == 1 else "%s:%d" % [a2, NetSession.PORT]
+ 	mp_seeded = false
+ 	net.pw = str(Settings.menu.get("mp_pw", ""))
+ 	_mp_wire()
+@@ -677,6 +680,19 @@ func _mp_lobby() -> void:
+ 		if net:
+ 			net.set_name(t2.strip_edges() if t2.strip_edges() != "" else "Player"))
+ 	_row("Your name", name_edit, mp_box)
++	if net != null and not net.is_host and mp_addr_shown != "":   # 0.19.4: where this lobby is, to pass on
++		var ar := HBoxContainer.new()
++		ar.add_theme_constant_override("separation", 10)
++		var al := _lbl(mp_addr_shown, 20, INK)
++		al.tooltip_text = "Friends join this game with this address (Multiplayer → Join by address)"
++		al.mouse_filter = Control.MOUSE_FILTER_PASS
++		ar.add_child(al)
++		var addr := mp_addr_shown
++		ar.add_child(_btn("Copy", BLUE, func():
++			DisplayServer.clipboard_set(addr)
++			if mp_status and is_instance_valid(mp_status):
++				mp_status.text = "Address copied: %s. Friends paste it under Join by address." % addr, "Copy the address to send to your friends"))
++		_row("Address", ar, mp_box)
+ 	mp_players = VBoxContainer.new()
+ 	mp_players.add_theme_constant_override("separation", 4)
+ 	mp_players.custom_minimum_size = Vector2(0, 8 * 32)   # room for 8 players from the start
+diff --git a/tests/test_play.gd b/tests/test_play.gd
+index 9d32bf8..5f1c31a 100644
+--- a/tests/test_play.gd
++++ b/tests/test_play.gd
+@@ -15,6 +15,8 @@ func run() -> Array:
+ 	for f in files:
+ 		if not f.ends_with(".json") or (OS.get_environment("PLAY_ONLY") != "" and not OS.get_environment("PLAY_ONLY") in f):
+ 			continue
++		if f.ends_with("_auto.json"):   # (0.19.4: automatic Wayfinders work differently from the web game's auto-survey now)
++			continue
+ 		var fx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + f))
+ 		if not maps.has(fx.seed):
+ 			maps[fx.seed] = RealmGen.scale_world(RealmGen.generate_practice(fx.seed))
+diff --git a/tests/test_server.gd b/tests/test_server.gd
+index 0a99f8d..b063a73 100644
+--- a/tests/test_server.gd
++++ b/tests/test_server.gd
+@@ -414,15 +414,16 @@ func _server_game() -> Array:
+ 	cy.leave()
+ 	L.erase(cy)
+ 	clients.erase(cy)
+-	_run(func(): return quit_code != -99, 15.0)
++	_run(func(): return srv.restarts > 0, 15.0)
+ 	if ends.is_empty() or not str(ends[0]).contains("No player"):
+ 		errs.append("server: the observer wasn't told the game ended (%s)" % [ends])
+-	if quit_code != MpServer.EXIT_RESTART:
+-		errs.append("server: it didn't start a new lobby when no player was left (%d)" % quit_code)
++	if srv.restarts != 1 or srv.net == null or srv.lock != null or not srv.net.players.is_empty() or quit_code != -99:
++		errs.append("server: no fresh lobby when no player was left (restarts %d, quit %d)" % [srv.restarts, quit_code])
+ 	if MpSetup.read_save(DIR, MpSetup.AUTOSAVE) != "":
+ 		errs.append("server: the finished game's autosave was kept (a restart would offer it again)")
+ 	if MpSetup.list_saves(DIR).size() != n_saves:   # (the autosave went, a last save came)
+ 		errs.append("server: the finished game wasn't kept")
++	srv.stop()
+ 	for c in clients:
+ 		c.leave()
+ 	clients.clear()
+@@ -513,16 +514,36 @@ func _resume() -> Array:
+ 	_run(func(): return cy2.joined and cy2.dedicated, 6.0)
+ 	if not cy2.dedicated:
+ 		errs.append("resume: a player coming back to a game in progress wasn't told it's a server")
+-	# everyone leaves the game: it is over (0.19.3): kept as a last save, and the server starts a new, empty lobby
+-	srv.idle_reset = 1.0
++	# everyone leaves the game from the menu: it is over at once (0.19.4: no wait), kept as a last save, and a new,
++	# empty lobby opens on the same port (Host online finds it free a few seconds later)
++	srv.idle_reset = 600.0
+ 	var n_kept := MpSetup.list_saves(DIR).size()
++	var t_left := Time.get_ticks_msec()
++	var go := [true]   # (the server reads the network while the players leave, as a real one does all the time)
++	var th := Thread.new()
++	th.start(func():
++		while go[0]:
++			srv.net.poll(0.01)
++			OS.delay_msec(2))
+ 	for c in clients:
+ 		c.leave()
++	OS.delay_msec(200)
++	go[0] = false
++	th.wait_to_finish()
+ 	clients.clear()
+ 	L.clear()
+-	_run(func(): return quit_code != -99, 30.0)
+-	if quit_code != MpServer.EXIT_RESTART:
+-		errs.append("resume: a game everyone left didn't send the server back to a new lobby (exit %d)" % quit_code)
++	_run(func(): return srv.restarts > 0, 30.0)
++	if srv.restarts != 1 or quit_code != -99:
++		errs.append("resume: a game everyone left didn't open a new lobby (restarts %d, exit %d)" % [srv.restarts, quit_code])
++	elif Time.get_ticks_msec() - t_left > 12000:
++		errs.append("resume: leaving from the menu still waited (%d ms)" % (Time.get_ticks_msec() - t_left))
++	var probe3 := OnlinePorts.new()
++	probe3.start("127.0.0.1", [PORT + 1])
++	_run(func():
++		probe3.poll(0.05)
++		return probe3.done, 6.0)
++	if probe3.free != [PORT + 1]:
++		errs.append("resume: the fresh lobby isn't offered as free (%s)" % [probe3.answered])
+ 	if MpSetup.read_save(DIR, MpSetup.AUTOSAVE) != "" or MpSetup.list_saves(DIR).size() != n_kept:
+ 		errs.append("resume: the game everyone left wasn't kept as a finished game (or its autosave stayed)")
+ 	if eve_seat != Game.HOST:
+@@ -531,6 +552,7 @@ func _resume() -> Array:
+ 		c.leave()
+ 	clients.clear()
+ 	L.clear()
++	srv.stop()
+ 	return errs
+ 
+ 
+-- 
+2.43.0
+

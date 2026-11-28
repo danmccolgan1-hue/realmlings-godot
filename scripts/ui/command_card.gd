@@ -109,7 +109,7 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
-## The action buttons' tips show after 1 s of the mouse resting on one (the rest of the interface waits 5 s), in a
+## The action buttons' tips show after 1 s of the mouse resting on one (the rest of the interface waits 1.5 s), in a
 ## note of their own beside the card.
 const TIP_DELAY := 1.0
 var _tip: PanelContainer
@@ -248,6 +248,10 @@ func _draw() -> void:
 		if tex != null:
 			var ir := Rect2(rr.position + Vector2((CELL - isz) / 2, (CELL - isz) / 2 - 4), Vector2(isz, isz))
 			draw_texture_rect(tex, ir, false, Color(1, 1, 1, 0.4) if off else Color.WHITE)
+			if c.get("badge") != null:   # (0.19.7: a word under the icon while it is on, e.g. DIGGING)
+				var bw := Rect2(rr.position + Vector2(3, CELL - 25), Vector2(CELL - 6, 13))
+				draw_style_box(_sb(Color("#2f7d32"), 0, 4), bw)
+				draw_string(font, bw.position + Vector2(0, 10), str(c.badge), HORIZONTAL_ALIGNMENT_CENTER, bw.size.x, 9, Color.WHITE)
 		else:
 			var lines: PackedStringArray = str(c.get("label", "")).split("\n")
 			for li in mini(lines.size(), 2):

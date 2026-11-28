@@ -326,6 +326,13 @@ func _server_game() -> Array:
 		errs.append("server: the host's Allows Debug didn't reach the game")
 	if L[ann].me != Game.HOST or L[bo].me == Game.HOST or L[bo].me == L[cy].me:
 		errs.append("server: the nations went to the wrong players (host %d, Bo %d, Cy %d)" % [L[ann].me, L[bo].me, L[cy].me])
+	# 0.19.7: a multiplayer game starts paused, and any player may start it (here Bo, who isn't hosting)
+	if not hl.game.paused or not L[bo].game.paused:
+		errs.append("server: the game didn't start paused")
+	L[bo].game.do("set_paused", [false])
+	_run(func(): return not hl.game.paused, 5.0)
+	if hl.game.paused:
+		errs.append("server: a player couldn't start the paused game")
 	# orders from every player, in step
 	_run(func(): return hl.step >= 40, 10.0)
 	for c in clients:

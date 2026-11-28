@@ -428,6 +428,7 @@ func _draw_game() -> void:
 			continue
 		for e in game.extras[p]:
 			_building(e.type, e.slot, p, ic, 1.0, e.get("level", 1))
+		_retro_bar(p, ic)
 	if civs_shown:
 		town.draw_civs(game, Time.get_ticks_msec() / 1000.0, vr)
 	# battles: the melee in the middle of the province (web: game.js drawBattle)
@@ -442,8 +443,8 @@ func _draw_game() -> void:
 	var us: Array = game.units.duplicate()
 	us.sort_custom(func(a, b): return a.y < b.y)
 	for u in us:
-		if u.owner != Game.LOCAL and not game.visible.has(u.prov):
-			continue   # raiders under the fog stay hidden
+		if u.owner != Game.LOCAL and not game.visible.has(u.prov) and not (u.get("bandit", false) and int(u.get("seenAt", -1)) == u.prov and game.explored.has(u.prov) and not u.moving):
+			continue   # raiders under the fog stay hidden (0.19.7: a gang you ran into stays in view while it stays put)
 		if not vr.has_point(Vector2(u.x, u.y)) and (u.build == null or not vr.has_point(Vector2(game.G.provs[u.build.prov].ic[0], game.G.provs[u.build.prov].ic[1]))):
 			continue
 		if u.build != null and game.BUILD_DEFS.has(u.build.type) and u.build.get("slot") != null:   # (roads and walls have no plot)
@@ -888,6 +889,21 @@ func _civ_zoom() -> float:
 static func _dir(th: float) -> String:
 	var k := int(round(th / (PI / 4)))
 	return "d%d" % (((-k) % 8 + 8) % 8)
+
+
+## 0.19.7: an army retrofitting at this province's Barracks (or Ogre Cave): a bar over the building as it goes.
+func _retro_bar(p: int, ic: Array) -> void:
+	var Q: Array = game.queues.get("barracks:%d" % p, [])
+	if Q.is_empty() or not Q[0].get("retro", false) or Q[0].get("t0") == null:
+		return
+	var at_e = null
+	for e in game.extras[p]:
+		if e.type == "barracks" or (at_e == null and e.type == "stable"):
+			at_e = e
+	if at_e == null:
+		return
+	var o: Array = game.bslot_of(p, at_e.slot)
+	_bar(Vector2(ic[0] + o[0], ic[1] + o[1]) + Vector2(0, -70), (game.t - float(Q[0].t0)) / maxf(0.01, float(Q[0].dur)), Color("#7fb0ff"))
 
 
 func _bar(at: Vector2, f: float, col: Color) -> void:

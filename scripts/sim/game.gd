@@ -627,16 +627,24 @@ func setup_game(where := "center") -> void:
 				bs = sc
 				best = i
 	if G.provs[best].terrain != home_ter:
-		G.provs[best].terrain = home_ter
+		set_terrain(best, home_ter)
 	roll_yields()
 	start_capital(best, true)
+
+
+## A province's terrain changes (a capital moved onto its race's home terrain). 0.19.7: both copies: the map's
+## shapes (G.provs, drawn) and the world's provinces (read by the rules: Hot Springs, speeds, battles). Before, only
+## the drawn one changed, so a Swampling capital looked like a swamp but its rules still saw the old terrain.
+func set_terrain(p: int, ter: String) -> void:
+	G.provs[p].terrain = ter
+	world.provinces[p].terrain = ter
 
 
 ## The current seat's start at province best: its capital, research, Wayfinder, Mason and first army.
 ## first: the host's (the unit list starts here); later seats add to it.
 func start_capital(best: int, first: bool) -> void:
-	if G.provs[best].terrain != Races.HOME[race()]:
-		G.provs[best].terrain = Races.HOME[race()]
+	if G.provs[best].terrain != Races.HOME[race()] or world.provinces[best].terrain != Races.HOME[race()]:
+		set_terrain(best, Races.HOME[race()])
 		if best < variant.size():
 			variant[best] = ""   # (a capital moved onto its race's home terrain is plain)
 	capital = best
@@ -2187,6 +2195,27 @@ func stop_dig(u: Dictionary) -> void:
 	Quests.stop_dig(self, u)
 
 
+## 0.19.7: Ctrl-right-click Dig: the scouting units walk to province p and dig there when they arrive (an order).
+func dig_at(ws: Array, p: int) -> void:
+	for u in ws:
+		if not (u is Dictionary) or u.owner != ME or not Quests.is_scout(self, u):
+			continue
+		if u.prov == p and not u.moving:
+			Quests.start_dig(self, u)
+		elif order(u, p, true):
+			u.digAt = p
+
+
+## A unit sent to dig (dig_at) starts once it stands in the province; anywhere else, it lets the plan go.
+func step_dig_at(u: Dictionary) -> void:
+	if u.get("digAt") == null or u.moving:
+		return
+	var p: int = u.digAt
+	u.digAt = null
+	if u.prov == p and u.owner == ME:
+		Quests.start_dig(self, u)
+
+
 func order(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
 	if u.kind == "army" and nations.has(u.owner) and not enemies_of(u.owner).is_empty():
 		path_avoid = Ai.danger_for(self, nations[u.owner], raw_strength([u]))
@@ -2436,6 +2465,7 @@ func step_unit(u: Dictionary, dt: float) -> void:
 				if u.surveyQueue.is_empty() or not (u.surveyQueue[0] is int):
 					order(u, u.prov, true)
 	auto_survey(u)
+	step_dig_at(u)
 	step_survey_queue(u)
 	if u.pending != null and not u.moving:
 		var pb: Dictionary = u.pending
@@ -6382,6 +6412,7 @@ static func from_save(d: Dictionary, map: Dictionary = {}) -> Game:
 		g.world.edges[i].style = d.edges[i][1]
 	for i in d.terrain.size():
 		g.G.provs[i].terrain = d.terrain[i]
+		g.world.provinces[i].terrain = d.terrain[i]   # (0.19.7: the rules' copy too; see set_terrain)
 	for f in SAVE_FIELDS:
 		if d.has(f):   # (an older save may not have every field: the new game's default stays)
 			g.set(f, d[f])
@@ -7668,6 +7699,7 @@ func bandit_flee(u: Dictionary) -> bool:
 	for v in units:
 		if v.get("bandit", false) and v.prov == p:
 			v.seen = true
+			v.seenAt = p   # (0.19.7: where it was seen: the map keeps it in view there)
 	wf[p] = true
 	var back: int = u.lastProv
 	u.path = []
@@ -7772,6 +7804,7 @@ func step_scouts(now: float) -> void:
 				break
 		if foe != null and foe.get("bandit", false) and mine:
 			foe.seen = true
+			foe.seenAt = foe.prov
 		var guard: bool = foe != null and here.any(func(v): return v.owner == u.owner)
 		if foe == null or guard:
 			if u.get("doomAt", 0.0):
@@ -8968,10 +9001,15 @@ func _spawn_ok(i: int) -> bool:
 
 
 ## The first player's capital: a random suitable province on the coast or next to one (any suitable one if none).
+## 0.19.7: on the race's home terrain: by the coast when the coast has any, else anywhere there is some (a
+## Swampling no longer gets a lone converted swamp in the desert); only a map without it falls back to the coast.
 func spawn_first() -> int:
 	var all := range(G.provs.size()).filter(func(i): return not unique_ban(i) and open_nbr[i].size() >= 2)
 	var coast := all.filter(func(i): return G.provs[i].coastal or all_nbr[i].any(func(q): return G.provs[int(q)].coastal))
-	var pool := coast if not coast.is_empty() else all if not all.is_empty() else range(G.provs.size())
+	var home_ter: String = Races.HOME[race()]
+	var home_coast := coast.filter(func(i): return G.provs[i].terrain == home_ter)
+	var home_any := all.filter(func(i): return G.provs[i].terrain == home_ter)
+	var pool := home_coast if not home_coast.is_empty() else home_any if not home_any.is_empty() else coast if not coast.is_empty() else all if not all.is_empty() else range(G.provs.size())
 	return pool[int(floor(_spawn_rng().next() * pool.size()))]
 
 
@@ -10629,12 +10667,20 @@ func update_met() -> void:
 		var o: int = buildings[p].owner
 		if o != ME and is_nation(o) and not met.has(o) and explored.has(p):
 			meet_nation(o)
+	var seen := false
 	for u in units:
 		if u.owner == ME and u.kind == WAYFINDER:
 			for q in all_nbr[u.prov]:
 				var o := nation_of(q)
 				if o and o != ME and is_nation(o) and not met.has(o):
+					# 0.19.7: the Wayfinder who met them explores their provinces beside him, so you can find them
+					for q2 in all_nbr[u.prov]:
+						if nation_of(q2) == o and not known.has(q2):
+							known[int(q2)] = true
+							seen = true
 					meet_nation(o)
+	if seen:
+		compute_fog()
 
 
 func meet_nation(o: int) -> void:
@@ -11775,13 +11821,13 @@ func trav_units(B: Dictionary) -> Dictionary:
 ## The orders a player may give: the game's own functions (with the same arguments), plus the few below
 ## (set_paused, set_auto_tech, rename_prov, close_school_popup).
 const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue_survey", "queue_survey_on", "train",
-	"cancel_training", "purchase_order", "start_upgrade", "cancel_upgrade", "start_xup", "cancel_xup", "start_develop",
+	"cancel_training", "purchase_order", "start_upgrade", "cancel_upgrade", "start_xup", "cancel_xup", "start_develop", "dismantle_fort", "destroy_extra",
 	"rebuild_walls", "plan_road", "start_link", "pick_tech", "pick_school", "cast_spell", "start_spell2", "end_quake", "start_path", "set_mage_gear",
 	"save_design", "delete_design", "retrofit_armies", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest",
 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
-	"debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak"]
+	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -11816,6 +11862,11 @@ func apply(cmd: Dictionary):
 		return null
 	use_seat(o)
 	var args: Array = unpack_args(cmd.get("args", []))
+	if type != "dig_at":   # (0.19.7: any other order to a unit sent to dig cancels that plan)
+		for x in args:
+			for w in (x if x is Array else [x]):
+				if w is Dictionary and w.get("digAt") != null and w.get("owner") == o:
+					w.digAt = null
 	if type != "set_auto_mode":   # (0.19.4: any order to a Wayfinder switches its automatic mode off)
 		for x in args:
 			for w in (x if x is Array else [x]):

@@ -52,7 +52,8 @@ static func new_game(o: Dictionary, players: Dictionary, host_pid: int) -> Array
 			g.seat_names[humans[i].id] = str(players[humans[i].pid].name)
 	g.mp_game = true   # (0.19.3: the Dungeon is on the build lists even with one player)
 	g.each_seat(func(): Quests.add_tables(g))
-	g.paused = false
+	g.paused = true   # (0.19.7: a multiplayer game starts paused; any player may start it)
+	g.paused_by = 0
 	return [g, seat_of]
 
 
@@ -107,7 +108,8 @@ static func load_game(text: String, picks: Dictionary, players: Dictionary) -> A
 	if not g.mp_game:   # (a single-player save carried on in the lobby is a multiplayer game from now on)
 		g.mp_game = true
 		g.each_seat(func(): Quests.add_tables(g))
-	g.paused = false
+	g.paused = true   # (0.19.7: a multiplayer game starts paused; any player may start it)
+	g.paused_by = 0
 	return [g, seat_of]
 
 
