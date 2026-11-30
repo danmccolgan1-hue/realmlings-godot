@@ -507,17 +507,17 @@ func _dev_section(b, vis: bool) -> void:
 	if b.owner != Game.LOCAL:
 		return
 	if r != null and r.job != null:
-		var small := "Stalled: hostile soldiers here" if r.job.get("stall", false) else "%d s left" % ceili(DV.time - r.job.done)
+		var small := "Stalled: hostile soldiers here" if r.job.get("stall", false) else "%d s left" % ceili(game.dev_time(lv) - r.job.done)
 		var c := _dev_btn(hud.icon("icons/common/ui_dev.png"), "Developing to level %d" % (lv + 1), small, {}, "", Callable())
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
 		bar.custom_minimum_size = Vector2(0, 8)
-		bar.value = r.job.done / DV.time * 100
+		bar.value = r.job.done / game.dev_time(lv) * 100
 		c.get_child(0).get_child(1).add_child(bar)
 		body.add_child(c)
 	elif lv < DV.max:
 		var why = game.dev_why(p)
-		body.add_child(_dev_btn(hud.icon("icons/common/ui_dev.png"), "Develop Province", str(why) if why != null else "To level %d: +1 of each resource · %d min" % [lv + 1, int(DV.time / 60)],
+		body.add_child(_dev_btn(hud.icon("icons/common/ui_dev.png"), "Develop Province", str(why) if why != null else "To level %d: +1 of each resource · %s" % [lv + 1, game.dur_text(game.dev_time(lv))],
 			game.dev_cost(lv), "" if why == null else str(why), func(): game.do("start_develop", [p]), hud._dev_desc(lv)))   # (0.19.7: an order, so every copy develops)
 
 

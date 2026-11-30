@@ -4,7 +4,14 @@ Attach or paste this whole file at the start of a new conversation, or tell Clau
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`. If the GitHub copy is behind
 (see State), work from the files on my PC, not a fresh clone.
 
-**Last conversation (2026-11-29/30) did:** rally points (they had no button), the tutorial (the messages box ate its
+**Latest conversation (2026-11-30, afternoon) did** (still 0.19.7, all behind `Game.RULES19`, tested in
+`tests/test_v197b.gd`): Pillage, War Exhaustion, forced demands at 100 warscore, player-to-player province demands
+asked, Army Power as √(damage × survivability), develop 60/120/180 s, Lumber Mill 75 wood + 25 gold, food to train
+(10 Mason, 20 infantry/ranged, 40 cavalry/Ogre/Champion), a dig-cycle bar over diggers, Dig always in the
+Wayfinder's Ctrl-right-click menu. See "Late 0.19.7 rules" below. Claude can now push to GitHub from its workspace
+(the repo was attached with push access), so `server` on GitHub has everything.
+
+**The conversation before (2026-11-29/30) did:** rally points (they had no button), the tutorial (the messages box ate its
 Next button), an art list PDF for pixel art (`Realmlings_Art_List.pdf`, not in the repo; its script
 `make_art_list.py` was sent to me), pixel-art advice (Retro Diffusion didn't work out for me; I may hire an artist
 or buy a pack later; nothing decided), and the draw-once map (below). Pixel art is on hold for now.
@@ -15,14 +22,11 @@ or buy a pack later; nothing decided), and the draw-once map (below). Pixel art 
   `quests`), not merged into `main` yet.
 - **My PC (Windows, PowerShell):** `C:\Users\Woods\Documents\Realmlings\Realmlings-godot\realmlings-godot`.
   Claude can reach this folder through the desktop app's device bridge (list, read, write files; no shell).
-- **State on 2026-11-30:** GitHub `server` = `d742489` (still, nothing pushed since) (0.19.6 + the first two 0.19.7 batches, `2730c1d`, then
-  the leftover `.patch` files removed). My PC has **more 0.19.7 written but not committed**: the late-game speed
-  fix (`scripts/view/map_town.gd`, `scripts/ui/hud.gd`), the river freeze fix and the rivers without highlights
-  (`scripts/view/map_layers.gd`), `scripts/ui/patch_notes.gd`, this file and `tools/codex/`, plus the rally point
-  and tutorial fixes (`scripts/sim/game.gd`, `scripts/ui/hud.gd`, `scripts/view/main.gd`, `scripts/view/map_view.gd`,
-  `tests/test_ui.gd`), and the draw-once map (`scripts/view/map_*.gd`, `tools/art/`, `assets/art/townsfolk/`,
-  `assets/art/landmarks/`). First thing (Godot closed): `git add -A; git commit -m "0.19.7: late-game speed, river
-  freeze, rally points, tutorial, draw-once map, codex tools"; git push`.
+- **State on 2026-11-30 (evening):** GitHub `server` has everything: the 0.19.7 work that sat uncommitted on my PC
+  (one commit, "0.19.7: late-game speed, river freeze, rally points, tutorial, draw-once map, codex tools") and the
+  late 0.19.7 rules on top. Claude pushes from its own workspace now (attach the repo with push access), and also
+  writes the changed files into my folder. To line my PC's git up with GitHub (Godot closed):
+  `git fetch; git reset --hard origin/server` (untracked files such as `docs/HANDOFF_CLAUDE-1.md` stay).
   Still 0.19.7: more hotfixes are expected; keep the version until I say a release is out. As far as Claude
   knows, 0.19.7 has not been exported or put on the Droplet yet.
 - `.gitignore` now also ignores `*.x86_64` (the 235 MB server build once got into a commit and hung the push) and
@@ -141,6 +145,31 @@ or buy a pack later; nothing decided), and the draw-once map (below). Pixel art 
   - Pictures: `-- --seed=ember --leader=aarg --world=easy,easy,easy --v197=dipl|prov|dig --shot=x.png`.
   - `tests/test_server.gd` now checks that the game starts paused and that a non-host player can start it.
 
+## Late 0.19.7 rules (2026-11-30 afternoon)
+
+- **Pillage** (`Game.pillage_why/start_pillage/stop_pillage/step_pillage`, orders `start_pillage`/`stop_pillage`,
+  `PILLAGE_TIME` 60 s, `u.pillage = {prov, t0}`): an army in an enemy province it occupies (`occ[p] == owner`, at
+  war), standing still, out of battle, with buildings there. After a minute one building (drawn with `battle_rand`,
+  extras sorted by slot) is removed and its `BUILD_DEFS` cost goes to the pillager. Moving, battle, lost
+  occupation, peace or any other order naming the army (in `apply`) stops it. Card cell 4 (`Hud`, icon
+  `icons/common/cmd_pillage.png`, drawn by Claude with PIL), map: `MapView._pillage_fx` (embers, smoke, loot, bar).
+  Computer nations don't pillage.
+- **War Exhaustion** (`w.wex` = {"<seat>": n, "told<seat>": true}; `start_war_exh`, `war_exh`, `has_war_exh`,
+  `step_war_exh` each payday per seat, `WEX_MAX` 30, `WEX_COST` 5): starts when a human refuses a demand for
+  provinces (computer: `answer_demand(false)`; player: refusing or ignoring the new `h_demand` request). Refusing a
+  gold demand costs nothing. Shown in `TopBar._refresh_wars`. Not the old food "Army Exhaustion" (`exhaust`) nor the
+  Proxy War exhaustion.
+- **Demands:** `check_ai_demands` now runs for every seat (`each_seat`). At 100 warscore (`W("total")`) a computer
+  imposes its terms (`ai_demand`); a player's `make_peace` with provinces against another player below 100 becomes
+  an `h_demand` request (`_answer_player` accepts it with `agreed`).
+- **Army Power shown:** `Game.power_of(armies)` (= count × `POWER_K` × √(atk·(1+crit) × hp/30 / ((1−red)(1−parry))),
+  Footman = 65) and `nation_shown_power(o)` for the army pill, HUD, roster, observer panel and spies. `raw_strength`
+  (battles, bosses, retreat losses, bandit waves, all computer plans) is unchanged on purpose.
+- **Costs/times:** `Game.dev_time(lv)` / `DEV_TIMES`; `Races.apply` sets the Lumber Mill price; `add_train_food()` and
+  `design_stats` add `cost.food` (`train_food(cav)`); the AI's Mason/Wayfinder training now checks `can_pay`.
+- **Pictures:** `-- --seed=ember --world=easy,easy --v197b=pillage|menu --shot=x.png`.
+- Not tried on the real Droplet yet: all of the above.
+
 ## Architecture rules Claude must keep
 
 - Lockstep: STEP 0.05 s, DELAY 3 steps, checksum every 100 steps; a mismatch resyncs by sending the save (costly:
@@ -158,7 +187,7 @@ or buy a pack later; nothing decided), and the draw-once map (below). Pixel art 
 ## Tests
 
 - Full suite: `godot --headless --path . --script res://tests/run_tests.gd` (~17 min; run in the background).
-  26 files, all passed on 0.19.5. 0.19.6 was not tested, at my request. 0.19.7: all 26 pass.
+  27 files (test_v197b.gd added), all passed on 0.19.5. 0.19.6 was not tested, at my request. 0.19.7: all pass.
 - Run a few files: a small SceneTree runner that sets the same static flags as `run_tests.gd`
   (`VARIANTS`, `RULES19`, `QUESTS`, `SPAWN19` all false) and calls `load("res://tests/<name>.gd").new().run()`.
 - A SceneTree script with a parse error never quits: always use `timeout` and write output to a file.

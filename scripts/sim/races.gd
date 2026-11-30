@@ -109,6 +109,8 @@ static func apply(g, race: String) -> void:
 		g.TECH_BY_ID[x.id] = x
 	g.TECH_TREES = GameData.c("TECH_TREES").duplicate(true)
 	g.UNIT_BASE = GameData.c("UNIT_BASE").duplicate(true)
+	if Game.RULES19:   # 0.19.7: a Lumber Mill costs 75 wood and 25 gold (the web game: 100 wood, 25 gold)
+		g.BUILD_DEFS.lumber.cost = {"gold": 25, "wood": 75}
 	var UD: Dictionary = GameData.c("UNIT_DEFS")
 	for k in ["pioneer:B", "mason:A", "mage:A"]:
 		g.unit_defs[k].name = UD[k].name

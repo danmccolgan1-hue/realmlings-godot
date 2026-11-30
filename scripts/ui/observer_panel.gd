@@ -113,7 +113,7 @@ static func rows_of(g: Game, net: NetSession, gone := {}) -> Array:
 		else:
 			state = "fallen"
 		out.append([o, nm, Color(str(g.player_info(o).color)), ping, int(st.get("gold", 0)), int(st.get("wood", 0)), int(st.get("food", 0)),
-			int(Ai.nation_power(g, o)), g.provs_of(o).size(), state])
+			g.nation_shown_power(o), g.provs_of(o).size(), state])
 	return out
 
 

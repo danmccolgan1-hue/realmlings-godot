@@ -284,7 +284,7 @@ func _rally(errs: Array) -> void:
 		errs.append("rally: a unit trained at the capital doesn't walk to its rally point")
 
 
-## 0.19.8: what stands still on the map is drawn once and kept; each kept layer is drawn again only when its key
+## 0.19.7: what stands still on the map is drawn once and kept; each kept layer is drawn again only when its key
 ## changes. Walls: when one is hit (and the view only reads a wall's health; wall_life writes it). Roads: when one is
 ## paved. Landmarks: when ruins are explored. And the townsfolk and landmark pictures are there.
 func _kept_layers(errs: Array) -> void:

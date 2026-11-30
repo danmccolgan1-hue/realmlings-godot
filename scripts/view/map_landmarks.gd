@@ -4,7 +4,7 @@ extends RefCounted
 ## set pieces, ruins and treasure, dig sites and chests (quests), lost travelers, and the red glow round provinces
 ## where bandits or monsters have been seen. Only draws.
 ##
-## 0.19.8: what stands still is drawn once. The landmarks are pictures (assets/art/landmarks/common/, baked from the
+## 0.19.7: what stands still is drawn once. The landmarks are pictures (assets/art/landmarks/common/, baked from the
 ## drawing in the bake section below by tools/art/bake_code_art.gd); Death Mountain, shaped to its own province,
 ## and the lair glow are drawn into layers that keep the drawing (MapView's cached layers) and redraw only when one
 ## appears, changes or goes. Every frame only the small things that move are drawn: smoke, ripples, fireflies,

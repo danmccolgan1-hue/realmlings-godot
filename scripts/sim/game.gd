@@ -409,6 +409,7 @@ func _init() -> void:
 	unit_defs = GameData.c("UNIT_DEFS").duplicate(true)
 	for k in GameData.c("MILITARY"):
 		military[k] = true
+	add_train_food()
 	seat_start("realm")
 	dev_rand = rng.randf
 	battle_rand = rng.randf
@@ -1126,6 +1127,8 @@ func design_stats(d: Dictionary) -> Dictionary:
 		var A: Dictionary = AS[d.armor] if AS.has(d.armor) and AS[d.armor].type == "ornate" else AS.ornate1
 		var armor: float = A.armor + CHAMP.armor
 		var cost := _add_cost(_add_cost(CHAMP.cost, W.cost), armor_cost(A))
+		if train_food(true):
+			cost.food = train_food(true)
 		var st := {"cav": true, "champ": true, "ogre": false, "race": "wood", "rough": true, "plate": true, "fam": W.fam, "atk": W.atk,
 			"hp": CHAMP.hp + W.get("hp", 0) + armor_hp(A), "armor": armor, "shieldArmor": 0, "red": armor / (armor + ak),
 			"parry": 0.1 if W.fam == "thrust" or W.fam == "sword" else 0.0, "crit": 0.1 if W.fam == "axe" else 0.0,
@@ -1144,6 +1147,8 @@ func design_stats(d: Dictionary) -> Dictionary:
 	for c in [B.cost, W.cost, armor_cost(A), Sh.cost if Sh else {}, H.cost if H else {}, Off.cost if Off else {}]:
 		cost = _add_cost(cost, c)
 	cost.erase("food")
+	if train_food(d.type == "cav"):
+		cost.food = train_food(d.type == "cav")
 	var speed: float = float(JS.to_fixed((H.speed if H else B.speed) * A.speed * (Sh.speed if Sh else 1), 2))
 	var lv: int = int(A.level)
 	var st := {"cav": d.type == "cav", "ogre": sw and d.type == "cav", "race": rc, "rough": H != null and H.get("rough", false),
@@ -1159,6 +1164,26 @@ func design_stats(d: Dictionary) -> Dictionary:
 		st.two = true
 		st.blurb += " Two-handed grip: heavy blows every other round (125% damage over time)."
 	return st
+
+
+## 0.19.7: training costs food (RULES19): 10 for a Mason, 20 for infantry (and ranged), 40 for cavalry, Ogres and
+## Champions. The web game's soldiers cost no food to train.
+const FOOD_WORKER := 10
+const FOOD_INF := 20
+const FOOD_CAV := 40
+
+static func train_food(cav: bool) -> int:
+	return (FOOD_CAV if cav else FOOD_INF) if RULES19 else 0
+
+
+## The food price on the built-in units (designs get theirs in design_stats).
+func add_train_food() -> void:
+	if not RULES19:
+		return
+	unit_defs[MASON].cost.food = FOOD_WORKER
+	for k in GameData.c("MILITARY"):
+		if unit_defs.has(k) and DSTATS.has(k):
+			unit_defs[k].cost.food = train_food(DSTATS[k].get("cav", false))
 
 
 ## An armor's health: its tier's (ARMOR_HP), or its own (the quest armors, Tier V).
@@ -1888,7 +1913,9 @@ func payday(_t: float) -> void:
 		var short: bool = stock.food + income.food < 0
 		for k in RES:
 			stock[k] = maxi(0, stock[k] + income[k])
-		step_exhaustion(short))
+		step_exhaustion(short)
+		if RULES19:
+			step_war_exh())
 	if not nations.is_empty():
 		Ai.payday(self)
 	each_seat(func():
@@ -1963,6 +1990,8 @@ func update(real_t: float) -> void:
 			step_war(t)
 			step_ai(t)
 		step_arrows(t)
+		if RULES19:
+			step_pillage()
 		step_pyromancy(t)
 		step_scouts(t)
 		step_magic(t, dt)
@@ -2193,6 +2222,104 @@ func start_dig(u: Dictionary) -> bool:
 
 func stop_dig(u: Dictionary) -> void:
 	Quests.stop_dig(self, u)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 0.19.7 Pillage: an army standing in an enemy province it has occupied spends a minute pillaging; if nothing stops
+# it (moving, a battle, losing the occupation, peace), one of the enemy's buildings there is destroyed and the army's
+# nation gets that building's price. Godot only.
+const PILLAGE_TIME := 60.0
+
+## Why army a can't pillage where it stands ("" when it can).
+func pillage_why(a: Dictionary) -> String:
+	if a.kind != "army" or a.get("monster") != null or a.get("bandit", false) or a.get("boss") != null:
+		return "Only armies pillage"
+	if a.get("pillage") != null:
+		return "Already pillaging"
+	if troop_count(a) <= 0:
+		return "No soldiers"
+	var p: int = a.prov
+	var foe := nation_of(p)
+	if foe <= 0 or foe == a.owner or not at_war(a.owner, foe):
+		return "Only an enemy province you are at war with"
+	if occ.get(p) != a.owner:
+		return "Occupy the province first"
+	if a.get("battle") != null:
+		return "Not during battle"
+	if a.moving:
+		return "Stand still first"
+	if extras_in(p).is_empty():
+		return "No buildings to pillage here"
+	return ""
+
+
+## Start pillaging (an order).
+func start_pillage(a: Dictionary) -> bool:
+	if a.owner != ME:
+		return false
+	var why := pillage_why(a)
+	if why != "":
+		toast("Can’t pillage: %s." % (why[0].to_lower() + why.substr(1)), true)
+		return false
+	a.pillage = {"prov": a.prov, "t0": t}
+	toast("%s starts pillaging %s: one minute to tear down a building and carry off its worth." % [a.name, prov_name(a.prov)])
+	sfx("war_declare", a.prov)
+	return true
+
+
+func stop_pillage(a: Dictionary) -> void:
+	if a.get("pillage") != null and a.owner == ME:
+		a.pillage = null
+		toast("%s stops pillaging." % a.name)
+
+
+## Every step: pillaging armies go on, give up, or finish.
+func step_pillage() -> void:
+	for a in units:
+		var pg = a.get("pillage")
+		if pg == null or a.get("_gone", false):
+			continue
+		var p: int = int(pg.prov)
+		var foe := nation_of(p)
+		var why := ""
+		if a.prov != p or a.moving:
+			why = "it moved"
+		elif a.get("battle") != null:
+			why = "a battle broke out"
+		elif occ.get(p) != a.owner:
+			why = "the occupation was lost"
+		elif foe <= 0 or not at_war(a.owner, foe):
+			why = "the war is over"
+		elif extras_in(p).is_empty():
+			why = "nothing is left to pillage"
+		if why != "":
+			a.pillage = null
+			if seats.has(a.owner):
+				in_seat(a.owner, func(): toast("%s stopped pillaging %s: %s." % [a.name, prov_name(p), why], true))
+			continue
+		if t - float(pg.t0) < PILLAGE_TIME:
+			continue
+		a.pillage = null
+		var list: Array = extras_in(p).duplicate()
+		list.sort_custom(func(x, y): return int(x.slot) < int(y.slot))
+		var e: Dictionary = list[mini(list.size() - 1, int(floor(battle_rand.call() * list.size())))]
+		var o: int = a.owner
+		var loot: Dictionary = in_seat(o, func(): return BUILD_DEFS.get(e.type, {}).get("cost", {}).duplicate()) if seats.has(o) else BUILD_DEFS.get(e.type, {}).get("cost", {}).duplicate()
+		var nm: String = str(BUILD_DEFS.get(e.type, {}).get("name", e.type))
+		Quests.extras_lost(self, p, [e])
+		extras[p] = extras_in(p).filter(func(x): return not is_same(x, e))
+		xup.erase("%d@%d" % [p, int(e.slot)])
+		var st := stock_of(o)
+		for k in loot:
+			st[k] = st.get(k, 0) + int(loot[k])
+		if seats.has(o):
+			in_seat(o, func():
+				toast("%s pillaged the %s in %s and carried off %s." % [a.name, nm, prov_name(p), cost_text(loot) if not loot.is_empty() else "nothing of worth"])
+				sfx("bld_work", p))
+		if seats.has(foe):
+			in_seat(foe, func():
+				toast("The %s pillaged your %s in %s!" % [player_info(o).name, nm, prov_name(p)], true)
+				compute_income())
 
 
 ## 0.19.7: Ctrl-right-click Dig: the scouting units walk to province p and dig there when they arrive (an order).
@@ -5470,6 +5597,15 @@ func dev_rec(p: int, make := false):
 	return devel.get(p)
 
 
+## 0.19.7: developing to level 1 takes 60 s, to 2 120 s, to 3 180 s (RULES19; the web game: DEV.time for every level).
+const DEV_TIMES := [60.0, 120.0, 180.0]
+
+func dev_time(lv: int) -> float:
+	if RULES19:
+		return DEV_TIMES[clampi(lv, 0, DEV_TIMES.size() - 1)]
+	return float(GameData.c("DEV").time)
+
+
 func dev_cost(lv: int) -> Dictionary:
 	var c: int = GameData.c("DEV").cost[lv]
 	return {"gold": c, "wood": c, "food": c}
@@ -5519,7 +5655,7 @@ func start_develop(p: int, o := ME) -> bool:
 	if o != ME:
 		return true
 	sfx("bld_work", p)
-	toast("Developing to level %d: %d minutes (−%s)." % [r.lv + 1, GameData.c("DEV").time / 60, cost_text(c)])
+	toast("Developing to level %d: %s (−%s)." % [r.lv + 1, dur_text(dev_time(r.lv)), cost_text(c)])
 	compute_income()
 	return true
 
@@ -5569,7 +5705,7 @@ func step_develop(d: float) -> void:
 		if r.job == null or not d:
 			continue
 		r.job.done += d
-		if r.job.done >= DEV.time:
+		if r.job.done >= dev_time(r.lv):
 			finish_develop(p)
 
 
@@ -6896,6 +7032,30 @@ func two_mul(a: Dictionary) -> float:
 		if a.twoOn:
 			a.twoHit = t
 	return TWO_BURST if a.twoOn else 0.0
+
+
+## 0.19.7 Army Power as players see it: each soldier counts √(damage × survivability), so armor and elite soldiers
+## no longer multiply up (the old number, raw_strength, is attack × health × armor). Damage: attack with the axe's
+## critical blows; survivability: health after armor and parry. Scaled so a Footman with a Short Sword is still 65
+## (shown ×10). Rules and the computer nations' plans keep raw_strength.
+const POWER_K := 2.418677   # 6.5 / √(6 × 1 / ((1 − 1/13) × 0.9))
+
+func power_of(armies: Array) -> float:
+	var n := 0.0
+	for a in armies:
+		for k in a.troops:
+			var st := stats_of(k, a.owner)
+			var dmg: float = st.atk * (1.0 + st.get("crit", 0.0))
+			var surv: float = hp_of(a, k) / 30.0 / maxf(0.05, (1.0 - st.get("red", 0.0)) * (1.0 - st.get("parry", 0.0)))
+			n += a.troops[k] * POWER_K * sqrt(maxf(0.0, dmg * surv))
+	return n
+
+
+## A nation's Army Power as shown (×10), every army it has.
+func nation_shown_power(o: int) -> int:
+	if not o:
+		return 0
+	return int(JS.round_js(power_of(units.filter(func(v): return v.kind == "army" and v.owner == o and troop_count(v) > 0)) * 10))
 
 
 func raw_strength(armies: Array) -> float:
@@ -9756,6 +9916,14 @@ func nations_border(a: int, b: int) -> bool:
 	return false
 
 
+## "1 minute", "2 minutes", "90 seconds"
+static func dur_text(s: float) -> String:
+	var n := roundi(s)
+	if n % 60 == 0:
+		return "%d minute%s" % [n / 60, "" if n == 60 else "s"]
+	return "%d seconds" % n
+
+
 static func fmt_time(s: float) -> String:
 	var n := ceili(s)
 	return "%d:%02d" % [n / 60, n % 60]
@@ -10024,7 +10192,10 @@ func step_war(now: float) -> void:
 	for w in wars.duplicate():
 		if wars.has(w):
 			step_one_war(w, now)
-	check_ai_demands(now)
+	if RULES19:   # 0.19.7: every human nation hears computer nations' demands (the web game: the one player)
+		each_seat(func(): check_ai_demands(now))
+	else:
+		check_ai_demands(now)
 
 
 func step_one_war(w: Dictionary, now: float) -> void:
@@ -10365,6 +10536,14 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 		_ask_player(foe_of(w, ME), "h_peace", {"war": w.id})
 		toast("You offered the %s a white peace." % player_info(foe_of(w, ME)).name)
 		return
+	# 0.19.7: a demand for provinces from another player is asked below 100 warscore (refusing it starts War
+	# Exhaustion for them); at 100 they are taken without asking
+	if RULES19 and _from_order and winner == ME and terms.get("kind") == "provs" and seats.has(foe_of(w, ME)) \
+			and not terms.get("agreed", false) and warscore(w, ME) < W("total"):
+		var asked := terms.duplicate(true)
+		_ask_player(foe_of(w, ME), "h_demand", {"war": w.id, "terms": asked})
+		toast("You sent the %s your demand. If they refuse, War Exhaustion starts wearing them down." % player_info(foe_of(w, ME)).name)
+		return
 	Recorder.peace(self, w, winner, terms)   # web: v102.js makePeace wrapper
 	var loser := foe_of(w, winner)
 	# (multiplayer: the peace is told from a human side's view, the loser's when both are human)
@@ -10477,6 +10656,15 @@ func ai_demand(w: Dictionary) -> void:
 	var sc := -warscore(w, ME)
 	var mine: Array = provs_of(ME) if sc >= W("total") and annexable(foe, ME) and provs_of(ME).size() <= demand_max(sc, foe) else connected_pick(foe, ME, demand_max(sc, foe))
 	var terms := {"kind": "provs", "provs": mine} if not mine.is_empty() else {"kind": "gold"}
+	if RULES19 and sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
+		var took: String = "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
+		toast("The %s is at 100 warscore and takes %s. You have no say." % [player_info(foe).name, took], true)
+		if on_dialog.is_valid() and ME == view_seat:
+			on_dialog.call("The %s imposes peace" % player_info(foe).name, "They hold 100 warscore and need no answer: they take %s." % took,
+				[{"id": "ok", "label": "OK", "why": null}], func(_id): pass)
+		terms.agreed = true
+		make_peace(w, foe, terms)
+		return
 	demand = terms.duplicate()
 	demand.war = w.id
 	demand.from = foe
@@ -10499,7 +10687,63 @@ func answer_demand(yes: bool) -> void:
 	if yes and w != null:
 		make_peace(w, d.from, d)
 	elif w != null:
+		if d.get("kind") == "provs":
+			start_war_exh(w, ME, d.from)
+		else:
+			toast("You refused. The war goes on.")
+
+
+# --- 0.19.7 War Exhaustion: a human nation that refuses to give provinces to a nation above 50 warscore pays for
+# fighting on: +1 every payday up to 30, each point costing 5 gold, 5 wood and 5 food a payday, until peace. ---
+const WEX_MAX := 30
+const WEX_COST := 5
+
+## Start (or keep) War Exhaustion for nation o in war w, after it refused `from`'s demand for provinces.
+func start_war_exh(w: Dictionary, o: int, from: int) -> void:
+	if not RULES19 or not seats.has(o):
 		toast("You refused. The war goes on.")
+		return
+	if not w.has("wex"):
+		w.wex = {}
+	var had: bool = w.wex.has(str(o))
+	if not had:
+		w.wex[str(o)] = 0
+	in_seat(o, func(): toast("You refused the %s’s demand. War Exhaustion%s: it rises by 1 every payday (up to %d), and each point costs %d gold, wood and food a payday until peace." % [player_info(from).name, " goes on" if had else " begins", WEX_MAX, WEX_COST], true))
+
+
+## Nation o's War Exhaustion in war w (0 when none).
+func war_exh(w: Dictionary, o: int) -> int:
+	return int(w.get("wex", {}).get(str(o), 0)) if w.get("wex") is Dictionary else 0
+
+
+func has_war_exh(w: Dictionary, o: int) -> bool:
+	return w.get("wex") is Dictionary and w.wex.has(str(o))
+
+
+## Every payday, for the current seat: each war it fights with War Exhaustion grows it by 1 and charges for it.
+func step_war_exh() -> void:
+	var tot := 0
+	for w in wars_of(ME):
+		if not has_war_exh(w, ME):
+			continue
+		var n := mini(WEX_MAX, war_exh(w, ME) + 1)
+		w.wex[str(ME)] = n
+		tot += n
+		if n == WEX_MAX and not w.wex.has("told%d" % ME):
+			w.wex["told%d" % ME] = true
+			toast("War Exhaustion against the %s is at its peak: %d (−%d gold, wood and food a payday)." % [player_info(foe_of(w, ME)).name, WEX_MAX, WEX_MAX * WEX_COST], true)
+	if tot <= 0:
+		return
+	for k in RES:
+		stock[k] = maxi(0, stock[k] - tot * WEX_COST)
+
+
+## What War Exhaustion costs the current seat each payday, over every war (for the views).
+func war_exh_cost() -> int:
+	var tot := 0
+	for w in wars_of(ME):
+		tot += war_exh(w, ME)
+	return tot * WEX_COST
 
 
 # --- alliances (v105 rules, v106 for the player) ---
@@ -11049,7 +11293,7 @@ func finish_spy(o: int) -> void:
 		compute_fog()
 		toast("Your spies mapped %d province%s of the %s: %s." % [pool.size(), "" if pool.size() == 1 else "s", nm, ", ".join(pool.map(func(p): return prov_name(p)))])
 	elif r < DIPL.spy.provs + DIPL.spy.power:
-		I.power = Ai.nation_power(self, o)
+		I.power = nation_shown_power(o) if RULES19 else Ai.nation_power(self, o)
 		I.powerT = t
 		toast("Your spies counted the %s’s armies: total power %d." % [nm, I.power])
 	else:
@@ -11158,7 +11402,7 @@ func dx_act(act: String, o: int, arg := -1) -> void:
 
 # --- requests from computer nations (web: v105.js dipRequest / answerRequest / stepRequests): 30 s, then declined ---
 const REQ_NAME := {"flirt": "Flirting", "gift": "Gift", "access": "Access request", "alliance": "Alliance offer", "trade": "Trade Network", "crime": "Organized Crime",
-	"h_access": "Access request", "h_ally": "Alliance offer", "h_trade": "Trade Network", "h_crime": "Organized Crime", "barter": "Barter", "h_peace": "Peace offer", "h_share": "Contacts request"}
+	"h_access": "Access request", "h_ally": "Alliance offer", "h_trade": "Trade Network", "h_crime": "Organized Crime", "barter": "Barter", "h_peace": "Peace offer", "h_share": "Contacts request", "h_demand": "Peace demand"}
 
 func req_text(r: Dictionary) -> Array:
 	var o: int = r.from
@@ -11176,6 +11420,9 @@ func req_text(r: Dictionary) -> Array:
 			return ["They ask you to share your contacts: they would meet the %d nation%s you know that they haven't met." % [n, "" if n == 1 else "s"], "Share", "Refuse"]
 		"h_peace":
 			return ["They offer a white peace: the war ends, no one gains anything, and a truce follows.", "Make peace", "Fight on"]
+		"h_demand":
+			var T: Dictionary = r.data.terms
+			return ["They are winning the war and demand peace: they want %s. Refuse, and War Exhaustion starts: it grows every payday and costs you gold, wood and food until peace." % ", ".join(T.provs.map(func(p): return prov_name(int(p)))), "Accept", "Fight on"]
 		"barter":
 			var bx: Dictionary = r.data.get("x", {})
 			return ["They offer %s for %s." % [Quests.trade_text(self, r.data.give, bx, true), Quests.trade_text(self, r.data.want, bx, false)], "Accept", "Decline"]
@@ -11845,7 +12092,8 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
-	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak"]
+	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
+	"start_pillage", "stop_pillage"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -11885,6 +12133,11 @@ func apply(cmd: Dictionary):
 			for w in (x if x is Array else [x]):
 				if w is Dictionary and w.get("digAt") != null and w.get("owner") == o:
 					w.digAt = null
+	if not type in ["start_pillage", "stop_pillage", "set_rally", "set_paused"]:   # (0.19.7: any other order to a pillaging army stops it)
+		for x in args:
+			for w in (x if x is Array else [x]):
+				if w is Dictionary and w.get("pillage") != null and w.get("owner") == o and w.get("kind") == "army":
+					w.pillage = null
 	if type != "set_auto_mode":   # (0.19.4: any order to a Wayfinder switches its automatic mode off)
 		for x in args:
 			for w in (x if x is Array else [x]):
@@ -11894,7 +12147,7 @@ func apply(cmd: Dictionary):
 	var r = null
 	if args.has(null) and type in ["order", "order_build", "cancel_build", "queue_survey", "cast_spell", "start_spell2",
 			"end_quake", "start_path", "split_army", "dismiss", "send_to_rest", "retreat", "retreat_to", "fly_army",
-			"answer_request", "make_peace", "thug_out", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp"] and args.size() > 0 and args[0] == null:
+			"answer_request", "make_peace", "thug_out", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "start_pillage", "stop_pillage"] and args.size() > 0 and args[0] == null:
 		r = null   # (what it was about is gone: a unit died, a war ended, a request ran out)
 	else:
 		_from_order = true
@@ -12255,6 +12508,10 @@ func _answer_player(r: Dictionary, yes: bool, quiet: bool) -> void:
 	if not yes:
 		toast(("No answer to the %s’s %s: declined." if quiet else "You declined the %s’s %s.") % [nm, what])
 		notify(o, "answer", ME, ("The %s didn’t answer your %s." if quiet else "The %s declined your %s.") % [player_info(ME).name, what], true)
+		if r.kind == "h_demand" and r.data.terms.get("kind") == "provs":
+			for w in wars:
+				if w.id == r.data.war:
+					start_war_exh(w, ME, o)
 		return
 	var why := ""
 	match r.kind:
@@ -12285,6 +12542,21 @@ func _answer_player(r: Dictionary, yes: bool, quiet: bool) -> void:
 				why = "That war is already over"
 			else:
 				make_peace(wp, ME, {"kind": "white", "agreed": true})
+		"h_demand":   # 0.19.7
+			var wd = null
+			for w in wars:
+				if w.id == r.data.war:
+					wd = w
+			var T: Dictionary = r.data.terms.duplicate(true)
+			var whole: bool = provs_of(ME).all(func(q): return T.provs.has(q))   # (an annexation takes the capital too)
+			T.provs = T.provs.map(func(p): return int(p)).filter(func(p): return nation_of(p) == ME and (whole or buildings[p].stage != 2))
+			if wd == null:
+				why = "That war is already over"
+			elif T.get("kind") == "provs" and T.provs.is_empty():
+				why = "Those provinces aren’t yours any more"
+			else:
+				T.agreed = true
+				make_peace(wd, o, T)
 		"barter":
 			var give: Dictionary = r.data.give
 			var want: Dictionary = r.data.want

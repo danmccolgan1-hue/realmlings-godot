@@ -1681,7 +1681,7 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 		for kw in [[Game.MASON, P.masons], [g.WAYFINDER, P.wf]]:
 			var kind: String = kw[0]
 			var hv := units_of(g, N, kind).size() + queued(N, kind)
-			if hv < mini(kw[1], unit_limit(g, N, kind)) and st.gold >= g.unit_defs[kind].cost.gold + reserve:
+			if hv < mini(kw[1], unit_limit(g, N, kind)) and st.gold >= g.unit_defs[kind].cost.gold + reserve and can_pay(st, g.unit_defs[kind].cost):
 				pay(st, g.unit_defs[kind].cost)
 				N.queue.append({"kind": kind, "prov": cap, "t0": g.t})
 				break

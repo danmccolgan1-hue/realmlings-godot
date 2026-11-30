@@ -373,7 +373,7 @@ func _process(_dt: float) -> void:
 ## renderDipWars. Rebuilt only when a score changes.
 func _refresh_wars(g: Game) -> void:
 	var wars: Array = g.wars_of(Game.LOCAL) if g.started and not g.fallen else []
-	var k := ",".join(wars.map(func(w): return "%d:%s" % [w.id, ("x%d" % g.exhaustion_of(w)) if w.get("proxy") != null else str(g.warscore(w, Game.LOCAL))]))
+	var k := ",".join(wars.map(func(w): return "%d:%s:%d" % [w.id, ("x%d" % g.exhaustion_of(w)) if w.get("proxy") != null else str(g.warscore(w, Game.LOCAL)), g.war_exh(w, Game.LOCAL) if g.has_war_exh(w, Game.LOCAL) else -1]))
 	if k == war_key:
 		return
 	war_key = k
@@ -419,6 +419,14 @@ func _refresh_wars(g: Game) -> void:
 		bar.custom_minimum_size.y = 10
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bar)
+		if g.has_war_exh(w, Game.LOCAL):   # 0.19.7: War Exhaustion after refusing their demand
+			var n := g.war_exh(w, Game.LOCAL)
+			var xl := ink_label(12, RED)
+			xl.text = "War Exhaustion %d/%d · −%d each" % [n, Game.WEX_MAX, n * Game.WEX_COST]
+			xl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(xl)
+			b.tooltip_text += "\nWar Exhaustion %d/%d: −%d gold, wood and food every payday, +1 each payday until peace." % [n, Game.WEX_MAX, n * Game.WEX_COST]
+			b.custom_minimum_size.y = 66
 		b.add_child(v)
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
 		b.custom_minimum_size.x = maxf(170, row.get_combined_minimum_size().x + 16)

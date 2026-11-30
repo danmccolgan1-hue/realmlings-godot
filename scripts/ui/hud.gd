@@ -472,6 +472,16 @@ func commands_of(u) -> Array:
 				"name": Quests.SPELLS[k].name, "icon_path": "icons/common/cmd_%s.png" % k, "ok": "Click, then pick a neighboring province" if k == "flamewall" else "Click, then pick a building here",
 				"desc": "A wall of fire on the border with a neighboring province for %d s: only your units pass, and nothing can break it. One at a time." % int(Quests.FLAME_TIME) if k == "flamewall"
 					else "One building in this province works twice as fast: twice its gold, wood or food, twice its research, soldiers in half the time. Until you warp another."}
+	if u.kind == "army" and u.owner == Game.LOCAL and Game.RULES19 and u.get("monster") == null:   # 0.19.7: Pillage (cell 4)
+		var pcell := 4 if out[4] == null else 5
+		if u.get("pillage") != null:
+			out[pcell] = {"id": "stoppillage", "label": "Pillaging…\nstop", "why": null, "name": "Pillaging", "icon_path": "icons/common/cmd_pillage.png", "glow": true,
+				"bg": ACTIVE_BG, "badge": "PILLAGING", "prog": clampf((game.t - float(u.pillage.t0)) / Game.PILLAGE_TIME, 0.0, 1.0),
+				"desc": "%s is pillaging %s: %d s left. Moving, a battle or losing the occupation stops it." % [u.name, game.prov_name(int(u.pillage.prov)), ceili(Game.PILLAGE_TIME - (game.t - float(u.pillage.t0)))], "ok": "Click to stop pillaging"}
+		else:
+			var pw := game.pillage_why(u)
+			out[pcell] = {"id": "pillage", "label": "Pillage", "why": null if pw == "" else pw, "name": "Pillage", "icon_path": "icons/common/cmd_pillage.png",
+				"desc": "In an enemy province you have occupied: spend %d s tearing down one of their buildings there, and take what it cost to build. The army must stand still and stay out of battle." % int(Game.PILLAGE_TIME), "ok": "Click to pillage"}
 	if u.kind == "army" and game.has_art(Game.LOCAL, "slippers"):   # v95: Winged Slippers
 		for cell in [9, 7, 6, 5, 4]:
 			if out[cell] == null and not list.any(func(c): return c.get("cell", -1) == cell):
@@ -698,6 +708,10 @@ func press(i: int) -> void:
 		add_toast("Click a province next to the caster: the Wall of Flame rises on that border. Right-click cancels.")
 	elif id == "qspell:timewarp":
 		_open_warp_menu(unit)
+	elif id == "pillage":
+		game.do("start_pillage", [unit])
+	elif id == "stoppillage":
+		game.do("stop_pillage", [unit])
 	elif id == "dig":
 		game.do("start_dig", [unit])
 	elif id == "stopdig":
@@ -1275,7 +1289,7 @@ func _refresh_sel_line() -> void:
 			for k in unit.troops:
 				if unit.troops[k] > 0:
 					parts.append("%d %s" % [unit.troops[k], game.unit_defs[k].name if game.unit_defs.has(k) else k])
-			txt = "%s · %s · %s · power %s" % [unit.name, st, ", ".join(parts), UiKit.num(maxf(1, roundf(game.raw_strength([unit]) * 10)))]
+			txt = "%s · %s · %s · power %s" % [unit.name, st, ", ".join(parts), UiKit.num(maxf(1, roundf(game.power_of([unit]) * 10)))]
 			sel_line.tooltip_text = "Right-click a province to move. R retreats from a battle. Hold Shift to queue moves."
 		else:
 			var role := (" the " + str(game.unit_defs[unit.kind].name)) if unit.kind in [game.WAYFINDER, Game.MASON] else ""
@@ -1397,7 +1411,7 @@ func _status(u: Dictionary) -> String:
 
 func _dev_desc(lv: int) -> String:
 	var DV: Dictionary = GameData.c("DEV")
-	return "Level %d/%d. Develop to level %d: +1 gold, wood and food from the land, three new houses, and a %d%% chance of one more resource. %d%% chance of a Deep Gold Deposit (a Gold Mine there gives %d more gold). In a fort or capital each level holds one more province. %d minutes; hostile soldiers stall it, and an occupation resets the province to level 0." % [lv, DV.max, lv + 1, int(DV.luck * 100), int(DV.deep * 100), DV.deepGold, int(DV.time / 60)]
+	return "Level %d/%d. Develop to level %d: +1 gold, wood and food from the land, three new houses, and a %d%% chance of one more resource. %d%% chance of a Deep Gold Deposit (a Gold Mine there gives %d more gold). In a fort or capital each level holds one more province. Takes %s; hostile soldiers stall it, and an occupation resets the province to level 0." % [lv, DV.max, lv + 1, int(DV.luck * 100), int(DV.deep * 100), DV.deepGold, game.dur_text(game.dev_time(lv))]
 
 
 # --- the selected building's command card (web: game.js renderCmd, renderTrainCard, renderSettleCard, renderLevelCard;
@@ -1487,8 +1501,8 @@ func part_commands() -> Array:
 		var dr = game.dev_rec(prov)
 		var lv: int = dr.lv if dr != null else 0
 		if dr != null and dr.job != null:
-			out[1] = {"id": "develop", "label": "Developing\n%d%%" % int(dr.job.done / GameData.c("DEV").time * 100), "why": "Already developing", "q": true, "prog": dr.job.done / GameData.c("DEV").time, "name": "Developing to level %d…" % (lv + 1),
-				"desc": "%d s left%s." % [ceili(GameData.c("DEV").time - dr.job.done), " (stalled: hostile soldiers in the province)" if dr.job.get("stall", false) else ""]}
+			out[1] = {"id": "develop", "label": "Developing\n%d%%" % int(dr.job.done / game.dev_time(lv) * 100), "why": "Already developing", "q": true, "prog": dr.job.done / game.dev_time(lv), "name": "Developing to level %d…" % (lv + 1),
+				"desc": "%d s left%s." % [ceili(game.dev_time(lv) - dr.job.done), " (stalled: hostile soldiers in the province)" if dr.job.get("stall", false) else ""]}
 		elif lv >= GameData.c("DEV").max:
 			out[1] = {"id": "develop", "label": "Fully\ndeveloped", "why": "Fully developed", "name": "Fully developed"}
 		else:
@@ -1638,9 +1652,14 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 		items.append({"icon": icon("icons/common/cmd_survey.png"), "name": "Queue survey" if shift else "Survey", "why": why,
 			"small": ("Add to the list (%d already)" % qn) if shift else ("Survey this province" if w.prov == p else "Walk there and survey") + " · Shift to queue",
 			"do": func(): game.do("queue_survey_on", [selection.filter(func(v): return v.kind == game.WAYFINDER and v.owner == Game.LOCAL), p, sh.call()])})
-		if game.quests_on and Quests.dig_seen(game, p):   # 0.19.7: walk there and dig
+		if game.quests_on:   # 0.19.7: walk there and dig (0.19.7: always listed, greyed where there is nothing to dig)
 			var busy := game.units.any(func(v): return v.get("dig") != null and int(v.dig.prov) == p and v.owner == Game.LOCAL)
-			items.append({"icon": icon("icons/common/cmd_dig.png"), "name": "Dig", "why": "Already being dug" if busy else null,
+			var dwhy = null
+			if not Quests.dig_seen(game, p):
+				dwhy = "No dig site known here: survey the province to find one" if not game.surveyed.has(p) else "No dig site here"
+			elif busy:
+				dwhy = "Already being dug"
+			items.append({"icon": icon("icons/common/cmd_dig.png"), "name": "Dig", "why": dwhy,
 				"small": "Dig at this dig site" if w.prov == p else "Walk there and dig",
 				"do": func(): game.do("dig_at", [selection.filter(func(v): return v.kind == game.WAYFINDER and v.owner == Game.LOCAL).slice(0, 1), p])})
 	if not types.is_empty():

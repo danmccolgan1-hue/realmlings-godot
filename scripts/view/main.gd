@@ -844,6 +844,8 @@ func _maybe_screenshot() -> void:
 			_quest_shot(a.substr(9))
 		if a.begins_with("--v197="):   # pictures of 0.19.7: dipl | prov | dig
 			_v197_shot(a.substr(7))
+		if a.begins_with("--v197b="):   # pictures of 0.19.7 (late): pillage | menu
+			_v197b_shot(a.substr(7))
 	var b := map.bounds()
 	go_home()   # the game opens on your capital, as the web game's home button frames it
 	for a in OS.get_cmdline_user_args():
@@ -1461,6 +1463,38 @@ func _v197_shot(what: String) -> void:
 		Quests.start_dig(game, w)
 		hud.select_unit(w)
 		hud.quests.open()
+
+
+## 0.19.7 pictures: an army pillaging the first computer nation's capital, with War Exhaustion in its war panel
+## (pillage), or a Wayfinder's Ctrl-right-click menu with Dig in it (menu).
+func _v197b_shot(what: String) -> void:
+	var ids: Array = game.nations.keys()
+	if what == "pillage" and not ids.is_empty():
+		var foe: int = ids[0]
+		var p := game.capital_of(foe)
+		game.met[foe] = true
+		var w := game.new_war(Game.HOST, foe, null)
+		w.wex = {str(Game.HOST): 12}
+		game.units = game.units.filter(func(u): return u.prov != p)
+		if game.extras_in(p).is_empty():
+			game.add_start_extra(p, "lumber")
+		var a := game.new_army(p, {"d-sword": 6, "d-spear": 3})
+		a.moving = false
+		game.occ[p] = Game.HOST
+		game.known[p] = true
+		game.explored[p] = 0
+		game.compute_fog()
+		map.layers.refresh()
+		game.start_pillage(a)
+		a.pillage.t0 = game.t - 35
+		hud.select_unit(a)
+		await get_tree().process_frame
+		cam.position = Vector2(a.x, a.y - 40)
+	elif what == "menu":
+		var u = game.units.filter(func(v): return v.kind == game.WAYFINDER)[0]
+		hud.select_unit(u)
+		var c: Array = game.G.provs[u.prov].ic
+		hud.open_build_menu(u.prov, Vector2(1150, 260), false, Vector2(c[0], c[1]))
 
 
 func _exit_tree() -> void:

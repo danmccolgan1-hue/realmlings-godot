@@ -30,7 +30,7 @@ const FOG_UNEXPLORED := Color("#10182e", 0.86)
 const FOG_DIM := Color("#10182e", 0.28)
 
 
-# what the road and wall helpers draw on: the map itself, or one of its kept layers while it is redrawn (0.19.8)
+# what the road and wall helpers draw on: the map itself, or one of its kept layers while it is redrawn (0.19.7)
 var _c: CanvasItem = null
 
 
@@ -344,7 +344,7 @@ var landmarks: MapLandmarks
 var labels: MapLabels
 
 
-# --- kept layers (0.19.8): what stands still on the map is drawn once and kept, and drawn again only when it
+# --- kept layers (0.19.7): what stands still on the map is drawn once and kept, and drawn again only when it
 # changes (a road paved, a wall built, hit or taken, a landmark found, a name or plaque changed, the zoom moved a
 # step). Each layer asks a cheap key every frame; see MapLayers.Kept ---
 
@@ -644,6 +644,8 @@ func _draw_game() -> void:
 			_army_power(u, Vector2(u.x, u.y + rry + 6 * UK_K))
 		if u.survey != null:
 			_bar(at + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
+		elif u.get("dig") != null:   # 0.19.7: each dig cycle's progress, to the next roll (every payday)
+			_bar(at + Vector2(0, -60), clampf(1.0 - (game.next_tick - game.t) / game.TICK, 0.0, 1.0), Color("#c08a4a"))
 		# (0.19: no bar over a building Mason: it hangs over what he builds instead)
 		if u.get("fleeing", false) or u.get("doomAt", 0.0):   # running for it (web: content.js drawFleeMark)
 			var fp := Vector2(u.x + 12, u.y - 36 + sin(t2 * 10) * 1.5)
@@ -817,6 +819,29 @@ func _army(u: Dictionary) -> void:
 		_bar(base + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
 	if u.get("sieging") != null:
 		_badge(Vector2(base.x - half_w - 14, top), "⚒")
+	if u.get("pillage") != null:   # 0.19.7: pillaging: torches wave, embers and smoke rise, loot flies (like digging)
+		_pillage_fx(u, base, half_w, top, t, K)
+
+
+## A pillaging army (0.19.7): embers and smoke rise around it, a sack or plank flies now and then, and a bar fills
+## over the minute it takes.
+func _pillage_fx(u: Dictionary, base: Vector2, half_w: float, top: float, t: float, K: float) -> void:
+	for k in 4:   # embers
+		var ph := fposmod(t * 0.9 + k / 4.0 + float(u.id) * 0.13, 1.0)
+		var dx := (k - 1.5) * half_w * 0.5 + sin(t * 3 + k) * 4 * K
+		var col := Color("#ffb03a").lerp(Color("#e0533f"), ph)
+		col.a = 1.0 - ph
+		draw_circle(Vector2(base.x + dx, base.y - 6 * K - ph * 46 * K), (2.4 - ph * 1.2) * K, col)
+	for k in 2:   # smoke
+		var ph := fposmod(t * 0.5 + k * 0.5, 1.0)
+		draw_circle(Vector2(base.x + (k * 2 - 1) * half_w * 0.35 + ph * 8 * K, top - ph * 26 * K), (6 + ph * 10) * K, Color(0.35, 0.33, 0.32, 0.35 * (1 - ph)))
+	for k in 2:   # loot thrown about (like the digger's clods)
+		var ph := fposmod(t * 1.3 + k / 2.0, 1.0)
+		var dx := (14 + k * 6) * K * (1 if k % 2 == 0 else -1)
+		var at := Vector2(base.x + dx * ph, base.y - 4 * K - sin(ph * PI) * 26 * K)
+		draw_rect(Rect2(at - Vector2(2.5, 2) * K, Vector2(5, 4) * K), Color("#8a5a2b", 1 - ph * 0.6))
+	var f := clampf((game.t - float(u.pillage.t0)) / Game.PILLAGE_TIME, 0.0, 1.0)
+	_bar(Vector2(base.x, top - 26 * K), f, Color("#e0733f"))
 
 
 ## The selection ring: a glowing gold oval with a ripple going out. web: v78.js selRing
@@ -892,7 +917,7 @@ func _army_health(u: Dictionary, x: float, y: float, w: float, K: float) -> void
 
 ## The army's power under it, in a pill (web: v78.js drawArmyPower, gpc.js powerOf, v96.js fmtPow)
 func _army_power(u: Dictionary, at: Vector2) -> void:
-	var p := int(round(game.raw_strength([u]) * 10))
+	var p := int(round(game.power_of([u]) * 10))
 	var txt := "⚔ " + (str(p) if p < 2000 else (str(snappedf(p / 1000.0, 0.1)) if p < 10000 else str(int(round(p / 1000.0)))) + "k")
 	var k := maxf(1.0, 0.62 / maxf(0.05, get_viewport_transform().get_scale().x))
 	var fs := int(9.5 * k * 1.6)

@@ -47,7 +47,7 @@ class Layer extends Node2D:
 			_drawn_at = clk
 			queue_redraw()
 
-## 0.19.8: a picture drawn once and kept. Every frame `key` (kept cheap) is asked what the picture shows; only when
+## 0.19.7: a picture drawn once and kept. Every frame `key` (kept cheap) is asked what the picture shows; only when
 ## that changes are its items ([x, y, Callable(ci)], back to front) asked for and drawn again. The items are shared
 ## out into chunks by their spot, so the renderer skips the chunks off the screen.
 class Kept extends Node2D:
