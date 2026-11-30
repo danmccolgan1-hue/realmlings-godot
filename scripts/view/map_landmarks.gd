@@ -1,24 +1,40 @@
 class_name MapLandmarks
 extends RefCounted
-## The hand-drawn landmarks on the map: the three unique provinces (Death Mountain, the Desert Oasis, the Heart of
-## the Forest), set pieces, ruins and treasure, lost travelers, and the red glow round provinces where bandits or
-## monsters have been seen. Ported from the web game's canvas drawing through Pen. Only draws.
+## The landmarks on the map: the three unique provinces (Death Mountain, the Desert Oasis, the Heart of the Forest),
+## set pieces, ruins and treasure, dig sites and chests (quests), lost travelers, and the red glow round provinces
+## where bandits or monsters have been seen. Only draws.
+##
+## 0.19.8: what stands still is drawn once. The landmarks are pictures (assets/art/landmarks/common/, baked from the
+## drawing in the bake section below by tools/art/bake_code_art.gd); Death Mountain, shaped to its own province,
+## and the lair glow are drawn into layers that keep the drawing (MapView's cached layers) and redraw only when one
+## appears, changes or goes. Every frame only the small things that move are drawn: smoke, ripples, fireflies,
+## glints, the travelers.
 
 const OL := Color("#1d1a22")
+const ART_SCALE := 4.0       # picture pixels per world unit (the two big ones: 3)
 const CIV_TUNIC := ["#c8473d", "#3f72d9", "#4b9b4f", "#d9b45a", "#8a5aa8", "#e08a3c", "#6d8fa8", "#b3646f"]
 const CIV_SKIN := ["#f2c9a0", "#e0ad82", "#c68a5e", "#9c6a45", "#f5d6b8"]
 
 var view: Node2D
+var ci: CanvasItem           # what is being drawn on: the map, or one of its kept layers
 var game: Game
 var pen: Pen
 var _uq_box := {}
 var _sp_spot := {}
 var _folk := {}
+var _dm := {}                # Death Mountain's shape, per province
 
 
 func _init(v: Node2D) -> void:
 	view = v
+	ci = v
 	pen = Pen.new(v)
+
+
+## Draw on c from now on (a kept layer while it is redrawn; the map again after).
+func target(c: CanvasItem) -> void:
+	ci = c
+	pen.ci = c
 
 
 static func rgba(r: float, g: float, b: float, a: float) -> Color:
@@ -26,7 +42,7 @@ static func rgba(r: float, g: float, b: float, a: float) -> Color:
 
 
 func _cam_z() -> float:
-	var cam := view.get_viewport().get_camera_2d()
+	var cam := view.get_viewport().get_camera_2d() if view.is_inside_tree() else null
 	return cam.zoom.x if cam else 1.0
 
 
@@ -39,107 +55,247 @@ func _on_screen(p: int, pad := 500.0) -> bool:
 	return absf(ic[0] - cam.get_screen_center_position().x) < half.x and absf(ic[1] - cam.get_screen_center_position().y) < half.y
 
 
-## Everything under the units, in the web game's order: lair glow first, then the landmarks back to front.
-## web: game.js drawGame (drawLairGlow, then the depth-sorted items)
-func draw_under(g: Game, t: float) -> void:
+func _sprite(file: String, at: Vector2, flip := false) -> void:
+	var sp = Art.get_sprite("landmarks", "common", file)
+	if sp == null:
+		return
+	if flip:
+		Art.draw_xf(ci, sp, at, Vector2(-1, 1))
+	else:
+		Art.draw(ci, sp, at)
+
+
+# --- what stands still: drawn once into a kept layer (web: game.js drawGame, the depth-sorted items) ---
+
+## What the still layer shows, as a number: it is redrawn when this changes. Cheap enough for every frame.
+func body_key(g: Game) -> int:
 	game = g
-	pen.xf = Transform2D.IDENTITY
-	draw_lair_glow(t)
+	var k := []
+	var U = game.uq()
+	if U != null:
+		k.append([game.explored.has(U.death), game.explored.has(U.oasis), game.explored.has(U.heart)])
+	for p in game.setpieces:
+		if game.explored.has(p) and game.sp_known(p):
+			k.append(p)
+	for p in game.finds:
+		var f: Dictionary = game.finds[p]
+		if game.explored.has(p) and (f.id == "ruins" or f.get("done", false)):
+			k.append([p, f.get("done", false)])
+	if game.quests_on:
+		for p in game.digs:
+			if Quests.dig_seen(game, p):
+				k.append([p, game.digs[p].get("star", false)])
+		for p in game.chests:
+			if Quests.chest_seen(game, p):
+				k.append(-p - 1)
+	return hash(k)
+
+
+## The still landmarks, back to front: [x, y, Callable(ci)] each.
+func body_items(g: Game) -> Array:
+	game = g
 	var items := []
 	var U = game.uq()
 	if U != null:
 		if U.death >= 0 and game.explored.has(U.death):
-			items.append({"y": uq_box(U.death).y1 - 40, "f": draw_death_mountain.bind(U.death, t)})
+			var c: Array = game.G.provs[U.death].ic
+			items.append([c[0], uq_box(U.death).y1 - 40, _paint_on.bind(_death_body.bind(U.death))])
 		if U.oasis >= 0 and game.explored.has(U.oasis):
-			items.append({"y": game.G.provs[U.oasis].ic[1] - 60, "f": draw_oasis.bind(U.oasis, t)})
+			var c: Array = game.G.provs[U.oasis].ic
+			items.append([c[0], c[1] - 60, _paint_on.bind(_sprite.bind("oasis.png", Vector2(c[0], c[1] - 70)))])
 		if U.heart >= 0 and game.explored.has(U.heart):
-			items.append({"y": game.G.provs[U.heart].ic[1] - 70, "f": draw_heart.bind(U.heart, t)})
+			var c: Array = game.G.provs[U.heart].ic
+			items.append([c[0], c[1] - 70, _paint_on.bind(_sprite.bind("heart.png", Vector2(c[0], c[1] - 60)))])
 	for p in game.setpieces:
-		if game.explored.has(p) and game.sp_known(p) and _on_screen(p):
+		if game.explored.has(p) and game.sp_known(p):
 			var c: Array = game.G.provs[p].ic
 			var o: Array = sp_spot(p)
-			items.append({"y": c[1] + o[1], "f": draw_setpiece_art.bind(game.setpieces[p], c[0] + o[0], c[1] + o[1], t)})
+			items.append([c[0] + o[0], c[1] + o[1], _paint_on.bind(_sprite.bind("sp_%s.png" % game.setpieces[p], Vector2(c[0] + o[0], c[1] + o[1])))])
 	for p in game.finds:
 		var f: Dictionary = game.finds[p]
-		if not (game.explored.has(p) and (f.id == "ruins" or f.get("done", false))) or not _on_screen(p):
+		if not (game.explored.has(p) and (f.id == "ruins" or f.get("done", false))):
 			continue   # the ruins can be seen from afar; treasure only once found (web: v78.js findKnown)
 		var c: Array = game.G.provs[p].ic
 		var o: Array = find_spot(p)
-		if f.id == "ruins":
-			items.append({"y": c[1] + o[1], "f": draw_ruins_art.bind(c[0] + o[0], c[1] + o[1], t, f.get("done", false))})
-		else:
-			items.append({"y": c[1] + o[1], "f": draw_treasure_art.bind(c[0] + o[0], c[1] + o[1], t)})
+		var file := "ruins.png" if f.id == "ruins" else "treasure.png"
+		items.append([c[0] + o[0], c[1] + o[1], _paint_on.bind(_sprite.bind(file, Vector2(c[0] + o[0], c[1] + o[1])))])
 	if game.quests_on:   # dig sites: a red X (uncovered by a survey), a silver X (a Fallen Star) (Godot only)
 		for p in game.digs:
-			if Quests.dig_seen(game, p) and _on_screen(p):
+			if Quests.dig_seen(game, p):
 				var c: Array = game.G.provs[p].ic
-				items.append({"y": c[1] + 20, "f": draw_dig_x.bind(c[0] + 44, c[1] + 20, t, game.digs[p].get("star", false))})
-	if game.quests_on:   # relics left on the ground: a chest with a gold lock (Godot only)
+				var file := "dig_star.png" if game.digs[p].get("star", false) else "dig.png"
+				items.append([c[0] + 44, c[1] + 20, _paint_on.bind(_sprite.bind(file, Vector2(c[0] + 44, c[1] + 20)))])
+		for p in game.chests:   # relics left on the ground: a chest with a gold lock (Godot only)
+			if Quests.chest_seen(game, p):
+				var c: Array = game.G.provs[p].ic
+				items.append([c[0] - 48, c[1] + 44, _paint_on.bind(_sprite.bind("chest.png", Vector2(c[0] - 48, c[1] + 44)))])
+	items.sort_custom(func(a, b): return a[1] < b[1])
+	return items
+
+
+func _paint_on(c: CanvasItem, f: Callable) -> void:
+	target(c)
+	pen.xf = Transform2D.IDENTITY
+	f.call()
+	pen.xf = Transform2D.IDENTITY
+	target(view)
+
+
+# --- what moves: drawn every frame, over the still layer (only what is on the screen) ---
+
+func draw_live(g: Game, t: float) -> void:
+	game = g
+	target(view)
+	pen.xf = Transform2D.IDENTITY
+	var U = game.uq()
+	if U != null:
+		if U.death >= 0 and game.explored.has(U.death) and _on_screen(U.death, 900):
+			_death_live(U.death, t)
+		if U.oasis >= 0 and game.explored.has(U.oasis) and _on_screen(U.oasis):
+			var c: Array = game.G.provs[U.oasis].ic
+			for i in 4:   # ripples spreading on the water
+				var ph := fposmod(t * 0.4 + i / 4.0, 1.0)
+				pen.begin().ellipse(c[0] + 20, c[1] - 64, 20 + ph * 60, 8 + ph * 22, 0.3, 2.6).stroke(2.5, rgba(220, 245, 255, 0.8 * (1 - ph)))
+		if U.heart >= 0 and game.explored.has(U.heart) and _on_screen(U.heart):
+			var c: Array = game.G.provs[U.heart].ic
+			for i in 10:   # fireflies
+				var a := t * 0.6 + i * 0.63
+				ci.draw_circle(Vector2(c[0] + cos(a) * (60 + i * 8), c[1] - 120 + sin(a * 1.3) * 60), 3, rgba(230, 255, 150, 0.5 + 0.5 * sin(t * 4 + i)))
+	for p in game.setpieces:
+		if game.setpieces[p] == "rift" and game.explored.has(p) and game.sp_known(p) and _on_screen(p):
+			var c: Array = game.G.provs[p].ic
+			var o: Array = sp_spot(p)
+			for kk in 4:   # stones floating round the closed rift
+				var a := t * 0.8 + kk * PI / 2
+				var sx: float = c[0] + o[0] + cos(a) * 26
+				var sy: float = c[1] + o[1] - 34 + sin(a) * 9 - 4 * sin(t * 1.5 + kk)
+				pen.begin().move(sx - 5, sy).line(sx, sy - 5).line(sx + 5, sy).line(sx, sy + 4).close().fink(Color("#8a8f9b"), 1.6)
+	for p in game.finds:
+		var f: Dictionary = game.finds[p]
+		if not (game.explored.has(p) and (f.id == "ruins" or f.get("done", false))) or not _on_screen(p):
+			continue
+		var c: Array = game.G.provs[p].ic
+		var o: Array = find_spot(p)
+		var x: float = c[0] + o[0]
+		var y: float = c[1] + o[1]
+		if f.id == "ruins":
+			if not f.get("done", false):   # a light in the doorway until the ruins are explored
+				pen.begin().ellipse(x, y - 35, 6.25, 8.75).fill(rgba(255, 226, 122, 0.4 + 0.25 * sin(t * 2)))
+		else:
+			for kk in 3:   # the coins glint
+				var ph := fposmod(t * 1.3 + kk * 0.37, 1.0)
+				var sx: float = x + [-6, 8, 24][kk]
+				var sy: float = y + [-28, -26, -4][kk]
+				var sz := sin(ph * PI) * 5
+				if sz >= 0.5:
+					pen.begin().move(sx - sz, sy).line(sx + sz, sy).move(sx, sy - sz).line(sx, sy + sz).stroke(1.6, Color.WHITE)
+	if game.quests_on:
+		for p in game.digs:
+			if game.digs[p].get("star", false) and Quests.dig_seen(game, p) and _on_screen(p):
+				var c: Array = game.G.provs[p].ic
+				var k := sin(fposmod(t * 0.9, 1.0) * PI) * 7   # a Fallen Star glints
+				var x: float = c[0] + 44
+				var y: float = c[1] + 6
+				pen.begin().move(x - k, y).line(x + k, y).move(x, y - k).line(x, y + k).stroke(1.8, Color.WHITE)
 		for p in game.chests:
 			if Quests.chest_seen(game, p) and _on_screen(p):
-				var c: Array = game.G.provs[p].ic
-				items.append({"y": c[1] + 44, "f": draw_chest_art.bind(c[0] - 48, c[1] + 44, t)})
+				var ph := fposmod(t * 0.7, 1.0)
+				if ph < 0.25:   # the gold lock glints now and then
+					var c: Array = game.G.provs[p].ic
+					var sz := sin(ph / 0.25 * PI) * 5
+					var x: float = c[0] - 43
+					var y: float = c[1] + 20
+					pen.begin().move(x - sz, y).line(x + sz, y).move(x, y - sz).line(x, y + sz).stroke(1.6, Color.WHITE)
+	var trav := []
 	for B in game.travelers:
 		if game.visible.has(B.prov) and _on_screen(B.prov):
-			items.append({"y": B.y, "f": draw_travelers.bind(B, t, B.tx != null)})
-	items.sort_custom(func(a, b): return a.y < b.y)
-	for it in items:
-		pen.xf = Transform2D.IDENTITY
-		it.f.call()
+			trav.append(B)
+	trav.sort_custom(func(a, b): return a.y < b.y)
+	for B in trav:
+		draw_travelers(B, t, B.tx != null)
 	pen.xf = Transform2D.IDENTITY
 
 
-## Over the units: the set pieces' little "+N" research tags. web: content.js drawSetpieces
-func draw_over(g: Game) -> void:
+## Over the units: the set pieces' little "+N" research tags, in a kept layer. web: content.js drawSetpieces
+func tag_key(g: Game) -> int:
 	game = g
+	var k := []
+	for p in game.setpieces:
+		if game.explored.has(p) and game.sp_known(p):
+			k.append([p, _tag_live(p), game.surveyed.has(p)])
+	return hash(k)
+
+
+func tag_items(g: Game) -> Array:
+	game = g
+	var items := []
+	for p in game.setpieces:
+		if game.explored.has(p) and game.sp_known(p):
+			var P: Dictionary = game.G.provs[p]
+			items.append([P.ic[0], P.ic[1] + 130, _paint_on.bind(_sp_tag.bind(p))])
+	return items
+
+
+func _tag_live(p: int) -> bool:
+	return game.owned(p) and not game.occ.has(p) and game.setpiece_on(game.setpieces[p])
+
+
+func _sp_tag(p: int) -> void:
 	var k := maxf(1.0, 0.62 / _cam_z())
 	var font := ThemeDB.fallback_font
-	for p in game.setpieces:
-		if not game.explored.has(p) or not game.sp_known(p):
-			continue
-		var D: Dictionary = game.SETPIECES[game.setpieces[p]]
-		var P: Dictionary = game.G.provs[p]
-		var live: bool = game.owned(p) and not game.occ.has(p) and game.setpiece_on(game.setpieces[p])
-		var w := 52 * k
-		var h := 26 * k
-		var x: float = P.ic[0] - w / 2
-		var y: float = P.ic[1] + (150 if game.surveyed.has(p) else 118)
-		var a := 1.0 if live else 0.8
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(rgba(243, 228, 196, 0.96) if live else rgba(222, 224, 228, 0.94), (0.96 if live else 0.94) * a)
-		box.set_corner_radius_all(int(h / 2))
-		box.set_border_width_all(int(round(2.6 * k)))
-		box.border_color = Color(OL, a)
-		box.anti_aliasing = true
-		view.draw_style_box(box, Rect2(x, y, w, h))
-		var tc: Color = {"gov": Color("#e8c547"), "mil": Color("#d8473a"), "mag": Color("#8a5aff")}.get(D.tree, Color("#aaa"))
-		if not live:
-			tc = Color("#9aa0aa")
-		view.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 7.5 * k, OL)
-		view.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 5.8 * k, tc)
-		view.draw_string(font, Vector2(x + 27 * k, y + h / 2 + 5.5 * k), "+" + str(D.pts), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), OL if live else Color("#6d7280"))
+	var D: Dictionary = game.SETPIECES[game.setpieces[p]]
+	var P: Dictionary = game.G.provs[p]
+	var live := _tag_live(p)
+	var w := 52 * k
+	var h := 26 * k
+	var x: float = P.ic[0] - w / 2
+	var y: float = P.ic[1] + (150 if game.surveyed.has(p) else 118)
+	var a := 1.0 if live else 0.8
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(rgba(243, 228, 196, 0.96) if live else rgba(222, 224, 228, 0.94), (0.96 if live else 0.94) * a)
+	box.set_corner_radius_all(int(h / 2))
+	box.set_border_width_all(int(round(2.6 * k)))
+	box.border_color = Color(OL, a)
+	box.anti_aliasing = true
+	ci.draw_style_box(box, Rect2(x, y, w, h))
+	var tc: Color = {"gov": Color("#e8c547"), "mil": Color("#d8473a"), "mag": Color("#8a5aff")}.get(D.tree, Color("#aaa"))
+	if not live:
+		tc = Color("#9aa0aa")
+	ci.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 7.5 * k, OL)
+	ci.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 5.8 * k, tc)
+	ci.draw_string(font, Vector2(x + 27 * k, y + h / 2 + 5.5 * k), "+" + str(D.pts), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), OL if live else Color("#6d7280"))
 
 
-# --- lairs (web: v78.js drawLairGlow) ---
+# --- lairs (web: v78.js drawLairGlow): a kept layer; the map pulses it by fading the whole layer ---
 
-func draw_lair_glow(t: float) -> void:
-	var done := {}
+func lair_provs(g: Game) -> Array:
+	var out := []
+	for v in g.units:
+		if v.get("bandit", false) and v.get("seen", false) and not out.has(v.prov) and g.explored.has(v.prov) and g.troop_count(v) > 0:
+			out.append(v.prov)
+	out.sort()
+	return out
+
+
+func lair_items(g: Game) -> Array:
+	game = g
 	var z := _cam_z()
-	for v in game.units:
-		if not v.get("bandit", false) or not v.get("seen", false) or game.troop_count(v) <= 0 or done.has(v.prov) or not game.explored.has(v.prov):
-			continue
-		done[v.prov] = true
-		var P: Dictionary = game.G.provs[v.prov]
-		var a := 0.6 + sin(t * 3 + v.prov) * 0.25
-		var pts := PackedVector2Array()
-		for q in (P.inner if not P.inner.is_empty() else P.pts):
-			pts.append(Vector2(q[0], q[1]))
-		pts.append(pts[0])
-		view.draw_polyline(pts, Color("#a0103a", 0.18 * a), maxf(70, 30 / z), true)
-		view.draw_polyline(pts, Color("#a0103a", 0.35 * a), maxf(30, 14 / z), true)
-		Pen.stroke_line(view, pts, OL, maxf(9, 5 / z))
-		Pen.stroke_line(view, pts, Color("#8c1c3a"), maxf(5.5, 3 / z))
-		view.draw_polyline(pts, Color("#ff9ab8", 0.7 * a), maxf(2, 1.2 / z), true)
+	var items := []
+	for p in lair_provs(g):
+		var c: Array = g.G.provs[p].ic
+		items.append([c[0], c[1], _paint_on.bind(_lair.bind(p, z))])
+	return items
+
+
+func _lair(p: int, z: float) -> void:
+	var P: Dictionary = game.G.provs[p]
+	var pts := PackedVector2Array()
+	for q in (P.inner if not P.inner.is_empty() else P.pts):
+		pts.append(Vector2(q[0], q[1]))
+	pts.append(pts[0])
+	ci.draw_polyline(pts, Color("#a0103a", 0.18), maxf(70, 30 / z), true)
+	ci.draw_polyline(pts, Color("#a0103a", 0.35), maxf(30, 14 / z), true)
+	Pen.stroke_line(ci, pts, OL, maxf(9, 5 / z))
 
 
 # --- the unique provinces (web: v95.js uqBox, drawDeathMountain, drawOasis, drawHeart) ---
@@ -161,15 +317,16 @@ func uq_box(p: int) -> Dictionary:
 	return _uq_box[p]
 
 
-func draw_death_mountain(p: int, t: float) -> void:
+## Death Mountain's shape, from its province (the massif sits on the province's own lower borders).
+func _death_shape(p: int) -> Dictionary:
+	if _dm.has(p) and _dm[p].seed == game.world.seed:
+		return _dm[p]
 	var B := uq_box(p)
 	var w: float = B.x1 - B.x0
 	var h: float = B.y1 - B.y0
-	var cx: float = (B.x0 + B.x1) / 2
 	var H := maxf(w, h) * 0.85
 	var pts: Array = B.pts
 	var n := pts.size()
-	# the massif sits on the province's own lower borders; only the ridge rises above the province
 	var iL := 0
 	var iR := 0
 	for i in n:
@@ -192,36 +349,47 @@ func draw_death_mountain(p: int, t: float) -> void:
 			s += q.y
 		return s / c.size()
 	var foot: Array = a1 if avg.call(a1) > avg.call(a2) else a2
-	var xL: float = pts[iL].x
-	var yL: float = pts[iL].y
-	var xR: float = pts[iR].x
-	var yR: float = pts[iR].y
 	var by := -INF
 	for q in foot:
 		by = maxf(by, q.y)
-	var X := func(f: float) -> float: return xL + (xR - xL) * f
-	var Y := func(f: float, kk: float) -> float: return yL + (yR - yL) * f - H * kk
+	var D := {"seed": game.world.seed, "w": w, "H": H, "cx": (B.x0 + B.x1) / 2, "xL": pts[iL].x, "yL": pts[iL].y, "xR": pts[iR].x, "yR": pts[iR].y, "by": by}
 	var prof := [[0.06, 0.18], [0.12, 0.26], [0.18, 0.48], [0.24, 0.66], [0.28, 0.62], [0.33, 0.7], [0.38, 0.6], [0.44, 0.82], [0.5, 1], [0.55, 0.9], [0.6, 0.84], [0.66, 0.68], [0.72, 0.76], [0.76, 0.72], [0.82, 0.52], [0.88, 0.36], [0.94, 0.2]]
 	var outline := PackedVector2Array()
 	for q in foot:
 		outline.append(q)
 	for fk in prof:
-		outline.append(Vector2(X.call(fk[0]), Y.call(fk[0], fk[1])))
+		outline.append(_dm_at(D, fk[0], fk[1]))
+	D.outline = outline
+	D.top = _dm_at(D, 0.5, 1)
+	_dm[p] = D
+	return D
+
+
+func _dm_at(D: Dictionary, f: float, kk: float) -> Vector2:
+	return Vector2(D.xL + (D.xR - D.xL) * f, D.yL + (D.yR - D.yL) * f - D.H * kk)
+
+
+## The mountain itself, its strata and its lava (drawn once; the lava at its middle glow).
+func _death_body(p: int) -> void:
+	var D := _death_shape(p)
+	var outline: PackedVector2Array = D.outline
+	var X := func(f: float) -> float: return D.xL + (D.xR - D.xL) * f
+	var by: float = D.by
+	var H: float = D.H
+	var w: float = D.w
 	pen.begin().poly(outline).fill(Color("#211d22")).stroke(8, OL)
 	# lit faces on the left of each summit, deep shadow on the right
 	for s in [[0.24, 0.66], [0.5, 1.0], [0.72, 0.76]]:
-		var tx: float = X.call(s[0])
-		var ty: float = Y.call(s[0], s[1])
-		pen.begin().move(tx, ty).line(X.call(s[0] - 0.24), by + 20).line(X.call(s[0] - 0.03), by + 20).close().fill_in(outline, rgba(150, 140, 165, 0.2))
-		pen.begin().move(tx, ty).line(X.call(s[0] + 0.03), by + 20).line(X.call(s[0] + 0.26), by + 20).close().fill_in(outline, Color(0, 0, 0, 0.3))
-		pen.begin().move(tx, ty).line(X.call(s[0] + 0.01), by + 20).stroke_in(outline, 2.5, Color(0, 0, 0, 0.5))
+		var tp := _dm_at(D, s[0], s[1])
+		pen.begin().move(tp.x, tp.y).line(X.call(s[0] - 0.24), by + 20).line(X.call(s[0] - 0.03), by + 20).close().fill_in(outline, rgba(150, 140, 165, 0.2))
+		pen.begin().move(tp.x, tp.y).line(X.call(s[0] + 0.03), by + 20).line(X.call(s[0] + 0.26), by + 20).close().fill_in(outline, Color(0, 0, 0, 0.3))
+		pen.begin().move(tp.x, tp.y).line(X.call(s[0] + 0.01), by + 20).stroke_in(outline, 2.5, Color(0, 0, 0, 0.5))
 	# strata
 	for kk in range(1, 7):
 		var y := by - H * kk * 0.14
-		pen.begin().move(xL - 20, y + sin(kk) * 10).quad(cx, y - 18, xR + 20, y + cos(kk) * 10, 16).stroke_in(outline, 3, rgba(90, 80, 100, 0.35))
+		pen.begin().move(D.xL - 20, y + sin(kk) * 10).quad(D.cx, y - 18, D.xR + 20, y + cos(kk) * 10, 16).stroke_in(outline, 3, rgba(90, 80, 100, 0.35))
 	# glowing lava running down from the summit
-	var glow := 0.65 + sin(t * 2) * 0.2
-	var top := Vector2(X.call(0.5), Y.call(0.5, 1))
+	var top: Vector2 = D.top
 	for dk in [[-0.06, 0], [0.04, 1], [0.12, 2], [-0.14, 3], [0.2, 4]]:
 		var x: float = top.x + dk[0] * w * 0.1
 		var y: float = top.y + H * (0.08 + dk[1] * 0.04)
@@ -230,69 +398,22 @@ func draw_death_mountain(p: int, t: float) -> void:
 			x += dk[0] * w * 0.1 + sin(s2 * 2.1 + dk[1]) * 12
 			y += H * 0.11
 			pen.line(x, y)
-		pen.stroke_in(outline, 9, rgba(255, 80 + dk[1] * 18, 30, glow))
+		pen.stroke_in(outline, 9, rgba(255, 80 + dk[1] * 18, 30, 0.65))
 		pen.stroke_in(outline, 3, rgba(255, 225, 130, 0.85))
-	# the crater glows; ash and smoke rise
+
+
+## The crater glows; ash and smoke rise (every frame).
+func _death_live(p: int, t: float) -> void:
+	var D := _death_shape(p)
+	var top: Vector2 = D.top
+	var glow := 0.65 + sin(t * 2) * 0.2
 	pen.begin().ellipse(top.x, top.y + 8, 22, 8).fill(rgba(255, 120, 40, glow))
 	pen.glow(top.x, top.y, 90, 90, rgba(255, 110, 40, 0.45 * glow))
 	for i in 7:
 		var ph := fposmod(t * 0.12 + i / 7.0, 1.0)
 		var x := top.x + sin(i * 1.7 + t * 0.5) * 24 + ph * 90
-		var y := top.y - 24 - ph * H * 0.45
-		view.draw_circle(Vector2(x, y), 22 + ph * 60, rgba(42, 38, 46, 0.6 * (1 - ph)))
-
-
-func draw_oasis(p: int, t: float) -> void:
-	var c: Array = game.G.provs[p].ic
-	var x: float = c[0]
-	var y: float = c[1] - 70
-	# a ring of green, then the water
-	pen.begin().ellipse(x, y, 150, 72).fill(Color("#7cc25a")).stroke(4, OL)
-	pen.begin().ellipse(x, y + 2, 112, 50).fill(Color("#3fa8d8")).stroke(4, OL)
-	pen.begin().ellipse(x - 20, y - 10, 60, 18).fill(Color(1, 1, 1, 0.18))
-	for i in 4:
-		var ph := fposmod(t * 0.4 + i / 4.0, 1.0)
-		pen.begin().ellipse(x + 20, y + 6, 20 + ph * 60, 8 + ph * 22, 0.3, 2.6).stroke(2.5, rgba(220, 245, 255, 0.8 * (1 - ph)))
-	# reeds and palms around the water
-	for o in [[-118, 10], [-96, 34], [104, 30], [124, 4], [60, 52], [-40, 52]]:
-		for kk in [-1, 0, 1]:
-			pen.begin().move(x + o[0] + kk * 4, y + o[1]).quad(x + o[0] + kk * 7, y + o[1] - 14, x + o[0] + kk * 9 + sin(t * 2 + o[0]) * 2, y + o[1] - 22).stroke(2.4, Color("#3f8a3a"))
-	for o in [[-140, -40, 1.5], [128, -36, 1.4], [-70, -62, 1.2], [80, -64, 1.3], [0, -72, 1.1]]:
-		var sp = Art.get_sprite("map", "common", "palm%d_L.png" % (1 if o[0] > 0 else 0))
-		if sp:
-			Art.draw(view, sp, Vector2(x + o[0], y + o[1]), o[2] / 2.0)
-
-
-func draw_heart(p: int, t: float) -> void:
-	var c: Array = game.G.provs[p].ic
-	var x: float = c[0]
-	var y: float = c[1] - 60
-	# mossy clearing with a glowing pool of light and a vast ancient tree
-	pen.begin().ellipse(x, y + 40, 150, 56).fill(Color("#4f9a3f")).stroke(4, OL)
-	var pulse := 0.5 + sin(t * 1.6) * 0.15
-	pen.glow(x, y + 40, 150, 56, rgba(220, 255, 170, pulse))
-	# roots
-	for s in [-1, 1]:
-		for kk in [0, 1]:
-			pen.begin().move(x + s * 20, y + 30).quad(x + s * (50 + kk * 20), y + 36 + kk * 6, x + s * (80 + kk * 30), y + 52 + kk * 8)
-			pen.stroke(14 - kk * 4, OL).stroke(9 - kk * 4, Color("#7b5029"))
-	# the trunk
-	pen.begin().move(x - 34, y + 36).quad(x - 26, y - 60, x - 18, y - 150).line(x + 18, y - 150).quad(x + 26, y - 60, x + 34, y + 36).close()
-	pen.fill(Color("#8a5a34")).stroke(5, OL)
-	for dx in [-14, 0, 12]:
-		pen.begin().move(x + dx, y + 30).quad(x + dx + 6, y - 50, x + dx - 2, y - 140).stroke(2.5, Color("#5e3b1e"))
-	# a glowing heart-shaped knot
-	var hx := x
-	var hy := y - 40
-	pen.begin().move(hx, hy + 12).bez(hx - 18, hy, hx - 12, hy - 16, hx, hy - 8).bez(hx + 12, hy - 16, hx + 18, hy, hx, hy + 12)
-	pen.fill(rgba(190, 255, 140, 0.6 + pulse * 0.4)).stroke(2.5, OL)
-	# the crown
-	for cr in [[-80, -170, 50, "#2f7a35"], [80, -168, 52, "#2f7a35"], [-40, -220, 60, "#3f8a3a"], [40, -222, 58, "#3f8a3a"], [0, -190, 62, "#4f9a3f"], [0, -260, 46, "#5fae4a"]]:
-		pen.begin().arc(x + cr[0], y + cr[1] + sin(t + cr[0]) * 2, cr[2]).fill(Color(cr[3])).stroke(4, OL)
-	# fireflies
-	for i in 10:
-		var a := t * 0.6 + i * 0.63
-		view.draw_circle(Vector2(x + cos(a) * (60 + i * 8), y - 60 + sin(a * 1.3) * 60), 3, rgba(230, 255, 150, 0.5 + 0.5 * sin(t * 4 + i)))
+		var y: float = top.y - 24 - ph * D.H * 0.45
+		ci.draw_circle(Vector2(x, y), 22 + ph * 60, rgba(42, 38, 46, 0.6 * (1 - ph)))
 
 
 # --- set pieces (web: gpc.js spSpot, drawSetpieceArt) ---
@@ -347,7 +468,126 @@ func find_spot(p: int) -> Array:
 	return [-s[0], s[1]] if game.setpieces.has(p) and game.sp_known(p) else s
 
 
-func draw_setpiece_art(id: String, x: float, y: float, t: float) -> void:
+# --- lost travelers (web: v78.js drawTravelers): every frame (they walk); the cart is a picture, the folk are the
+# townsfolk's pictures ---
+
+func _folk_of(B: Dictionary) -> Array:
+	var key := "%s:%d" % [game.world.seed, B.prov]
+	if not _folk.has(key):
+		var folk := []
+		for i in int(B.n):
+			var fr := Mulberry32.from_string(str(game.world.seed) + ":trav:" + str(B.prov) + ":" + str(i))
+			var col: String = CIV_TUNIC[int(floor(fr.next() * CIV_TUNIC.size()))]
+			var skin: String = CIV_SKIN[int(floor(fr.next() * CIV_SKIN.size()))]
+			var hat := "hood" if fr.next() < 0.6 else "straw"
+			var sack := fr.next() < 0.6
+			folk.append({"col": col, "skin": skin, "hat": hat, "sack": sack, "ph": fr.next() * 6, "x": 0.0, "y": 0.0, "dir": 1, "moving": false})
+		_folk[key] = folk
+	return _folk[key]
+
+
+func draw_travelers(B: Dictionary, t: float, walking: bool) -> void:
+	var x: float = B.x
+	var y: float = B.y
+	var dir: int = B.get("dir", 1)
+	_sprite("cart.png", Vector2(x + 26 * dir, y - 2), dir < 0)   # a handcart piled with bundles
+	# when resting, a little campfire in their midst
+	if not walking:
+		var fx := x - 4
+		var fy := y + 6
+		var fl := 1 + sin(t * 9) * 0.15
+		pen.begin().ellipse(fx, fy, 9, 3.5).fink(Color("#6d4426"), 1.6)
+		pen.begin().move(fx - 5, fy).quad(fx - 4, fy - 10 * fl, fx, fy - 14 * fl).quad(fx + 4, fy - 10 * fl, fx + 5, fy).close().fink(Color("#ff9a3c"), 1.6)
+		pen.begin().move(fx - 2, fy).quad(fx, fy - 8 * fl, fx + 2, fy).close().fill(Color("#ffe27a"))
+	var folk := _folk_of(B)
+	for i in folk.size():
+		var f: Dictionary = folk[i]
+		var a := 0.0 if walking else float(i) / folk.size() * PI * 2 + 0.6
+		f.x = x - i * 9 * dir if walking else x - 4 + cos(a) * 18
+		f.y = y + (i % 2) * 5 if walking else y + 6 + sin(a) * 9
+		f.dir = dir if walking else (-1 if cos(a) > 0 else 1)
+		f.moving = walking
+	var order := folk.duplicate()
+	order.sort_custom(func(p, q): return p.y < q.y)
+	for f in order:
+		MapTown.draw_folk(ci, "realm", Vector2(f.x, f.y), f.dir, 1.0, f.moving, t * 9 + f.ph,
+			{"tunic": Color(f.col), "skin": Color(f.skin), "hat": f.hat, "sack": f.sack})
+	# a small "?" over their heads until you deal with them
+	var k := maxf(1.0, 0.62 / _cam_z())
+	var q := Vector2(x - 4, y - 40 + sin(t * 3) * 2)
+	ci.draw_circle(q, 8 * k + 1 * k, OL)
+	ci.draw_circle(q, 8 * k - 1 * k, Color("#faf1dc"))
+	ci.draw_string(ThemeDB.fallback_font, q + Vector2(-4 * k, 5 * k), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * k), OL)
+
+
+# --- the drawing the landmark pictures are baked from (tools/art/bake_code_art.gd); the game doesn't call it.
+# Each is drawn at its own spot (0, 0); the parts that move are left out (draw_live draws them) ---
+
+## The pictures to bake: [{cat, race, file, scale, rect (world units round the spot), paint: Callable(ci)}].
+static func bake_jobs(out: Array) -> void:
+	var J := func(file: String, scale: float, rect: Rect2, f: String, args := []) -> void:
+		out.append({"cat": "landmarks", "race": "common", "file": file, "scale": scale, "rect": rect, "paint": _bake_paint.bind(f, args)})
+	J.call("oasis.png", 3.0, Rect2(-260, -260, 520, 400), "_bake_oasis")
+	J.call("heart.png", 3.0, Rect2(-260, -360, 520, 480), "_bake_heart")
+	for id in ["battlesite", "library", "rift"]:
+		J.call("sp_%s.png" % id, ART_SCALE, Rect2(-80, -100, 160, 130), "_bake_setpiece", [id, 0.0, 0.0])
+	J.call("ruins.png", ART_SCALE, Rect2(-100, -130, 200, 160), "_bake_ruins", [0.0, 0.0])
+	J.call("treasure.png", ART_SCALE, Rect2(-70, -70, 140, 100), "_bake_treasure", [0.0, 0.0])
+	J.call("dig.png", ART_SCALE, Rect2(-50, -40, 100, 60), "_bake_dig", [0.0, 0.0, false])
+	J.call("dig_star.png", ART_SCALE, Rect2(-50, -40, 100, 60), "_bake_dig", [0.0, 0.0, true])
+	J.call("chest.png", ART_SCALE, Rect2(-50, -60, 100, 80), "_bake_chest", [0.0, 0.0])
+	J.call("cart.png", ART_SCALE, Rect2(-40, -50, 100, 70), "_bake_cart")
+
+
+static func _bake_paint(c: CanvasItem, f: String, args: Array) -> void:
+	MapLandmarks.new(c).callv(f, args)
+
+
+func _bake_oasis() -> void:
+	var x := 0.0
+	var y := 0.0
+	# a ring of green, then the water
+	pen.begin().ellipse(x, y, 150, 72).fill(Color("#7cc25a")).stroke(4, OL)
+	pen.begin().ellipse(x, y + 2, 112, 50).fill(Color("#3fa8d8")).stroke(4, OL)
+	pen.begin().ellipse(x - 20, y - 10, 60, 18).fill(Color(1, 1, 1, 0.18))
+	# reeds and palms around the water
+	for o in [[-118, 10], [-96, 34], [104, 30], [124, 4], [60, 52], [-40, 52]]:
+		for kk in [-1, 0, 1]:
+			pen.begin().move(x + o[0] + kk * 4, y + o[1]).quad(x + o[0] + kk * 7, y + o[1] - 14, x + o[0] + kk * 9 + sin(o[0]) * 2, y + o[1] - 22).stroke(2.4, Color("#3f8a3a"))
+	for o in [[-140, -40, 1.5], [128, -36, 1.4], [-70, -62, 1.2], [80, -64, 1.3], [0, -72, 1.1]]:
+		var sp = Art.get_sprite("map", "common", "palm%d_L.png" % (1 if o[0] > 0 else 0))
+		if sp:
+			Art.draw(ci, sp, Vector2(x + o[0], y + o[1]), o[2] / 2.0)
+
+
+func _bake_heart() -> void:
+	var x := 0.0
+	var y := 0.0
+	# mossy clearing with a glowing pool of light and a vast ancient tree
+	pen.begin().ellipse(x, y + 40, 150, 56).fill(Color("#4f9a3f")).stroke(4, OL)
+	var pulse := 0.5
+	pen.glow(x, y + 40, 150, 56, rgba(220, 255, 170, pulse))
+	# roots
+	for s in [-1, 1]:
+		for kk in [0, 1]:
+			pen.begin().move(x + s * 20, y + 30).quad(x + s * (50 + kk * 20), y + 36 + kk * 6, x + s * (80 + kk * 30), y + 52 + kk * 8)
+			pen.stroke(14 - kk * 4, OL).stroke(9 - kk * 4, Color("#7b5029"))
+	# the trunk
+	pen.begin().move(x - 34, y + 36).quad(x - 26, y - 60, x - 18, y - 150).line(x + 18, y - 150).quad(x + 26, y - 60, x + 34, y + 36).close()
+	pen.fill(Color("#8a5a34")).stroke(5, OL)
+	for dx in [-14, 0, 12]:
+		pen.begin().move(x + dx, y + 30).quad(x + dx + 6, y - 50, x + dx - 2, y - 140).stroke(2.5, Color("#5e3b1e"))
+	# a glowing heart-shaped knot
+	var hx := x
+	var hy := y - 40
+	pen.begin().move(hx, hy + 12).bez(hx - 18, hy, hx - 12, hy - 16, hx, hy - 8).bez(hx + 12, hy - 16, hx + 18, hy, hx, hy + 12)
+	pen.fill(rgba(190, 255, 140, 0.6 + pulse * 0.4)).stroke(2.5, OL)
+	# the crown
+	for cr in [[-80, -170, 50, "#2f7a35"], [80, -168, 52, "#2f7a35"], [-40, -220, 60, "#3f8a3a"], [40, -222, 58, "#3f8a3a"], [0, -190, 62, "#4f9a3f"], [0, -260, 46, "#5fae4a"]]:
+		pen.begin().arc(x + cr[0], y + cr[1] + sin(cr[0]) * 2, cr[2]).fill(Color(cr[3])).stroke(4, OL)
+
+
+func _bake_setpiece(id: String, x: float, y: float) -> void:
 	pen.push().at(x, y)
 	pen.begin().ellipse(0, 4, 46, 13).fill(Color(0, 0, 0, 0.25))
 	if id == "battlesite":
@@ -384,23 +624,16 @@ func draw_setpiece_art(id: String, x: float, y: float, t: float) -> void:
 			pen.pop()
 	else:
 		# a closed rift: a dark seam in the air, ringed by floating stones, softly glowing
-		var glow := 0.55 + 0.25 * sin(t * 2.2)
+		var glow := 0.55
 		pen.begin().ellipse(0, 0, 36, 11).fink(Color("#6b5b7a"), 2.2)
 		pen.begin().move(-26, -1).line(-12, 2).line(0, -2).line(14, 3).line(28, 0).stroke(2, Color("#2a2230"))
 		pen.glow(0, -34, 30, 38, rgba(230, 210, 255, glow))
 		pen.begin().move(0, -66).quad(9, -48, 3, -34).quad(-6, -20, 0, -4).quad(-11, -20, -5, -34).quad(1, -48, 0, -66).close().fink(Color("#2b1d45"), 2.4)
 		pen.begin().move(0, -60).quad(4, -46, 0, -34).stroke(1.6, rgba(200, 170, 255, glow))
-		for kk in 4:
-			var a := t * 0.8 + kk * PI / 2
-			var sx := cos(a) * 26
-			var sy := -34 + sin(a) * 9 - 4 * sin(t * 1.5 + kk)
-			pen.begin().move(sx - 5, sy).line(sx, sy - 5).line(sx + 5, sy).line(sx, sy + 4).close().fink(Color("#8a8f9b"), 1.6)
 	pen.pop()
 
 
-# --- ruins and treasure (web: v78.js drawRuinsArt, drawTreasureArt) ---
-
-func draw_ruins_art(x: float, y: float, t: float, done: bool) -> void:
+func _bake_ruins(x: float, y: float) -> void:
 	var ST := Color("#cfc8b6")
 	var STD := Color("#a9a190")
 	var MOSS := Color("#6aa84f")
@@ -412,8 +645,6 @@ func draw_ruins_art(x: float, y: float, t: float, done: bool) -> void:
 	# back wall with a doorway
 	pen.begin().move(-30, -20).line(-30, -58).line(30, -58).line(30, -20).close().fink(STD, 2.2)
 	pen.begin().move(-9, -20).line(-9, -40).quad(0, -50, 9, -40).line(9, -20).close().fink(Color("#2d2a26"), 2)
-	if not done:
-		pen.begin().ellipse(0, -28, 5, 7).fill(rgba(255, 226, 122, 0.4 + 0.25 * sin(t * 2)))
 	# pediment, broken on the right
 	pen.begin().move(-38, -58).line(-38, -64).line(0, -82).line(14, -75).line(18, -70).line(24, -66).line(38, -64).line(38, -58).close().fink(ST, 2.4)
 	pen.begin().arc(-4, -67, 4).fink(STD, 1.6)
@@ -439,7 +670,7 @@ func draw_ruins_art(x: float, y: float, t: float, done: bool) -> void:
 	pen.pop()
 
 
-func draw_treasure_art(x: float, y: float, t: float) -> void:
+func _bake_treasure(x: float, y: float) -> void:
 	pen.push().at(x, y)
 	pen.begin().ellipse(0, 4, 40, 11).fill(Color(0, 0, 0, 0.22))
 	pen.begin().ellipse(0, 0, 38, 12, PI, TAU).line(38, 0).ellipse(0, 0, 38, 6, 0, PI).close().fink(Color("#e8cf95"), 2.4)
@@ -451,33 +682,19 @@ func draw_treasure_art(x: float, y: float, t: float) -> void:
 	# coins heaped in the chest and spilled on the sand, glinting
 	for cc in [[-10, -21], [-3, -24], [5, -22], [12, -21], [0, -19], [22, 2], [27, -1], [-24, 3]]:
 		pen.begin().ellipse(cc[0], cc[1], 4.2, 2.6).fink(Color("#ffd34d"), 1.3)
-	for kk in 3:
-		var ph := fposmod(t * 1.3 + kk * 0.37, 1.0)
-		var sx: float = [-6, 8, 24][kk]
-		var sy: float = [-28, -26, -4][kk]
-		var s := sin(ph * PI) * 5
-		if s < 0.5:
-			continue
-		pen.begin().move(sx - s, sy).line(sx + s, sy).move(sx, sy - s).line(sx, sy + s).stroke(1.6, Color.WHITE)
 	pen.pop()
 
 
-# --- quests: a dig site's X, and a chest of relics on the ground (Godot only) ---
-
-func draw_dig_x(x: float, y: float, t: float, star: bool) -> void:
+func _bake_dig(x: float, y: float, star: bool) -> void:
 	pen.push().at(x, y)
 	pen.begin().ellipse(0, 2, 26, 8).fill(Color(0.35, 0.22, 0.1, 0.35))   # turned earth
 	var col := Color("#d8dde6") if star else Color("#d23b3b")
 	for s in [-1, 1]:
 		pen.begin().move(-16, -8 * s - 1).line(-11, -11 * s - 1).line(16, 8 * s - 1).line(11, 11 * s - 1).close().fink(col, 2.2)
-	if star:   # it glints
-		var ph := fposmod(t * 0.9, 1.0)
-		var k := sin(ph * PI) * 7
-		pen.begin().move(-k, -14).line(k, -14).move(0, -14 - k).line(0, -14 + k).stroke(1.8, Color.WHITE)
 	pen.pop()
 
 
-func draw_chest_art(x: float, y: float, t: float) -> void:
+func _bake_chest(x: float, y: float) -> void:
 	pen.push().at(x, y)
 	pen.begin().ellipse(0, 3, 30, 8).fill(Color(0, 0, 0, 0.25))
 	# the box and its rounded lid, banded in iron
@@ -489,85 +706,15 @@ func draw_chest_art(x: float, y: float, t: float) -> void:
 	pen.begin().rect(-5, -24, 10, 10).fink(Color("#f4c44f"), 1.8)
 	pen.begin().ellipse(0, -27, 3.5, 3.5, PI, TAU).stroke(1.8, Color("#1d1a22"))
 	pen.begin().ellipse(0, -20, 1.4, 1.8).fill(Color("#1d1a22"))
-	var ph := fposmod(t * 0.7, 1.0)
-	if ph < 0.25:
-		var s := sin(ph / 0.25 * PI) * 5
-		pen.begin().move(5 - s, -24).line(5 + s, -24).move(5, -24 - s).line(5, -24 + s).stroke(1.6, Color.WHITE)
 	pen.pop()
 
 
-# --- lost travelers (web: v78.js drawTravelers, content.js drawCiv) ---
-
-func _folk_of(B: Dictionary) -> Array:
-	var key := "%s:%d" % [game.world.seed, B.prov]
-	if not _folk.has(key):
-		var folk := []
-		for i in int(B.n):
-			var fr := Mulberry32.from_string(str(game.world.seed) + ":trav:" + str(B.prov) + ":" + str(i))
-			var col: String = CIV_TUNIC[int(floor(fr.next() * CIV_TUNIC.size()))]
-			var skin: String = CIV_SKIN[int(floor(fr.next() * CIV_SKIN.size()))]
-			var hat := "hood" if fr.next() < 0.6 else "straw"
-			var sack := fr.next() < 0.6
-			folk.append({"col": col, "skin": skin, "hat": hat, "sack": sack, "ph": fr.next() * 6, "x": 0.0, "y": 0.0, "dir": 1, "moving": false})
-		_folk[key] = folk
-	return _folk[key]
-
-
-func draw_travelers(B: Dictionary, t: float, walking: bool) -> void:
-	var x: float = B.x
-	var y: float = B.y
-	var dir: int = B.get("dir", 1)
-	# a handcart piled with bundles
-	pen.push().at(x + 26 * dir, y - 2).grow(dir, 1)
+func _bake_cart() -> void:
+	# a handcart piled with bundles (the cart's own spot: 26 ahead of the band, 2 up), facing right
+	pen.push().at(0, 0)
 	pen.begin().move(-14, -8).line(34, -8).stroke(5, OL).stroke(2.4, Color("#8a5a34"))
 	pen.begin().rect(-14, -20, 24, 12).fill(Color("#a0703f")).ink(2.2)
 	for bd in [[-8, -24, 6, "#d9c39a"], [2, -25, 7, "#b5643c"], [-2, -31, 5, "#7a8fb5"]]:
 		pen.begin().ellipse(bd[0], bd[1], bd[2], bd[2] * 0.8).fill(Color(bd[3])).ink(1.8)
 	pen.begin().arc(-2, -3, 6).fill(Color("#6d4426")).ink(2)
-	pen.pop()
-	# when resting, a little campfire in their midst
-	if not walking:
-		var fx := x - 4
-		var fy := y + 6
-		var fl := 1 + sin(t * 9) * 0.15
-		pen.begin().ellipse(fx, fy, 9, 3.5).fink(Color("#6d4426"), 1.6)
-		pen.begin().move(fx - 5, fy).quad(fx - 4, fy - 10 * fl, fx, fy - 14 * fl).quad(fx + 4, fy - 10 * fl, fx + 5, fy).close().fink(Color("#ff9a3c"), 1.6)
-		pen.begin().move(fx - 2, fy).quad(fx, fy - 8 * fl, fx + 2, fy).close().fill(Color("#ffe27a"))
-	var folk := _folk_of(B)
-	for i in folk.size():
-		var f: Dictionary = folk[i]
-		var a := 0.0 if walking else float(i) / folk.size() * PI * 2 + 0.6
-		f.x = x - i * 9 * dir if walking else x - 4 + cos(a) * 18
-		f.y = y + (i % 2) * 5 if walking else y + 6 + sin(a) * 9
-		f.dir = dir if walking else (-1 if cos(a) > 0 else 1)
-		f.moving = walking
-	var order := folk.duplicate()
-	order.sort_custom(func(p, q): return p.y < q.y)
-	for f in order:
-		_civ(f, t)
-	# a small "?" over their heads until you deal with them
-	var k := maxf(1.0, 0.62 / _cam_z())
-	var q := Vector2(x - 4, y - 40 + sin(t * 3) * 2)
-	view.draw_circle(q, 8 * k + 1 * k, OL)
-	view.draw_circle(q, 8 * k - 1 * k, Color("#faf1dc"))
-	view.draw_string(ThemeDB.fallback_font, q + Vector2(-4 * k, 5 * k), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * k), OL)
-
-
-func _civ(cv: Dictionary, t: float) -> void:
-	var ph: float = t * 9 + cv.ph
-	var sw := sin(ph) * 2.2 if cv.moving else 0.0
-	var bob := -absf(sin(ph)) * 1.1 if cv.moving else 0.0
-	pen.push().at(cv.x, cv.y).grow(cv.dir, 1)
-	pen.begin().ellipse(0, 0.6, 4.6, 1.8).fill(Color(OL, 0.22))
-	for lg in [[-1.4, sw], [1.4, -sw]]:
-		pen.begin().move(lg[0], -4.6 + bob).line(lg[0] + lg[1], 0).stroke(2.8, OL).stroke(1.4, Color("#5b4a3a"))
-	pen.begin().ellipse(0, -7.6 + bob, 3.5, 4.2).fill(Color(cv.col)).ink(1.3)
-	if cv.sack:
-		pen.begin().arc(3.6, -6.4 + bob, 2.2).fill(Color("#c99560")).ink(1.1)
-	pen.begin().arc(0, -13.4 + bob, 2.6).fill(Color(cv.skin)).ink(1.2)
-	if cv.hat == "straw":
-		pen.begin().ellipse(0, -15 + bob, 4.2, 1.3).fill(Color("#e8cf7a")).ink(1)
-		pen.begin().ellipse(0, -16 + bob, 2, 1.4, PI, TAU).close().fill(Color("#e8cf7a")).ink(1)
-	else:
-		pen.begin().arc(0, -13.8 + bob, 2.9, PI * 1.05, PI * 1.95).stroke(2, Color(cv.col))
 	pen.pop()

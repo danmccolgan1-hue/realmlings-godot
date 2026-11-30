@@ -1,7 +1,13 @@
-# Handoff for a new Claude conversation (2026-11-28, version 0.19.7)
+# Handoff for a new Claude conversation (2026-11-30, version 0.19.7)
 
-Paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md in the
-realmlings-godot repo (branch `server`) and continue from there." Also read the repo's `CLAUDE.md`.
+Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
+in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`. If the GitHub copy is behind
+(see State), work from the files on my PC, not a fresh clone.
+
+**Last conversation (2026-11-29/30) did:** rally points (they had no button), the tutorial (the messages box ate its
+Next button), an art list PDF for pixel art (`Realmlings_Art_List.pdf`, not in the repo; its script
+`make_art_list.py` was sent to me), pixel-art advice (Retro Diffusion didn't work out for me; I may hire an artist
+or buy a pack later; nothing decided), and the draw-once map (below). Pixel art is on hold for now.
 
 ## Where things are
 
@@ -9,10 +15,18 @@ realmlings-godot repo (branch `server`) and continue from there." Also read the 
   `quests`), not merged into `main` yet.
 - **My PC (Windows, PowerShell):** `C:\Users\Woods\Documents\Realmlings\Realmlings-godot\realmlings-godot`.
   Claude can reach this folder through the desktop app's device bridge (list, read, write files; no shell).
-- **State on 2026-11-28:** GitHub `server` = 0.19.5 (`25ab93b`). My PC has **0.19.6 and 0.19.7 written but not
-  committed** (0.19.6: the battle-bar fix; 0.19.7: occupation bar/hatching and warscore panels). First thing:
-  `git add -A; git commit -m "0.19.6 + 0.19.7: ..."; git push` (delete any leftover `*.patch` files first).
-  More 0.19.7 hotfixes are expected: keep the version at 0.19.7 until I say a release is out.
+- **State on 2026-11-30:** GitHub `server` = `d742489` (still, nothing pushed since) (0.19.6 + the first two 0.19.7 batches, `2730c1d`, then
+  the leftover `.patch` files removed). My PC has **more 0.19.7 written but not committed**: the late-game speed
+  fix (`scripts/view/map_town.gd`, `scripts/ui/hud.gd`), the river freeze fix and the rivers without highlights
+  (`scripts/view/map_layers.gd`), `scripts/ui/patch_notes.gd`, this file and `tools/codex/`, plus the rally point
+  and tutorial fixes (`scripts/sim/game.gd`, `scripts/ui/hud.gd`, `scripts/view/main.gd`, `scripts/view/map_view.gd`,
+  `tests/test_ui.gd`), and the draw-once map (`scripts/view/map_*.gd`, `tools/art/`, `assets/art/townsfolk/`,
+  `assets/art/landmarks/`). First thing (Godot closed): `git add -A; git commit -m "0.19.7: late-game speed, river
+  freeze, rally points, tutorial, draw-once map, codex tools"; git push`.
+  Still 0.19.7: more hotfixes are expected; keep the version until I say a release is out. As far as Claude
+  knows, 0.19.7 has not been exported or put on the Droplet yet.
+- `.gitignore` now also ignores `*.x86_64` (the 235 MB server build once got into a commit and hung the push) and
+  `*.patch`.
 - **Godot:** 4.7.2, GDScript only. In Claude's Linux workspace: download
   `https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip`
   to `/home/claude/godot/`, then `--headless --path . --import` once (registers new class_names too).
@@ -25,6 +39,9 @@ realmlings-godot repo (branch `server`) and continue from there." Also read the 
      match the files' CRLF line endings, and for `project.godot` / `export_presets.cfg` change only the version
      lines in *my* copies, since Godot rewrites those files with its own settings). Then I commit and push.
   2. A `git format-patch` file in my folder; I run `git am <file>`, then `git push`.
+- Through the bridge Claude can only reach the connected folder (`C:\Users\Woods\Documents\Realmlings`); my
+  saves in `%APPDATA%\Godot\app_userdata\Realmlings\` are out of reach: I copy a save into the project folder
+  when Claude needs it. Claude stages my copy first and writes back with the file's mtime as a guard.
 - **Close Godot before any git operation.** With Godot open it rewrites `project.godot` / `export_presets.cfg`
   and `git am` stops with "does not match index"; a stopped `git am` leaves `.git/rebase-apply` and every later
   `git am` fails with "previous rebase directory ... still exists". Fix: `git am --abort`, then
@@ -157,6 +174,88 @@ realmlings-godot repo (branch `server`) and continue from there." Also read the 
 - Host online (finding a free port), Watch in a lobby and mid-game, the server ending a game and reopening a lobby,
   other players' loading screens, the lobby address/Copy, Auto Dig, and battles after the 0.19.6 fix.
 
+## Late-game speed and the river freeze (2026-11-29, 0.19.7)
+
+- My 47-min video: ~5-6 frames a second. Cause: `MapTown.step` asked `_danger(p)` for every townsperson, each
+  scanning every battle and unit (villagers x units: 1317 x 64 = 24 ms a frame, 60 ms with 157 units). Now
+  `MapTown.danger_provs` once a frame (0.5 ms). Hud's selection check is by unit id (was selection x units).
+- Found while measuring: `MapLayers._paint_rivers` could loop forever (dash step rounded to 0) and freeze the game.
+  Then I asked for the moving highlights to go for now (rivers will be redone later): rivers are drawn plain, the
+  layer is no longer animated and redraws only when the zoom changes a step (`MapLayers.river_zk` in `refresh`).
+- After the fix, headless CPU on a 47-min save (3 Difficult + 3 Moderate computers): ~9 ms a frame (7 early);
+  map `_draw` ~3 ms; sim ~3-4 ms. Draw calls 690 early -> 986 late (zoomed out 1391 -> 1723); ~19k canvas
+  objects early and late. Next suspects if it is still slow on the PC: draw calls (houses and villagers as single
+  sprites), the sim at war (`path_avoid`), and HUD rebuilds; also `MapLayers.refresh` builds a string of every
+  explored/visible key each frame (`fog_key`).
+- How it was measured: a late save made headless (6 computers, 47 min of game time, `Game.update` in a loop, then
+  `save_text()`), then the game started with `-- --fps` and an `RL_LOAD=<save>` hook added to `main.gd` that loads
+  it, unpauses and centers the camera; per-section timers in `map_view.gd` (`static var PT`). The hook is not in the
+  repo (local only). Headless frame time = CPU cost; xvfb software rendering gives draw-call/object counts only.
+- Not yet checked on a real GPU, nor on the video's own save: I still need to copy that autosave into the project
+  folder for Claude.
+
+## Rally points and the tutorial (2026-11-29, 0.19.7)
+
+- **Rally points:** the rules were ported long ago (`Game.rally`, `rally_go`, `rally_arrivals`, `MapOrders.draw_rally`)
+  but nothing could set one. Now cell 0 (Q) of every training card is Set rally point (`Hud._rally_cmd`; the units
+  shift to the free cells, around the cell-3 extras of a Mage Tower / Thug Den). Pressing it sets
+  `hud.aim = {spell: "rally", key}`; the next left click sends the new order `set_rally [key, prov, x, y]`
+  (`Game._cmd_set_rally`: explored province only; within 70 of the building clears it). Right-click / Esc: "Rally
+  point unchanged." The flag is drawn for Thug Den and Ogre Cave too. Test: `test_ui._rally`.
+- **Tutorial "broken":** its rules were fine (test_tutorial passes even with the real game's flags on). The
+  see-through `MessageLog` (bottom left, added in 0.19.x after the tutorial panel) lay over the panel's Back and
+  Next buttons and took their clicks, so the first line could never be dismissed. `Hud._ready` now moves
+  `tut_panel` above `msglog`. Test: `test_ui._tutorial_panel`. Played the whole tutorial to the end through real
+  clicks on Next (xvfb).
+- Headless clicks for checking views: `Input.parse_input_event` at `control.get_screen_transform() * (size / 2)`,
+  scaled by `root.size / root.get_visible_rect().size` (the window is 1600x900 under xvfb, the canvas 1920x1080).
+- The "Invalid polygon data, triangulation failed" errors from `MapTown._ell/_ellp` are old (tiny ovals when
+  zoomed far out), harmless.
+
+## The map draws once (2026-11-30, still 0.19.7)
+
+- **Kept layers** (`MapLayers.Kept`, set up in `MapView._setup_kept`): roads (z -11), walls (-10), lair glow (-9,
+  pulsed by fading the layer's `modulate`, never redrawn for it), landmarks (-8), plaques (1), names (2), set-piece
+  tags (3). Each asks a cheap `key` every frame and redraws only when it changes; items go into `CHUNK` chunks so
+  the renderer skips the ones off screen. Keys: roads `hash(roads.keys())`; walls `walls_ver` + hashes of
+  `wall_hp`, `wall_crack`, `gate_own`, `occ`, owners, explored count, wall kinds (every 30 frames) + sight of
+  damaged walls; landmarks `MapLandmarks.body_key`; names `MapLabels.names_key` (zoom in ~6% steps); plaques
+  `plaques_key` (own provinces' income checked every 0.3 s). `MapLayers.owners_key` (who holds each settlement) is
+  built once a frame and shared.
+- MapView's road/wall helpers draw on `_c` (the map or a kept chunk); `MapLandmarks.target(ci)` and `MapLabels.ci`
+  do the same. Every frame only `MapLandmarks.draw_live` (crater glow + smoke, oasis ripples, fireflies, rift
+  stones, ruins' door light, glints, travelers) and the townsfolk.
+- **Baked art:** `tools/art/bake_code_art.gd` (needs a renderer: `xvfb-run -a godot --path . --rendering-driver
+  opengl3 --script res://tools/art/bake_code_art.gd`, then `--import`) draws `MapTown.bake_jobs` and
+  `MapLandmarks.bake_jobs` into `assets/art/townsfolk/<race>/` (legs in 8 frames + standing; tunic, head, hair,
+  hood drawn white and tinted at draw time) and `assets/art/landmarks/common/` (oasis, heart, 3 set pieces, ruins,
+  treasure, dig, dig_star, chest, cart) with manifests. Townsfolk parts go into one runtime atlas with mirrored
+  copies (`MapTown.folk_ready`; a negative draw width does not mirror reliably) and draw via
+  `draw_texture_rect_region`, so they batch. Death Mountain stays procedural (shaped to its province), kept.
+- Small losses, by choice: the lava's pulse (crater glow still pulses), the heart's glow pulse and its crown's bob,
+  the oasis reeds' sway, the rift's glow pulse.
+- **Fixed:** the wall health bar called `Game.wall_life`, which writes `wall_hp`/`wall_max` (a view changing state;
+  could differ per player). Now `MapView._wall_hp_shown` reads only. Test: `test_ui._kept_layers`.
+- Measured (xvfb, software rendering, `new_world("ember","havva",3 easy)`, everything revealed, 60 walls + 60 roads):
+  map `_draw` 35 ms -> 1.5-2.3 ms; draw calls 9,000 -> 500 (capital zoom); keys about 0.45 ms a frame. Whole-map zoom
+  still 7.5 ms / 3,900 draw calls: settlements, houses and units are separate textures (next: atlas them).
+- Note: `Game.new_world` with the same seed gives a different game run to run (leader/map options drawn at random),
+  so before/after pictures differ in armies and border bands; that is not from this change.
+
+## The codex (2026-11-29)
+
+- I want an in-game codex. First step done: `Realmlings_Codex.pdf` (37 pages, sent to me, not in the repo), an
+  inventory of everything it could hold: resources, terrain and variants, the three races, 24 leaders (starts spelled
+  out), units per race with stats, monsters and bosses, weapons/armor/shields/mounts, buildings per race, all
+  technologies, schools and spells, 21 mechanics entries, 20 quests and 34 relics, and notes.
+- Regenerate it (after balance changes): `godot --headless --path . --script res://tools/codex/codex_dump.gd --
+  /tmp/codex_dump.json`, then `python3 tools/codex/make_codex.py . Realmlings_Codex.pdf /tmp/codex_dump.json`
+  (reportlab; the game's fonts and icons). The dump makes one game per race (leaders Havva / Aarg / Sariel, whose
+  starts add no Armory designs) so names, costs, stats and techs are each race's own (`Races.apply`, `Races.words`).
+- Decisions open for the codex: the Woodlings keep the Realmling names Granary, Storehouse and Bank (intended?);
+  monsters and bosses have map sprites but no portrait icons; relics are drawn from shapes; entries could unlock as
+  the player meets things (met nations, explored provinces, researched techs are tracked already).
+
 ## Open items / ideas
 
 - **Performance, measured 2026-11-27:** a single battle is cheap (80 v 80: +0.1-0.3 ms a step). Being at war costs
@@ -168,3 +267,6 @@ realmlings-godot repo (branch `server`) and continue from there." Also read the 
   locally (prediction). Not started.
 - Pixel art swap via `assets/art/**/manifest.json`; balance passes (project docs `claude/ai-*`).
 - Merge `server` → `main` when happy.
+- To try on the real Droplet with 0.19.7: multiplayer games starting paused (any player starts them), Develop
+  Province / Dismantle Fort / Destroy building from the province panel (they now go through orders), Ctrl-right-click
+  Dig, the war panels under Diplomacy, occupation bars, and the late-game frame rate.

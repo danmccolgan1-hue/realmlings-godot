@@ -30,6 +30,14 @@ const FOG_UNEXPLORED := Color("#10182e", 0.86)
 const FOG_DIM := Color("#10182e", 0.28)
 
 
+# what the road and wall helpers draw on: the map itself, or one of its kept layers while it is redrawn (0.19.8)
+var _c: CanvasItem = null
+
+
+func _init() -> void:
+	_c = self
+
+
 func set_world(w: Dictionary) -> void:
 	_edge_mid.clear()
 	for e in w.edges:
@@ -85,6 +93,11 @@ func _process(_delta: float) -> void:
 	if game:
 		queue_redraw()
 		layers.refresh()
+		if not is_same(kept_game, game):
+			_setup_kept()
+		for k in kept.values():
+			k.refresh()
+		kept.lairs.modulate.a = 0.6 + sin(game.t * 3) * 0.25   # (the lairs' glow pulses without being redrawn)
 
 
 func _draw() -> void:
@@ -92,12 +105,7 @@ func _draw() -> void:
 		return
 	var V: Array = world.vertices
 	if game:
-		for k in game.roads:
-			var ab: PackedStringArray = k.split("_")
-			var a: Array = game.G.provs[int(ab[0])].ic
-			var b: Array = game.G.provs[int(ab[1])].ic
-			var m: Vector2 = _edge_mid.get(k, Vector2.ZERO)
-			_stroke_road(PackedVector2Array([Vector2(a[0], a[1]), m, Vector2(b[0], b[1])]), 1.0)
+		# (paved roads and finished walls are in kept layers: _setup_kept)
 		# 0.19: a road a Mason of yours is going to pave, faint, border by border
 		for u in game.units:
 			var plan = u.get("roadPlan")
@@ -125,30 +133,6 @@ func _draw() -> void:
 					if (e.a == bu.prov and e.b == bu.to) or (e.b == bu.prov and e.a == bu.to):
 						_wall_edge(_v(V, e.v[0]), _v(V, e.v[1]), f, game.wall_kind() == "stone")
 						break
-		for i in game.walls:
-			var e: Dictionary = world.edges[i]
-			if game and not game.explored.has(e.a) and not game.explored.has(e.b):
-				continue
-			var a := _v(V, e.v[0])
-			var b := _v(V, e.v[1])
-			var stone: bool = game != null and game.wall_type(i) == "stone"
-			_wall_edge(a, b, 1.0, stone)
-			if game and game.wall_crack.get(i, false):   # cracked below half health
-				var n := maxi(3, int(a.distance_to(b) / 45))
-				for k in n:
-					var c := a.lerp(b, (k + 0.5) / n)
-					draw_polyline(PackedVector2Array([c + Vector2(-4, -24), c + Vector2(5, -12), c + Vector2(-5, -2), c + Vector2(7, 10)]), Color("#2b2620"), 4.0)
-			# the gate, in the color of the nation that holds it
-			var ctl: int = game.gate_ctl(game.link_key(e.a, e.b)) if game else 0
-			var gate := Color(game.player_info(ctl).color) if game and ctl else Color("#3f72d9")
-			_gate(a, b, gate)
-			if game and game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):
-				var w := game.wall_life(i)
-				if w.hp < w.max - 0.01:   # web: drawWallLife, a health bar over every damaged wall you can see
-					var m := (a + b) / 2 + Vector2(0, -120)
-					draw_rect(Rect2(m - Vector2(32, 2), Vector2(64, 13)), Color("#1d1a22"))
-					draw_rect(Rect2(m - Vector2(30, 0), Vector2(60, 9)), Color("#5a3d2a"))
-					draw_rect(Rect2(m - Vector2(30, 0), Vector2(60 * maxf(0, w.hp / w.max), 9)), Color("#e8c33a") if w.hp / w.max > 0.5 else Color("#e0503a"))
 	if selected_prov >= 0 and selected_part == "":
 		# the selected province: a marching dashed outline (web: game.js drawGame, S.selProv without a part)
 		var P: Dictionary = game.G.provs[selected_prov] if game else {}
@@ -267,8 +251,8 @@ func _stroke_road(pts: PackedVector2Array, f: float) -> void:
 			line.append(pts[1].lerp(pts[2], minf(1.0, (left - L0) / maxf(L1, 0.01))))
 	if line.size() < 2:
 		return
-	draw_polyline(line, OL, 26.0, true)
-	draw_polyline(line, ROAD_COL, 20.0, true)
+	_c.draw_polyline(line, OL, 26.0, true)
+	_c.draw_polyline(line, ROAD_COL, 20.0, true)
 
 
 func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool) -> void:
@@ -283,18 +267,18 @@ func _stroke_palisade(a: Vector2, b: Vector2, f: float) -> void:
 	var ex := a.lerp(b, f)
 	var u := (b - a).normalized()
 	var len := a.distance_to(ex)
-	draw_line(a + Vector2(0, -6), ex + Vector2(0, -6), OL, 6.0, true)
-	draw_line(a + Vector2(0, -6), ex + Vector2(0, -6), Color("#8a5f3a"), 3.0, true)
+	_c.draw_line(a + Vector2(0, -6), ex + Vector2(0, -6), OL, 6.0, true)
+	_c.draw_line(a + Vector2(0, -6), ex + Vector2(0, -6), Color("#8a5f3a"), 3.0, true)
 	var d := 4.0
 	while d < len:
 		var x := a + u * d
 		var h := 20.0 + (int(d / 9) % 3) * 2
 		var stake := PackedVector2Array([x + Vector2(-4, 3), x + Vector2(-4, -h), x + Vector2(0, -h - 6), x + Vector2(4, -h), x + Vector2(4, 3)])
-		draw_colored_polygon(stake, Color("#b07a45"))
+		_c.draw_colored_polygon(stake, Color("#b07a45"))
 		var ol := stake.duplicate()
 		ol.append(stake[0])
-		draw_polyline(ol, OL, 2.0, true)
-		draw_rect(Rect2(x + Vector2(-3, -h + 1), Vector2(1.6, h)), Color(1, 1, 1, 0.25))
+		_c.draw_polyline(ol, OL, 2.0, true)
+		_c.draw_rect(Rect2(x + Vector2(-3, -h + 1), Vector2(1.6, h)), Color(1, 1, 1, 0.25))
 		d += 9.0
 
 
@@ -303,15 +287,15 @@ func _stroke_wall(a: Vector2, b: Vector2, f: float) -> void:
 	var ex := a.lerp(b, f)
 	var u := (b - a).normalized()
 	var len := a.distance_to(ex)
-	draw_line(a + Vector2(0, 8), ex + Vector2(0, 8), OL, 22.0, true)
-	draw_line(a + Vector2(0, 8), ex + Vector2(0, 8), Color("#8f877a"), 16.0, true)
-	draw_line(a, ex, OL, 22.0, true)
-	draw_line(a, ex, Color("#cfc8ba"), 16.0, true)
+	_c.draw_line(a + Vector2(0, 8), ex + Vector2(0, 8), OL, 22.0, true)
+	_c.draw_line(a + Vector2(0, 8), ex + Vector2(0, 8), Color("#8f877a"), 16.0, true)
+	_c.draw_line(a, ex, OL, 22.0, true)
+	_c.draw_line(a, ex, Color("#cfc8ba"), 16.0, true)
 	var d := 10.0
 	while d < len - 6:
 		var x := a + u * d
-		draw_rect(Rect2(x + Vector2(-5, -13), Vector2(10, 9)), Color("#e2dccf"))
-		draw_rect(Rect2(x + Vector2(-5, -13), Vector2(10, 9)), OL, false, 2.4)
+		_c.draw_rect(Rect2(x + Vector2(-5, -13), Vector2(10, 9)), Color("#e2dccf"))
+		_c.draw_rect(Rect2(x + Vector2(-5, -13), Vector2(10, 9)), OL, false, 2.4)
 		d += 20.0
 	for x in ([a, b] if f >= 1.0 else [a]):
 		_filled_ellipse(x + Vector2(0, -4), 13, 11, Color("#d8d2c4"))
@@ -325,7 +309,7 @@ func _filled_ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	for k in 24:
 		var t := TAU * k / 24.0
 		pts.append(c + Vector2(cos(t) * rx, sin(t) * ry))
-	draw_colored_polygon(pts, col)
+	_c.draw_colored_polygon(pts, col)
 
 
 ## The gatehouse in the middle of a wall: two towers with pennants in the gate holder's color, an arched door
@@ -335,12 +319,12 @@ func _gate(a: Vector2, b: Vector2, col: Color) -> void:
 	var u := (b - a).normalized()
 	for sg in [-1.0, 1.0]:
 		var x: Vector2 = m + u * 16.0 * sg
-		draw_rect(Rect2(x + Vector2(-7, -30), Vector2(14, 32)), Color("#d8d2c4"))
-		draw_rect(Rect2(x + Vector2(-7, -30), Vector2(14, 32)), OL, false, 2.6)
+		_c.draw_rect(Rect2(x + Vector2(-7, -30), Vector2(14, 32)), Color("#d8d2c4"))
+		_c.draw_rect(Rect2(x + Vector2(-7, -30), Vector2(14, 32)), OL, false, 2.6)
 		var roof := PackedVector2Array([x + Vector2(-9, -30), x + Vector2(0, -40), x + Vector2(9, -30)])
-		draw_colored_polygon(roof, col)
+		_c.draw_colored_polygon(roof, col)
 		roof.append(roof[0])
-		draw_polyline(roof, OL, 2.6, true)
+		_c.draw_polyline(roof, OL, 2.6, true)
 	var door := PackedVector2Array([m + Vector2(-9, 2), m + Vector2(-9, -14)])
 	for k in 9:   # the arch
 		var t := k / 8.0
@@ -349,15 +333,137 @@ func _gate(a: Vector2, b: Vector2, col: Color) -> void:
 		var p2 := m + Vector2(9, -14)
 		door.append(p0.lerp(p1, t).lerp(p1.lerp(p2, t), t))
 	door.append(m + Vector2(9, 2))
-	draw_colored_polygon(door, Color("#7b5029"))
+	_c.draw_colored_polygon(door, Color("#7b5029"))
 	var ol := door.duplicate()
 	ol.append(door[0])
-	draw_polyline(ol, OL, 2.4, true)
-	draw_line(m + Vector2(0, 2), m + Vector2(0, -18), Color(0, 0, 0, 0.3), 1.4)
+	_c.draw_polyline(ol, OL, 2.4, true)
+	_c.draw_line(m + Vector2(0, 2), m + Vector2(0, -18), Color(0, 0, 0, 0.3), 1.4)
 
 
 var landmarks: MapLandmarks
 var labels: MapLabels
+
+
+# --- kept layers (0.19.8): what stands still on the map is drawn once and kept, and drawn again only when it
+# changes (a road paved, a wall built, hit or taken, a landmark found, a name or plaque changed, the zoom moved a
+# step). Each layer asks a cheap key every frame; see MapLayers.Kept ---
+
+var kept := {}       # name -> MapLayers.Kept
+var kept_game = null
+
+func _setup_kept() -> void:
+	for k in kept.values():
+		k.queue_free()
+	kept.clear()
+	kept_game = game
+	if landmarks == null:
+		landmarks = MapLandmarks.new(self)
+	if labels == null:
+		labels = MapLabels.new(self)
+	_kept("roads", -11, func(): return hash(game.roads.keys()), _road_items)
+	_kept("walls", -10, _walls_key, _wall_items)
+	_kept("lairs", -9, func(): return hash([landmarks.lair_provs(game), labels.zoom_step()]), func(): return landmarks.lair_items(game))
+	_kept("landmarks", -8, func(): return landmarks.body_key(game), func(): return landmarks.body_items(game))
+	_kept("plaques", 1, func(): return labels.plaques_key(game, game.t), func(): return labels.plaques_items(game, game.t))
+	_kept("names", 2, func(): return labels.names_key(game), func(): return labels.names_items(game))
+	_kept("tags", 3, func(): return hash([landmarks.tag_key(game), labels.zoom_step()]), func(): return landmarks.tag_items(game))
+
+
+func _kept(name: String, z: int, key: Callable, items: Callable) -> void:
+	var K := MapLayers.Kept.new()
+	K.name = "kept_" + name
+	K.z_index = z
+	K.key = key
+	K.items = items
+	add_child(K)
+	kept[name] = K
+
+
+func _on(ci: CanvasItem, f: Callable) -> void:
+	_c = ci
+	f.call()
+	_c = self
+
+
+func _road_items() -> Array:
+	var items := []
+	for k in game.roads:
+		var ab: PackedStringArray = k.split("_")
+		var a: Array = game.G.provs[int(ab[0])].ic
+		var b: Array = game.G.provs[int(ab[1])].ic
+		var m: Vector2 = _edge_mid.get(k, Vector2.ZERO)
+		var pts := PackedVector2Array([Vector2(a[0], a[1]), m, Vector2(b[0], b[1])])
+		items.append([m.x, m.y, _on.bind(_stroke_road.bind(pts, 1.0))])
+	return items
+
+
+## What the walls look like: drawn again when one is built or comes down, is hit, cracks, changes hands, comes
+## into view, or its kind changes (Spiked Walls). Cheap: the game's own wall tables are hashed whole; only the
+## damaged walls are looked at one by one (is their health bar in sight?), and the walls' kinds twice a second.
+var _wall_kinds := 0
+
+func _walls_key() -> int:
+	if Engine.get_process_frames() % 30 == 0 or _wall_kinds == 0:
+		var kinds := []
+		for i in game.walls:
+			kinds.append(game.wall_type(i))
+		_wall_kinds = hash(kinds) + 1
+	var k := [game.walls_ver, hash(game.wall_hp), hash(game.wall_crack), hash(game.gate_own), hash(game.occ),
+		layers.owners_key, game.explored.size(), _wall_kinds]
+	for i in game.wall_hp:   # (damaged: below the full health it was last measured against)
+		if game.walls.has(i) and game.wall_max.has(i) and float(game.wall_hp[i]) < float(game.wall_max[i]) - 0.01:
+			var e: Dictionary = world.edges[i]
+			k.append([i, game.visible.has(e.a) or game.visible.has(e.b)])
+	return hash(k)
+
+
+## A wall's health and its kind's full health, as the game's wall_life works them out, but only read
+## (wall_life also writes them into the game, which a view must never do).
+func _wall_hp_shown(i: int) -> Vector2:
+	var mx: float = Game.WALL_MAX[game.wall_type(i)]
+	var was = game.wall_max.get(i)
+	var hp = game.wall_hp.get(i)
+	if hp == null or was == null:
+		hp = mx if hp == null or hp > mx else hp
+	elif was != mx:
+		hp = hp * mx / was
+	return Vector2(hp, mx)
+
+
+func _wall_items() -> Array:
+	var items := []
+	var V: Array = world.vertices
+	for i in game.walls:
+		var e: Dictionary = world.edges[i]
+		if not game.explored.has(e.a) and not game.explored.has(e.b):
+			continue
+		var m := (_v(V, e.v[0]) + _v(V, e.v[1])) / 2
+		items.append([m.x, m.y, _on.bind(_wall.bind(i))])
+	return items
+
+
+## A finished wall: the wall, its cracks below half health, its gate in its holder's color, and a health bar over it
+## when it is damaged and in sight (web: govtech.js drawLinks, drawWallLife)
+func _wall(i: int) -> void:
+	var V: Array = world.vertices
+	var e: Dictionary = world.edges[i]
+	var a := _v(V, e.v[0])
+	var b := _v(V, e.v[1])
+	_wall_edge(a, b, 1.0, game.wall_type(i) == "stone")
+	if game.wall_crack.get(i, false):   # cracked below half health
+		var n := maxi(3, int(a.distance_to(b) / 45))
+		for k in n:
+			var c := a.lerp(b, (k + 0.5) / n)
+			_c.draw_polyline(PackedVector2Array([c + Vector2(-4, -24), c + Vector2(5, -12), c + Vector2(-5, -2), c + Vector2(7, 10)]), Color("#2b2620"), 4.0)
+	var ctl: int = game.gate_ctl(game.link_key(e.a, e.b))
+	_gate(a, b, Color(game.player_info(ctl).color) if ctl else Color("#3f72d9"))
+	if game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):
+		var w := _wall_hp_shown(i)
+		if w.x < w.y - 0.01:
+			var m := (a + b) / 2 + Vector2(0, -120)
+			_c.draw_rect(Rect2(m - Vector2(32, 2), Vector2(64, 13)), Color("#1d1a22"))
+			_c.draw_rect(Rect2(m - Vector2(30, 0), Vector2(60, 9)), Color("#5a3d2a"))
+			_c.draw_rect(Rect2(m - Vector2(30, 0), Vector2(60 * maxf(0, w.x / w.y), 9)), Color("#e8c33a") if w.x / w.y > 0.5 else Color("#e0503a"))
 
 
 ## A spring that pops a new unit into place: 0 → overshoot → 1 in about a second. web: drawUnitBody / drawArmy
@@ -374,7 +480,7 @@ func _is_sel(u) -> bool:
 func _draw_game() -> void:
 	if landmarks == null:
 		landmarks = MapLandmarks.new(self)
-	landmarks.draw_under(game, game.t)
+	landmarks.draw_live(game, game.t)   # (what stands still is in the kept layers)
 	if effects == null:
 		effects = MapEffects.new(self)
 	effects.draw_under(game, game.t)
@@ -566,16 +672,12 @@ func _draw_game() -> void:
 		_part_ring()
 		if selection.is_empty() and game.owned(selected_prov):   # the selected training building's rally point
 			var src := "capital" if selected_part == "settlement" and game.buildings[selected_prov].stage == 2 else selected_part.split("@")[0]
-			if src in ["capital", "barracks", "magetower"]:
+			if src in ["capital", "barracks", "magetower"] or (game.is_sw() and src in ["market", "stable"]):   # (Thug Den, Ogre Cave)
 				orders.draw_rally(game, "%s:%d" % [src, selected_prov], game.t)
 	effects.draw_over(game, game.t)
 	orders.draw_survey_queue(game, game.t)
 	orders.draw_scout_marks(game, game.t)
 	orders.draw_move_marks()
-	if labels == null:
-		labels = MapLabels.new(self)
-	labels.draw(game, game.t)
-	landmarks.draw_over(game)
 	orders.draw_box()
 
 
@@ -636,7 +738,7 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color, w: float) -> void:
 	for k in 41:
 		var a := TAU * k / 40.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_polyline(pts, col, w, true)
+	_c.draw_polyline(pts, col, w, true)
 
 
 func _army(u: Dictionary) -> void:

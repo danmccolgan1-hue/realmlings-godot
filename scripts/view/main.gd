@@ -1246,6 +1246,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			elif hud.diplomacy.win.panel.visible:
 				hud.diplomacy.close()
 			elif hud.aim != null:
+				if hud.aim.spell == "rally":
+					hud.add_toast("Rally point unchanged.")
 				hud.aim = null
 			else:
 				hud.toggle_menu()
@@ -1360,6 +1362,16 @@ func _left_click(shift: bool) -> void:
 	if hud.aim != null and hud.aim.spell == "road":   # 0.19: picking a road's start and end
 		hud.road_click(map.province_at(at))
 		return
+	if hud.aim != null and hud.aim.spell == "rally":   # web: v96.js clickAt while rallyAim is set
+		var key: String = hud.aim.key
+		hud.aim = null
+		var rp := map.province_at(at)
+		if rp < 0 or not game.explored.has(rp):
+			hud.add_toast("Pick a province you have explored.", true)
+			return
+		Sound.play("ui_click")
+		game.do("set_rally", [key, rp, roundf(at.x), roundf(at.y)])
+		return
 	if hud.aim != null:
 		var tp := map.province_at(at)
 		if tp >= 0:
@@ -1397,8 +1409,8 @@ func _left_click(shift: bool) -> void:
 # web: game.js clickAt (a right click): orders for the selected units; Ctrl (or Quick queue) opens the survey / build menu
 func _right_click(screen: Vector2, shift: bool, ctrl: bool) -> void:
 	if hud.aim != null:
+		hud.add_toast("Rally point unchanged." if hud.aim.spell == "rally" else "Cancelled.")
 		hud.aim = null
-		hud.add_toast("Cancelled.")
 		return
 	var at := _to_world(screen)
 	var p := map.province_at(at)

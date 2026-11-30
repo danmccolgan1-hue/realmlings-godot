@@ -3853,6 +3853,24 @@ func set_rally(key: String, prov: int, x := 0.0, y := 0.0) -> void:
 		rally[key] = {"prov": prov, "x": x, "y": y}
 
 
+## The player's order: the rally point of training building `key` ("<src>:<prov>") is the spot (x, y) in province p;
+## picked on the building itself, it is cleared. web: v96.js clickAt while rallyAim is set
+func _cmd_set_rally(key: String, p: int, x: float, y: float) -> void:
+	var kp := key.split(":")
+	if kp.size() != 2 or not owned(int(kp[1])):
+		return
+	if p < 0 or p >= G.provs.size() or not explored.has(p):
+		toast("Pick a province you have explored.", true)
+		return
+	var sp := src_spot(key)
+	if sp.prov == p and JS.hypot(sp.x - x, sp.y - y) < 70:
+		set_rally(key, -1)
+		toast("Rally point cleared: new units wait beside the building.")
+		return
+	set_rally(key, p, x, y)
+	toast("Rally point set in %s: new units from here walk there." % prov_name(p))
+
+
 # web: v96.js rallyArrivals() (v106 Army Training Orders come later): an army reaching its rally point joins an
 # army already standing there
 func rally_arrivals() -> void:
@@ -11826,7 +11844,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"save_design", "delete_design", "retrofit_armies", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest",
 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
-	"answer_demand", "set_crop", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
+	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).

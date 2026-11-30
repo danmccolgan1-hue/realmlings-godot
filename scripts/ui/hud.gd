@@ -176,6 +176,9 @@ func _ready() -> void:
 	add_child(minimap)
 	msglog = MessageLog.new()
 	add_child(msglog)
+	# 0.19.7: the tutorial's lines draw over the messages box (it reaches under their Back and Next buttons and
+	# took their clicks, so the tutorial never got past its first line)
+	move_child(tut_panel, msglog.get_index() + 1)
 	# bottom left (web: #mini); placed each frame in _process
 	armory = ArmoryWindow.new()
 	add_child(armory)
@@ -836,8 +839,12 @@ func _process(_delta: float) -> void:
 	_refresh_tutorial()
 	if research.visible:
 		_refresh_research()
-	if selection.any(func(v): return not game.units.any(func(w): return is_same(w, v))):
-		set_selection(selection.filter(func(v): return game.units.any(func(w): return is_same(w, v))))
+	if not selection.is_empty():   # (0.19.7: by id, once a frame; it compared every selected unit with every unit)
+		var live := {}
+		for w in game.units:
+			live[w.id] = w
+		if selection.any(func(v): return not is_same(live.get(v.id), v)):
+			set_selection(selection.filter(func(v): return is_same(live.get(v.id), v)))
 	if part != "" and (prov < 0 or not game.owned(prov) or (part != "settlement" and part_extra() == null)):
 		select_province(prov if prov >= 0 and game.explored.has(prov) else -1)   # the building is gone
 	# the command card is always there; empty when nothing of yours is selected (web: game.js renderCmd)
@@ -1429,10 +1436,14 @@ func part_commands() -> Array:
 		# top rows train, the bottom row is the queue (click to cancel)
 		var qkey := "%s:%d" % [src, prov]
 		var kinds: Array = game.trainable(src, prov)
-		for i in mini(kinds.size(), 12):
+		# web: v96.js renderTrainCard: the Q cell is the rally point; the units move one cell along (and round the
+		# cell-3 extras of a Mage Tower or Thug Den)
+		out[0] = _rally_cmd(qkey)
+		var free := [1, 2, 4, 5, 6, 7, 8, 9, 10, 11] if src in ["magetower", "market"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+		for i in mini(kinds.size(), free.size()):
 			var k: String = kinds[i]
 			var d: Dictionary = game.unit_defs[k]
-			out[i] = {"id": "train:" + k, "label": "%s\n%s" % [d.name, _short_cost(d.cost)], "why": game.train_why(src, prov, k), "name": "Train " + d.name,
+			out[free[i]] = {"id": "train:" + k, "label": "%s\n%s" % [d.name, _short_cost(d.cost)], "why": game.train_why(src, prov, k), "name": "Train " + d.name,
 				"cost": d.cost, "desc": _train_tip(k, qkey), "ok": "Click to train"}
 		var Q: Array = game.queues.get(qkey, [])
 		for i in mini(Q.size(), 4):
@@ -1697,6 +1708,18 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 		"Build an outpost first to unlock farms, mills, mines and more." if m != null and not types.is_empty() and not game.owned(p) else "")
 
 
+# web: v96.js extraCmdInfo('rally')
+func _rally_cmd(qkey: String) -> Dictionary:
+	var rp = game.rally.get(qkey)
+	var picking: bool = aim != null and aim.spell == "rally"
+	return {"id": "rally", "label": "Rally point\n%s" % ("pick a spot" if picking else game.prov_name(rp.prov) if rp != null else "not set"), "why": null,
+		"icon_path": "icons/common/ui_rally.png", "bg": ACTIVE_BG if rp != null or picking else null, "glow": rp != null,
+		"name": "Pick the rally point…" if picking else "Set rally point",
+		"desc": "Click this, then click anywhere on the map: soldiers and units trained here walk there when they are ready. %s" % (
+			"Now: %s. Set it on the building itself to clear it." % game.prov_name(rp.prov) if rp != null else "Not set: new units wait beside the building."),
+		"ok": "Click, then pick a spot"}
+
+
 func _xup_cmd(e) -> Dictionary:
 	if e == null:
 		return {}
@@ -1747,6 +1770,11 @@ func _press_part(c: Dictionary) -> void:
 			crop_arm = {}
 			if not plan.is_empty():
 				add_toast("%d Farm%s will grow %s in %d s." % [plan.size(), "" if plan.size() == 1 else "s", Ai.crop_name(t), int(Ai.CROP_DELAY)])
+		return
+	if id == "rally":   # web: v96.js extraCmdUse('rally'): the next click on the map picks the spot
+		if src != "":
+			aim = {"unit": null, "spell": "rally", "key": "%s:%d" % [src, prov]}
+			add_toast("Click where new units should gather (click the building’s own province to clear it). Right-click or Esc cancels.")
 		return
 	if id == "thugout":
 		game.do("thug_out", [prov, part_extra()])

@@ -47,6 +47,50 @@ class Layer extends Node2D:
 			_drawn_at = clk
 			queue_redraw()
 
+## 0.19.8: a picture drawn once and kept. Every frame `key` (kept cheap) is asked what the picture shows; only when
+## that changes are its items ([x, y, Callable(ci)], back to front) asked for and drawn again. The items are shared
+## out into chunks by their spot, so the renderer skips the chunks off the screen.
+class Kept extends Node2D:
+	var key: Callable                # () -> int
+	var items: Callable              # () -> Array of [x, y, Callable(ci)]
+	var _last = null
+	var _chunks := {}
+	var redraws := 0                 # (tests count them)
+
+	func refresh() -> void:
+		var k = key.call()
+		if k == _last:
+			return
+		_last = k
+		redraws += 1
+		var groups := {}
+		for it in items.call():
+			var c := Vector2i(floori(it[0] / CHUNK), floori(it[1] / CHUNK))
+			if not groups.has(c):
+				groups[c] = []
+			groups[c].append(it)
+		for c in _chunks.keys():
+			if not groups.has(c):
+				_chunks[c].queue_free()
+				_chunks.erase(c)
+		for c in groups:
+			var L: Layer = _chunks.get(c)
+			if L == null:
+				L = Layer.new()
+				L.name = "%d_%d" % [c.x, c.y]
+				add_child(L)
+				_chunks[c] = L
+			var list: Array = groups[c]
+			L.paint = func(ci: CanvasItem):
+				for it in list:
+					it[2].call(ci)
+			L.queue_redraw()
+
+	## Drawn again at the next refresh, whatever the key says.
+	func invalidate() -> void:
+		_last = null
+
+
 var view: MapView
 var w: Dictionary
 var G: Dictionary
@@ -63,6 +107,7 @@ var fog_vp: SubViewport
 var fog_sprite: Sprite2D
 var fog_key := ""
 var terr_key := ""
+var river_zk := -999   # (0.19.7: the rivers redraw only when the zoom changes a step: their outline follows it)
 var t0 := 0.0
 
 
@@ -95,7 +140,7 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 	_add("land", -18, _paint_land)
 	_add("territory", -17, _paint_territory)
 	_add("still", -16, _paint_still)
-	_add("rivers", -15, _paint_rivers, true)
+	_add("rivers", -15, _paint_rivers)   # (0.19.7: still, no highlights to move)
 	_add("sway", -14, _paint_sway)
 	_chunk_items()
 	_build_fog()
@@ -528,24 +573,7 @@ func _paint_rivers(ci: CanvasItem) -> void:
 		ci.draw_polyline(pts, Color("#45a8e4"), 17.0, true)
 		ci.draw_circle(pts[0], 8.5, Color("#45a8e4"))
 		ci.draw_circle(pts[pts.size() - 1], 8.5, Color("#45a8e4"))
-	# flowing highlights: dashes 10 on, 26 off, moving downstream
-	var off := fposmod(now() * 30, 36.0)
-	for pts in river_lines:
-		var along := -off
-		for i in pts.size() - 1:
-			var a: Vector2 = pts[i]
-			var b: Vector2 = pts[i + 1]
-			var ln := a.distance_to(b)
-			var s := 0.0
-			while s < ln:
-				var ph := fposmod(along + s, 36.0)
-				if ph < 10:
-					var e := minf(ln, s + (10 - ph))
-					ci.draw_line(a.lerp(b, s / ln), a.lerp(b, e / ln), Color("#c7ecff"), 3.5, true)
-					s = e
-				else:
-					s += 36 - ph
-			along += ln
+	# (0.19.7: the flowing highlights are gone for now; the rivers will be redrawn later)
 
 
 func _paint_sway(_ci: CanvasItem) -> void:
@@ -705,6 +733,8 @@ func _paint_dim(ci: CanvasItem) -> void:
 			ci.draw_polyline(closed(polys[i]), Color(16 / 255.0, 24 / 255.0, 46 / 255.0, 0.35), maxf(3, 2 / cam_zoom()), true)
 
 
+var owners_key := ""     # who holds each settlement, worked out once a frame (the map's kept layers use it too)
+
 ## Called every frame by the map: redraws what depends on the game when it changed.
 func refresh() -> void:
 	var g: Game = view.game
@@ -720,10 +750,15 @@ func refresh() -> void:
 	var parts := []
 	for p in g.buildings:
 		parts.append("%d:%d" % [p, g.buildings[p].owner])
-	var tk := "%s|%d" % [",".join(parts), int(log(cam_zoom()) * 4)]
+	owners_key = ",".join(parts)
+	var tk := "%s|%d" % [owners_key, int(log(cam_zoom()) * 4)]
 	if tk != terr_key:
 		terr_key = tk
 		layers.territory.queue_redraw()
+	var zk := int(log(cam_zoom()) * 4)
+	if zk != river_zk:
+		river_zk = zk
+		layers.rivers.queue_redraw()
 
 
 # --- clouds (web: page.html frame) ------------------------------------------------------------------------------

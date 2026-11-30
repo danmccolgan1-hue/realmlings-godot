@@ -244,11 +244,20 @@ func sync(g: Game) -> void:
 				civs = civs.filter(func(cv): return cv.key != k)
 
 
-func _danger(g: Game, p: int) -> bool:
-	if g.occ.has(p) or g.battles.any(func(b): return b.prov == p):
-		return true
-	var o := g.nation_of(p)
-	return o > 0 and g.units.any(func(u): return u.kind == "army" and u.prov == p and g.troop_count(u) > 0 and g.hostile(u.owner, o))
+## The provinces where townsfolk hide: occupied, a battle, or an army hostile to the province's owner standing there.
+static func danger_provs(g: Game) -> Dictionary:
+	var out := {}
+	for p in g.occ:
+		out[p] = true
+	for b in g.battles:
+		out[b.prov] = true
+	for u in g.units:
+		if u.kind != "army" or out.has(u.prov):
+			continue
+		var o := g.nation_of(u.prov)
+		if o > 0 and g.troop_count(u) > 0 and g.hostile(u.owner, o):
+			out[u.prov] = true
+	return out
 
 
 func _target(g: Game, cv: Dictionary) -> void:
@@ -289,11 +298,14 @@ func step(g: Game, shown: bool) -> void:
 	last_t = g.t
 	if dt <= 0:
 		return
+	# 0.19.7: where danger is, worked out once a frame (it was asked for every townsperson, each time going through
+	# every battle and every unit: late in a game, most of the frame)
+	var danger := danger_provs(g)
 	for cv in civs:
 		if g.t < cv.born:
 			continue
 		var c: Array = g.G.provs[cv.prov].ic
-		if _danger(g, cv.prov):
+		if danger.has(cv.prov):
 			if cv.get("inside", false):
 				continue
 			var hx: float = c[0] + cv.home.x
@@ -386,6 +398,8 @@ func draw_houses(g: Game, vr := Rect2(-1e9, -1e9, 2e9, 2e9)) -> void:
 
 
 func draw_civs(g: Game, t: float, vr := Rect2(-1e9, -1e9, 2e9, 2e9)) -> void:
+	if not folk_ready():
+		return
 	for cv in civs:
 		if cv.get("inside", false) or not g.visible.has(cv.prov) or g.t < cv.born:
 			continue
@@ -394,70 +408,203 @@ func draw_civs(g: Game, t: float, vr := Rect2(-1e9, -1e9, 2e9, 2e9)) -> void:
 		_civ(g, cv, t)
 
 
+## One townsperson, from the baked pictures (0.19.8: they were drawn shape by shape, a dozen shapes each).
+## web: content.js drawCiv
 func _civ(g: Game, cv: Dictionary, t: float) -> void:
 	var age: float = g.t - cv.born
 	var s := maxf(0.01, 1 - exp(-age * 8) * cos(age * 14)) if age < 0.8 else 1.0
 	var ph: float = t * (18 if cv.get("running", false) else 9) + cv.ph
-	var mv: bool = cv.get("moving", false)
-	var sw := sin(ph) * 2.2 if mv else 0.0
-	var bob := -absf(sin(ph)) * 1.1 if mv else 0.0
 	var rc: String = g.race(g.nation_of(cv.prov)) if g.nation_of(cv.prov) >= 0 else "realm"
-	var sx: float = s * cv.get("dir", 1) * (0.88 if rc == "wood" else 1.0)
-	var sy: float = s * (1.22 if rc == "wood" else 1.0)
-	var at := Vector2(cv.x, cv.y)
-	var P := func(x: float, y: float) -> Vector2: return at + Vector2(x * sx, y * sy) * CK
-	v.draw_set_transform(Vector2.ZERO)
-	_ell(at + Vector2(0, 0.6), 4.6 * s, 1.8 * s, Color(0.11, 0.1, 0.13, 0.22))
-	for lx in [[-1.4, sw], [1.4, -sw]]:   # legs
-		v.draw_line(P.call(lx[0], -4.6 + bob), P.call(lx[0] + lx[1], 0), OL, 2.8 * s)
-		v.draw_line(P.call(lx[0], -4.6 + bob), P.call(lx[0] + lx[1], 0), Color("#5b4a3a"), 1.4 * s)
 	var k := int(floor(cv.ph * 7))
-	if rc == "wood":   # tall and slender, long hair, long pointed ears, purple eyes
-		var skin := Color(WD_SKIN[k % WD_SKIN.size()])
-		var tunic := Color(WD_CIV_TUNIC[int(floor(cv.ph * 11)) % WD_CIV_TUNIC.size()])
-		var hair := Color(WD_CIV_HAIR[int(floor(cv.ph * 13)) % WD_CIV_HAIR.size()])
-		_ellp(P.call(0, -11 + bob), 3.8 * CK * absf(sx), 3.6 * CK * sy, hair)
-		_ellp(P.call(0, -7.4 + bob), 3 * CK * absf(sx), 4.2 * CK * sy, tunic)
-		for e in [-1, 1]:
-			v.draw_colored_polygon(PackedVector2Array([P.call(e * 1.8, -12.6 + bob), P.call(e * 4.4, -17.4 + bob), P.call(e * 2.2, -14.6 + bob)]), skin)
-		_ellp(P.call(0, -13.6 + bob), 2.4 * CK * absf(sx), 3 * CK * sy, skin)
-		v.draw_rect(Rect2(P.call(0.5, -13.8 + bob), Vector2(CK, 0.9 * CK)), Color("#b26cff"))
+	var look := {}
+	if rc == "wood":
+		look = {"skin": Color(WD_SKIN[k % WD_SKIN.size()]), "tunic": Color(WD_CIV_TUNIC[int(floor(cv.ph * 11)) % WD_CIV_TUNIC.size()]),
+			"hair": Color(WD_CIV_HAIR[int(floor(cv.ph * 13)) % WD_CIV_HAIR.size()])}
+	elif rc == "swamp":
+		var swc := Color(SW_CIV[k % SW_CIV.size()])
+		look = {"skin": swc, "tunic": swc.darkened(0.28), "sack": cv.get("sack", false)}
+	else:
+		look = {"skin": cv.skin, "tunic": cv.col, "hat": cv.hat, "sack": cv.get("sack", false)}
+	draw_folk(v, rc, Vector2(cv.x, cv.y), int(cv.get("dir", 1)), s, cv.get("moving", false), ph, look)
+
+
+# --- townsfolk pictures (0.19.8) -----------------------------------------------------------------------------------
+# tools/art/bake_code_art.gd draws each part of a townsperson once (bake_folk_part, below) into
+# assets/art/townsfolk/<race>/: the legs in 8 walking frames and standing, then the body parts, the colored ones in
+# white so the game tints them (a tunic in any color is one picture). At load they go into one texture, so the
+# renderer draws every townsperson on the screen in one go. Travelers use them too.
+
+const FOLK_SCALE := 4.0      # picture pixels per world unit
+const FOLK_FRAMES := 8       # walking frames
+const FOLK_PARTS := {
+	"realm": ["tunic", "sack", "head", "hat_straw", "hat_hood"],
+	"swamp": ["tunic", "sack", "head", "eye"],
+	"wood": ["hair", "tunic", "head", "eye"],
+}
+static var folk_atlas: ImageTexture
+static var folk_at := {}     # "race/file" -> {r: Rect2 (atlas pixels), ax, ay}
+
+
+## The legs' frame and how far the body bobs (world units) at walking phase ph; frame -1 is standing.
+static func folk_frame(moving: bool, ph: float) -> Array:
+	if not moving:
+		return [-1, 0.0]
+	var f := int(fposmod(ph, TAU) / TAU * FOLK_FRAMES) % FOLK_FRAMES
+	return [f, -absf(sin(f * TAU / FOLK_FRAMES)) * 1.1]
+
+
+## Draws one townsperson of race rc standing at `at`, facing dir (1 right, -1 left), at size s. look: skin, tunic,
+## hair (Woodlings), hat ("", "straw", "hood"; Realmlings), sack.
+static func draw_folk(ci: CanvasItem, rc: String, at: Vector2, dir: int, s: float, moving: bool, ph: float, look: Dictionary) -> void:
+	if not folk_ready():
 		return
-	var swf := rc == "swamp"
-	var swc := Color(SW_CIV[k % SW_CIV.size()])
-	var tunic: Color = swc.darkened(0.28) if swf else cv.col
-	var skin: Color = swc if swf else cv.skin
-	var off := Vector2(0.8, 1.2) if swf else Vector2.ZERO   # a little hunched
-	_ellp(P.call(off.x, -7.6 + bob + off.y), 3.5 * CK * absf(sx), 4.2 * CK * sy, tunic)
-	if cv.get("sack", false):
-		_ellp(P.call(3.6 + off.x, -6.4 + bob + off.y), 2.2 * CK, 2.2 * CK, Color("#c99560"))
-	if swf:
-		for e in [-1, 1]:
-			v.draw_colored_polygon(PackedVector2Array([P.call(e * 1.6 + off.x, -14 + bob + off.y), P.call(e * 5 + off.x, -15.6 + bob + off.y), P.call(e * 1.8 + off.x, -12.4 + bob + off.y)]), skin)
-	_ellp(P.call(off.x, -13.4 + bob + off.y), 2.6 * CK, 2.6 * CK, skin)
-	if swf:
-		v.draw_rect(Rect2(P.call(0.6 + off.x, -14.2 + bob + off.y), Vector2(CK, CK)), Color("#ff3b2f"))
+	var fb := folk_frame(moving, ph)
+	var sy := 1.22 if rc == "wood" else 1.0
+	var bob: float = fb[1] * sy * s
+	var sx := -1.0 if dir < 0 else 1.0
+	_folk_part(ci, rc, "legs_stand" if fb[0] < 0 else "legs_f%d" % fb[0], at, sx, s, 0.0, Color.WHITE)
+	if rc == "wood":
+		_folk_part(ci, rc, "hair", at, sx, s, bob, look.hair)
+		_folk_part(ci, rc, "tunic", at, sx, s, bob, look.tunic)
+		_folk_part(ci, rc, "head", at, sx, s, bob, look.skin)
+		_folk_part(ci, rc, "eye", at, sx, s, bob, Color.WHITE)
 		return
-	if cv.hat == "straw":
-		_ellp(P.call(0, -15 + bob), 4.2 * CK, 1.3 * CK, Color("#e8cf7a"))
-	elif cv.hat == "hood":
-		_ellp(P.call(0, -14.4 + bob), 3 * CK, 1.6 * CK, cv.col)
+	_folk_part(ci, rc, "tunic", at, sx, s, bob, look.tunic)
+	if look.get("sack", false):
+		_folk_part(ci, rc, "sack", at, sx, s, bob, Color.WHITE)
+	_folk_part(ci, rc, "head", at, sx, s, bob, look.skin)
+	if rc == "swamp":
+		_folk_part(ci, rc, "eye", at, sx, s, bob, Color.WHITE)
+	elif look.get("hat", "") == "straw":
+		_folk_part(ci, rc, "hat_straw", at, sx, s, bob, Color.WHITE)
+	elif look.get("hat", "") == "hood":
+		_folk_part(ci, rc, "hat_hood", at, sx, s, bob, look.tunic)
 
 
-func _ell(c: Vector2, rx: float, ry: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 16:
-		var a := TAU * i / 16
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	v.draw_colored_polygon(pts, col)
+static func _folk_part(ci: CanvasItem, rc: String, file: String, at: Vector2, sx: float, s: float, dy: float, col: Color) -> void:
+	var e = folk_at.get(rc + "/" + file + ("<" if sx < 0 else ""))   # (walking left: the mirrored copy)
+	if e == null:
+		return
+	var k := s / FOLK_SCALE
+	var r: Rect2 = e.r
+	ci.draw_texture_rect_region(folk_atlas, Rect2(at.x - e.ax * k, at.y - e.ay * k + dy, r.size.x * k, r.size.y * k), r, col)
 
 
-# a filled oval with the ink outline
-func _ellp(c: Vector2, rx: float, ry: float, col: Color) -> void:
+## Puts every townsfolk picture into one texture, once. False when the pictures are missing.
+static func folk_ready() -> bool:
+	if folk_atlas != null:
+		return true
+	if folk_at.has("_missing"):
+		return false
+	var imgs := []
+	for rc in FOLK_PARTS:
+		var files: Array = ["legs_stand"] + range(FOLK_FRAMES).map(func(i): return "legs_f%d" % i) + FOLK_PARTS[rc]
+		for f in files:
+			var sp = Art.get_sprite("townsfolk", rc, f + ".png")
+			if sp == null:
+				continue
+			var im: Image = sp.tex.get_image()
+			if im == null:
+				continue
+			if im.is_compressed():
+				im.decompress()
+			im.convert(Image.FORMAT_RGBA8)
+			imgs.append([rc + "/" + f, im, sp.ax, sp.ay])
+			var mir := im.duplicate()   # facing left
+			mir.flip_x()
+			imgs.append([rc + "/" + f + "<", mir, im.get_width() - sp.ax, sp.ay])
+	if imgs.is_empty():
+		folk_at["_missing"] = true
+		return false
+	const W := 1024
+	const PAD := 4
+	var x := 0
+	var y := 0
+	var row_h := 0
+	var spots := {}
+	for e in imgs:
+		var im: Image = e[1]
+		if x + im.get_width() + PAD > W:
+			x = 0
+			y += row_h + PAD
+			row_h = 0
+		spots[e[0]] = Vector2i(x, y)
+		x += im.get_width() + PAD
+		row_h = maxi(row_h, im.get_height())
+	var h := 1
+	while h < y + row_h:
+		h *= 2
+	var big := Image.create(W, h, false, Image.FORMAT_RGBA8)
+	for e in imgs:
+		var im: Image = e[1]
+		big.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), spots[e[0]])
+		folk_at[e[0]] = {"r": Rect2(Vector2(spots[e[0]]), Vector2(im.get_size())), "ax": e[2], "ay": e[3]}
+	big.generate_mipmaps()
+	folk_atlas = ImageTexture.create_from_image(big)
+	return true
+
+
+# --- the drawing the townsfolk pictures are baked from (tools/art/bake_code_art.gd); the game doesn't call it ---
+
+## The pictures to bake: [{cat, race, file, scale, rect (world units round the feet), paint: Callable(ci)}].
+static func bake_jobs(out: Array) -> void:
+	for rc in FOLK_PARTS:
+		var parts: Array = ["legs_stand"] + range(FOLK_FRAMES).map(func(i): return "legs_f%d" % i) + FOLK_PARTS[rc]
+		for part in parts:
+			out.append({"cat": "townsfolk", "race": rc, "file": part + ".png", "scale": FOLK_SCALE,
+				"rect": Rect2(-12, -26, 24, 30), "paint": bake_folk_part.bind(rc, part)})
+
+
+## One part of a townsperson of race rc, at the feet (0, 0), facing right, at walking phase 0 of its frame. The parts
+## the game tints are white. (This was content.js drawCiv, drawn every frame until 0.19.8.)
+static func bake_folk_part(ci: CanvasItem, rc: String, part: String) -> void:
+	var sx := 0.88 if rc == "wood" else 1.0
+	var sy := 1.22 if rc == "wood" else 1.0
+	var P := func(x: float, y: float) -> Vector2: return Vector2(x * sx, y * sy) * CK
+	var W := Color.WHITE
+	if part.begins_with("legs_"):
+		var sw := 0.0
+		var bob := 0.0
+		if part != "legs_stand":
+			var ph := int(part.trim_prefix("legs_f")) * TAU / FOLK_FRAMES
+			sw = sin(ph) * 2.2
+			bob = -absf(sin(ph)) * 1.1
+		_bake_ell(ci, Vector2(0, 0.6), 4.6, 1.8, Color(0.11, 0.1, 0.13, 0.22), false)
+		for lx in [[-1.4, sw], [1.4, -sw]]:
+			ci.draw_line(P.call(lx[0], -4.6 + bob), P.call(lx[0] + lx[1], 0), OL, 2.8)
+			ci.draw_line(P.call(lx[0], -4.6 + bob), P.call(lx[0] + lx[1], 0), Color("#5b4a3a"), 1.4)
+		return
+	if rc == "wood":
+		match part:
+			"hair": _bake_ell(ci, P.call(0, -11), 3.8 * CK * sx, 3.6 * CK * sy, W)
+			"tunic": _bake_ell(ci, P.call(0, -7.4), 3 * CK * sx, 4.2 * CK * sy, W)
+			"head":
+				for e in [-1, 1]:
+					ci.draw_colored_polygon(PackedVector2Array([P.call(e * 1.8, -12.6), P.call(e * 4.4, -17.4), P.call(e * 2.2, -14.6)]), W)
+				_bake_ell(ci, P.call(0, -13.6), 2.4 * CK * sx, 3 * CK * sy, W)
+			"eye": ci.draw_rect(Rect2(P.call(0.5, -13.8), Vector2(CK, 0.9 * CK)), Color("#b26cff"))
+		return
+	var off := Vector2(0.8, 1.2) if rc == "swamp" else Vector2.ZERO   # a Swampling stoops a little
+	match part:
+		"tunic": _bake_ell(ci, P.call(off.x, -7.6 + off.y), 3.5 * CK, 4.2 * CK, W)
+		"sack": _bake_ell(ci, P.call(3.6 + off.x, -6.4 + off.y), 2.2 * CK, 2.2 * CK, Color("#c99560"))
+		"head":
+			if rc == "swamp":
+				for e in [-1, 1]:
+					ci.draw_colored_polygon(PackedVector2Array([P.call(e * 1.6 + off.x, -14 + off.y), P.call(e * 5 + off.x, -15.6 + off.y), P.call(e * 1.8 + off.x, -12.4 + off.y)]), W)
+			_bake_ell(ci, P.call(off.x, -13.4 + off.y), 2.6 * CK, 2.6 * CK, W)
+		"eye": ci.draw_rect(Rect2(P.call(0.6 + off.x, -14.2 + off.y), Vector2(CK, CK)), Color("#ff3b2f"))
+		"hat_straw": _bake_ell(ci, P.call(0, -15), 4.2 * CK, 1.3 * CK, Color("#e8cf7a"))
+		"hat_hood": _bake_ell(ci, P.call(0, -14.4), 3 * CK, 1.6 * CK, W)
+
+
+# a filled oval, with the ink outline unless `ink` is false
+static func _bake_ell(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color, ink := true) -> void:
 	var pts := PackedVector2Array()
 	for i in 18:
 		var a := TAU * i / 18
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	v.draw_colored_polygon(pts, col)
-	pts.append(pts[0])
-	v.draw_polyline(pts, OL, 1.3)
+	ci.draw_colored_polygon(pts, col)
+	if ink:
+		pts.append(pts[0])
+		ci.draw_polyline(pts, OL, 1.3)

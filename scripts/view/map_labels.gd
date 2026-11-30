@@ -3,11 +3,14 @@ extends RefCounted
 ## Words and badges on the map: each surveyed province's resources (a plaque under its settlement), province names
 ## under them, and each nation's name over its land. The minimap's toggles switch them (Settings.view).
 ## web: game.js drawYieldBadge / drawBadgeBody; v78.js drawProvLabels, realmLabelsOf. Only draws.
+##
+## 0.19.8: drawn once into kept layers (MapView), redrawn only when what they say changes or the zoom moves a step.
 
 const OL := Color("#1d1a22")
 const RES := ["gold", "wood", "food"]
 
 var view: Node2D
+var ci: CanvasItem     # what is being drawn on (a kept layer)
 var game: Game
 var _realm := []
 var _realm_sig := ""
@@ -16,6 +19,7 @@ var _f4z := 0.0
 
 func _init(v: Node2D) -> void:
 	view = v
+	ci = v
 
 
 func _cam() -> Camera2D:
@@ -35,18 +39,104 @@ func _view_rect(pad: float) -> Rect2:
 	return Rect2(c.get_screen_center_position() - half, half * 2).grow(pad)
 
 
-func draw(g: Game, now: float) -> void:
+## The zoom in steps of about 6%: the kept layers redraw when it moves a step (their sizes follow the zoom).
+func zoom_step() -> int:
+	return int(round(log(maxf(_z(), 0.0001)) * 16))
+
+
+func _paint_on(c: CanvasItem, f: Callable) -> void:
+	ci = c
+	f.call()
+	ci = view
+
+
+# --- the resource plaques: what they say is checked a few times a second ---
+
+var _plq_key := 0
+var _plq_at := -1.0
+var _srv_n := -1
+var _srv_last := -INF
+
+func plaques_key(g: Game, now: float) -> int:
 	game = g
-	if Settings.view.get("res", true):
-		var vr := _view_rect(300)
+	if game.surveyed.size() != _srv_n:   # (the newest survey, looked for again only when there is a new one)
+		_srv_n = game.surveyed.size()
+		_srv_last = -INF
 		for p in game.surveyed:
-			if not game.explored.has(p) or game.battles.any(func(b): return b.prov == p):
-				continue
-			var ic: Array = game.G.provs[p].ic
-			if not vr.has_point(Vector2(ic[0], ic[1])):
-				continue
-			_yield_badge(p, now - float(game.surveyed[p]))
-	_prov_labels()
+			_srv_last = maxf(_srv_last, float(game.surveyed[p]))
+	var popping := now - _srv_last < 1.2
+	var fights := []
+	for b in game.battles:
+		fights.append(b.prov)
+	fights.sort()
+	# your own provinces' plaques show their income, which moves with buildings, techs and more: looked at a few
+	# times a second; the others show the province's fixed yields
+	var real := Time.get_ticks_msec() / 1000.0
+	if popping or _plq_at < 0 or real - _plq_at >= 0.3:
+		_plq_at = real
+		var inc := []
+		if Settings.view.get("res", true):
+			for p in game.surveyed:
+				var b = game.buildings.get(p)
+				if b != null and b.owner == Game.LOCAL:
+					inc.append(_yields_shown(p))
+		_plq_key = hash(inc)
+	return hash([zoom_step(), Settings.view.get("res", true), popping, now if popping else 0.0, game.surveyed.size(),
+		game.explored.size(), fights, view.layers.owners_key, _plq_key])
+
+
+func plaques_items(g: Game, now: float) -> Array:
+	game = g
+	var items := []
+	if not Settings.view.get("res", true):
+		return items
+	for p in game.surveyed:
+		if not game.explored.has(p) or game.battles.any(func(b): return b.prov == p):
+			continue
+		var ic: Array = game.G.provs[p].ic
+		items.append([ic[0], ic[1] + 130, _paint_on.bind(_yield_badge.bind(p, now - float(game.surveyed[p])))])
+	return items
+
+
+# --- province and nation names ---
+
+func names_key(g: Game) -> int:
+	game = g
+	var k := [zoom_step(), Settings.view.get("names", false), Settings.view.get("realm", true)]
+	if Settings.view.get("names", false):
+		k.append(game.explored.size())
+		k.append(game.surveyed.size())
+		k.append(hash(game.prov_rename))
+		k.append(view.layers.owners_key)
+	if Settings.view.get("realm", true):
+		_realm_labels()
+		k.append(_realm_sig)
+	return hash(k)
+
+
+func names_items(g: Game) -> Array:
+	game = g
+	var items := []
+	if Settings.view.get("names", false):
+		for p in game.explored:
+			var P: Dictionary = game.G.provs[p]
+			items.append([P.ic[0], P.ic[1] + 140, _paint_on.bind(_prov_name.bind(p))])
+	if Settings.view.get("realm", true):
+		if _f4z <= 0 and game.capital >= 0:
+			_f4z = _near_zoom()
+		for L in _realm_labels():
+			items.append([L.x, L.y, _paint_on.bind(_realm_label.bind(L))])
+	return items
+
+
+## What a plaque shows, for the kept layer's key.
+func _yields_shown(p: int) -> Array:
+	var base: Dictionary = game.yields[p]
+	var b = game.buildings.get(p)
+	if b != null and b.owner == Game.LOCAL:
+		var inc: Dictionary = {"gold": 0, "wood": 0, "food": 0} if game.occ.has(p) else game.province_income(p, b)
+		return [p, 1, inc.gold, inc.wood, inc.food, base.get("deposit", false) and not game.extras_in(p).any(func(e): return e.type == "goldmine")]
+	return [p, 0, base.gold, base.wood, base.food, base.get("deposit", false)]
 
 
 ## web: game.js drawYieldBadge, drawBadgeBody
@@ -84,7 +174,7 @@ func _yield_badge(p: int, age: float) -> void:
 	box.set_border_width_all(maxi(1, int(round(2.6 * k))))
 	box.border_color = Color(OL, a)
 	box.anti_aliasing = true
-	view.draw_style_box(box, Rect2(x, yy, w, h))
+	ci.draw_style_box(box, Rect2(x, yy, w, h))
 	var font := ThemeDB.fallback_font
 	for i in ks.size():
 		var r: String = ks[i]
@@ -93,64 +183,60 @@ func _yield_badge(p: int, age: float) -> void:
 		if sp:
 			var s: float = 0.72 * k / 3.4   # (the icon was drawn at resIcon scale 3.4, centered on 40, 42)
 			var tex: Texture2D = sp.tex
-			view.draw_texture_rect(tex, Rect2(Vector2(cx, yy + h / 2) - Vector2(40, 42) * s, tex.get_size() * s), false, Color(1, 1, 1, a) if mine else Color(0.75, 0.75, 0.75, a))
+			ci.draw_texture_rect(tex, Rect2(Vector2(cx, yy + h / 2) - Vector2(40, 42) * s, tex.get_size() * s), false, Color(1, 1, 1, a) if mine else Color(0.75, 0.75, 0.75, a))
 		var col := Color("#1f7a2e") if bonus.get(r, false) else OL
-		view.draw_string(font, Vector2(cx + 11 * k, yy + h / 2 + 5.5 * k), str(int(y[r])), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(col, a))
+		ci.draw_string(font, Vector2(cx + 11 * k, yy + h / 2 + 5.5 * k), str(int(y[r])), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(col, a))
 	if y.deposit:   # a small pick over a gold nugget marks the hidden deposit
 		var dc := Vector2(x + (10 + ks.size() * 44) * k + 9 * k, yy + h / 2)
-		view.draw_circle(dc, 10 * k + 1 * k, Color(OL, a))
-		view.draw_circle(dc, 10 * k - 1 * k, Color("#fff1c2", a))
+		ci.draw_circle(dc, 10 * k + 1 * k, Color(OL, a))
+		ci.draw_circle(dc, 10 * k - 1 * k, Color("#fff1c2", a))
 		var nug := PackedVector2Array([dc + Vector2(-5, 3) * k, dc + Vector2(-3, -2) * k, dc + Vector2(2, -4) * k, dc + Vector2(5, 1) * k, dc + Vector2(1, 4) * k])
-		view.draw_colored_polygon(nug, Color("#f4c44f", a))
+		ci.draw_colored_polygon(nug, Color("#f4c44f", a))
 		nug.append(nug[0])
-		view.draw_polyline(nug, Color(OL, a), 1.4 * k, true)
+		ci.draw_polyline(nug, Color(OL, a), 1.4 * k, true)
 
 
-## Province names under their resources, and each nation's name over its land. web: v78.js drawProvLabels
-func _prov_labels() -> void:
+## A province's name under its resources. web: v78.js drawProvLabels
+func _prov_name(p: int) -> void:
+	var font := ThemeDB.fallback_font
+	var k := maxf(1.0, 0.62 / _z())
+	var P: Dictionary = game.G.provs[p]
+	var y: float = P.ic[1] + 118 + (30 * k if game.surveyed.has(p) else 0.0)
+	if game.setpieces.has(p) and game.sp_known(p):
+		y = maxf(y, P.ic[1] + 150 + 30 * k)
+	var nm := game.prov_name(p)
+	var fs := int(15 * k)
+	var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var at := Vector2(P.ic[0] - w / 2, y + fs)
+	ci.draw_string_outline(font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(4 * k), Color(OL, 0.9))
+	ci.draw_string(font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#fff6d6") if game.owned(p) else Color("#f1f3f7"))
+
+
+## A nation's name over its land, fading in as you zoom out. web: v78.js drawProvLabels
+func _realm_label(L: Dictionary) -> void:
 	var font := ThemeDB.fallback_font
 	var z := _z()
-	if Settings.view.get("names", false):
-		var k := maxf(1.0, 0.62 / z)
-		var vr := _view_rect(300)
-		for p in game.explored:
-			var P: Dictionary = game.G.provs[p]
-			if not vr.has_point(Vector2(P.ic[0], P.ic[1])):
-				continue
-			var y: float = P.ic[1] + 118 + (30 * k if game.surveyed.has(p) else 0.0)
-			if game.setpieces.has(p) and game.sp_known(p):
-				y = maxf(y, P.ic[1] + 150 + 30 * k)
-			var nm := game.prov_name(p)
-			var fs := int(15 * k)
-			var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			var at := Vector2(P.ic[0] - w / 2, y + fs)
-			view.draw_string_outline(font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(4 * k), Color(OL, 0.9))
-			view.draw_string(font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#fff6d6") if game.owned(p) else Color("#f1f3f7"))
-	if Settings.view.get("realm", true):
-		if _f4z <= 0 and game.capital >= 0:
-			_f4z = _near_zoom()
-		for L in _realm_labels():
-			var px: float = L.fs * z
-			var zf := (_f4z * 1.7 - z) / (_f4z * 0.6) if _f4z > 0 else 1.0
-			var a := clampf(minf(minf(zf, (px - 10) / 8.0), (220 - px) / 60.0), 0.0, 0.8)
-			if a <= 0.02:
-				continue
-			var fs := int(L.fs)
-			var gap: float = L.fs * 0.18
-			var total := 0.0
-			var ws := []
-			for ch in L.name:
-				var cw := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-				ws.append(cw)
-				total += cw
-			total += gap * (L.name.length() - 1)
-			var x: float = L.x - total / 2
-			var light := Color(str(game.player_info(L.o).get("light", "#ffffff")))
-			for i in L.name.length():
-				var at := Vector2(x, L.y + fs * 0.35)
-				view.draw_string_outline(font, at, L.name[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(L.fs * 0.09), Color(OL, 0.75 * a))
-				view.draw_string(font, at, L.name[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(light, a))
-				x += ws[i] + gap
+	var px: float = L.fs * z
+	var zf := (_f4z * 1.7 - z) / (_f4z * 0.6) if _f4z > 0 else 1.0
+	var a := clampf(minf(minf(zf, (px - 10) / 8.0), (220 - px) / 60.0), 0.0, 0.8)
+	if a <= 0.02:
+		return
+	var fs := int(L.fs)
+	var gap: float = L.fs * 0.18
+	var total := 0.0
+	var ws := []
+	for ch in L.name:
+		var cw := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		ws.append(cw)
+		total += cw
+	total += gap * (L.name.length() - 1)
+	var x: float = L.x - total / 2
+	var light := Color(str(game.player_info(L.o).get("light", "#ffffff")))
+	for i in L.name.length():
+		var at := Vector2(x, L.y + fs * 0.35)
+		ci.draw_string_outline(font, at, L.name[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(L.fs * 0.09), Color(OL, 0.75 * a))
+		ci.draw_string(font, at, L.name[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(light, a))
+		x += ws[i] + gap
 
 
 ## The zoom framing your capital and its neighbors, halved (the F4 zoom; nation names show from there outward).

@@ -10,6 +10,9 @@ func run() -> Array:
 	_debug(errs)
 	_gate_road(errs)
 	_fort_cmds(errs)
+	_rally(errs)
+	_kept_layers(errs)
+	_tutorial_panel(errs)
 	_crops(errs)
 	_new_game_choices(errs)
 	_mage_gear(errs)
@@ -237,6 +240,111 @@ func _fort_cmds(errs: Array) -> void:
 	g.dismantle_fort(q)
 	if g.buildings[q].stage != 0 or not g.extras_in(q).is_empty():
 		errs.append("fort: dismantling leaves stage %d with %d buildings" % [g.buildings[q].stage, g.extras_in(q).size()])
+
+
+## 0.19.7: rally points (web: v96.js): the training card's first cell sets one, the order puts it where the player
+## clicked (clears it on the building itself), and a unit trained there walks to it.
+func _rally(errs: Array) -> void:
+	var g := Game.new_practice("ember", "cormac")
+	var hud := Hud.new()
+	hud.game = g
+	hud.prov = g.capital
+	hud.part = "settlement"
+	var cmds := hud.part_commands()
+	if cmds[0] == null or cmds[0].id != "rally" or cmds[1] == null or not str(cmds[1].id).begins_with("train:"):
+		errs.append("rally: the capital's card doesn't start with Set rally point, then the units")
+	hud.free()
+	var key := "capital:%d" % g.capital
+	var q: int = g.open_nbr[g.capital][0].q
+	var P: Dictionary = g.G.provs[q]
+	g.explored[q] = true
+	g.do("set_rally", [key, q, P.ic[0], P.ic[1]])
+	if g.rally.get(key, {}).get("prov") != q:
+		errs.append("rally: the order doesn't set the rally point (%s)" % g.rally)
+	var sp := g.src_spot(key)
+	g.do("set_rally", [key, g.capital, sp.x + 10, sp.y])
+	if g.rally.has(key):
+		errs.append("rally: picking the building itself doesn't clear the rally point")
+	g.do("set_rally", [key, q, P.ic[0], P.ic[1]])
+	for k in Game.RES:
+		g.stock[k] += 1000
+	var kind: String = g.trainable("capital", g.capital)[0]
+	g.paused = false
+	g.do("train", ["capital", g.capital, kind])
+	var real := 1.0
+	var u = null
+	while g.t < 120 and (u == null or u.prov != q):
+		real += 0.1
+		g.update(real)
+		if u == null:
+			for v in g.units:
+				if v.kind == kind and v.get("born", -1) > 0:
+					u = v
+	if u == null or u.prov != q:
+		errs.append("rally: a unit trained at the capital doesn't walk to its rally point")
+
+
+## 0.19.8: what stands still on the map is drawn once and kept; each kept layer is drawn again only when its key
+## changes. Walls: when one is hit (and the view only reads a wall's health; wall_life writes it). Roads: when one is
+## paved. Landmarks: when ruins are explored. And the townsfolk and landmark pictures are there.
+func _kept_layers(errs: Array) -> void:
+	if not MapTown.folk_ready():
+		errs.append("kept: the townsfolk pictures (assets/art/townsfolk) don't load")
+	if Art.get_sprite("landmarks", "common", "ruins.png") == null:
+		errs.append("kept: the landmark pictures (assets/art/landmarks) don't load")
+	var g := Game.new_world("kept", "havva", ["easy", "easy"])
+	var v := MapView.new()
+	v.set_game(g)
+	v._setup_kept()
+	var cap: int = g.capital
+	var q: int = g.open_nbr[cap][0].q
+	if not g.raise_wall(cap, q, Game.LOCAL, cap) or g.walls.is_empty():
+		errs.append("kept: (test) couldn't raise a wall")
+		v.free()
+		return
+	g.explored[q] = true
+	var wk: Callable = v.kept.walls.key
+	var k0 = wk.call()
+	if wk.call() != k0:
+		errs.append("kept: the walls' key changes with nothing happening (they would be drawn every frame)")
+	var i: int = g.walls.keys()[0]
+	g.wall_life(i)   # (as the game does when a wall is first measured)
+	g.wall_max[i] = 999.0   # (as if the wall was measured against another kind before)
+	g.visible[cap] = true
+	var hp_before := g.wall_hp.duplicate()
+	var k1 = wk.call()
+	for it in v._wall_items():
+		it[2].call(v)   # draw them (headless: nothing shows)
+	if g.wall_hp != hp_before:
+		errs.append("kept: drawing the walls changed their health in the game (a view must only read it)")
+	g.damage_wall(i, 3.0)
+	if wk.call() == k1:
+		errs.append("kept: a wall hit doesn't redraw the walls")
+	var rk: Callable = v.kept.roads.key
+	var r0 = rk.call()
+	g.roads[Game.link_key(cap, g.all_nbr[cap][1])] = true
+	if rk.call() == r0:
+		errs.append("kept: a new road doesn't redraw the roads")
+	var ruins := -1
+	for p in g.finds:
+		if g.finds[p].id == "ruins":
+			ruins = p
+	if ruins >= 0:
+		g.explored[ruins] = true
+		var l0 := v.landmarks.body_key(g)
+		g.finds[ruins].done = true
+		if v.landmarks.body_key(g) == l0:
+			errs.append("kept: exploring ruins doesn't redraw the landmarks")
+	v.free()
+
+
+## 0.19.7: the tutorial's lines (and their Back and Next buttons) draw over the messages box, which took their clicks.
+func _tutorial_panel(errs: Array) -> void:
+	var hud := Hud.new()
+	hud._ready()   # (builds the panels; the test runs before the scene tree does)
+	if hud.tut_panel == null or hud.msglog == null or hud.tut_panel.get_index() < hud.msglog.get_index():
+		errs.append("tutorial: the messages box lies over the tutorial's buttons")
+	hud.free()
 
 
 ## v104 crops for the player: a Cash crop gives 3 food and 1 gold, a Fiber crop 2 wood and no wood upkeep, one Fiber
