@@ -4,7 +4,7 @@ extends RefCounted
 ## under them, and each nation's name over its land. The minimap's toggles switch them (Settings.view).
 ## web: game.js drawYieldBadge / drawBadgeBody; v78.js drawProvLabels, realmLabelsOf. Only draws.
 ##
-## 0.19.7: drawn once into kept layers (MapView), redrawn only when what they say changes or the zoom moves a step.
+## 0.19.8: drawn once into kept layers (MapView), redrawn only when what they say changes or the zoom moves a step.
 
 const OL := Color("#1d1a22")
 const RES := ["gold", "wood", "food"]

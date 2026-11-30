@@ -408,7 +408,7 @@ func draw_civs(g: Game, t: float, vr := Rect2(-1e9, -1e9, 2e9, 2e9)) -> void:
 		_civ(g, cv, t)
 
 
-## One townsperson, from the baked pictures (0.19.7: they were drawn shape by shape, a dozen shapes each).
+## One townsperson, from the baked pictures (0.19.8: they were drawn shape by shape, a dozen shapes each).
 ## web: content.js drawCiv
 func _civ(g: Game, cv: Dictionary, t: float) -> void:
 	var age: float = g.t - cv.born
@@ -428,7 +428,7 @@ func _civ(g: Game, cv: Dictionary, t: float) -> void:
 	draw_folk(v, rc, Vector2(cv.x, cv.y), int(cv.get("dir", 1)), s, cv.get("moving", false), ph, look)
 
 
-# --- townsfolk pictures (0.19.7) -----------------------------------------------------------------------------------
+# --- townsfolk pictures (0.19.8) -----------------------------------------------------------------------------------
 # tools/art/bake_code_art.gd draws each part of a townsperson once (bake_folk_part, below) into
 # assets/art/townsfolk/<race>/: the legs in 8 walking frames and standing, then the body parts, the colored ones in
 # white so the game tints them (a tunic in any color is one picture). At load they go into one texture, so the
@@ -556,7 +556,7 @@ static func bake_jobs(out: Array) -> void:
 
 
 ## One part of a townsperson of race rc, at the feet (0, 0), facing right, at walking phase 0 of its frame. The parts
-## the game tints are white. (This was content.js drawCiv, drawn every frame until 0.19.7.)
+## the game tints are white. (This was content.js drawCiv, drawn every frame until 0.19.8.)
 static func bake_folk_part(ci: CanvasItem, rc: String, part: String) -> void:
 	var sx := 0.88 if rc == "wood" else 1.0
 	var sy := 1.22 if rc == "wood" else 1.0

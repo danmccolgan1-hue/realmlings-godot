@@ -30,7 +30,7 @@ const FOG_UNEXPLORED := Color("#10182e", 0.86)
 const FOG_DIM := Color("#10182e", 0.28)
 
 
-# what the road and wall helpers draw on: the map itself, or one of its kept layers while it is redrawn (0.19.7)
+# what the road and wall helpers draw on: the map itself, or one of its kept layers while it is redrawn (0.19.8)
 var _c: CanvasItem = null
 
 
@@ -344,7 +344,7 @@ var landmarks: MapLandmarks
 var labels: MapLabels
 
 
-# --- kept layers (0.19.7): what stands still on the map is drawn once and kept, and drawn again only when it
+# --- kept layers (0.19.8): what stands still on the map is drawn once and kept, and drawn again only when it
 # changes (a road paved, a wall built, hit or taken, a landmark found, a name or plaque changed, the zoom moved a
 # step). Each layer asks a cheap key every frame; see MapLayers.Kept ---
 
