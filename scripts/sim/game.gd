@@ -1984,7 +1984,8 @@ func update(real_t: float) -> void:
 		payday(nt)
 	each_seat(func(): step_training(t))
 	if not paused:
-		meet_head_on()
+		if not RULES19:   # (battles by distance catch armies passing on a border by themselves)
+			meet_head_on()
 		step_battles(t)
 		if not nations.is_empty():
 			step_war(t)
@@ -2416,6 +2417,7 @@ func walk_hops(u: Dictionary, hops: Array, target: int, pt = null) -> void:
 	u.moving = true
 	u.slot = -1
 	u.final = target
+	u.engage = false
 	if hops.is_empty() and dest == null:
 		u.slot = free_slot(u.prov, u)
 		var xy := slot_pos(u.prov, u.slot)
@@ -2424,6 +2426,7 @@ func walk_hops(u: Dictionary, hops: Array, target: int, pt = null) -> void:
 
 # web: game.js haltUnit()
 func halt_unit(u: Dictionary) -> void:
+	u.engage = false
 	u.path = []
 	u.moving = false
 	u.erase("final")
@@ -2505,11 +2508,19 @@ func step_unit(u: Dictionary, dt: float) -> void:
 					u.lastProv = u.prov
 					u.prov = wp.enter
 					if u.kind == "army" and not u.get("retreating", false) and not hostiles_in(u.prov, u.owner).is_empty():
-						u.path = []
-						u.moving = false
-						u.slot = -1
-						time = 0
-						continue
+						if not RULES19:
+							u.path = []
+							u.moving = false
+							u.slot = -1
+							time = 0
+							continue
+						if u.get("final", -1) == u.prov:   # 0.19.7: sent here: march at the enemy (battles by distance)
+							u.path = []
+							u.moving = false
+							u.slot = -1
+							u.engage = true
+							time = 0
+							continue
 					if u.get("retreating", false) and hostiles_in(u.prov, u.owner).is_empty():
 						u.retreating = false
 					u.scouting = wp.enter if (u.kind == WAYFINDER and u.owner == ME and not explored.has(wp.enter)) else null
@@ -2549,6 +2560,8 @@ func step_unit(u: Dictionary, dt: float) -> void:
 					u.moving = false
 					u.th = 0.0
 					u.arrived = t
+					if RULES19 and u.kind == "army" and not u.get("retreating", false) and not hostiles_in(u.prov, u.owner).is_empty():
+						u.engage = true
 					if u.get("fleeing", false):
 						u.fleeing = false
 					if u.get("retreating", false):
@@ -7089,6 +7102,15 @@ func place_sides(b: Dictionary, sides: Dictionary) -> void:
 
 
 func step_battles(now: float) -> void:
+	if RULES19:
+		form_battles_near(now)
+	else:
+		form_battles_prov(now)
+	fight_battles(now)
+
+
+## web: the first half of stepBattles: hostile armies in one province fight there.
+func form_battles_prov(now: float) -> void:
 	var by_prov := {}
 	for a in units:
 		if a.kind != "army" or a.get("retreating", false) or a.get("exiting", false) or troop_count(a) <= 0:
@@ -7136,6 +7158,10 @@ func step_battles(now: float) -> void:
 				b.start[a.owner] = b.start.get(a.owner, 0) + troop_count(a)
 		if quests_on:   # the Freak Man's Bone Regalia takes the enemy's battle spells
 			Quests.steal_buffs(self, b)
+
+
+## The second half of stepBattles: every battle fights its round.
+func fight_battles(now: float) -> void:
 	for b in battles.duplicate():
 		var sides := {}
 		for a in units:
@@ -7839,9 +7865,19 @@ func patrol_point(p: int) -> Array:
 
 func step_patrols(now: float, dt: float) -> void:
 	var at := armies_by_prov()
+	if RULES19:
+		step_engage(at, dt)
 	for u in units:
 		if not u.get("bandit", false) or u.kind != "army" or troop_count(u) <= 0:
 			continue
+		if RULES19 and u.get("battle") == null and not u.moving:   # 0.19.7: mobs chase what comes into their province
+			var prey = chase_target(u)
+			u.chasing = prey != null
+			if prey != null:
+				u.patrolling = true   # (walks, for the view)
+				u.pt = null
+				walk_toward(u, prey.x, prey.y, SPEED * unit_speed(u) * dt)
+				continue
 		if u.get("battle") != null or u.moving or at.get(u.prov, []).any(func(v): return hostile(v.owner, u.owner) and not v.get("retreating", false)):
 			u.patrolling = false
 			u.pt = null
@@ -7971,6 +8007,11 @@ func step_scouts(now: float) -> void:
 			u.stealth = false
 		if u.get("stealth", false):
 			continue
+		if RULES19:   # 0.19.7: a Wayfinder or Mason within reach of an enemy army or a monster is killed
+			var killer = near_foe(u, at)
+			if killer != null:
+				civ_killed(u, killer, now, mine)
+				continue
 		if u.get("warFlee", false) and not u.get("fleeing", false) and not u.moving:
 			u.warFlee = false
 			u.markUntil = now + SCOUT_MARK
@@ -12707,3 +12748,238 @@ func _cmd_show_request(id: int, on_screen: bool) -> void:
 	for r in D.reqs:
 		r.min = not is_same(r, pick)
 	D.reqs = [pick] + D.reqs.filter(func(r): return not is_same(r, pick))
+
+
+# =================================================================================================================
+# 0.19.7 battles by distance (RULES19; Godot only). Hostile armies fight when they come within BATTLE_RANGE of each
+# other (a boss: BOSS_RANGE), on the march or standing, in one province or across a border without a standing wall.
+# The battle is fought in one province: the standing army's (else the defender's, else whoever was there first);
+# the other army is drawn into it. An army that joins a battle comes within range of someone fighting in it.
+# Monsters and Bandit Gangs never leave their province: they chase armies, Wayfinders and Masons inside it. A
+# Wayfinder or Mason within range of an enemy army or monster is killed. An army sent to a province holding an
+# enemy marches at the nearest one (engage). Computer nations still plan by province.
+const BATTLE_RANGE := 120.0
+const BOSS_RANGE := 240.0
+
+func reach_of(a: Dictionary, v: Dictionary) -> float:
+	return BOSS_RANGE if a.get("boss") != null or v.get("boss") != null else BATTLE_RANGE
+
+
+## Whether a and v (hostile, within reach) can meet: a mob only in its own province, and never through a wall.
+func can_meet(a: Dictionary, v: Dictionary) -> bool:
+	if a.prov == v.prov:
+		return true
+	if a.get("bandit", false) or v.get("bandit", false):
+		return false
+	if not all_nbr[a.prov].has(v.prov):
+		return false
+	return walls.is_empty() or wall_between(a.prov, v.prov) == null
+
+
+func _fighter(a: Dictionary) -> bool:
+	return a.kind == "army" and troop_count(a) > 0 and not a.get("retreating", false) and not a.get("exiting", false)
+
+
+func _on_the_move(a: Dictionary) -> bool:
+	return a.moving or a.get("engage", false) or a.get("chasing", false)
+
+
+## The province two armies fight in: the standing one's, else the one whose nation holds where it stands, else the
+## one that has been there longer.
+func battle_prov(a: Dictionary, v: Dictionary) -> int:
+	if a.prov == v.prov:
+		return a.prov
+	var ma := _on_the_move(a)
+	var mv := _on_the_move(v)
+	if ma != mv:
+		return v.prov if ma else a.prov
+	var ha: bool = nation_of(a.prov) == a.owner
+	var hv: bool = nation_of(v.prov) == v.owner
+	if ha != hv:
+		return a.prov if ha else v.prov
+	var ta: float = a.get("arrived", 0.0)
+	var tv: float = v.get("arrived", 0.0)
+	if ta != tv:
+		return a.prov if ta < tv else v.prov
+	return a.prov if a.id < v.id else v.prov
+
+
+func _battle_owners(b: Dictionary) -> Array:
+	var os := []
+	for a in units:
+		if a.kind == "army" and is_same(a.get("battle"), b) and not a.get("retreating", false) and troop_count(a) > 0 and not os.has(a.owner):
+			os.append(a.owner)
+	return os
+
+
+func _join_battle(a: Dictionary, b: Dictionary, now: float) -> void:
+	if a.prov != b.prov:   # drawn across the border into the battle's province
+		a.lastProv = a.prov
+		a.prov = b.prov
+		a.slot = -1
+		a.arrived = now
+	on_battle_join(a, now)
+	a.battle = b
+	a.path = []
+	a.moving = false
+	a.retreatHome = false
+	a.engage = false
+	a.chasing = false
+	b.start[a.owner] = b.start.get(a.owner, 0) + troop_count(a)
+
+
+func form_battles_near(now: float) -> void:
+	var by_prov := {}
+	var list := []
+	for a in units:
+		if _fighter(a):
+			list.append(a)
+			if not by_prov.has(a.prov):
+				by_prov[a.prov] = []
+			by_prov[a.prov].append(a)
+	var touched := []
+	for a in list:
+		if a.get("battle") != null:
+			continue
+		# the nearest army within reach that a can fight, or join (a friend already fighting)
+		var best = null
+		var bd := INF
+		var join = null
+		var jd := INF
+		for q in [a.prov] + all_nbr[a.prov]:
+			for v in by_prov.get(q, []):
+				if is_same(v, a):
+					continue
+				var foe := hostile(a.owner, v.owner)
+				if not foe and not (v.owner == a.owner and v.get("battle") != null):
+					continue
+				var d := JS.hypot(v.x - a.x, v.y - a.y)
+				if d > reach_of(a, v) or not can_meet(a, v):
+					continue
+				if foe and d < bd:
+					best = v
+					bd = d
+				elif not foe and d < jd:
+					join = v
+					jd = d
+		var b = null
+		if best != null and best.get("battle") != null:
+			if _battle_owners(best.battle).has(a.owner):
+				b = best.battle
+			elif join == null:
+				continue   # (a third nation waits its turn)
+		if b == null and join != null:
+			b = join.battle
+		if b != null:
+			_join_battle(a, b, now)
+			if not touched.has(b):
+				touched.append(b)
+			continue
+		if best == null:
+			continue
+		var p := battle_prov(a, best)
+		for x in battles:
+			if x.prov == p:
+				b = x
+		if b != null:
+			var os := _battle_owners(b)
+			if not (os.has(a.owner) and (os.has(best.owner) or os.size() < 2)):
+				continue
+		else:
+			var stays: Dictionary = a if p == a.prov else best
+			b = {"prov": p, "t0": now, "next": now + ROUND, "defender": buildings[p].owner if buildings.has(p) else stays.owner, "start": {}, "lost": {}, "hits": {}}
+			if occ_prog.has(p):
+				b.prog = occ_prog[p].duplicate()
+			battles.append(b)
+			if a.owner == ME or best.owner == ME:
+				sfx("bat_loop", p)
+				toast("Battle in the %s! %s." % [terrain_name(p), TERRAIN_MOD[world.provinces[p].terrain] + (", defenders +30%" if variant_of(p) == "bog" else "")])
+		_join_battle(a, b, now)
+		if best.get("battle") == null:
+			_join_battle(best, b, now)
+		if not touched.has(b):
+			touched.append(b)
+	if quests_on:   # the Freak Man's Bone Regalia takes the enemy's battle spells
+		for b in touched:
+			Quests.steal_buffs(self, b)
+
+
+## Step u toward (x, y), at most `step`, staying inside its province.
+func walk_toward(u: Dictionary, x: float, y: float, step: float) -> void:
+	var dx: float = x - u.x
+	var dy: float = y - u.y
+	var d := JS.hypot(dx, dy)
+	if d < 0.5:
+		return
+	u.th = facing(dx, dy)
+	var f := minf(1.0, step / d)
+	var at := Geo.clamp_into(G.provs[u.prov], u.x + dx * f, u.y + dy * f)
+	u.x = at[0]
+	u.y = at[1]
+
+
+## What a mob chases: the nearest hostile army (not retreating), Wayfinder or Mason in its province.
+func chase_target(u: Dictionary):
+	var best = null
+	var bd := INF
+	for v in units:
+		if v.prov != u.prov or is_same(v, u) or not hostile(u.owner, v.owner) or v.get("_gone", false):
+			continue
+		if v.kind == "army":
+			if troop_count(v) <= 0 or v.get("retreating", false):
+				continue
+		elif v.kind != WAYFINDER and v.kind != MASON or v.get("stealth", false):
+			continue
+		var d := JS.hypot(v.x - u.x, v.y - u.y)
+		if d < bd:
+			best = v
+			bd = d
+	return best
+
+
+## Armies sent into a province with an enemy march at the nearest one until a battle starts or none is left.
+func step_engage(at: Dictionary, dt: float) -> void:
+	for u in units:
+		if not u.get("engage", false):
+			continue
+		if u.kind != "army" or u.moving or u.get("battle") != null or u.get("retreating", false) or troop_count(u) <= 0:
+			u.engage = false
+			continue
+		var best = null
+		var bd := INF
+		for v in at.get(u.prov, []):
+			if hostile(u.owner, v.owner) and not v.get("retreating", false):
+				var d := JS.hypot(v.x - u.x, v.y - u.y)
+				if d < bd:
+					best = v
+					bd = d
+		if best == null:
+			u.engage = false
+			u.slot = free_slot(u.prov, u)
+			continue
+		walk_toward(u, best.x, best.y, SPEED * unit_speed(u) * dt)
+
+
+## The enemy army or monster within reach of Wayfinder or Mason u (null when none).
+func near_foe(u: Dictionary, at: Dictionary):
+	for q in [u.prov] + all_nbr[u.prov]:
+		for v in at.get(q, []):
+			if not hostile(v.owner, u.owner) or v.get("retreating", false):
+				continue
+			if JS.hypot(v.x - u.x, v.y - u.y) <= reach_of(v, u) and can_meet(v, u):
+				return v
+	return null
+
+
+func civ_killed(u: Dictionary, foe: Dictionary, now: float, mine: bool) -> void:
+	u._gone = true
+	if visible.has(u.prov):
+		fx.append({"kind": "fall", "prov": u.prov, "owner": u.owner, "unit": u.kind, "t0": now, "r": 0.5})
+	Quests.unit_lost(self, u)
+	units = units.filter(func(v): return not is_same(v, u))
+	if u.build != null:
+		cancel_build(u)
+	if mine:
+		compute_income()
+		toast("%s came within reach of %s and was killed." % [u.name, foe.name], true)
+		sfx("wn_enemy")

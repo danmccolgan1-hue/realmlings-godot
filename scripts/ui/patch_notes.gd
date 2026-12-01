@@ -26,6 +26,9 @@ const PORT_NOTES := [
 		["Army Power", "Army Power counts each soldier as the square root of damage times survivability, so heavy armor and elite soldiers no longer count many times what they cost: a Plate IV Footman shows about 240 (was 890) and a Champion about 230 (was 840); a Short Sword Footman is still 65. The computer nations still plan their wars as before."],
 		["Develop Province", "Developing a province takes 1 minute to level 1, 2 minutes to level 2 and 3 minutes to level 3 (it was 5 minutes each)."],
 		["Prices", "A Lumber Mill costs 75 wood and 25 gold (was 100 wood). Training costs food: 10 for a Mason, 20 for infantry and ranged soldiers, 40 for cavalry, Ogres and Champions."],
+		["Battles by distance", "Armies now fight when they come within 120 of each other (a boss: 240), not when they happen to share a province: on the march or standing, and across a border unless a standing wall is between them (break it, or go through its gate, first). The battle is fought in the province of the army that stood still, and the other army is drawn into it. Friends join a fight when they come within reach of it. Armies retreating aren't caught. An army sent to a province with an enemy in it marches at the nearest one; an army only passing through keeps walking (and is caught if it comes too close)."],
+		["Monsters chase", "Monsters and Bandit Gangs still never leave their province, but they now chase any army, Wayfinder or Mason inside it until they catch it or it leaves. A boss chases only in its own province."],
+		["Wayfinders and Masons", "A Wayfinder or Mason who comes within reach of an enemy army or a monster is killed (sneaking with Stealth still gets past)."],
 		["Digging", "A digging Wayfinder shows a bar over its head filling to each roll. Dig is always in a Wayfinder's Ctrl-right-click menu (greyed, with the reason, where there is no dig site you know of)."],
 	]},
 	{"v": "Godot 0.19.6", "date": "November 27, 2026", "items": [

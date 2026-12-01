@@ -168,6 +168,21 @@ or buy a pack later; nothing decided), and the draw-once map (below). Pixel art 
 - **Costs/times:** `Game.dev_time(lv)` / `DEV_TIMES`; `Races.apply` sets the Lumber Mill price; `add_train_food()` and
   `design_stats` add `cost.food` (`train_food(cav)`); the AI's Mason/Wayfinder training now checks `can_pay`.
 - **Pictures:** `-- --seed=ember --world=easy,easy --v197b=pillage|menu --shot=x.png`.
+- **Battles by distance** (2026-12-01; `form_battles_near`, the old per-province start is `form_battles_prov`,
+  both followed by `fight_battles`): hostile armies within `BATTLE_RANGE` 120 (`BOSS_RANGE` 240 when either is a
+  boss; `reach_of`) fight, moving or not, in one province or neighbours (`can_meet`: no standing wall between them;
+  a mob only in its own province). Province (`battle_prov`): the standing army's, else the one whose nation holds
+  where it stands, else the earlier `arrived`, else the lower id; the other army is moved into it (`_join_battle`).
+  A friend within reach of a fighter joins; a third nation waits. Retreating/exiting armies are never caught.
+  `meet_head_on` and the stop-at-the-border rule are off under RULES19; instead an army whose `final` province holds
+  a hostile gets `u.engage` and `step_engage` walks it at the nearest one (cleared by `walk_hops`/`halt_unit`).
+  Mobs (`bandit`) chase the nearest hostile army, Wayfinder or Mason in their province at full speed
+  (`chase_target`, `walk_toward` clamps into the province, `u.chasing`). Wayfinders/Masons within reach of an
+  enemy army or mob die (`near_foe`, `civ_killed`), stealth excepted; the old flee/corner rules still apply
+  outside reach. The computer still plans per province. Test: `tests/test_near.gd`.
+- Found while testing: a game and a copy loaded from its save can drift apart after a while (both with and without
+  these rules, depending on which games ran before in the same process). Multiplayer is not affected (the server
+  and every client run copies loaded from one save, and those stay alike), so compare loaded copies in tests.
 - Not tried on the real Droplet yet: all of the above.
 
 ## Architecture rules Claude must keep

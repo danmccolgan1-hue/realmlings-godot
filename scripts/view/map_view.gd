@@ -775,7 +775,7 @@ func _army(u: Dictionary) -> void:
 		_ellipse(Vector2(base.x, base.y + 1), rx * pulse, ry * pulse, Color(game.player_info(Game.LOCAL).color), 1.6)
 	if _is_sel(u):
 		_sel_ring(Vector2(base.x, base.y + 2), rx + 2 * K, ry + K, t)
-	var walking: bool = u.moving or u.get("patrolling", false)
+	var walking: bool = u.moving or u.get("patrolling", false) or u.get("engage", false)
 	var hop := -absf(sin(t * 9)) * 3.0 if walking else 0.0
 	var tt := t * 2.4 if walking else t
 	# a new army pops up; one that just grew swells a little (web: drawArmy born / grew)
