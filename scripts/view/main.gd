@@ -48,6 +48,8 @@ func _ready() -> void:
 	Settings.apply(get_tree())
 	# Alegreya and Cinzel Decorative, bundled; symbols they lack (✓ ✗ ✕ ▸ ▾ ⚒ ⚔ ✦ ☐ ✔ …) come from DejaVu Sans
 	Fonts.apply()
+	UiSkin.apply(ThemeDB.get_project_theme())   # 0.19.7: the pixel-art buttons, bars, tabs, inputs and tooltips
+	UiSkin.set_cursors()
 	map = MapView.new()
 	add_child(map)
 	cam = Camera2D.new()
