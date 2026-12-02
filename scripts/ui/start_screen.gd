@@ -1605,9 +1605,11 @@ static func map_range(m: Dictionary, key: String) -> Array:
 func _leader_pick() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
-	var row := GridContainer.new()   # (Random, then four leaders above and four below, the second row under the first's
-	# four: the portraits at their own 96×96, never stretched by a long name)
-	row.columns = 5
+	var line := HBoxContainer.new()   # (Random on the left, centred between the rows; four leaders above and four below:
+	# the portraits at their own 96×96, never stretched by a long name)
+	line.add_theme_constant_override("separation", 6)
+	var row := GridContainer.new()
+	row.columns = 4
 	row.add_theme_constant_override("h_separation", 6)
 	row.add_theme_constant_override("v_separation", 6)
 	var L: Dictionary = GameData.c("LEADERS")
@@ -1667,12 +1669,13 @@ func _leader_pick() -> Control:
 			b.tooltip_text = "Taken by %s" % taken[id]
 		var lid: String = id
 		b.pressed.connect(_pick.bind("leader", lid))
-		if row.get_child_count() == 5:   # (an empty cell under Random)
-			var gap := Control.new()
-			gap.custom_minimum_size = Vector2(104, 136)
-			row.add_child(gap)
-		row.add_child(b)
-	v.add_child(row)
+		if id == "random":
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.add_child(b)
+		else:
+			row.add_child(b)
+	line.add_child(row)
+	v.add_child(line)
 	leader_info = RichTextLabel.new()
 	leader_info.bbcode_enabled = true
 	leader_info.fit_content = true
