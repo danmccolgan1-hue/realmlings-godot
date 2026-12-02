@@ -976,10 +976,10 @@
    "res": "wood"
   },
   "ui_armory.png": {
-   "w": 140,
-   "h": 136,
-   "ax": 70,
-   "ay": 68,
+   "w": 160,
+   "h": 160,
+   "ax": 80,
+   "ay": 80,
    "scale": 1
   },
   "ui_autobld_off.png": {
@@ -1018,10 +1018,10 @@
    "scale": 1
   },
   "ui_dove.png": {
-   "w": 140,
-   "h": 136,
-   "ax": 70,
-   "ay": 68,
+   "w": 160,
+   "h": 160,
+   "ax": 80,
+   "ay": 80,
    "scale": 1
   },
   "ui_follow.png": {
