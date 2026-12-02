@@ -151,7 +151,8 @@ static func nation_flag(game, o: int):
 
 
 ## A flag put together: the cloth in the nation's color, the emblem filled with the emblem color
-## (tools/make_flags.py draws each emblem filled black and filled white: fill = black + (white - black) * color).
+## (tools/art/make_pixel_flags.py builds each emblem from its pixel art with its colour part black and white:
+## fill = black + (white - black) * color; the older tools/make_flags.py drew the vector flags the same way).
 static func flag_texture(col: String, em: String, sec: String):
 	var c := col.trim_prefix("#").to_lower()
 	var key := "%s_%s_%s" % [c, em, sec.trim_prefix("#").to_lower()]
