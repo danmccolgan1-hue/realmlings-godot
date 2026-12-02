@@ -1605,8 +1605,10 @@ static func map_range(m: Dictionary, key: String) -> Array:
 func _leader_pick() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 5)
+	var row := GridContainer.new()   # (two rows of five: the portraits at their own 96×96, never stretched by a long name)
+	row.columns = 5
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 6)
 	var L: Dictionary = GameData.c("LEADERS")
 	var ids := ["random"]
 	for id in L:
@@ -1616,7 +1618,7 @@ func _leader_pick() -> Control:
 	for id in ids:
 		var on: bool = opts.leader == id
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(66, 104)
+		b.custom_minimum_size = Vector2(104, 136)
 		if taken.has(id) and not on:   # (multiplayer: another player leads with them)
 			b.disabled = true
 			b.modulate = Color(1, 1, 1, 0.35)
@@ -1630,9 +1632,10 @@ func _leader_pick() -> Control:
 		b.add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
 		if id == "random":
-			var q := _lbl("?", 34, MUTED)
+			var q := _lbl("?", 48, MUTED)
 			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			q.custom_minimum_size = Vector2(60, 60)
+			q.custom_minimum_size = Vector2(96, 96)
+			q.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			q.add_theme_stylebox_override("normal", _sb(Color.WHITE, 1, 0, 0))
 			c.add_child(q)
@@ -1640,14 +1643,17 @@ func _leader_pick() -> Control:
 			var r := TextureRect.new()
 			var lp := "res://assets/art/icons/%s/leader_%s.png" % [L[id].race, id]
 			r.texture = load(lp) if ResourceLoader.exists(lp) else null
-			r.custom_minimum_size = Vector2(60, 60)
+			r.custom_minimum_size = Vector2(96, 96)
+			r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			Hud.pixel_rect(r)
 			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.add_child(r)
 		var nl := _lbl("Random" if id == "random" else str(L[id].name), 13)
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.clip_text = true
+		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		c.add_child(nl)
 		if id != "random":
 			var tl := _lbl(str(L[id].title), 9, MUTED)

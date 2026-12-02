@@ -91,6 +91,9 @@ func _ready() -> void:
 			_start.call_deferred()
 		elif a == "--newgame":   # pictures: the New Game pages (--newgame --mapsettings: the second one)
 			menu.open_setup(false, "setup_map" if OS.get_cmdline_user_args().has("--mapsettings") else "setup")
+			for r in OS.get_cmdline_user_args():   # (--race=wood: that race's leaders)
+				if r.begins_with("--race="):
+					menu._pick_race(r.substr(7))
 		elif a == "--tutorial":
 			start_tutorial.call_deferred()
 		elif a == "--record":   # record this game (for pictures of a replay), without changing the saved setting
