@@ -4,11 +4,14 @@ extends Control
 ## up to (shaping, sculpting mountains, growing trees, adding secrets, populating with enemies, one for each fifth),
 ## with the percentage under it. The rules report how far they are (Game.build_pct, from the building thread); the
 ## number creeps on between those reports so it never sits still, and never runs past the next one. Views only.
+## 0.19.7: behind it, the pixel art of the player's race (assets/art/loading/<race>.png, 480×270 shown at 4×),
+## the line and the bar on a dark band along the bottom.
 
 const LINES := ["...shaping your world...", "...sculpting mountains...", "...growing trees...", "...adding secrets...", "...populating with enemies..."]
 const BG := Color("#2f3b55")   # (the boot splash's color)
 const GOLD := Color("#f2b632")
 
+var art: TextureRect
 var line: Label
 var pct_l: Label
 var bar: ProgressBar
@@ -25,12 +28,25 @@ func _init() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	art = TextureRect.new()
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(art)
+	var band := ColorRect.new()   # (the text's dark band along the bottom)
+	band.color = Color(0.07, 0.06, 0.1, 0.72)
+	band.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	band.offset_top = -230
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(band)
 	var c := CenterContainer.new()
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(c)
+	band.add_child(c)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 18)
+	v.add_theme_constant_override("separation", 14)
 	v.custom_minimum_size = Vector2(720, 0)
 	c.add_child(v)
 	line = Label.new()
@@ -68,8 +84,12 @@ func _init() -> void:
 	hide()
 
 
-## Show it from 0%.
-func open() -> void:
+## Show it from 0%, with the art of `race` (realm, swamp or wood; anything else: one of them at random).
+func open(race := "") -> void:
+	if not race in ["realm", "swamp", "wood"]:
+		race = ["realm", "swamp", "wood"][randi() % 3]   # (a view's own dice: nothing in the game depends on it)
+	var p := "res://assets/art/loading/%s.png" % race
+	art.texture = load(p) if ResourceLoader.exists(p) else null
 	Game.build_pct = 0.0
 	shown = 0.0
 	_at = Time.get_ticks_msec()

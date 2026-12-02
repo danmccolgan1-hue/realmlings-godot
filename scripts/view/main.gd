@@ -91,6 +91,9 @@ func _ready() -> void:
 			_start.call_deferred()
 		elif a == "--newgame":   # pictures: the New Game pages (--newgame --mapsettings: the second one)
 			menu.open_setup(false, "setup_map" if OS.get_cmdline_user_args().has("--mapsettings") else "setup")
+			for r in OS.get_cmdline_user_args():   # (--loadart=swamp: the loading screen with that race's art)
+				if r.begins_with("--loadart="):
+					show_loading.call_deferred(r.substr(10))
 			for r in OS.get_cmdline_user_args():   # (--race=wood: that race's leaders)
 				if r.begins_with("--race="):
 					menu._pick_race(r.substr(7))
@@ -144,11 +147,11 @@ func _build_menu() -> void:
 
 
 ## 0.19.3: the game is being built: the loading screen, and no other menu.
-func show_loading() -> void:
+func show_loading(race := "") -> void:
 	if loading == null:
 		return
 	if not loading.visible:
-		loading.open()
+		loading.open(race)
 	menu.hide()
 
 
@@ -195,7 +198,7 @@ func start_from_menu(o: Dictionary) -> void:
 	var slots := Array(shot_slots) if not shot_slots.is_empty() else ([] if practice else Array(o.slots))
 	var leader: String = "" if o.leader == "random" else o.leader
 	status.text = "Raising the island…" if practice else "Raising the world and its nations…"
-	show_loading()
+	show_loading(str(o.get("race", "realm")))   # (Random was drawn already: its race)
 	thread = Thread.new()
 	thread.start(_gen.bind(o.seed, leader, slots, o.start, o.map, o.nation, practice, str(o.get("race", "realm")), Array(o.get("races", [])) if shot_slots.is_empty() else []))
 
@@ -317,7 +320,7 @@ func start_mp_host(net: NetSession, o: Dictionary) -> void:
 	_mp_pending = {"net": net, "o": o}
 	status.text = "Raising the world and its nations…"
 	net.send_all({"t": "building"})   # (0.19.3: everyone's loading screen)
-	show_loading()
+	show_loading(str(net.nation.get("race", "")))
 	thread = Thread.new()
 	thread.start(_mp_gen.bind(o, net.players.duplicate(true)))
 
@@ -390,7 +393,7 @@ func start_mp_client(net: NetSession, m: Dictionary) -> void:
 	_mp_wire()
 	status.text = "Loading the host's island…"
 	menu.show_screen("main")
-	show_loading()
+	show_loading(str(net.nation.get("race", "")) if not net.watch else "")
 	thread = Thread.new()
 	thread.start(func():
 		var g := Game.load_text(str(m.save))

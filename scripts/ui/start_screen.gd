@@ -587,8 +587,8 @@ func _mp_message(_from: int, m: Dictionary) -> void:
 			if main.loading.visible and main.lock == null and not str(m.get("text", "")).begins_with("Raising"):
 				main.hide_loading()   # (the server couldn't build the game after all)
 				show()
-		"building":   # 0.19.3: the game is being built: everyone's loading screen
-			main.show_loading()
+		"building":   # 0.19.3: the game is being built: everyone's loading screen (0.19.7: your race's art)
+			main.show_loading(str(net.nation.get("race", "")) if net != null and not net.watch else "")
 		"saves":   # a server's saved games
 			mp_saves = m.get("list", [])
 			if mp_saves_open:
