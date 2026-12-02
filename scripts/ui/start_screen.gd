@@ -1632,7 +1632,7 @@ func _leader_pick() -> Control:
 		if id == "random":
 			var q := _lbl("?", 34, MUTED)
 			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			q.custom_minimum_size = Vector2(56, 66)
+			q.custom_minimum_size = Vector2(60, 60)
 			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			q.add_theme_stylebox_override("normal", _sb(Color.WHITE, 1, 0, 0))
 			c.add_child(q)
@@ -1640,9 +1640,10 @@ func _leader_pick() -> Control:
 			var r := TextureRect.new()
 			var lp := "res://assets/art/icons/%s/leader_%s.png" % [L[id].race, id]
 			r.texture = load(lp) if ResourceLoader.exists(lp) else null
-			r.custom_minimum_size = Vector2(56, 66)
+			r.custom_minimum_size = Vector2(60, 60)
 			r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			Hud.pixel_rect(r)
 			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.add_child(r)
 		var nl := _lbl("Random" if id == "random" else str(L[id].name), 13)

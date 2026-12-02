@@ -229,9 +229,10 @@ func _leader() -> VBoxContainer:
 	fr.add_theme_stylebox_override("panel", bx)
 	fr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var pt := TextureRect.new()
-	pt.custom_minimum_size = Vector2(150, 175)
+	pt.custom_minimum_size = Vector2(168, 168)
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	Hud.pixel_rect(pt)
 	pt.texture = Hud.leader_icon(L.id) if L != null else null
 	fr.add_child(pt)
 	v.add_child(fr)

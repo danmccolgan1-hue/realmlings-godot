@@ -1165,9 +1165,16 @@ static func leader_icon(id) -> Texture2D:
 		var p := "icons/%s/leader_%s.png" % [rc, id]
 		if not _tex.has(p):
 			_tex[p] = load("res://assets/art/" + p) if ResourceLoader.exists("res://assets/art/" + p) else null
+			if _tex[p] != null:
+				_tex[p].set_meta("pixel", true)   # (pixel-art portraits: drawn with sharp pixels, see pixel_rect)
 		if _tex[p] != null:
 			return _tex[p]
 	return null
+
+
+## Leader portraits are square pixel art (96×96): shown square, without smoothing.
+static func pixel_rect(t: TextureRect) -> void:
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 static func icon(path: String) -> Texture2D:
