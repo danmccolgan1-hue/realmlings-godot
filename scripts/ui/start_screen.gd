@@ -1605,7 +1605,8 @@ static func map_range(m: Dictionary, key: String) -> Array:
 func _leader_pick() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
-	var row := GridContainer.new()   # (two rows of five: the portraits at their own 96×96, never stretched by a long name)
+	var row := GridContainer.new()   # (Random, then four leaders above and four below, the second row under the first's
+	# four: the portraits at their own 96×96, never stretched by a long name)
 	row.columns = 5
 	row.add_theme_constant_override("h_separation", 6)
 	row.add_theme_constant_override("v_separation", 6)
@@ -1666,6 +1667,10 @@ func _leader_pick() -> Control:
 			b.tooltip_text = "Taken by %s" % taken[id]
 		var lid: String = id
 		b.pressed.connect(_pick.bind("leader", lid))
+		if row.get_child_count() == 5:   # (an empty cell under Random)
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(104, 136)
+			row.add_child(gap)
 		row.add_child(b)
 	v.add_child(row)
 	leader_info = RichTextLabel.new()
