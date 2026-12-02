@@ -76,6 +76,7 @@ static func paper_button(text: String, glyph: String, tip: String, f: Callable, 
 		elif st == "pressed":
 			s.bg_color = Color("#e6d9b8")
 		b.add_theme_stylebox_override(st, s)
+	UiSkin.button(b, "ui_btn", 12, 5)   # (0.19.7: the pixel-art parchment button, where there is one)
 	b.add_theme_color_override("font_color", INK)
 	b.add_theme_color_override("font_hover_color", INK)
 	b.add_theme_color_override("font_pressed_color", INK)
@@ -103,7 +104,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# the centered strip
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", paper())
+	strip.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", paper(), 18, 8))
 	add_child(strip)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
@@ -180,7 +181,7 @@ func _ready() -> void:
 	right.add_theme_constant_override("separation", 8)
 	add_child(right)
 	var clock_box := PanelContainer.new()
-	clock_box.add_theme_stylebox_override("panel", paper())
+	clock_box.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_card", paper(), 10, 5))
 	clock_box.custom_minimum_size = Vector2(80, 46)
 	clock_l = ink_label(20, Color("#6b5a44"))
 	clock_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

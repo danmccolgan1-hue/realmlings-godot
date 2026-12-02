@@ -46,6 +46,13 @@ func _shape(list: Array, fill: Color, w := 1.7) -> void:
 
 
 func _draw() -> void:
+	var pic := UiSkin.glyph(kind)   # 0.19.7: the pixel-art symbol, where there is one (the ring and trees fill, so stay drawn)
+	if pic != null:
+		var side := minf(size.x, size.y)
+		var off_tree := kind.ends_with("_off")
+		draw_texture_rect(pic, Rect2((size - Vector2(side, side)) / 2, Vector2(side, side)), false,
+			Color(0.55, 0.55, 0.6, 0.7) if off_tree else Color.WHITE)
+		return
 	# drawn on a 24 × 24 grid, scaled to fit and centered in whatever room the icon has
 	var fit := minf(size.x, size.y) / 24.0
 	draw_set_transform((size - Vector2(24, 24) * fit) / 2, 0.0, Vector2(fit, fit))

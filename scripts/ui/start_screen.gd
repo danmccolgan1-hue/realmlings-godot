@@ -42,7 +42,7 @@ func _init() -> void:
 func _ready() -> void:
 	opts = _load_opts()
 	card = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _sb(CARD, 2, 4, 22))
+	card.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", _sb(CARD, 2, 4, 22), 26, 22))
 	add_child(card)
 	holder = ScrollContainer.new()   # (a page taller than the screen scrolls inside the card)
 	holder.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -168,9 +168,19 @@ func _big(text: String, col: Color, f: Callable, small := "", disabled := false)
 	b.add_theme_color_override("font_outline_color", Color(INK, 0.45))
 	b.add_theme_constant_override("outline_size", 3)
 	b.disabled = disabled
+	_skin_btn(b, col, 20, 8)
 	if f.is_valid():
 		b.pressed.connect(f)
 	return b
+
+
+## 0.19.7: the pixel-art buttons in place of the flat coloured ones: red ones are the red set, the rest gold.
+static func _skin_btn(b: Button, col: Color, px: int, py: int) -> void:
+	var set := "ui_btn_danger" if col.r > col.g + 0.25 and col.r > col.b + 0.25 else "ui_btn_main"
+	if UiSkin.button(b, set, px, py):
+		for st in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(st, UiSkin.button_ink(set))
+		b.add_theme_constant_override("outline_size", 0)
 
 
 ## An underlined text link (web: .menu-how)
@@ -211,6 +221,7 @@ func _btn(text: String, col: Color, f: Callable, tip := "") -> Button:
 		b.add_theme_color_override(st, Color.WHITE)
 	b.add_theme_color_override("font_outline_color", Color(INK, 0.45))
 	b.add_theme_constant_override("outline_size", 3)
+	_skin_btn(b, col, 14, 6)
 	if f.is_valid():
 		b.pressed.connect(f)
 	return b

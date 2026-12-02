@@ -1,0 +1,940 @@
+{
+ "note": "Pixel-art UI (0.19.7). scale: how much the source art was enlarged (nearest). margins: nine-slice margins in these files' pixels (l, t, r, b).",
+ "images": {
+  "cursor_attack.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "cursor_build.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "cursor_cast.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "cursor_default.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "cursor_drag.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "cursor_move.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "cursor_no.png": {
+   "w": 32,
+   "h": 32,
+   "scale": 2
+  },
+  "glyph_arrow_d.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_arrow_r.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_boot.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_bug.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_check.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_close.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_fort.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_full.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_gear.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_hammer.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_heart.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_home.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_lock.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_mana.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_minus.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_pause.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_payday.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_play.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_plus.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_prov.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_rp_gov.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_rp_mag.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_rp_mil.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_shield.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_skull.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_star.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_tree_gov.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_tree_mag.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_tree_mil.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "glyph_war.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 1
+  },
+  "ui_badge_count.png": {
+   "w": 32,
+   "h": 30,
+   "scale": 2
+  },
+  "ui_bar_bg.png": {
+   "w": 60,
+   "h": 12,
+   "scale": 2,
+   "margins": [
+    6,
+    4,
+    6,
+    4
+   ]
+  },
+  "ui_bar_fill_blue.png": {
+   "w": 56,
+   "h": 12,
+   "scale": 2,
+   "margins": [
+    6,
+    4,
+    6,
+    4
+   ]
+  },
+  "ui_bar_fill_crimson.png": {
+   "w": 60,
+   "h": 18,
+   "scale": 2,
+   "margins": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui_bar_fill_gold.png": {
+   "w": 60,
+   "h": 12,
+   "scale": 2,
+   "margins": [
+    6,
+    4,
+    6,
+    4
+   ]
+  },
+  "ui_bar_fill_green.png": {
+   "w": 56,
+   "h": 12,
+   "scale": 2,
+   "margins": [
+    6,
+    4,
+    6,
+    4
+   ]
+  },
+  "ui_bar_fill_purple.png": {
+   "w": 60,
+   "h": 12,
+   "scale": 2,
+   "margins": [
+    6,
+    4,
+    6,
+    4
+   ]
+  },
+  "ui_bar_fill_red.png": {
+   "w": 60,
+   "h": 12,
+   "scale": 2,
+   "margins": [
+    6,
+    4,
+    6,
+    4
+   ]
+  },
+  "ui_btn_close.png": {
+   "w": 28,
+   "h": 28,
+   "scale": 2
+  },
+  "ui_btn_danger_disabled.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_danger_hover.png": {
+   "w": 80,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_danger_normal.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_danger_pressed.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_dark_disabled.png": {
+   "w": 104,
+   "h": 40,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_dark_hover.png": {
+   "w": 108,
+   "h": 48,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_dark_normal.png": {
+   "w": 104,
+   "h": 42,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_dark_pressed.png": {
+   "w": 104,
+   "h": 40,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_disabled.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_btn_hover.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_btn_main_disabled.png": {
+   "w": 152,
+   "h": 54,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_main_hover.png": {
+   "w": 158,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_main_normal.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_main_pressed.png": {
+   "w": 154,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_normal.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_btn_pressed.png": {
+   "w": 88,
+   "h": 50,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_btn_square_hover.png": {
+   "w": 52,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    14,
+    14,
+    14,
+    14
+   ]
+  },
+  "ui_btn_square_normal.png": {
+   "w": 64,
+   "h": 60,
+   "scale": 2,
+   "margins": [
+    14,
+    14,
+    14,
+    14
+   ]
+  },
+  "ui_btn_square_pressed.png": {
+   "w": 56,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    14,
+    14,
+    14,
+    14
+   ]
+  },
+  "ui_check_off.png": {
+   "w": 28,
+   "h": 26,
+   "scale": 2
+  },
+  "ui_check_on.png": {
+   "w": 26,
+   "h": 26,
+   "scale": 2
+  },
+  "ui_chip.png": {
+   "w": 104,
+   "h": 54,
+   "scale": 2,
+   "margins": [
+    16,
+    12,
+    16,
+    12
+   ]
+  },
+  "ui_cmd_cell.png": {
+   "w": 58,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "ui_cmd_cell_active.png": {
+   "w": 64,
+   "h": 64,
+   "scale": 2,
+   "margins": [
+    18,
+    18,
+    18,
+    18
+   ]
+  },
+  "ui_cmd_cell_disabled.png": {
+   "w": 56,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "ui_cmd_cell_hover.png": {
+   "w": 56,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "ui_corner_ornament.png": {
+   "w": 48,
+   "h": 48,
+   "scale": 2
+  },
+  "ui_defeat_banner.png": {
+   "w": 92,
+   "h": 180,
+   "scale": 1
+  },
+  "ui_divider.png": {
+   "w": 106,
+   "h": 14,
+   "scale": 2,
+   "margins": [
+    20,
+    0,
+    20,
+    0
+   ]
+  },
+  "ui_dropdown.png": {
+   "w": 120,
+   "h": 28,
+   "scale": 2,
+   "margins": [
+    8,
+    8,
+    28,
+    8
+   ]
+  },
+  "ui_dropdown_menu.png": {
+   "w": 58,
+   "h": 58,
+   "scale": 2,
+   "margins": [
+    8,
+    8,
+    8,
+    8
+   ]
+  },
+  "ui_flag_pole.png": {
+   "w": 12,
+   "h": 118,
+   "scale": 2
+  },
+  "ui_hotkey_badge.png": {
+   "w": 28,
+   "h": 28,
+   "scale": 2
+  },
+  "ui_input.png": {
+   "w": 112,
+   "h": 18,
+   "scale": 2,
+   "margins": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui_input_focus.png": {
+   "w": 120,
+   "h": 28,
+   "scale": 2,
+   "margins": [
+    8,
+    8,
+    8,
+    8
+   ]
+  },
+  "ui_logo.png": {
+   "w": 256,
+   "h": 64,
+   "scale": 1
+  },
+  "ui_panel_card.png": {
+   "w": 52,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_panel_card_selected.png": {
+   "w": 106,
+   "h": 118,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_panel_command.png": {
+   "w": 156,
+   "h": 141,
+   "scale": 1,
+   "margins": [
+    22,
+    22,
+    22,
+    22
+   ]
+  },
+  "ui_panel_dark.png": {
+   "w": 222,
+   "h": 194,
+   "scale": 1,
+   "margins": [
+    18,
+    18,
+    18,
+    18
+   ]
+  },
+  "ui_panel_dialog.png": {
+   "w": 209,
+   "h": 217,
+   "scale": 1,
+   "margins": [
+    24,
+    30,
+    24,
+    30
+   ]
+  },
+  "ui_panel_loading_bar.png": {
+   "w": 212,
+   "h": 20,
+   "scale": 1,
+   "margins": [
+    10,
+    6,
+    10,
+    6
+   ]
+  },
+  "ui_panel_log.png": {
+   "w": 222,
+   "h": 65,
+   "scale": 1,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_panel_minimap.png": {
+   "w": 228,
+   "h": 222,
+   "scale": 1,
+   "margins": [
+    28,
+    28,
+    28,
+    28
+   ]
+  },
+  "ui_panel_parchment.png": {
+   "w": 226,
+   "h": 130,
+   "scale": 1,
+   "margins": [
+    14,
+    14,
+    14,
+    14
+   ]
+  },
+  "ui_panel_parchment_titlebar.png": {
+   "w": 250,
+   "h": 38,
+   "scale": 1,
+   "margins": [
+    14,
+    8,
+    14,
+    8
+   ]
+  },
+  "ui_panel_patch.png": {
+   "w": 144,
+   "h": 168,
+   "scale": 2,
+   "margins": [
+    16,
+    20,
+    16,
+    16
+   ]
+  },
+  "ui_panel_plot_empty.png": {
+   "w": 146,
+   "h": 98,
+   "scale": 2,
+   "margins": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "ui_panel_province.png": {
+   "w": 64,
+   "h": 126,
+   "scale": 1,
+   "margins": [
+    8,
+    10,
+    8,
+    8
+   ]
+  },
+  "ui_panel_scroll.png": {
+   "w": 149,
+   "h": 142,
+   "scale": 1,
+   "margins": [
+    18,
+    22,
+    18,
+    22
+   ]
+  },
+  "ui_panel_tooltip.png": {
+   "w": 100,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    8,
+    8,
+    8,
+    8
+   ]
+  },
+  "ui_panel_topbar.png": {
+   "w": 238,
+   "h": 24,
+   "scale": 1,
+   "margins": [
+    10,
+    6,
+    10,
+    6
+   ]
+  },
+  "ui_portrait_frame.png": {
+   "w": 128,
+   "h": 124,
+   "scale": 2,
+   "margins": [
+    20,
+    20,
+    20,
+    20
+   ]
+  },
+  "ui_radio_off.png": {
+   "w": 28,
+   "h": 28,
+   "scale": 2
+  },
+  "ui_radio_on.png": {
+   "w": 28,
+   "h": 28,
+   "scale": 2
+  },
+  "ui_scroll_grab.png": {
+   "w": 16,
+   "h": 58,
+   "scale": 2,
+   "margins": [
+    6,
+    10,
+    6,
+    10
+   ]
+  },
+  "ui_scroll_grab_hover.png": {
+   "w": 16,
+   "h": 58,
+   "scale": 2,
+   "margins": [
+    6,
+    10,
+    6,
+    10
+   ]
+  },
+  "ui_scroll_track.png": {
+   "w": 16,
+   "h": 56,
+   "scale": 2,
+   "margins": [
+    6,
+    8,
+    6,
+    8
+   ]
+  },
+  "ui_slider_knob.png": {
+   "w": 28,
+   "h": 32,
+   "scale": 2
+  },
+  "ui_slider_knob_hover.png": {
+   "w": 28,
+   "h": 32,
+   "scale": 2
+  },
+  "ui_slider_track.png": {
+   "w": 56,
+   "h": 16,
+   "scale": 2,
+   "margins": [
+    8,
+    6,
+    8,
+    6
+   ]
+  },
+  "ui_spin_arrows.png": {
+   "w": 24,
+   "h": 50,
+   "scale": 2
+  },
+  "ui_start_bg.png": {
+   "w": 480,
+   "h": 270,
+   "scale": 1
+  },
+  "ui_tab_hover.png": {
+   "w": 120,
+   "h": 40,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    4
+   ]
+  },
+  "ui_tab_normal.png": {
+   "w": 108,
+   "h": 44,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    4
+   ]
+  },
+  "ui_tab_selected.png": {
+   "w": 108,
+   "h": 46,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    4
+   ]
+  },
+  "ui_toggle_off.png": {
+   "w": 60,
+   "h": 28,
+   "scale": 2
+  },
+  "ui_toggle_on.png": {
+   "w": 48,
+   "h": 20,
+   "scale": 2
+  },
+  "ui_victory_banner.png": {
+   "w": 92,
+   "h": 180,
+   "scale": 1
+  }
+ }
+}

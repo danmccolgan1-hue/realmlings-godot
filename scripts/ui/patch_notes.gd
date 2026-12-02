@@ -31,6 +31,7 @@ const PORT_NOTES := [
 		["Wayfinders and Masons", "A Wayfinder or Mason who comes within reach of an enemy army or a monster is killed (sneaking with Stealth still gets past)."],
 		["Loading screens", "The loading screen shows pixel art of your race while the world is built: the Realmlings' castle, the Swamplings' stockade, the Woodlings' tree town."],
 		["Pixel-art flags", "The flags are redrawn in pixel art: a waving cloth in your nation's colour and 24 new emblems in your emblem colour, shading and details kept."],
+		["Pixel-art interface", "Windows, panels, buttons, tabs, bars, sliders, scroll bars, check boxes, text fields, tooltips, the command card and the small symbols are redrawn in pixel art, with new mouse pointers (a wand while aiming a spell, a boot with units selected)."],
 		["Pixel-art icons", "382 icons are redrawn in pixel art: technologies, commands and build buttons, armory gear, relics, artifacts, diplomacy actions, prisoners, resources and the top-bar buttons. Armor, shield and weapon technologies use the same picture as the armory."],
 		["Leader portraits", "All 24 leaders have new pixel-art portraits: on the New Game leader cards, the Country window, Diplomacy, and when you meet a nation."],
 		["Digging", "A digging Wayfinder shows a bar over its head filling to each roll. Dig is always in a Wayfinder's Ctrl-right-click menu (greyed, with the reason, where there is no dig site you know of)."],

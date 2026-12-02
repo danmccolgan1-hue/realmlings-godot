@@ -142,7 +142,7 @@ func _process(dt: float) -> void:
 		return
 	if _tip == null:
 		_tip = PanelContainer.new()
-		_tip.add_theme_stylebox_override("panel", _sb(Color("#faf1dc"), 2, 6))
+		_tip.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_card", _sb(Color("#faf1dc"), 2, 6), 12, 8))
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tip.top_level = true
 		_tip.z_index = 100
@@ -201,22 +201,32 @@ func _draw() -> void:
 	for i in tabs.size():
 		var t: Dictionary = tabs[i]
 		var r: Rect2 = trs[i]
-		var sb := _sb(CHIP if t.get("on", true) else Color("#dcc493"), 3, 10)
-		sb.corner_radius_bottom_left = 0
-		sb.corner_radius_bottom_right = 0
-		sb.border_width_bottom = 0
-		draw_style_box(sb, r)
+		var tsk := UiSkin.box("ui_tab_selected" if t.get("on", true) else "ui_tab_normal")
+		if tsk != null:   # 0.19.7: pixel-art tabs
+			draw_style_box(tsk, r)
+		else:
+			var sb := _sb(CHIP if t.get("on", true) else Color("#dcc493"), 3, 10)
+			sb.corner_radius_bottom_left = 0
+			sb.corner_radius_bottom_right = 0
+			sb.border_width_bottom = 0
+			draw_style_box(sb, r)
 		var x := r.position.x + 6
 		if t.get("icon"):
 			draw_texture_rect(t.icon, Rect2(x - 2, r.position.y + 3, 26, 26), false)
 			x += 26
 		draw_string(font, Vector2(x + 2, r.position.y + r.size.y / 2 + 6), str(t.text), HORIZONTAL_ALIGNMENT_LEFT, r.end.x - x - 6, 14, INK, TextServer.JUSTIFICATION_NONE)
-	draw_style_box(_sb(CHIP, 3, 12), Rect2(0, TAB_H, size.x, size.y - TAB_H))
+	var frame := UiSkin.box("ui_panel_command")
+	draw_style_box(frame if frame != null else _sb(CHIP, 3, 12), Rect2(0, TAB_H, size.x, size.y - TAB_H))
 	var any := false
 	for i in 16:
 		var r := _cell_rect(i)
 		var c = cells[i]
 		if c == null:
+			var empty := UiSkin.box("ui_cmd_cell")
+			if empty != null:   # 0.19.7: an empty slot is the pixel-art slot, faded
+				draw_style_box(empty, r)
+				draw_rect(r.grow(-2), Color(UiKit.PAPER, 0.55))
+				continue
 			draw_style_box(_sb(Color("#eef2f7"), 0, 8), r)
 			_dashed_rect(r, Color(INK, 0.18))
 			continue
@@ -227,6 +237,11 @@ func _draw() -> void:
 		var off: bool = c.get("why") != null and not c.get("q", false)
 		var pressed := i == down and i == hover
 		var rr := r if not pressed else Rect2(r.position + Vector2(0, 2.5), r.size)
+		var cell := UiSkin.box("ui_cmd_cell_active" if c.get("glow", false) else "ui_cmd_cell_disabled" if off else "ui_cmd_cell_hover" if i == hover else "ui_cmd_cell")
+		if cell != null:   # 0.19.7: the pixel-art slots (the art's own glow stands for "glow")
+			draw_style_box(cell, rr)
+			_cell_insides(c, rr, off, font, i)
+			continue
 		if not pressed:
 			draw_style_box(_sb(INK, 0, 8), Rect2(r.position + Vector2(0, 2.5 if not off else 1.0), r.size))
 		var bg: Color = c.get("bg", CHIP_HI) if c.get("bg") != null else CHIP_HI
@@ -243,37 +258,46 @@ func _draw() -> void:
 		if c.get("glow", false):
 			var a := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * TAU / 1.6)
 			draw_rect(rr.grow(3), Color("#ffd34d", a), false, 3.0)
-		var tex = c.get("icon")
-		var isz := 40.0 if c.get("q", false) else 48.0
-		if tex != null:
-			var ir := Rect2(rr.position + Vector2((CELL - isz) / 2, (CELL - isz) / 2 - 4), Vector2(isz, isz))
-			draw_texture_rect(tex, ir, false, Color(1, 1, 1, 0.4) if off else Color.WHITE)
-			if c.get("badge") != null:   # (0.19.7: a word under the icon while it is on, e.g. DIGGING)
-				var bw := Rect2(rr.position + Vector2(3, CELL - 25), Vector2(CELL - 6, 13))
-				draw_style_box(_sb(Color("#2f7d32"), 0, 4), bw)
-				draw_string(font, bw.position + Vector2(0, 10), str(c.badge), HORIZONTAL_ALIGNMENT_CENTER, bw.size.x, 9, Color.WHITE)
-		else:
-			var lines: PackedStringArray = str(c.get("label", "")).split("\n")
-			for li in mini(lines.size(), 2):
-				draw_string(font, rr.position + Vector2(3, 24 + li * 15), lines[li], HORIZONTAL_ALIGNMENT_CENTER, CELL - 6, 12, Color(INK, 0.5 if off else 1.0))
-		# the hotkey, the queue number, a progress bar
-		if not c.get("q", false):
-			var kr := Rect2(rr.position + Vector2(2, 2), Vector2(14, 14))
-			draw_style_box(_sb(Color("#e3e6ec") if off else SUN, 1.5, 4), kr)
-			draw_string(font, kr.position + Vector2(0, 11), KEYS[i], HORIZONTAL_ALIGNMENT_CENTER, 14, 10, INK)
-		else:
-			draw_string(font, rr.position + Vector2(CELL - 16, 13), str(c.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 12, 11, MUTED)
-		if c.get("prog") != null:
-			var pr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
-			draw_style_box(_sb(CHIP_HI, 1.5, 4), pr)
-			if float(c.prog) > 0:
-				draw_style_box(_sb(Color("#7fb0ff"), 0, 3), Rect2(pr.position + Vector2(1.5, 1.5), Vector2((pr.size.x - 3) * clampf(c.prog, 0, 1), pr.size.y - 3)))
-		if c.get("cd") != null:   # a spell's cooldown drains
-			var cr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
-			draw_style_box(_sb(CHIP_HI, 1.5, 4), cr)
-			draw_style_box(_sb(Color("#ff9a3c"), 0, 3), Rect2(cr.position + Vector2(1.5, 1.5), Vector2((cr.size.x - 3) * clampf(c.cd, 0, 1), cr.size.y - 3)))
+		_cell_insides(c, rr, off, font, i)
 	if not any and empty_text != "":
 		draw_string(font, Vector2(PAD, TAB_H + size.y / 2 - 10), empty_text, HORIZONTAL_ALIGNMENT_CENTER, size.x - PAD * 2, 12, MUTED)
+
+
+## A filled cell's icon (or label), its hotkey or queue number, and its progress or cooldown bar.
+func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> void:
+	var tex = c.get("icon")
+	var isz := 40.0 if c.get("q", false) else 48.0
+	if tex != null:
+		var ir := Rect2(rr.position + Vector2((CELL - isz) / 2, (CELL - isz) / 2 - 4), Vector2(isz, isz))
+		draw_texture_rect(tex, ir, false, Color(1, 1, 1, 0.4) if off else Color.WHITE)
+		if c.get("badge") != null:   # (0.19.7: a word under the icon while it is on, e.g. DIGGING)
+			var bw := Rect2(rr.position + Vector2(3, CELL - 25), Vector2(CELL - 6, 13))
+			draw_style_box(_sb(Color("#2f7d32"), 0, 4), bw)
+			draw_string(font, bw.position + Vector2(0, 10), str(c.badge), HORIZONTAL_ALIGNMENT_CENTER, bw.size.x, 9, Color.WHITE)
+	else:
+		var lines: PackedStringArray = str(c.get("label", "")).split("\n")
+		for li in mini(lines.size(), 2):
+			draw_string(font, rr.position + Vector2(3, 24 + li * 15), lines[li], HORIZONTAL_ALIGNMENT_CENTER, CELL - 6, 12, Color(UiKit.PAPER if UiSkin.has("ui_cmd_cell") else INK, 0.5 if off else 1.0))
+	# the hotkey, the queue number, a progress bar
+	if not c.get("q", false):
+		var kr := Rect2(rr.position + Vector2(2, 2), Vector2(14, 14))
+		var kt := UiSkin.tex("ui_hotkey_badge")
+		if kt != null:
+			draw_texture_rect(kt, kr, false, Color(0.75, 0.75, 0.75) if off else Color.WHITE)
+		else:
+			draw_style_box(_sb(Color("#e3e6ec") if off else SUN, 1.5, 4), kr)
+		draw_string(font, kr.position + Vector2(0, 11), KEYS[i], HORIZONTAL_ALIGNMENT_CENTER, 14, 10, INK)
+	else:
+		draw_string(font, rr.position + Vector2(CELL - 16, 13), str(c.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 12, 11, MUTED)
+	if c.get("prog") != null:
+		var pr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
+		draw_style_box(_sb(CHIP_HI, 1.5, 4), pr)
+		if float(c.prog) > 0:
+			draw_style_box(_sb(Color("#7fb0ff"), 0, 3), Rect2(pr.position + Vector2(1.5, 1.5), Vector2((pr.size.x - 3) * clampf(c.prog, 0, 1), pr.size.y - 3)))
+	if c.get("cd") != null:   # a spell's cooldown drains
+		var cr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
+		draw_style_box(_sb(CHIP_HI, 1.5, 4), cr)
+		draw_style_box(_sb(Color("#ff9a3c"), 0, 3), Rect2(cr.position + Vector2(1.5, 1.5), Vector2((cr.size.x - 3) * clampf(c.cd, 0, 1), cr.size.y - 3)))
 
 
 const SLOT_EDGE := Color("#4a4a52")

@@ -24,6 +24,12 @@ static func box(c: Color, radius := 10, border := 0, border_col := INK) -> Style
 	return b
 
 
+## A pixel-art panel (UiSkin, 0.19.7) where there is one, else `fallback` (the flat look drawn in code).
+static func skin(name: String, fallback: StyleBox, pad_x := -1, pad_y := -1) -> StyleBox:
+	var b := UiSkin.box(name, pad_x, pad_y)
+	return b if b != null else fallback
+
+
 static func label(size: int, col := Color.WHITE, outline := true) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
@@ -63,7 +69,7 @@ static func button(text: String, size := 18, f = null) -> Button:
 ## A parchment window with a title and a close button; returns {panel, body: VBoxContainer, title: Label}.
 static func window(title: String, width: int, on_close: Callable) -> Dictionary:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", box(PAPER.lerp(Color.WHITE, 0.0), 14, 4))
+	panel.add_theme_stylebox_override("panel", skin("ui_panel_parchment", box(PAPER.lerp(Color.WHITE, 0.0), 14, 4), 22, 16))
 	panel.custom_minimum_size = Vector2(width, 0)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
@@ -74,12 +80,31 @@ static func window(title: String, width: int, on_close: Callable) -> Dictionary:
 	Fonts.title(t)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	head.add_child(button("✕", 18, on_close))
+	head.add_child(close_button(on_close))
 	col.add_child(head)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	col.add_child(body)
 	return {"panel": panel, "body": body, "title": t}
+
+
+## A window's close button: the pixel-art ✕ (0.19.7), or a plain ✕ button.
+static func close_button(on_close: Callable) -> Button:
+	var t := UiSkin.tex("ui_btn_close")
+	if t == null:
+		return button("✕", 18, on_close)
+	var tb := Button.new()
+	tb.icon = t
+	tb.expand_icon = true
+	tb.custom_minimum_size = Vector2(32, 32)
+	tb.tooltip_text = "Close"
+	tb.focus_mode = Control.FOCUS_NONE
+	tb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		tb.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	tb.add_theme_color_override("icon_hover_color", Color(1.15, 1.15, 1.15))
+	tb.pressed.connect(on_close)
+	return tb
 
 
 static func clear(c: Node) -> void:
@@ -181,7 +206,8 @@ static func num(v) -> String:
 ## tooltip uses it).
 static func tooltip_theme() -> Theme:
 	var th := Theme.new()
-	var b := box(Color(INK, 0.97), 8, 2, GOLD)
+	var b0 := box(Color(INK, 0.97), 8, 2, GOLD)
+	var b = skin("ui_panel_tooltip", b0, 12, 8)
 	b.content_margin_left = 12
 	b.content_margin_right = 12
 	b.content_margin_top = 8
@@ -194,6 +220,11 @@ static func tooltip_theme() -> Theme:
 
 ## The start screen's buttons: gold for the main action, dark ink for the rest.
 static func style_button(b: Button, main := false) -> void:
+	var set := "ui_btn_main" if main else "ui_btn_dark"
+	if UiSkin.button(b, set, 16, 8):   # 0.19.7: the pixel-art buttons
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(c, UiSkin.button_ink(set))
+		return
 	var base := GOLD if main else DARK
 	for st in [["normal", base], ["hover", base.lightened(0.12)], ["pressed", base.darkened(0.15)], ["focus", base], ["disabled", base.lerp(Color.GRAY, 0.5)]]:
 		var bx := box(st[1], 10, 3, INK)

@@ -32,6 +32,29 @@ static func load_all() -> void:
 	names = mk.call("res://assets/fonts/Alegreya-SemiBold.ttf")
 	display = mk.call("res://assets/fonts/CinzelDecorative-Regular.ttf")
 	display_bold = mk.call("res://assets/fonts/CinzelDecorative-Bold.ttf")
+	# 0.19.7: the pixel fonts, once their files are in assets/fonts (see the UI tracker's Fonts tab):
+	# Alagard for titles, m6x11 (or m6x11plus) for everything else. Drawn with hard pixels, no smoothing.
+	var px := func(path: String) -> Font:
+		if not ResourceLoader.exists(path):
+			return null
+		var f = mk.call(path)
+		if f is FontFile:
+			f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+			f.hinting = TextServer.HINTING_NONE
+			f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		return f
+	var title_px = px.call("res://assets/fonts/alagard.ttf")
+	if title_px != null:
+		display = title_px
+		display_bold = title_px
+	var body_px = px.call("res://assets/fonts/m6x11plus.ttf")
+	if body_px == null:
+		body_px = px.call("res://assets/fonts/m6x11.ttf")
+	if body_px != null:
+		ui = body_px
+		bold = body_px
+		italic = body_px
+		names = body_px
 
 
 ## Make Alegreya the default everywhere (controls, rich text and anything drawn with the fallback font).

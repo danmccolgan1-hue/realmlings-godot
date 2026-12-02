@@ -24,7 +24,7 @@ var p := -1
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", Roster._sb(CHIP, 2, 4, 8))
+	add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", Roster._sb(CHIP, 2, 4, 8), 16, 14))
 	custom_minimum_size = Vector2(W, 0)
 	col = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)

@@ -15,7 +15,7 @@ var _t := 0.0
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", TopBar.paper(2, 8))
+	add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", TopBar.paper(2, 8), 18, 12))
 	custom_minimum_size = Vector2(300, 0)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)

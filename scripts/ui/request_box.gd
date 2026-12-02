@@ -19,7 +19,7 @@ func setup(g: Game, h) -> void:
 	hud = h
 	if col != null:
 		return
-	add_theme_stylebox_override("panel", UiKit.box(UiKit.PAPER, 12, 3))
+	add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", UiKit.box(UiKit.PAPER, 12, 3), 20, 14))
 	custom_minimum_size = Vector2(520, 0)
 	col = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)

@@ -12,7 +12,7 @@ var col: VBoxContainer
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", Roster._sb(Color("#efdcb3"), 2, 6, 8))
+	add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", Roster._sb(Color("#efdcb3"), 2, 6, 8), 14, 12))
 	col = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	add_child(col)

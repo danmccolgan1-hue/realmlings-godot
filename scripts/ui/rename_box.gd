@@ -11,7 +11,7 @@ var title: Label
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", TopBar.paper(4, 2))
+	add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", TopBar.paper(4, 2), 16, 10))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	add_child(v)

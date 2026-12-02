@@ -109,7 +109,7 @@ func _ready() -> void:
 	card.tooltip_text = " "   # (the card's own tooltip names each cell)
 	card_cmds.resize(16)
 	tip = PanelContainer.new()
-	tip.add_theme_stylebox_override("panel", TopBar.paper(3, 2))
+	tip.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", TopBar.paper(3, 2), 16, 8))
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip_text = RichTextLabel.new()
 	tip_text.bbcode_enabled = true
@@ -829,7 +829,11 @@ func key(k: String) -> bool:
 
 func _process(_delta: float) -> void:
 	if not game:
+		UiSkin.map_cursor("")
 		return
+	# 0.19.7: the pixel-art cursors over the map: a wand while aiming a spell, a boot with units selected
+	var over_ui := get_viewport().gui_get_hovered_control() != null
+	UiSkin.map_cursor("" if over_ui or observer else "cast" if aim != null else "move" if not selection.is_empty() else "")
 	paused_label.visible = game.paused
 	if observer:   # (the map, the minimap, the tooltip and the toasts; nothing of a nation's)
 		paused_label.text = "Paused by %s" % game.seat_names.get(game.paused_by, "a player") if game.paused and game.paused_by != 0 else "Paused"
@@ -1884,7 +1888,7 @@ func _build_research() -> void:
 	st.content_margin_right = 12
 	st.content_margin_top = 8
 	st.content_margin_bottom = 12
-	research.add_theme_stylebox_override("panel", st)
+	research.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", st, 18, 12))
 	research.custom_minimum_size = Vector2(1180, 0)
 	add_child(research)
 	research.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 70)
@@ -2212,7 +2216,7 @@ func _tech_card(x: Dictionary, col_c: Color) -> Control:
 
 func _build_tutorial() -> void:
 	tut_panel = PanelContainer.new()
-	tut_panel.add_theme_stylebox_override("panel", _box(Color("#fff8e6", 0.97)))
+	tut_panel.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", _box(Color("#fff8e6", 0.97)), 20, 14))
 	tut_panel.custom_minimum_size = Vector2(760, 0)
 	add_child(tut_panel)
 	tut_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 20)

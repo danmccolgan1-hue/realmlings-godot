@@ -28,7 +28,7 @@ func setup(g: Game, h) -> void:
 	key = ""
 	if box != null:   # (a new game reuses the list; a second one would be drawn over the first)
 		return
-	add_theme_stylebox_override("panel", _sb(CHIP, 2, 4, 6))
+	add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", _sb(CHIP, 2, 4, 6), 14, 12))
 	custom_minimum_size = Vector2(W, 0)
 	box = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)

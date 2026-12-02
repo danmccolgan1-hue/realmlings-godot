@@ -25,7 +25,7 @@ var _sliding := false
 func _ready() -> void:
 	var top := PanelContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.add_theme_stylebox_override("panel", UiKit.box(Color(UiKit.DARK, 0.92), 0))
+	top.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_dark", UiKit.box(Color(UiKit.DARK, 0.92), 0), 16, 8))
 	add_child(top)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 14)
@@ -50,7 +50,7 @@ func _ready() -> void:
 	bar.add_child(_btn("Exit replay [Esc]", "Back to the start screen", func(): main.exit_replay()))
 	# the timeline
 	var bottom := PanelContainer.new()
-	bottom.add_theme_stylebox_override("panel", UiKit.box(Color(UiKit.DARK, 0.92), 10))
+	bottom.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_dark", UiKit.box(Color(UiKit.DARK, 0.92), 10), 16, 10))
 	add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 20)
 	bottom.offset_right = -560
@@ -66,7 +66,7 @@ func _ready() -> void:
 	bottom.add_child(slider)
 	# the nations, their land over time, and the news
 	var side := PanelContainer.new()
-	side.add_theme_stylebox_override("panel", UiKit.box(Color(UiKit.PAPER, 0.96), 12, 3))
+	side.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", UiKit.box(Color(UiKit.PAPER, 0.96), 12, 3), 18, 12))
 	add_child(side)
 	side.anchor_left = 1.0
 	side.anchor_right = 1.0

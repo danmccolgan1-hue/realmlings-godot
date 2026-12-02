@@ -18,7 +18,7 @@ func setup(g: Game, h) -> void:
 		set_anchors_preset(Control.PRESET_FULL_RECT)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel = PanelContainer.new()
-		panel.add_theme_stylebox_override("panel", UiKit.box(UiKit.PAPER, 14, 4))
+		panel.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", UiKit.box(UiKit.PAPER, 14, 4), 22, 16))
 		add_child(panel)
 		col = VBoxContainer.new()
 		col.add_theme_constant_override("separation", 10)

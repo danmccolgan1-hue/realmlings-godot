@@ -24,7 +24,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", TopBar.paper(3, 2))
+	panel.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", TopBar.paper(3, 2), 18, 12))
 	panel.custom_minimum_size = Vector2(440, 0)
 	add_child(panel)
 	var v := VBoxContainer.new()
