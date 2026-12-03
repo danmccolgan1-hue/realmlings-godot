@@ -865,6 +865,10 @@ func _maybe_screenshot() -> void:
 	if OS.get_cmdline_user_args().has("--siege") and army != null:
 		cam.position = Vector2(army.x, army.y)
 	for a in OS.get_cmdline_user_args():
+		if a == "--death" and game.uq() != null and game.uq().death >= 0:   # pictures: Death Mountain
+			var dp: int = game.uq().death
+			game.explored[dp] = true
+			cam.position = Vector2(game.G.provs[dp].ic[0], game.G.provs[dp].ic[1])
 		if a.begins_with("--look="):   # the n-th computer nation's capital
 			var ids: Array = game.nations.keys()
 			var o: int = ids[mini(int(a.substr(7)), ids.size() - 1)]

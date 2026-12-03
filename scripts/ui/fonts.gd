@@ -32,8 +32,9 @@ static func load_all() -> void:
 	names = mk.call("res://assets/fonts/Alegreya-SemiBold.ttf")
 	display = mk.call("res://assets/fonts/CinzelDecorative-Regular.ttf")
 	display_bold = mk.call("res://assets/fonts/CinzelDecorative-Bold.ttf")
-	# 0.19.7: the pixel fonts, once their files are in assets/fonts (see the UI tracker's Fonts tab):
-	# Alagard for titles, m6x11 (or m6x11plus) for everything else. Drawn with hard pixels, no smoothing.
+	# 0.19.7: the pixel fonts, once their files are in assets/fonts: Alagard for titles; for everything else Pixel
+	# Operator (clearest; its Bold for bold), else m6x11plus / m6x11. Each is drawn at its own pixel size (16) and
+	# scaled from there, so its letters keep their shapes at every size, with hard pixels and no smoothing.
 	var px := func(path: String) -> Font:
 		if not ResourceLoader.exists(path):
 			return null
@@ -42,19 +43,24 @@ static func load_all() -> void:
 			f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 			f.hinting = TextServer.HINTING_NONE
 			f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+			f.fixed_size = 16
+			f.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_ENABLED
 		return f
 	var title_px = px.call("res://assets/fonts/alagard.ttf")
 	if title_px != null:
 		display = title_px
 		display_bold = title_px
-	var body_px = px.call("res://assets/fonts/m6x11plus.ttf")
-	if body_px == null:
-		body_px = px.call("res://assets/fonts/m6x11.ttf")
+	var body_px = null
+	for n in ["PixelOperator.ttf", "m6x11plus.ttf", "m6x11.ttf"]:
+		body_px = px.call("res://assets/fonts/" + n)
+		if body_px != null:
+			break
 	if body_px != null:
 		ui = body_px
-		bold = body_px
 		italic = body_px
-		names = body_px
+		var bold_px = px.call("res://assets/fonts/PixelOperator-Bold.ttf")
+		bold = bold_px if bold_px != null and ResourceLoader.exists("res://assets/fonts/PixelOperator.ttf") else body_px
+		names = bold
 
 
 ## Make Alegreya the default everywhere (controls, rich text and anything drawn with the fallback font).

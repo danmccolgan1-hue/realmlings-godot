@@ -41,7 +41,7 @@ def split(im, key):
             if is_key(p, key):
                 hi, lo = hl(p)
                 s = min(1.0, hi / max(1, H0))
-                t = max(0.0, (lo - L0) / max(1, 255 - L0))
+                t = min(0.3, max(0.0, (lo - L0) / max(1, 255 - L0)))   # (0.19.7: highlights only lighten a little; full white read as specks)
                 kv, wv = round(255 * t), round(255 * (s * (1 - t) + t))
                 k.putpixel((x, y), (kv, kv, kv, p[3]))
                 w.putpixel((x, y), (wv, wv, wv, p[3]))

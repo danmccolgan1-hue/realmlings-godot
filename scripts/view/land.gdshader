@@ -26,8 +26,34 @@ float bayer(vec2 p) {
 	return (float(m[y * 4 + x]) + 0.5) / 16.0;
 }
 
+float h21(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+
+// 0.19.7: break the texture's repeat. The ground is cut into patches 40 texture pixels across, each showing the
+// texture from its own random offset; near a patch's edge the neighbour's offset is dithered in, so no seam shows.
+vec2 bomb(vec2 p) {
+	vec2 cell = floor(p / 40.0);
+	vec2 f = fract(p / 40.0);
+	vec2 o = vec2(h21(cell), h21(cell + 17.0)) * 64.0;
+	vec2 e = min(f, 1.0 - f) * 40.0;            // texture pixels to the patch's nearest edge, per axis
+	float b = bayer(p);
+	if (e.x < 6.0 && b > e.x / 6.0) o = vec2(h21(cell + vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0)), h21(cell + vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0) + 17.0)) * 64.0;
+	else if (e.y < 6.0 && b > e.y / 6.0) o = vec2(h21(cell + vec2(0.0, f.y < 0.5 ? -1.0 : 1.0)), h21(cell + vec2(0.0, f.y < 0.5 ? -1.0 : 1.0) + 17.0)) * 64.0;
+	return p + floor(o);
+}
+
+// slow light and dark patches across the land (in a few dithered steps)
+float shade(vec2 p) {
+	vec2 q = p / 90.0;
+	vec2 i = floor(q);
+	vec2 f = q - i;
+	f = f * f * (3.0 - 2.0 * f);
+	float n = mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+	float lv = floor(n * 3.0 + bayer(p) * 0.99) / 3.0;   // 0, 1/3, 2/3, 1
+	return 0.93 + lv * 0.12;
+}
+
 vec3 tex(int i, vec2 p) {
-	vec2 uv = (p + 0.5) / 64.0;
+	vec2 uv = (bomb(p) + 0.5) / 64.0;
 	if (i == 0) return texture(t0, uv).rgb;
 	if (i == 1) return texture(t1, uv).rgb;
 	if (i == 2) return texture(t2, uv).rgb;
@@ -50,5 +76,5 @@ void fragment() {
 	vec3 t = tex(pick, p);
 	// the texture, tinted by how this spot's color differs from its terrain's
 	vec3 tint = C / max(cs[pick], vec3(0.05));
-	COLOR = vec4(clamp(t * tint, 0.0, 1.0), COLOR.a);
+	COLOR = vec4(clamp(t * tint * shade(p), 0.0, 1.0), COLOR.a);
 }

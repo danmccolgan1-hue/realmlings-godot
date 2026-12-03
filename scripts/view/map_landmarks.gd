@@ -379,7 +379,7 @@ func _dm_at(D: Dictionary, f: float, kk: float) -> Vector2:
 ## The mountain itself, its strata and its lava (drawn once; the lava at its middle glow).
 func _death_body(p: int) -> void:
 	var D := _death_shape(p)
-	if _death_px(D):
+	if _death_px(D, uq_box(p)):
 		return
 	var outline: PackedVector2Array = D.outline
 	var X := func(f: float) -> float: return D.xL + (D.xR - D.xL) * f
@@ -413,21 +413,30 @@ func _death_body(p: int) -> void:
 
 ## 0.19.7: the pixel-art Death Mountain: the massif on the province's lower border, a side peak at each end (the right
 ## one mirrored), as wide as the province allows. False when there is no picture (the shapes above are drawn).
-func _death_px(D: Dictionary) -> bool:
+func _death_px(D: Dictionary, B: Dictionary) -> bool:
 	var M = Art.get_sprite("landmarks", "common", "death_mountain.png")
 	var S = Art.get_sprite("landmarks", "common", "death_peak.png")
 	if M == null or S == null:
 		return false
-	var mw: float = minf(D.w * 0.72, D.H * 1.3)
+	# the massif fills the province: as wide as most of it, standing a little below its middle; side peaks behind it
+	# at both ends and in front at the corners (the right ones mirrored)
+	var pw: float = B.x1 - B.x0
+	var ph: float = B.y1 - B.y0
+	var mw: float = pw * 0.86
 	var k := mw / float(M.tex.get_width())
-	var base := Vector2(D.cx, D.by - 30)
-	for side in [-1.0, 1.0]:
-		var sk := k * 0.85
-		var at := Vector2(D.cx + side * mw * 0.48, D.by - 50)
-		ci.draw_set_transform(at, 0.0, Vector2(side * sk, sk))
+	var base := Vector2((B.x0 + B.x1) / 2, B.y0 + ph * 0.8)
+	var peaks := [[-0.34, 0.46, 0.72], [0.35, 0.48, 0.66]]   # (x, y as parts of the box; size)
+	for q in peaks:
+		var sk: float = k * q[2] * 2.2
+		var at := Vector2(base.x + pw * q[0], B.y0 + ph * q[1])
+		ci.draw_set_transform(at, 0.0, Vector2(sk * (1.0 if q[0] < 0 else -1.0), sk))
 		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
 	ci.draw_set_transform(base, 0.0, Vector2(k, k))
 	ci.draw_texture(M.tex, -Vector2(M.ax, M.ay))
+	for q in [[-0.42, 0.92, 0.6], [0.42, 0.94, 0.55]]:   # small peaks in front, at the corners
+		var sk2: float = k * q[2] * 1.6
+		ci.draw_set_transform(Vector2(base.x + pw * q[0], B.y0 + ph * q[1]), 0.0, Vector2(sk2 * (1.0 if q[0] < 0 else -1.0), sk2))
+		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	D.px_top = base + Vector2(0, -float(M.ay) * k * 0.78)
 	return true

@@ -91,8 +91,8 @@ def cast_glow(im, col):
     out = Image.new('RGBA', im.size); out.alpha_composite(glow); out.alpha_composite(im)
     return out
 
-DIRS = {'d0': (0, False), 'd7': (1, False), 'd6': (2, False), 'd5': (3, False), 'd4': (4, False),
-        'd1': (1, True), 'd2': (2, True), 'd3': (3, True)}
+DIRS = {'d0': (0, False), 'd7': (1, False), 'd6': (2, False), 'd5': (4, False), 'd4': (4, False),   # (d3, d5: the back view; most strips' 'away' view faced front)
+        'd1': (1, True), 'd2': (2, True), 'd3': (4, False)}
 
 def unit(race, name, strip, casts=(), drop_run=False, recolor_fn=None, line=False, four=False):
     d = f'units/{race}'; man = load_man(d)
