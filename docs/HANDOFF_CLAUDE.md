@@ -194,7 +194,7 @@ swamp|wood`, `--houses`, `--capital`, `--zoom=N`, `--play=N`, `--fx` (a battle),
 - Per CLAUDE.md: sim never draws; comment ports with `# web: <file> <function>`; `data/*.json` only via
   `tools/export_data.py`; art through `assets/art/**/manifest.json`.
 - Each release: bump `project.godot` + `export_presets.cfg` and add patch notes (`tests/test_build.gd` checks).
-  Pixel-art patch notes are under 0.19.7.
+  Pixel-art patch notes are under 0.19.7; animated units and building sites under 0.19.8.
 
 ## Tests
 
