@@ -66,7 +66,11 @@ Elemental. Prompts: tracker tab **Units v2** (74 rows, `tools/art/units_v2b.py`)
 up-right frame), 3) Walking 8 frames on the still, 4) Walking 8 frames on the up-right frame (masons: 5) Custom Action
 hammering). RD fills ~82% of the height on diagonals, so canvases are asked taller (48×73 → ~60 tall); downloads are
 often saved at 2× (halve losslessly); a 96×128 native still halves fine too. Any height works: the game sizes each unit
-from its own picture. Test: Realmling soldier (still chosen 2026-12-03: 96×128, 119 tall, brass-rimmed helmet with
+from its own picture. **Stills are asked at double size** (e.g. 96×146 → ~120 tall, halved to ~60): RD draws
+clean edges big but rough ones small (`tools/art/units_v2c.py` is the current tab builder; `clean_edges.py` adds a
+solid outline and drops stray pixels). Looks: Realmling soldier/rider wear a **pointed Norman nasal helmet** ("round
+steel helmet" kept giving WWII helmets; the soldier uses `realm_soldier_palette` with no greens); **Woodling soldiers
+wear a green hood**. Test: Realmling soldier (still chosen 2026-12-03: 96×128, 119 tall, brass-rimmed helmet with
 cheek guards; halve to ~59) + weapons batch 22. Palettes per race
 (`tools/art/units_v2/*_palette.png|hex`, made by `tools/art/make_palettes.py` from the current art) are attached to
 every prompt; palettes and look references are in `Realmlings pixel art\Units v2` on my PC. Old units stay until each
