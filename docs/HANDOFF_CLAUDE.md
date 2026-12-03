@@ -37,8 +37,11 @@ the mason's hammering, building sites (the **Fixes** tab of the art tracker). St
 ## Pixel art (2026-12-02/03)
 
 **The art tracker** is a Sheets artifact, "Realmlings Map Art Tracker" (https://claude.ai/artifact/7HEZhuumTGq5qBnCb6BWwx),
-tabs: Map Art, Next batches (units, batches 1-8), Units guide, Next steps (9-12), Last batches (13-16), **Fixes
-(17-21, open)**, Progress, Style guide. Each row: batch, done box, file, prompt with exact pixel size, attach, notes.
+tabs: Map Art, Next batches (units, batches 1-8), Units guide, Next steps (9-12), Last batches (13-16), Fixes
+(17-21, replaced by Animations), **Animations (open)**, Progress, Style guide. The Animations tab (2026-12-03) has the
+walk poses and mason hammering with no batch numbers (done one at a time) and a column of links to reference pictures:
+`docs/art_refs/units/<race>_<unit>.png` on GitHub (raw links), 4-view standing strips (front, 3/4 right, profile, back)
+rebuilt from the installed frames by `tools/art/make_refs.py`; building sites are still batch 21. Each row: batch, done box, file, prompt with exact pixel size, attach, notes.
 The art model does 8 pictures at a time; I had used ~60% of its usage before the units. The earlier UI tracker
 and icon sheets are separate artifacts.
 
@@ -85,7 +88,7 @@ swamp|wood`, `--houses`, `--capital`, `--zoom=N`, `--play=N`, `--fx` (a battle),
 `--reveal`, `--death` (Death Mountain), `--research`, `--armory`, `--settings`, `--newgame --menu`.
 
 **Open (my 2026-12-03 list):**
-- Waiting on art (Fixes tab): walking poses (alternate with standing, less bobbing), mason hammering (show
+- Waiting on art (Animations tab): walking poses (alternate with standing, less bobbing), mason hammering (show
   while building), building sites with rope fences (replace the half-built `_rise` pictures).
 - Pixel Operator to download into `assets/fonts`; then tune text sizes from a screenshot.
 - Not done in code yet: province/roster cards, minimap frame, race toggles on New Game, town ground per terrain,
