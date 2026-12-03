@@ -85,6 +85,10 @@ cell**. Weapon placement: `tools/art/weapon_walks.py` (halve frames, find the ri
 side of the lower body, hidden hand interpolated, weapon rotated around its grip, fingers redrawn over the handle).
 Approved poses in its `POSE` table (down-right: sword/club/axe turned to point forward at the waist, spear -30°; up-right:
 outward lean with a small swing-back, axe not mirrored, crossbow behind the body). I'm now making the other units.
+Swampling soldier (Berserker) done 2026-12-03: `Test\Keep_the_starting_fr...-N.png` (2 still + 3 walk down-right, 0 still +
+1 walk up-right, already facing up-right; 4/5 rotation). `weapon_walks.py swamp`: goblin hands found as the lowest end
+of the bare green arm (`goblin_skin`, `ARM_END`), hand finds far from the usual spot count as hidden, flickering white
+teeth removed, two-weapon Berserkers = mirrored pose in the left fist drawn behind the body.
 
 **Rules for the art:** 16-bit pixel art, 3/4 top-down (2:1), 1-px outline #1d1a22, light from the top-left, no
 anti-aliasing, transparent background, exact pixel sizes in every prompt. Units: one strip of 5 views (front,
