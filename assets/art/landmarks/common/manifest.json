@@ -87,6 +87,22 @@
       "ay": 163.52,
       "scale": 3.6632,
       "pixel": true
+    },
+    "death_mountain.png": {
+      "w": 750,
+      "h": 540,
+      "ax": 375.0,
+      "ay": 522,
+      "scale": 2.2727,
+      "pixel": true
+    },
+    "death_peak.png": {
+      "w": 234,
+      "h": 207,
+      "ax": 117.0,
+      "ay": 189,
+      "scale": 1.95,
+      "pixel": true
     }
   }
 }

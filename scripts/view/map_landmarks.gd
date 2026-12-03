@@ -155,11 +155,15 @@ func draw_live(g: Game, t: float) -> void:
 			var c: Array = game.G.provs[U.oasis].ic
 			for i in 4:   # ripples spreading on the water
 				var ph := fposmod(t * 0.4 + i / 4.0, 1.0)
+				if Art.fx(ci, "ripple", Vector2(c[0] + 20, c[1] - 64), int(ph * 4), 40 + ph * 120, Color(1, 1, 1, 1 - ph)):
+					continue
 				pen.begin().ellipse(c[0] + 20, c[1] - 64, 20 + ph * 60, 8 + ph * 22, 0.3, 2.6).stroke(2.5, rgba(220, 245, 255, 0.8 * (1 - ph)))
 		if U.heart >= 0 and game.explored.has(U.heart) and _on_screen(U.heart):
 			var c: Array = game.G.provs[U.heart].ic
 			for i in 10:   # fireflies
 				var a := t * 0.6 + i * 0.63
+				if Art.fx(ci, "firefly", Vector2(c[0] + cos(a) * (60 + i * 8), c[1] - 120 + sin(a * 1.3) * 60), int(t * 6 + i), 10):
+					continue
 				ci.draw_circle(Vector2(c[0] + cos(a) * (60 + i * 8), c[1] - 120 + sin(a * 1.3) * 60), 3, rgba(230, 255, 150, 0.5 + 0.5 * sin(t * 4 + i)))
 	for p in game.setpieces:
 		if game.setpieces[p] == "rift" and game.explored.has(p) and game.sp_known(p) and _on_screen(p):
@@ -296,6 +300,9 @@ func _lair(p: int, z: float) -> void:
 	ci.draw_polyline(pts, Color("#a0103a", 0.18), maxf(70, 30 / z), true)
 	ci.draw_polyline(pts, Color("#a0103a", 0.35), maxf(30, 14 / z), true)
 	Pen.stroke_line(ci, pts, OL, maxf(9, 5 / z))
+	var sk = Art.get_sprite("marks", "common", "lair.png")   # 0.19.7: a red skull over the lair
+	if sk != null:
+		Art.draw(ci, sk, Vector2(P.ic[0], P.ic[1] - 90), maxf(1.6, 0.9 / z))
 
 
 # --- the unique provinces (web: v95.js uqBox, drawDeathMountain, drawOasis, drawHeart) ---
@@ -372,6 +379,8 @@ func _dm_at(D: Dictionary, f: float, kk: float) -> Vector2:
 ## The mountain itself, its strata and its lava (drawn once; the lava at its middle glow).
 func _death_body(p: int) -> void:
 	var D := _death_shape(p)
+	if _death_px(D):
+		return
 	var outline: PackedVector2Array = D.outline
 	var X := func(f: float) -> float: return D.xL + (D.xR - D.xL) * f
 	var by: float = D.by
@@ -402,10 +411,40 @@ func _death_body(p: int) -> void:
 		pen.stroke_in(outline, 3, rgba(255, 225, 130, 0.85))
 
 
+## 0.19.7: the pixel-art Death Mountain: the massif on the province's lower border, a side peak at each end (the right
+## one mirrored), as wide as the province allows. False when there is no picture (the shapes above are drawn).
+func _death_px(D: Dictionary) -> bool:
+	var M = Art.get_sprite("landmarks", "common", "death_mountain.png")
+	var S = Art.get_sprite("landmarks", "common", "death_peak.png")
+	if M == null or S == null:
+		return false
+	var mw: float = minf(D.w * 0.72, D.H * 1.3)
+	var k := mw / float(M.tex.get_width())
+	var base := Vector2(D.cx, D.by - 30)
+	for side in [-1.0, 1.0]:
+		var sk := k * 0.85
+		var at := Vector2(D.cx + side * mw * 0.48, D.by - 50)
+		ci.draw_set_transform(at, 0.0, Vector2(side * sk, sk))
+		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
+	ci.draw_set_transform(base, 0.0, Vector2(k, k))
+	ci.draw_texture(M.tex, -Vector2(M.ax, M.ay))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	D.px_top = base + Vector2(0, -float(M.ay) * k * 0.78)
+	return true
+
+
 ## The crater glows; ash and smoke rise (every frame).
 func _death_live(p: int, t: float) -> void:
 	var D := _death_shape(p)
 	var top: Vector2 = D.top
+	if D.has("px_top"):   # 0.19.7: the pixel-art crater; its smoke in pixel puffs
+		top = D.px_top
+		var glow2 := 0.55 + sin(t * 2) * 0.2
+		pen.glow(top.x, top.y, 70, 50, rgba(255, 110, 40, 0.4 * glow2))
+		for i in 6:
+			var ph := fposmod(t * 0.12 + i / 6.0, 1.0)
+			Art.fx(ci, "smoke", Vector2(top.x + sin(i * 1.7 + t * 0.5) * 20 + ph * 80, top.y - 20 - ph * D.H * 0.4), int(ph * 6), 50 + ph * 70, Color(0.55, 0.5, 0.58, 0.9 * (1 - ph * 0.6)))
+		return
 	var glow := 0.65 + sin(t * 2) * 0.2
 	pen.begin().ellipse(top.x, top.y + 8, 22, 8).fill(rgba(255, 120, 40, glow))
 	pen.glow(top.x, top.y, 90, 90, rgba(255, 110, 40, 0.45 * glow))

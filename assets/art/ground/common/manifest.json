@@ -16,8 +16,7 @@
       "ax": 0,
       "ay": 0,
       "scale": 0.5,
-      "pixel": true,
-      "fixed": true
+      "pixel": true
     },
     "desert.png": {
       "w": 64,
@@ -72,6 +71,38 @@
       "scale": 0.5,
       "pixel": true,
       "fixed": true
+    },
+    "river.png": {
+      "w": 32,
+      "h": 27,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true
+    },
+    "beach.png": {
+      "w": 30,
+      "h": 30,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true
+    },
+    "road_paved.png": {
+      "w": 30,
+      "h": 28,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true
+    },
+    "lava.png": {
+      "w": 32,
+      "h": 32,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true
     }
   }
 }

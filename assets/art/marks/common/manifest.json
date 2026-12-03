@@ -1,0 +1,61 @@
+{
+  "note": "Map markers (pixel art).",
+  "images": {
+    "battle.png": {
+      "w": 80,
+      "h": 72,
+      "ax": 40.0,
+      "ay": 36.0,
+      "scale": 2.3529,
+      "pixel": true
+    },
+    "ring_small.png": {
+      "w": 128,
+      "h": 72,
+      "ax": 64.0,
+      "ay": 36.0,
+      "scale": 4,
+      "pixel": true
+    },
+    "ring_big.png": {
+      "w": 264,
+      "h": 128,
+      "ax": 132.0,
+      "ay": 64.0,
+      "scale": 4,
+      "pixel": true
+    },
+    "lair.png": {
+      "w": 88,
+      "h": 92,
+      "ax": 44.0,
+      "ay": 46.0,
+      "scale": 3.5385,
+      "pixel": true
+    },
+    "banner.png": {
+      "w": 60,
+      "h": 124,
+      "ax": 30.0,
+      "ay": 62.0,
+      "scale": 4,
+      "pixel": true
+    },
+    "hatch.png": {
+      "w": 32,
+      "h": 32,
+      "ax": 16.0,
+      "ay": 16.0,
+      "scale": 1,
+      "pixel": true
+    },
+    "plaque.png": {
+      "w": 128,
+      "h": 52,
+      "ax": 64.0,
+      "ay": 26.0,
+      "scale": 4,
+      "pixel": true
+    }
+  }
+}

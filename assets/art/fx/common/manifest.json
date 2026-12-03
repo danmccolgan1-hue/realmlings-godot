@@ -96,6 +96,138 @@
       "fh": 64,
       "fps": 0,
       "pixel": true
+    },
+    "cast_circle.png": {
+      "w": 768,
+      "h": 96,
+      "ax": 96.0,
+      "ay": 48.0,
+      "scale": 3.2,
+      "frames": 4,
+      "fw": 192,
+      "fh": 96,
+      "fps": 10,
+      "pixel": true
+    },
+    "shockwave.png": {
+      "w": 1536,
+      "h": 128,
+      "ax": 128.0,
+      "ay": 64.0,
+      "scale": 2.1333,
+      "frames": 6,
+      "fw": 256,
+      "fh": 128,
+      "fps": 10,
+      "pixel": true
+    },
+    "quake_crack.png": {
+      "w": 256,
+      "h": 128,
+      "ax": 128.0,
+      "ay": 64.0,
+      "scale": 1.28,
+      "frames": 1,
+      "fw": 256,
+      "fh": 128,
+      "fps": 10,
+      "pixel": true
+    },
+    "stasis.png": {
+      "w": 768,
+      "h": 160,
+      "ax": 96.0,
+      "ay": 80.0,
+      "scale": 2.1333,
+      "frames": 4,
+      "fw": 192,
+      "fh": 160,
+      "fps": 10,
+      "pixel": true
+    },
+    "mend.png": {
+      "w": 256,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 32.0,
+      "scale": 4.5714,
+      "frames": 4,
+      "fw": 64,
+      "fh": 64,
+      "fps": 10,
+      "pixel": true
+    },
+    "flame_wall.png": {
+      "w": 768,
+      "h": 128,
+      "ax": 64.0,
+      "ay": 64.0,
+      "scale": 3.7647,
+      "frames": 6,
+      "fw": 128,
+      "fh": 128,
+      "fps": 10,
+      "pixel": true
+    },
+    "falling_star.png": {
+      "w": 768,
+      "h": 192,
+      "ax": 64.0,
+      "ay": 96.0,
+      "scale": 2.4,
+      "frames": 6,
+      "fw": 128,
+      "fh": 192,
+      "fps": 10,
+      "pixel": true
+    },
+    "time_warp.png": {
+      "w": 1152,
+      "h": 128,
+      "ax": 96.0,
+      "ay": 64.0,
+      "scale": 1.6,
+      "frames": 6,
+      "fw": 192,
+      "fh": 128,
+      "fps": 10,
+      "pixel": true
+    },
+    "ripple.png": {
+      "w": 256,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 32.0,
+      "scale": 3.5556,
+      "frames": 4,
+      "fw": 64,
+      "fh": 64,
+      "fps": 10,
+      "pixel": true
+    },
+    "glint.png": {
+      "w": 128,
+      "h": 64,
+      "ax": 16.0,
+      "ay": 32.0,
+      "scale": 8.0,
+      "frames": 4,
+      "fw": 32,
+      "fh": 64,
+      "fps": 10,
+      "pixel": true
+    },
+    "firefly.png": {
+      "w": 128,
+      "h": 64,
+      "ax": 16.0,
+      "ay": 32.0,
+      "scale": 8.0,
+      "frames": 4,
+      "fw": 32,
+      "fh": 64,
+      "fps": 10,
+      "pixel": true
     }
   }
 }

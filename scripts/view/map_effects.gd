@@ -140,6 +140,14 @@ func _cast_circle(g: Game, u: Dictionary, t: float) -> void:
 	var pulse := 1 + sin(t * 3) * 0.05
 	var c := Vector2(u.x, u.y + 2)
 	var sy := 0.42
+	if Art.fx(v, "cast_circle", c, int(t * 6), r * 2.4 * pulse, col.lightened(0.25)):   # 0.19.7: pixel art
+		_glow(c, r * 1.25, sy, [col, Color(1, 1, 1, 0)], 0.3)
+		for k in 3:
+			var f2 := fposmod(t * 0.6 + k / 3.0, 1.0)
+			Art.fx(v, "glint", Vector2(u.x + cos(k * 2.1 + t) * r * 0.7, u.y - f2 * 40 * K), int(t * 8) + k, 9 * K, Color(col.lightened(0.4), 1 - f2))
+		if is_finite(u.cast.dur):
+			_progress_dot(Vector2(u.x, u.y - (90.0 if u.kind == "army" else 66.0) * K), minf(1.0, (g.t - u.cast.t0) / u.cast.dur), col)
+		return
 	_glow(c, r * 1.25, sy, [col, Color(1, 1, 1, 0)], 0.42 + sin(t * 4) * 0.08)
 	_oval(c, r * pulse, r * pulse * sy, OL, 9)
 	_oval(c, r * pulse, r * pulse * sy, col, 5)
@@ -188,7 +196,11 @@ func _quake_ring(g: Game, u: Dictionary, t: float) -> void:
 	var pts := _oval_pts(c, r, r * 0.45)
 	v._dashes(pts, 6.0, OL, 6.0, 6.0, 0.0)
 	v._dashes(pts, 4.0, col, 6.0, 6.0, 0.0)
-	if u.quake.kind == "shock":
+	if u.quake.kind == "shock" and Art.fx_info("shockwave") != null:
+		for k in 2:
+			var w := fposmod(t * 0.8 + k * 0.5, 1.0)
+			Art.fx(v, "shockwave", c, int(w * 6), r * 3.0, Color(1, 1, 1, 1 - w * 0.5))
+	elif u.quake.kind == "shock":
 		for k in 2:
 			var w := fposmod(t * 0.8 + k * 0.5, 1.0)
 			_oval(c, r * (1 + w * 1.6), r * (1 + w * 1.6) * 0.45, Color(col, 1 - w), 3.0)
@@ -284,6 +296,10 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
 	# crossed swords over the melee
 	var at := Vector2(cx, cy - 70 + sin(t * 3) * 3)
+	var bm = Art.get_sprite("marks", "common", "battle.png")
+	if bm != null:   # 0.19.7: pixel art
+		Art.draw(v, bm, at)
+		return
 	for s2 in [-1, 1]:
 		var xf := Transform2D(s2 * 0.75, at)
 		var blade := xf * PackedVector2Array([Vector2(-2.5, -16), Vector2(2.5, -16), Vector2(2.5, 10), Vector2(-2.5, 10)])
@@ -369,9 +385,38 @@ func _occupied(g: Game) -> void:
 		v.draw_colored_polygon(poly, Color(col, 0.16))
 		if not _hatch.has(p):
 			_hatch[p] = _hatch_lines(poly)
+		var hx = Art.get_sprite("marks", "common", "hatch.png")
+		if hx != null:   # 0.19.7: the painted stripes, tiled across the province (cut to it once, kept)
+			var T: Texture2D = hx.tex
+			if not _hatch.has(-1 - p):
+				_hatch[-1 - p] = _hatch_tiles(poly, T.get_width() * 2.0)
+			for piece in _hatch[-1 - p]:
+				v.draw_polygon(piece[0], PackedColorArray([Color(col, 0.55)]), piece[1], T)
+			continue
 		var k := maxf(1.0, 0.6 / _z())
 		for seg in _hatch[p]:
 			v.draw_line(seg[0], seg[1], Color(col, 0.45), 5.0 * k)
+
+
+## The province cut into texture-sized squares, each with its texture coordinates (0..1 inside its square).
+static func _hatch_tiles(poly: PackedVector2Array, size: float) -> Array:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for q in poly:
+		r = r.expand(q)
+	var out := []
+	var y := floorf(r.position.y / size) * size
+	while y < r.end.y:
+		var x := floorf(r.position.x / size) * size
+		while x < r.end.x:
+			var sq := PackedVector2Array([Vector2(x, y), Vector2(x + size, y), Vector2(x + size, y + size), Vector2(x, y + size)])
+			for piece in Geometry2D.intersect_polygons(sq, poly):
+				var uv := PackedVector2Array()
+				for q in piece:
+					uv.append((q - Vector2(x, y)) / size)
+				out.append([piece, uv])
+			x += size
+		y += size
+	return out
 
 
 ## Diagonal lines 26 apart across the province, cut to its outline.
@@ -443,12 +488,16 @@ func draw_over(g: Game, t: float) -> void:
 	for u in g.units:
 		if not g.visible.has(u.prov) and u.owner != Game.LOCAL:
 			continue
-		if u.get("stasisUntil", 0.0) > g.t:   # held by a stasis trap
+		if u.get("stasisUntil", 0.0) > g.t and Art.fx(v, "stasis", Vector2(u.x, u.y - 16), int(t * 5), 64):
+			pass
+		elif u.get("stasisUntil", 0.0) > g.t:   # held by a stasis trap
 			_disc(Vector2(u.x, u.y - 14), 30, 26, Color(0.56, 0.82, 1, 0.35))
 			_oval(Vector2(u.x, u.y - 14), 30, 26, Color("#4fa6e8"), 2.0)
 		if u.get("heal") != null or (u.has("healFx") and g.t - u.healFx < 1.5):   # Mending's green pluses
 			for k in 4:
 				var f := fposmod(t * 0.8 + k / 4.0, 1.0)
+				if Art.fx(v, "mend", Vector2(u.x - 14 + k * 9, u.y - 24 - f * 24), int(f * 4), 12, Color(1, 1, 1, 1 - f)):
+					continue
 				v.draw_string(_font(), Vector2(u.x - 14 + k * 9, u.y - 20 - f * 24), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.43, 0.86, 0.47, 1 - f))
 
 
@@ -468,6 +517,8 @@ func _flame_walls(g: Game, t: float) -> void:
 		for k in n + 1:
 			var at := pa.lerp(pb, float(k) / n)
 			var h := (26.0 + 10.0 * sin(t * 9.0 + k * 1.7)) * fade
+			if Art.fx(v, "flame_wall", at + Vector2(0, -h * 0.45), int(t * 10) + k * 2, 34 * fade):
+				continue
 			_flame(at, 11.0, h, Color(0.93, 0.33, 0.12, 0.9))
 	var tw = g.time_warp
 	var e2 = Quests.warped(g, g.ME) if g.quests_on else null
@@ -475,6 +526,8 @@ func _flame_walls(g: Game, t: float) -> void:
 		var o: Array = g.bslot_of(int(tw.p), int(tw.slot))
 		var c: Array = g.G.provs[int(tw.p)].ic
 		var at2 := Vector2(c[0] + o[0], c[1] + o[1] - 30)
+		if Art.fx(v, "time_warp", at2 + Vector2(0, 14), int(t * 8), 120):
+			return
 		_oval(at2, 46, 20, Color(0.45, 0.7, 1.0, 0.85), 3.0, t * 2.0, t * 2.0 + PI * 1.4)
 		_oval(at2, 46, 20, Color(0.75, 0.88, 1.0, 0.6), 2.0, t * 2.0 + PI, t * 2.0 + PI * 2.2)
 
@@ -492,6 +545,8 @@ func _falling_stars(g: Game) -> void:
 			var k := dt / fall
 			var from := land + Vector2(-900, -1100)
 			var head := from.lerp(land, k * k)
+			if Art.fx(v, "falling_star", head + Vector2(16, -24), int(k * 3.99), 120):
+				continue
 			for i in 10:   # the trail, fading behind the head
 				var q := maxf(0.0, k - i * 0.035)
 				var p := from.lerp(land, q * q)
@@ -591,6 +646,8 @@ func _spell_fx(g: Game, _t: float) -> void:
 					continue
 				var c := Vector2(x0 + (x1 - x0) * kk, y0 + 30 + (y1 - y0 - 30) * kk)
 				var rr := 55 + kk * 80
+				if Art.fx(v, "shockwave", c, int(kk * 5.99), rr * 2.2, Color(1, 1, 1, 1 - kk * 0.6)):
+					continue
 				_oval(c, rr, rr * 0.45, Color(OL, (1 - kk) * 0.9), 11)
 				_oval(c, rr, rr * 0.45, Color(0.62, 0.77, 1, (1 - kk) * 0.9), 6)
 			if k > 0.55:
@@ -610,6 +667,12 @@ func _spell_fx(g: Game, _t: float) -> void:
 			var grow := minf(1.0, e / 0.8)
 			var fade := 1 - (k - 0.6) / 0.4 if k > 0.6 else 1.0
 			var jig := sin(e * 60) * 4 * (1 - k)
+			if Art.fx(v, "quake_crack", Vector2(cx + jig, cy), 0, 330 * grow, Color(1, 1, 1, fade)):
+				for i in 10:
+					var a2: float = F.seed + i * 0.63
+					var d2 := (40 + (i % 4) * 30) * grow
+					_dust(Vector2(cx + jig + cos(a2) * d2 * 1.4, cy + sin(a2) * d2 * 0.6 - k * 30), 16 + (i % 3) * 6, 0.75 * fade)
+				continue
 			for i in 7:
 				var a: float = F.seed + i * 0.9
 				var x := cx + jig

@@ -139,6 +139,7 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 	_add("shore", -19, _paint_shore, true)
 	_add("land", -18, _paint_land)
 	_add("landedge", -18, _paint_landedge)
+	_add("beach", -18, _paint_beach)
 	_add("lakes", -18, _paint_lakes)
 	_add("territory", -17, _paint_territory)
 	_add("still", -16, _paint_still)
@@ -349,6 +350,11 @@ func _paint_landedge(ci: CanvasItem) -> void:
 		el.append(_v(V, e.v[0]))
 		el.append(_v(V, e.v[1]))
 	ci.draw_multiline(el, Color(OL, 0.5), 1.6, true)
+
+
+## The beaches (0.19.7: their own layer, painted in the beach texture).
+func _paint_beach(ci: CanvasItem) -> void:
+	var V: Array = w.vertices
 	var beach := []
 	for c in coast_segs:
 		beach.append([_v(V, c[0]), _v(V, c[1])])
@@ -409,7 +415,7 @@ static func _round_strokes(ci: CanvasItem, segs: Array, width: float, col: Color
 ## shallows, lakes and rivers in water.
 func _pixel_ground() -> void:
 	var tx := {}
-	for n in ["grassland", "forest", "desert", "swamp", "sea", "shallows"]:
+	for n in ["grassland", "forest", "desert", "swamp", "sea", "shallows", "river", "beach"]:
 		var sp = Art.get_sprite("ground", "common", n + ".png")
 		if sp == null:
 			return
@@ -422,7 +428,7 @@ func _pixel_ground() -> void:
 		m.set_shader_parameter("c%d" % i, Color(TER[n][0]))
 		i += 1
 	layers.land.material = m
-	for pair in [["sea", "sea", SEA], ["shore", "shallows", SHALLOW], ["lakes", "shallows", Color("#6cbbe8")], ["rivers", "shallows", Color("#45a8e4")]]:
+	for pair in [["sea", "sea", SEA], ["shore", "shallows", SHALLOW], ["lakes", "shallows", Color("#6cbbe8")], ["rivers", "river", Color("#45a8e4")], ["beach", "beach", SAND]]:
 		var wm := ShaderMaterial.new()
 		wm.shader = preload("res://scripts/view/tiled.gdshader")
 		wm.set_shader_parameter("tile", tx[pair[1]])

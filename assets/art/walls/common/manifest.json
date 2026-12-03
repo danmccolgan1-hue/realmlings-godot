@@ -1,0 +1,125 @@
+{
+  "note": "Wall pieces (pixel art): ay = the foot of the piece.",
+  "images": {
+    "stone_front.png": {
+      "w": 96,
+      "h": 76,
+      "ax": 48.0,
+      "ay": 72,
+      "scale": 4.3636,
+      "pixel": true
+    },
+    "stone_diag.png": {
+      "w": 88,
+      "h": 96,
+      "ax": 44.0,
+      "ay": 92,
+      "scale": 4.0,
+      "pixel": true
+    },
+    "stone_cracked.png": {
+      "w": 96,
+      "h": 76,
+      "ax": 48.0,
+      "ay": 72,
+      "scale": 4.3636,
+      "pixel": true
+    },
+    "tower.png": {
+      "w": 72,
+      "h": 104,
+      "ax": 36.0,
+      "ay": 100,
+      "scale": 3.2727,
+      "pixel": true
+    },
+    "pal_front.png": {
+      "w": 80,
+      "h": 84,
+      "ax": 40.0,
+      "ay": 80,
+      "scale": 4.4444,
+      "pixel": true
+    },
+    "pal_diag.png": {
+      "w": 80,
+      "h": 88,
+      "ax": 40.0,
+      "ay": 84,
+      "scale": 4.4444,
+      "pixel": true
+    },
+    "spiked_front.png": {
+      "w": 80,
+      "h": 88,
+      "ax": 40.0,
+      "ay": 84,
+      "scale": 3.6364,
+      "pixel": true
+    },
+    "spiked_diag.png": {
+      "w": 84,
+      "h": 84,
+      "ax": 42.0,
+      "ay": 80,
+      "scale": 3.8182,
+      "pixel": true
+    },
+    "gate_stone_front.png": {
+      "w": 180,
+      "h": 168,
+      "ax": 90.0,
+      "ay": 164,
+      "scale": 3.6,
+      "pixel": true
+    },
+    "gate_stone_diag.png": {
+      "w": 136,
+      "h": 180,
+      "ax": 68.0,
+      "ay": 176,
+      "scale": 2.72,
+      "pixel": true
+    },
+    "gate_wood.png": {
+      "w": 160,
+      "h": 156,
+      "ax": 80.0,
+      "ay": 152,
+      "scale": 3.8095,
+      "pixel": true
+    },
+    "rubble.png": {
+      "w": 80,
+      "h": 52,
+      "ax": 40.0,
+      "ay": 48,
+      "scale": 3.6364,
+      "pixel": true
+    },
+    "gate_stone_front_flag.png": {
+      "w": 180,
+      "h": 168,
+      "ax": 90.0,
+      "ay": 164,
+      "scale": 3.6,
+      "pixel": true
+    },
+    "gate_stone_diag_flag.png": {
+      "w": 136,
+      "h": 180,
+      "ax": 68.0,
+      "ay": 176,
+      "scale": 2.72,
+      "pixel": true
+    },
+    "gate_wood_flag.png": {
+      "w": 160,
+      "h": 156,
+      "ax": 80.0,
+      "ay": 152,
+      "scale": 3.8095,
+      "pixel": true
+    }
+  }
+}

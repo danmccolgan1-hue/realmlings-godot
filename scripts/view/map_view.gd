@@ -252,14 +252,94 @@ func _stroke_road(pts: PackedVector2Array, f: float) -> void:
 	if line.size() < 2:
 		return
 	_c.draw_polyline(line, OL, 26.0, true)
+	var tex = Art.get_sprite("ground", "common", "road_paved.png")
+	if tex != null and _c.texture_repeat == CanvasItem.TEXTURE_REPEAT_ENABLED:   # 0.19.7: pixel-art cobbles
+		var T: Texture2D = tex.tex
+		var tw := T.get_width() * 2.0   # (2 world units a texture pixel, like the ground)
+		var white := PackedColorArray([Color.WHITE])
+		for i in line.size() - 1:
+			var p0: Vector2 = line[i]
+			var p1: Vector2 = line[i + 1]
+			var nrm := (p1 - p0).normalized().orthogonal() * 10.0
+			var quad := PackedVector2Array([p0 + nrm, p1 + nrm, p1 - nrm, p0 - nrm])
+			var uv := PackedVector2Array()
+			for q in quad:
+				uv.append(q / tw)
+			_c.draw_polygon(quad, white, uv, T)
+		for q0 in line:   # round joints and ends
+			var disc := MapLayers.ellipse(q0, 10, 10, 0.0, 12)
+			var uv2 := PackedVector2Array()
+			for q in disc:
+				uv2.append(q / tw)
+			_c.draw_polygon(disc, white, uv2, T)
+		return
 	_c.draw_polyline(line, ROAD_COL, 20.0, true)
 
 
-func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool) -> void:
+func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool, kind := "", cracked := false) -> void:
+	if _px_wall(a, b, f, kind if kind != "" else ("stone" if stone else "wood"), cracked):
+		return
 	if stone:
 		_stroke_wall(a, b, f)
 	else:
 		_stroke_palisade(a, b, f)
+
+
+## 0.19.7: a wall of pixel-art pieces stepped along the border, back to front: the straight-on pieces along a level
+## border, the slanted ones (mirrored for the other slant) along a sloping one; round towers at a stone wall's ends;
+## cracked stone and rubble once it is below half health. False when there are no pieces (the shapes are drawn).
+func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool) -> bool:
+	var base: String = {"stone": "stone", "spiky": "spiked", "wood": "pal"}.get(kind, "pal")
+	var ex := a.lerp(b, f)
+	var d := ex - a
+	var level := absf(d.y) < absf(d.x) * 0.4
+	var piece = Art.get_sprite("walls", "common", base + ("_front" if level else "_diag") + ".png")
+	if piece == null:
+		return false
+	var flip := (not level) and ((d.x > 0) == (d.y > 0))   # the slanted pieces rise to the right
+	var len := d.length()
+	var step := 15.0 if kind == "stone" else 12.0
+	var n := maxi(1, int(len / step))
+	var at := []
+	for k in n + 1:
+		at.append(a + d * (float(k) / n))
+	at.sort_custom(func(p, q): return p.y < q.y)
+	var crk = Art.get_sprite("walls", "common", "stone_cracked.png")
+	var rub = Art.get_sprite("walls", "common", "rubble.png")
+	for k in at.size():
+		var x: Vector2 = at[k]
+		var sp = piece
+		if cracked and (int(x.x * 0.13 + x.y * 0.07) % 3) == 0:
+			sp = crk if kind == "stone" and level and crk != null else rub
+		var s: float = 1.0 / float(sp.scale)
+		_c.draw_set_transform(x, 0.0, Vector2(-s if flip else s, s))
+		_c.draw_texture(sp.tex, -Vector2(sp.ax, sp.ay))
+	_c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if kind == "stone":
+		var tw = Art.get_sprite("walls", "common", "tower.png")
+		for x in ([a, b] if f >= 1.0 else [a]):
+			Art.draw(_c, tw, x + Vector2(0, 6))
+	return true
+
+
+## 0.19.7: the pixel-art gatehouse (stone) or gate (wood), its pennants in the holder's color. False: no pictures.
+func _px_gate(a: Vector2, b: Vector2, col: Color, kind: String) -> bool:
+	var d := b - a
+	var level := absf(d.y) < absf(d.x) * 0.4
+	var name := ("gate_stone_front" if level else "gate_stone_diag") if kind == "stone" else "gate_wood"
+	var sp = Art.get_sprite("walls", "common", name + ".png")
+	if sp == null:
+		return false
+	var flip := (not level or kind != "stone") and ((d.x > 0) == (d.y > 0))
+	var s: float = 1.0 / float(sp.scale)
+	var m := (a + b) / 2 + Vector2(0, 8)
+	_c.draw_set_transform(m, 0.0, Vector2(-s if flip else s, s))
+	_c.draw_texture(sp.tex, -Vector2(sp.ax, sp.ay))
+	var fl = Art.get_sprite("walls", "common", name + "_flag.png")
+	if fl != null:
+		_c.draw_texture(fl.tex, -Vector2(fl.ax, fl.ay), col)
+	_c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
 
 
 ## Sharpened stakes standing along the border (web: strokePalisade)
@@ -361,6 +441,8 @@ func _setup_kept() -> void:
 	if labels == null:
 		labels = MapLabels.new(self)
 	_kept("roads", -11, func(): return hash(game.roads.keys()), _road_items)
+	kept.roads.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # (0.19.7: the cobbles tile along the roads)
+	kept.roads.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_kept("walls", -10, _walls_key, _wall_items)
 	_kept("lairs", -9, func(): return hash([landmarks.lair_provs(game), labels.zoom_step()]), func(): return landmarks.lair_items(game))
 	_kept("landmarks", -8, func(): return landmarks.body_key(game), func(): return landmarks.body_items(game))
@@ -449,14 +531,17 @@ func _wall(i: int) -> void:
 	var e: Dictionary = world.edges[i]
 	var a := _v(V, e.v[0])
 	var b := _v(V, e.v[1])
-	_wall_edge(a, b, 1.0, game.wall_type(i) == "stone")
-	if game.wall_crack.get(i, false):   # cracked below half health
+	var wk := game.wall_type(i)
+	_wall_edge(a, b, 1.0, wk == "stone", wk, game.wall_crack.get(i, false))
+	if game.wall_crack.get(i, false) and Art.get_sprite("walls", "common", "rubble.png") == null:   # cracked below half health
 		var n := maxi(3, int(a.distance_to(b) / 45))
 		for k in n:
 			var c := a.lerp(b, (k + 0.5) / n)
 			_c.draw_polyline(PackedVector2Array([c + Vector2(-4, -24), c + Vector2(5, -12), c + Vector2(-5, -2), c + Vector2(7, 10)]), Color("#2b2620"), 4.0)
 	var ctl: int = game.gate_ctl(game.link_key(e.a, e.b))
-	_gate(a, b, Color(game.player_info(ctl).color) if ctl else Color("#3f72d9"))
+	var gcol := Color(game.player_info(ctl).color) if ctl else Color("#3f72d9")
+	if not _px_gate(a, b, gcol, wk):
+		_gate(a, b, gcol)
 	if game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):
 		var w := _wall_hp_shown(i)
 		if w.x < w.y - 0.01:
@@ -853,6 +938,15 @@ func _pillage_fx(u: Dictionary, base: Vector2, half_w: float, top: float, t: flo
 ## The selection ring: a glowing gold oval with a ripple going out. web: v78.js selRing
 func _sel_ring(c: Vector2, rx: float, ry: float, t: float) -> void:
 	var pulse := 1 + sin(t * 6) * 0.14
+	var ring = Art.get_sprite("marks", "common", "ring_big.png" if rx > 40 else "ring_small.png")
+	if ring != null:   # 0.19.7: the pixel ring in gold, with a fainter one going out
+		var T: Texture2D = ring.tex
+		var ripple := fposmod(t * 0.9, 1.0)
+		for pass_ in 2:
+			var m := (1 + ripple * 0.6) if pass_ == 0 else pulse * 0.9 + 0.1
+			var size := Vector2(rx * 2.2, ry * 2.2) * m
+			draw_texture_rect(T, Rect2(c - size / 2, size), false, Color(1.0, 0.85, 0.35, 0.55 * (1 - ripple)) if pass_ == 0 else Color("#ffd34d"))
+		return
 	var ripple := fposmod(t * 0.9, 1.0)
 	_ellipse(c, rx * (1 + ripple * 0.6), ry * (1 + ripple * 0.6), Color("#ffe27a", 0.55 * (1 - ripple)), 2.5)
 	_ellipse(c, rx * pulse, ry * pulse, Color(1.0, 0.84, 0.35, 0.35), 12.0 + sin(t * 6) * 4)   # (the glow)
