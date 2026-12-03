@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-03, version 0.19.7)
+# Handoff for a new Claude conversation (2026-12-03, version 0.19.8)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -7,6 +7,23 @@ in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.m
 map art, units and monsters, ground, fog, villagers, effects, walls, roads, Death Mountain, markers, spells, unit
 portraits, plus a first round of fixes after I played it (see "Pixel art"). Still waiting on art: walking poses,
 the mason's hammering, building sites (the **Animations** tab of the art tracker). Still 0.19.7 (no release yet).
+
+**Latest (2026-12-03, 0.19.8, commit `fb8d27e` on `server`):** Units v2 is in the game. All unit sheets (my zip
+`selected-images` → `/home/claude/ua`, files named `A_building_site_on_a...-N.png`, N = number) installed by
+`tools/art/install_units_v2.py install` (uses `tools/art/unitlib.py`; `preview [bodies]` makes check pictures;
+before re-running: `git checkout -- assets/art/units && git clean -fd assets/art/units`). Each kind gets
+`units/<race>/<name>_anim.png` (rows: dr, ur, then hammer or cast; 8 frames; manifest `anim: true, fw, fh, pad, rows`)
+plus regenerated d0-d7 stills (battles and portraits use them). Code: `Art.unit_anim / anim_dir / draw_unit`;
+map_view draws single units and army figures from sheets (Masons hammer while building, Mages cast, the Grand
+Elemental glides with `glide: true`). Building sites (zip 0 wood, 1 realm, 2 swamp) are
+`buildings/<race>/site.png`, drawn while a level-1 building is under construction. Fixes made while installing:
+Woodling soldier and mason up-right walks turned mid-walk (first 4 frames used twice; redo for smoothness), Mage
+up-right staff missing in frames 7-8 (copied in), Woodling mason hammer purple splash removed, mirrored sheets
+(Rider up-right, Woodling mason walk + hammer, Realmling mason hammer, Realmling soldier up-right), Swampling
+teeth flicker, Woodling Ranger tunic lightened in green (white shirt), Champion's fist hidden by the cape (left
+hand used), Ogre/Champion big weapons held at -140°. Unused: rider sheet 27 (rearing, maybe a charge later).
+Delivered as `Realmlings-godot\pixel_units_v2_update.zip` (extract into `realmlings-godot` itself).
+Next: attack swings with the weapons, the sling (no unit uses it yet), optional redraws listed above.
 
 ## Where things are
 
