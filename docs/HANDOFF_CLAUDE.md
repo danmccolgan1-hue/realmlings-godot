@@ -6,7 +6,7 @@ in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.m
 **Last conversation (2026-12-02/03) did:** the pixel-art conversion of almost the whole game: icons, the interface,
 map art, units and monsters, ground, fog, villagers, effects, walls, roads, Death Mountain, markers, spells, unit
 portraits, plus a first round of fixes after I played it (see "Pixel art"). Still waiting on art: walking poses,
-the mason's hammering, building sites (the **Fixes** tab of the art tracker). Still 0.19.7 (no release yet).
+the mason's hammering, building sites (the **Animations** tab of the art tracker). Still 0.19.7 (no release yet).
 
 ## Where things are
 
