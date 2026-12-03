@@ -52,6 +52,22 @@ Walk previews: `/home/claude/scripts/walk_preview.py`-style GIFs (stand/walk alt
 The art model does 8 pictures at a time; I had used ~60% of its usage before the units. The earlier UI tracker
 and icon sheets are separate artifacts.
 
+**Units v2 (decided 2026-12-03, replaces the Animations plan):** Retro Diffusion can't turn an existing picture
+reliably (references are only loose guides), so all units are being redone as one sheet per body made in one prompt:
+row 1 facing down-right, row 2 up-right, each 1 standing + 8 walk frames (8 frames: 4 was too choppy), frames 48×64
+(Mage 48×80, Rider 80×96, Ogre 96×96, Champion 64×112, Elemental 64×96); masons have a 3rd row (hammering). **4 diagonal
+directions only**, left ones mirrored. Nation colour stays on flags only. **Soldiers have empty closed fists**: one
+soldier body per race (Swamp = the Berserker) + weapon stills (sword, spear, club, axe, bow, crossbow, sling; batch 22,
+shared by all races) placed in the fist in code, flipped, swung for attacks; two-weapon Berserkers hold one in each
+fist (the left fist swings). Archers/crossbowmen/slingers = soldier + lighter tunic; Thug = Berserker, no weapon,
+darker tunic (both recoloured in code). Own sheets: Mage x3, Mason x3, Pioneer x3, Rider, Ogre, Champion, Grand
+Elemental. Prompts: tracker tab **Units v2** (23 rows, the Realmling soldier + weapons are the test). Palettes per race
+(`tools/art/units_v2/*_palette.png|hex`, made by `tools/art/make_palettes.py` from the current art) are attached to
+every prompt; palettes and look references are in `Realmlings pixel art\Units v2` on my PC. Old units stay until each
+sheet replaces them. Still to write in code: the 4-direction sheet animator, fist tracking + weapon layering, tunic
+recolours. Helpers: `save_anims.py` (strips, palette snap, baseline), `clear_bg.py` (white backgrounds),
+`palette_match.py`. The earlier Animations tab and the 5 walks in `tools/art/anim_src/` are superseded.
+
 **Rules for the art:** 16-bit pixel art, 3/4 top-down (2:1), 1-px outline #1d1a22, light from the top-left, no
 anti-aliasing, transparent background, exact pixel sizes in every prompt. Units: one strip of 5 views (front,
 3/4 right, right profile, 3/4 away, back); monsters one side view facing right. Anything to be tinted is drawn in
