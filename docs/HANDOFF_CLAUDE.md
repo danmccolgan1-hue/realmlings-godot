@@ -11,7 +11,7 @@ the mason's hammering, building sites (the **Fixes** tab of the art tracker). St
 ## Where things are
 
 - **Repo:** https://github.com/danmccolgan1-hue/realmlings-godot (public). Work branch: **`server`**, not merged
-  into `main`. **GitHub `server` = `9b8cd34`** (everything in this file is pushed).
+  into `main`. **GitHub `server` = `1752dda` + this handoff commit** (everything in this file is pushed).
 - **Claude can push now:** the conversation's clone at `/home/claude/realmlings-godot` pushes to `server`
   (`git -c push.negotiate=true push origin server`). Commit author: the one of commit `d742489`. Never force-push.
 - **My PC (Windows):** `C:\Users\Woods\Documents\Realmlings\Realmlings-godot\realmlings-godot` is a git clone
