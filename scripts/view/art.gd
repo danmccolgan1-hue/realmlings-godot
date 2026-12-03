@@ -186,3 +186,42 @@ static func flag_texture(col: String, em: String, sec: String):
 	var tex := ImageTexture.create_from_image(img)
 	_flag_cache[key] = tex
 	return tex
+
+
+# --- effects (0.19.7): pixel-art strips in assets/art/fx/common/ ----------------------------------------------------
+
+static var _fx_info := {}
+
+## An effect strip with its frames ({tex, frames, fw, fh, scale...}), or null when there is none.
+static func fx_info(name: String):
+	if not _fx_info.has(name):
+		var sp = get_sprite("fx", "common", name + ".png")
+		if sp != null:
+			var m: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/fx/common/manifest.json")) as Dictionary).images[name + ".png"]
+			sp = sp.duplicate()
+			sp.merge(m)
+		_fx_info[name] = sp
+	return _fx_info[name]
+
+
+## Draw frame `frame` (wraps) of effect `name` centred on `at`, `size` world units across its longer side (0: as made),
+## tinted `col`, mirrored if `flip`, turned by `rot`. False when the effect has no picture (draw the old shapes).
+static func fx(ci: CanvasItem, name: String, at: Vector2, frame: int, size := 0.0, col := Color.WHITE, flip := false, rot := 0.0) -> bool:
+	var e = fx_info(name)
+	if e == null:
+		return false
+	var n := int(e.frames)
+	var fw: float = e.fw
+	var fh: float = e.fh
+	var k: float = (size / maxf(fw, fh)) if size > 0.0 else 1.0 / float(e.scale)
+	ci.draw_set_transform(at, rot, Vector2(-k if flip else k, k))
+	ci.draw_texture_rect_region(e.tex, Rect2(-fw / 2, -fh / 2, fw, fh), Rect2((posmod(frame, n)) * fw, 0, fw, fh), col)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+
+## The frame of an effect `age` seconds old that plays once over `dur` seconds (the last frame after).
+static func fx_frame(name: String, age: float, dur: float) -> int:
+	var e = fx_info(name)
+	var n := int(e.frames) if e != null else 1
+	return clampi(int(age / maxf(dur, 0.001) * n), 0, n - 1)

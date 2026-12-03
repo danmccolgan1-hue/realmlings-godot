@@ -97,6 +97,18 @@
       "ax": 16.0,
       "ay": 68.0,
       "scale": 4.0
+    },
+    "px_sheet.png": {
+      "w": 304,
+      "h": 2600,
+      "ax": 38.0,
+      "ay": 88,
+      "scale": 4.706,
+      "fw": 76,
+      "fh": 104,
+      "frames": 4,
+      "variants": 25,
+      "pixel": true
     }
   }
 }

@@ -199,6 +199,8 @@ func _quake_ring(g: Game, u: Dictionary, t: float) -> void:
 
 # web: gpc.js dustPuff
 func _dust(at: Vector2, r: float, a: float) -> void:
+	if Art.fx(v, "dust", at + Vector2(0, -r * 0.4), 2 + int(at.x * 0.37 + at.y) % 2, r * 3.2, Color(1, 1, 1, a)):   # 0.19.7: pixel art
+		return
 	for k in 4:
 		_disc(at + Vector2((k - 1.5) * r * 0.7, -(k % 2) * r * 0.4), r * (0.7 + (k % 3) * 0.2), r * 0.5, Color(Color("#c8b28a") if k % 2 else Color("#b39a70"), a))
 
@@ -244,7 +246,8 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	var order: Array = (b.get("order") if b.get("order") != null else sides.keys()).filter(func(o): return sides.has(o))
 	for k in 5:   # dust in the middle of the melee
 		var f := fposmod(t * 0.7 + k / 5.0, 1.0)
-		v.draw_circle(Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), 8 + f * 12, Color("#e9dcc0", 0.35 * (1 - f)))
+		if not Art.fx(v, "dust", Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), int(f * 6), 34 + f * 14, Color(1, 1, 1, 0.8)):
+			v.draw_circle(Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), 8 + f * 12, Color("#e9dcc0", 0.35 * (1 - f)))
 	var all := []
 	for i in order.size():
 		var o: int = order[i]
@@ -274,6 +277,8 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			Art.draw(v, sp, Vector2(f.x, f.y), 0.8 if v._is_cav(f.k) else 1.0)
 		if f.swing > 0.55:   # a slash arc in front of the attacker
 			var s := Vector2(f.x - f.dir * 14, f.y - 16)
+			if Art.fx(v, "slash", s, int((f.swing - 0.55) / 0.45 * 3.99), 26, Color.WHITE, f.dir > 0):
+				continue
 			var a0 := -1.2 if f.dir < 0 else PI + 1.2
 			var a1 := 1.2 if f.dir < 0 else PI - 1.2
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
@@ -494,6 +499,8 @@ func _falling_stars(g: Game) -> void:
 			v.draw_circle(head, 11, Color.WHITE)
 		elif dt < Quests.STAR_FX_TIME:
 			var k2 := (dt - fall) / (Quests.STAR_FX_TIME - fall)
+			if Art.fx(v, "explosion", land + Vector2(0, -30), Art.fx_frame("explosion", dt - fall, 0.9), 150, Color(1, 1, 1, minf(1.0, (1 - k2) * 3))):
+				continue
 			_glow(land, 30 + k2 * 90, 0.5, [Color(1, 1, 1, 0.9), Color(0.75, 0.85, 1, 0.4)], 1.0 - k2)
 
 
@@ -518,6 +525,8 @@ func _battle_fx(g: Game, t: float) -> void:
 			var s := "−%d" % f.n
 			var fs := 18
 			var w := _font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			if dt < 0.3:
+				Art.fx(v, "hit", Vector2(c.x + dir * 40, c.y + 14), Art.fx_frame("hit", dt, 0.3), 22)
 			_outlined(s, Vector2(c.x + dir * 50 - w / 2, c.y - 10 - dt * 36 + fs * 0.36), fs, Color(1, 0.7, 0.7, a), Color(OL, a))
 		else:
 			var x: float = c.x + dir * (36 + f.r * 30)
@@ -534,6 +543,9 @@ func _battle_fx(g: Game, t: float) -> void:
 				v.draw_set_transform(Vector2(x, y), rot, Vector2(s, s))
 				v.draw_texture(tex, -Vector2(sp.ax, sp.ay), Color(1, 1, 1, a))
 				v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+			if Art.fx(v, "dust", Vector2(x, y - 6), Art.fx_frame("dust", dt, 1.0), 26 + dt * 10, Color(1, 1, 1, a)):
+				Art.fx(v, "hit", Vector2(x, y - 26), int(t * 10), 14, Color(1, 1, 1, a))
+				continue
 			v.draw_circle(Vector2(x, y - 4), 4 + dt * 9, Color(0.93, 0.94, 0.96, a * 0.45))
 			for i in 3:
 				var q := t * 6 + i * 2.1
@@ -551,6 +563,8 @@ func _arrows(g: Game, _t: float) -> void:
 		var p := Vector2(f.x0 + (f.x1 - f.x0) * k, f.y0 + (f.y1 - f.y0) * k - sin(k * PI) * 40)
 		var k2 := maxf(0, k - 0.06)
 		var p2 := Vector2(f.x0 + (f.x1 - f.x0) * k2, f.y0 + (f.y1 - f.y0) * k2 - sin(k2 * PI) * 40)
+		if Art.fx(v, "projectiles", p, 0, 16, Color.WHITE, false, (p - p2).angle()):
+			continue
 		v.draw_line(p2, p, OL, 4.0, true)
 		v.draw_line(p2, p, Color("#e8d6a8"), 2.0, true)
 
@@ -582,7 +596,8 @@ func _spell_fx(g: Game, _t: float) -> void:
 			if k > 0.55:
 				var f := (k - 0.55) / 0.45
 				var R := 60 + f * 170
-				_glow(Vector2(x1, y1 - 16), R, 1.0, [Color.WHITE, Color(0.44, 0.56, 0.79, 0)], 1 - f)
+				if not Art.fx(v, "magic", Vector2(x1, y1 - 30), Art.fx_frame("magic", f, 1.0), 120 + f * 60, Color(0.75, 0.85, 1, 1 - f * 0.6)):
+					_glow(Vector2(x1, y1 - 16), R, 1.0, [Color.WHITE, Color(0.44, 0.56, 0.79, 0)], 1 - f)
 				for i in 6:
 					var a: float = F.seed + i * 1.05
 					v.draw_polyline(PackedVector2Array([Vector2(x1, y1 - 10), Vector2(x1 + cos(a) * 60 * (0.5 + f), y1 - 10 + sin(a) * 34 * (0.5 + f)),
@@ -617,6 +632,8 @@ func _spell_fx(g: Game, _t: float) -> void:
 # --- the Swamplings' and Woodlings' magic (web: swamp.js drawPyromancy, v98.js Sacred Pyre, wood.js drawElemental) ---
 
 func _flame(base: Vector2, w: float, h: float, col: Color, inner := Color("#ffe27a")) -> void:
+	if Art.fx(v, "fire", base + Vector2(0, -h * 0.5), int(Time.get_ticks_msec() / 100.0 + base.x), maxf(w * 2.2, h * 1.15)):   # 0.19.7
+		return
 	var pts := PackedVector2Array([base + Vector2(-w, 0), base + Vector2(-w * 0.5, -h * 0.8), base + Vector2(0, -h * 0.58),
 		base + Vector2(w * 0.42, -h), base + Vector2(w, 0)])
 	v.draw_colored_polygon(pts, col)
@@ -702,6 +719,8 @@ func _race_magic_under(g: Game, t: float) -> void:
 			var f := fposmod(t * 1.8 + k / 5.0, 1.0)
 			var col := Color("#ff7a2c") if k % 2 else Color("#ffd34d")
 			col.a = 0.85 * (1 - f)
+			if Art.fx(v, "fire", Vector2(u.x + (k - 2) * 9 * UKK, u.y - f * 26 * UKK), int(f * 6) + k, 14 * UKK * (1 - f * 0.4), Color(1, 1, 1, 1 - f)):
+				continue
 			_disc(Vector2(u.x + (k - 2) * 9 * UKK, u.y + 4 * UKK - f * 26 * UKK), 4 * UKK * (1 - f * 0.5), 7 * UKK * (1 - f * 0.5), col)
 
 
@@ -712,7 +731,8 @@ func _race_magic_over(g: Game, t: float) -> void:
 		var f: float = (g.t - b.t0) / 2.0
 		if f >= 1:
 			continue
-		_glow(Vector2(b.x, b.y - 20), 90 * (0.4 + f), 1.0, [Color("#fff3a6"), Color(0.78, 0.16, 0.08, 0)], 1 - f)
+		if not Art.fx(v, "explosion", Vector2(b.x, b.y - 30), Art.fx_frame("explosion", f, 0.8), 130, Color(1, 1, 1, minf(1.0, (1 - f) * 2.5))):
+			_glow(Vector2(b.x, b.y - 20), 90 * (0.4 + f), 1.0, [Color("#fff3a6"), Color(0.78, 0.16, 0.08, 0)], 1 - f)
 	for f0 in g.portal_fx:   # Town Portal (a blue ring) and the Grand Elemental's splash (water)
 		if not g.visible.has(f0.prov):
 			continue

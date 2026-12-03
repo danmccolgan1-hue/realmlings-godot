@@ -138,6 +138,8 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 	_add("sea", -20, _paint_sea, true)
 	_add("shore", -19, _paint_shore, true)
 	_add("land", -18, _paint_land)
+	_add("landedge", -18, _paint_landedge)
+	_add("lakes", -18, _paint_lakes)
 	_add("territory", -17, _paint_territory)
 	_add("still", -16, _paint_still)
 	_add("rivers", -15, _paint_rivers)   # (0.19.7: still, no highlights to move)
@@ -146,6 +148,7 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 	_build_fog()
 	_add("dim", -12, _paint_dim)
 	_add("clouds", 5, _paint_clouds, true)
+	_pixel_ground()
 	_bake_terrain()
 
 
@@ -280,6 +283,8 @@ func _bake_terrain() -> void:
 	img.resize(small.x, small.y, Image.INTERPOLATE_LANCZOS)
 	img.resize(small.x * 8, small.y * 8, Image.INTERPOLATE_CUBIC)
 	terrain_tex = ImageTexture.create_from_image(img)
+	if layers.land.material is ShaderMaterial:
+		layers.land.material.set_shader_parameter("at", Vector4(terrain_at.position.x, terrain_at.position.y, terrain_at.size.x, terrain_at.size.y))
 	layers.land.queue_redraw()
 
 
@@ -323,7 +328,6 @@ func _paint_shore(ci: CanvasItem) -> void:
 
 
 func _paint_land(ci: CanvasItem) -> void:
-	var V: Array = w.vertices
 	for i in polys.size():
 		var pts: PackedVector2Array = polys[i]
 		if terrain_tex:
@@ -333,6 +337,12 @@ func _paint_land(ci: CanvasItem) -> void:
 			ci.draw_polygon(pts, PackedColorArray([Color.WHITE]), uv, terrain_tex)
 		else:
 			fill(ci, pts, Color(ter_of(G, view.game, i)[0]))
+
+
+## The province borders and the beaches, over the land (0.19.7: their own layer, so the land's texture shader
+## leaves them alone).
+func _paint_landedge(ci: CanvasItem) -> void:
+	var V: Array = w.vertices
 	# (0.17: the province borders in one call, and the beach as one mesh of round-ended strokes, instead of a call each)
 	var el := PackedVector2Array()
 	for e in w.edges:
@@ -343,7 +353,6 @@ func _paint_land(ci: CanvasItem) -> void:
 	for c in coast_segs:
 		beach.append([_v(V, c[0]), _v(V, c[1])])
 	_round_strokes(ci, beach, 24.0, SAND)
-	_paint_lakes(ci)
 	# (the land's thousands of little pictures and its stepping stones are drawn by the chunks: see _chunk_items)
 
 
@@ -394,6 +403,31 @@ static func _round_strokes(ci: CanvasItem, segs: Array, width: float, col: Color
 	cols.resize(pts.size())
 	cols.fill(col)
 	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols)
+
+
+## 0.19.7: the ground textures (assets/art/ground/common/), when there are some: the land in its terrains', the sea,
+## shallows, lakes and rivers in water.
+func _pixel_ground() -> void:
+	var tx := {}
+	for n in ["grassland", "forest", "desert", "swamp", "sea", "shallows"]:
+		var sp = Art.get_sprite("ground", "common", n + ".png")
+		if sp == null:
+			return
+		tx[n] = sp.tex
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/view/land.gdshader")
+	var i := 0
+	for n in ["grassland", "forest", "desert", "swamp"]:
+		m.set_shader_parameter("t%d" % i, tx[n])
+		m.set_shader_parameter("c%d" % i, Color(TER[n][0]))
+		i += 1
+	layers.land.material = m
+	for pair in [["sea", "sea", SEA], ["shore", "shallows", SHALLOW], ["lakes", "shallows", Color("#6cbbe8")], ["rivers", "shallows", Color("#45a8e4")]]:
+		var wm := ShaderMaterial.new()
+		wm.shader = preload("res://scripts/view/tiled.gdshader")
+		wm.set_shader_parameter("tile", tx[pair[1]])
+		wm.set_shader_parameter("base", pair[2])
+		layers[pair[0]].material = wm
 
 
 func _paint_lakes(ci: CanvasItem) -> void:
@@ -720,6 +754,12 @@ func _build_fog() -> void:
 	mat.shader = preload("res://scripts/view/fog.gdshader")
 	mat.set_shader_parameter("origin", origin)
 	mat.set_shader_parameter("ms", FOG_MS)
+	var cb = Art.get_sprite("fog", "common", "cloud_big.png")   # 0.19.7: pixel-art clouds, when there are some
+	var cs = Art.get_sprite("fog", "common", "cloud_small.png")
+	if cb != null and cs != null:
+		mat.set_shader_parameter("cloud_big", cb.tex)
+		mat.set_shader_parameter("cloud_small", cs.tex)
+		mat.set_shader_parameter("has_clouds", true)
 	fog_sprite.material = mat
 	add_child(fog_sprite)
 

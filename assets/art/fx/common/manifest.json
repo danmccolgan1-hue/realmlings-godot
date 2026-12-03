@@ -1,0 +1,101 @@
+{
+  "note": "Effect strips: frames side by side (fw x fh each); world: a frame's longer side in world units.",
+  "images": {
+    "hit.png": {
+      "w": 384,
+      "h": 96,
+      "ax": 48.0,
+      "ay": 48.0,
+      "scale": 6.8571,
+      "frames": 4,
+      "fw": 96,
+      "fh": 96,
+      "fps": 14,
+      "pixel": true
+    },
+    "slash.png": {
+      "w": 512,
+      "h": 128,
+      "ax": 64.0,
+      "ay": 64.0,
+      "scale": 5.8182,
+      "frames": 4,
+      "fw": 128,
+      "fh": 128,
+      "fps": 14,
+      "pixel": true
+    },
+    "dust.png": {
+      "w": 768,
+      "h": 96,
+      "ax": 64.0,
+      "ay": 48.0,
+      "scale": 4.9231,
+      "frames": 6,
+      "fw": 128,
+      "fh": 96,
+      "fps": 10,
+      "pixel": true
+    },
+    "smoke.png": {
+      "w": 384,
+      "h": 96,
+      "ax": 32.0,
+      "ay": 48.0,
+      "scale": 6.8571,
+      "frames": 6,
+      "fw": 64,
+      "fh": 96,
+      "fps": 8,
+      "pixel": true
+    },
+    "fire.png": {
+      "w": 384,
+      "h": 96,
+      "ax": 32.0,
+      "ay": 48.0,
+      "scale": 8.0,
+      "frames": 6,
+      "fw": 64,
+      "fh": 96,
+      "fps": 10,
+      "pixel": true
+    },
+    "explosion.png": {
+      "w": 1152,
+      "h": 192,
+      "ax": 96.0,
+      "ay": 96.0,
+      "scale": 3.2,
+      "frames": 6,
+      "fw": 192,
+      "fh": 192,
+      "fps": 12,
+      "pixel": true
+    },
+    "magic.png": {
+      "w": 768,
+      "h": 128,
+      "ax": 64.0,
+      "ay": 64.0,
+      "scale": 3.7647,
+      "frames": 6,
+      "fw": 128,
+      "fh": 128,
+      "fps": 12,
+      "pixel": true
+    },
+    "projectiles.png": {
+      "w": 256,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 32.0,
+      "scale": 5.3333,
+      "frames": 4,
+      "fw": 64,
+      "fh": 64,
+      "fps": 0,
+      "pixel": true
+    }
+  }
+}

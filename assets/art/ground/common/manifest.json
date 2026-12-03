@@ -1,0 +1,77 @@
+{
+  "note": "Ground textures (pixel art, seamless): tile_px world units per texture pixel.",
+  "images": {
+    "grassland.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "forest.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "desert.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "swamp.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "mountain.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "shallows.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "sea.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    },
+    "road.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 0,
+      "ay": 0,
+      "scale": 0.5,
+      "pixel": true,
+      "fixed": true
+    }
+  }
+}

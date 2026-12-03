@@ -456,6 +456,8 @@ static func folk_frame(moving: bool, ph: float) -> Array:
 ## Draws one townsperson of race rc standing at `at`, facing dir (1 right, -1 left), at size s. look: skin, tunic,
 ## hair (Woodlings), hat ("", "straw", "hood"; Realmlings), sack.
 static func draw_folk(ci: CanvasItem, rc: String, at: Vector2, dir: int, s: float, moving: bool, ph: float, look: Dictionary) -> void:
+	if _draw_px_folk(ci, rc, at, dir, s, moving, ph, look):
+		return
 	if not folk_ready():
 		return
 	var fb := folk_frame(moving, ph)
@@ -479,6 +481,32 @@ static func draw_folk(ci: CanvasItem, rc: String, at: Vector2, dir: int, s: floa
 		_folk_part(ci, rc, "hat_straw", at, sx, s, bob, Color.WHITE)
 	elif look.get("hat", "") == "hood":
 		_folk_part(ci, rc, "hat_hood", at, sx, s, bob, look.tunic)
+
+
+## Pixel-art townsfolk (0.19.7): assets/art/townsfolk/<race>/px_sheet.png holds the walking frames (columns) of
+## each color variant (rows: skin tone x clothes, tools/art/folk_sheets.py). A townsperson keeps one variant, picked
+## from the colors he was given. False when the race has no sheet (then the older parts are drawn).
+static var _px_folk := {}
+static func _draw_px_folk(ci: CanvasItem, rc: String, at: Vector2, dir: int, s: float, moving: bool, ph: float, look: Dictionary) -> bool:
+	if not _px_folk.has(rc):
+		_px_folk[rc] = Art.get_sprite("townsfolk", rc, "px_sheet.png")
+		if _px_folk[rc] != null:
+			var m: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/townsfolk/%s/manifest.json" % rc)) as Dictionary).images["px_sheet.png"]
+			_px_folk[rc].merge(m)
+	var sp = _px_folk[rc]
+	if sp == null:
+		return false
+	var nf := int(sp.frames)
+	var f := int(fposmod(ph, TAU) / TAU * nf) % nf if moving else 0
+	var vi := absi(hash(str(look.get("skin", "")) + str(look.get("tunic", "")) + str(look.get("hair", "")) + str(look.get("hat", "")))) % int(sp.variants)
+	var k: float = s / float(sp.scale)
+	var fw: float = sp.fw
+	var fh: float = sp.fh
+	var sx := -1.0 if dir < 0 else 1.0
+	ci.draw_set_transform(at, 0.0, Vector2(sx * k, k))
+	ci.draw_texture_rect_region(sp.tex, Rect2(-float(sp.ax), -float(sp.ay), fw, fh), Rect2(f * fw, vi * fh, fw, fh))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
 
 
 static func _folk_part(ci: CanvasItem, rc: String, file: String, at: Vector2, sx: float, s: float, dy: float, col: Color) -> void:

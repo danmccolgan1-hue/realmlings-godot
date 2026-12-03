@@ -834,9 +834,12 @@ func _pillage_fx(u: Dictionary, base: Vector2, half_w: float, top: float, t: flo
 		var dx := (k - 1.5) * half_w * 0.5 + sin(t * 3 + k) * 4 * K
 		var col := Color("#ffb03a").lerp(Color("#e0533f"), ph)
 		col.a = 1.0 - ph
-		draw_circle(Vector2(base.x + dx, base.y - 6 * K - ph * 46 * K), (2.4 - ph * 1.2) * K, col)
+		if not Art.fx(self, "fire", Vector2(base.x + dx, base.y - 10 * K - ph * 30 * K), int(t * 10) + k, (12 - ph * 6) * K, Color(1, 1, 1, 1.0 - ph)):
+			draw_circle(Vector2(base.x + dx, base.y - 6 * K - ph * 46 * K), (2.4 - ph * 1.2) * K, col)
 	for k in 2:   # smoke
 		var ph := fposmod(t * 0.5 + k * 0.5, 1.0)
+		if Art.fx(self, "smoke", Vector2(base.x + (k * 2 - 1) * half_w * 0.35 + ph * 8 * K, top - ph * 26 * K), int(ph * 6), (18 + ph * 10) * K, Color(1, 1, 1, 0.85)):
+			continue
 		draw_circle(Vector2(base.x + (k * 2 - 1) * half_w * 0.35 + ph * 8 * K, top - ph * 26 * K), (6 + ph * 10) * K, Color(0.35, 0.33, 0.32, 0.35 * (1 - ph)))
 	for k in 2:   # loot thrown about (like the digger's clods)
 		var ph := fposmod(t * 1.3 + k / 2.0, 1.0)

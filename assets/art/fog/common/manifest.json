@@ -1,0 +1,21 @@
+{
+  "note": "Fog clouds (pixel art): drawn by fog.gdshader, cloud_px world units per pixel.",
+  "images": {
+    "cloud_big.png": {
+      "w": 121,
+      "h": 48,
+      "ax": 60.5,
+      "ay": 24.0,
+      "scale": 0.5,
+      "pixel": true
+    },
+    "cloud_small.png": {
+      "w": 77,
+      "h": 46,
+      "ax": 38.5,
+      "ay": 23.0,
+      "scale": 0.5,
+      "pixel": true
+    }
+  }
+}
