@@ -78,6 +78,14 @@ sheet replaces them. Still to write in code: the 4-direction sheet animator, fis
 recolours. Helpers: `save_anims.py` (strips, palette snap, baseline), `clear_bg.py` (white backgrounds),
 `palette_match.py`. The earlier Animations tab and the 5 walks in `tools/art/anim_src/` are superseded.
 
+**Units v2 test passed (2026-12-03):** Realmling soldier files in `Realmlings pixel art\Test` (weapons 0 sling, 1 crossbow,
+2 club, 3 bow, 4 sword, 5 spear, 6 axe; 9 still + 10 walk down-right; 11/12 rotation; 7 + 8 walk "up-right", which came out
+facing up-left and is mirrored). RD rotation sheets go clockwise from top-left (frame one); **up-right = bottom-left
+cell**. Weapon placement: `tools/art/weapon_walks.py` (halve frames, find the right fist = pink skin r-g>=55 on the outer
+side of the lower body, hidden hand interpolated, weapon rotated around its grip, fingers redrawn over the handle).
+Approved poses in its `POSE` table (down-right: sword/club/axe turned to point forward at the waist, spear -30°; up-right:
+outward lean with a small swing-back, axe not mirrored, crossbow behind the body). I'm now making the other units.
+
 **Rules for the art:** 16-bit pixel art, 3/4 top-down (2:1), 1-px outline #1d1a22, light from the top-left, no
 anti-aliasing, transparent background, exact pixel sizes in every prompt. Units: one strip of 5 views (front,
 3/4 right, right profile, 3/4 away, back); monsters one side view facing right. Anything to be tinted is drawn in
