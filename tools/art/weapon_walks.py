@@ -64,8 +64,19 @@ def rot(im, deg):
 
 
 # weapon: file index, grip point as a fraction of (width, height), tilt in degrees (positive = top leans away from the body)
-W8 = {'sword': (4, (0.5, 0.86), 25), 'spear': (5, (0.5, 0.62), 0), 'club': (2, (0.5, 0.86), 30), 'axe': (6, (0.45, 0.84), 25),
-      'bow': (3, (0.55, 0.5), 0), 'crossbow': (1, (0.3, 0.62), 0), 'sling': (0, (0.5, 0.06), 0)}
+W8 = {'sword': (4, (0.5, 0.86)), 'spear': (5, (0.5, 0.62)), 'club': (2, (0.5, 0.86)), 'axe': (6, (0.45, 0.84)),
+      'bow': (3, (0.55, 0.5)), 'crossbow': (1, (0.3, 0.62)), 'sling': (0, (0.5, 0.06))}
+# angle in degrees, counter-clockwise positive (as drawn: pointing up); mirror = flip the picture; behind = under the body;
+# swing = extra degrees (counter-clockwise) when his hand is fully back
+POSE = {
+    'left': {   # walking down-right (toward the viewer)
+        'sword': dict(angle=-95), 'club': dict(angle=-90), 'axe': dict(angle=-95), 'spear': dict(angle=30),
+        'bow': dict(angle=0), 'crossbow': dict(angle=0), 'sling': dict(angle=0)},
+    'right': {  # walking up-right (away)
+        'sword': dict(angle=-25, mirror=True, swing=12), 'club': dict(angle=-30, mirror=True, swing=12),
+        'axe': dict(angle=-25, mirror=False, swing=12), 'spear': dict(angle=-30, mirror=True),
+        'bow': dict(angle=0, mirror=True), 'crossbow': dict(angle=0, mirror=False, behind=True), 'sling': dict(angle=0, mirror=True)},
+}
 
 
 def fists(seq, side):
@@ -79,36 +90,37 @@ def fists(seq, side):
     return got
 
 
-def place(frame, wname, side, got):
+def place(frame, wname, side, got, back=0.0):
     fr = frame.copy()
     (gx, gy), blob = got
-    wi, (fx, fy), tilt = W8[wname]
+    wi, (fx, fy) = W8[wname]
+    pose = POSE[side][wname]
     w = img(wi); w = w.crop(w.getbbox())
-    if side == 'right' and wname != 'crossbow':   # up-right: mirrored to the other side (a crossbow keeps pointing ahead)
-        w = w.transpose(Image.FLIP_LEFT_RIGHT); fx = 1 - fx; tilt = -tilt
-    else:
-        tilt = tilt
+    if pose.get('mirror'):
+        w = w.transpose(Image.FLIP_LEFT_RIGHT); fx = 1 - fx
+    tilt = pose['angle'] + pose.get('swing', 0) * back
+    if pose.get('swing'):            # hand back: the weapon follows a little further back (down and to the left)
+        gx -= 3 * back; gy += 2 * back
     # tilt: lean the top outward (away from the body)
     if tilt:
         # rotate around the grip: pad so the grip is the centre, rotate, then grip = centre
         gxw, gyw = fx * w.width, fy * w.height
         R = int(math.hypot(max(gxw, w.width - gxw), max(gyw, w.height - gyw))) + 2
         pad = Image.new('RGBA', (2 * R, 2 * R), (0, 0, 0, 0)); pad.alpha_composite(w, (int(R - gxw), int(R - gyw)))
-        w = rot(pad, tilt if side == 'left' else tilt); fx, fy = 0.5, 0.5
+        w = rot(pad, tilt); fx, fy = 0.5, 0.5
         bb = w.getbbox(); cxp, cyp = w.width / 2, w.height / 2; w = w.crop(bb); fx = (cxp - bb[0]) / w.width; fy = (cyp - bb[1]) / w.height
     ox, oy = int(round(gx - fx * w.width)), int(round(gy - fy * w.height))
     # grow the canvas if the weapon sticks out
     L, T_, Rr, B = min(0, ox), min(0, oy), max(fr.width, ox + w.width), max(fr.height, oy + w.height)
-    can = Image.new('RGBA', (Rr - L, B - T_), (0, 0, 0, 0)); can.alpha_composite(fr, (-L, -T_))
-    can.alpha_composite(w, (ox - L, oy - T_))
-    # the fist back on top (skin pixels + the outline right around them)
+    can = Image.new('RGBA', (Rr - L, B - T_), (0, 0, 0, 0))
+    if pose.get('behind'):
+        can.alpha_composite(w, (ox - L, oy - T_)); can.alpha_composite(fr, (-L, -T_))
+        return can, (-L, -T_)
+    can.alpha_composite(fr, (-L, -T_)); can.alpha_composite(w, (ox - L, oy - T_))
+    # his fingers back on top of the handle (skin pixels only, so nothing else of the weapon is cut)
     pf = fr.load(); pc = can.load()
     for x, y in blob:
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                xx, yy = x + dx, y + dy
-                if 0 <= xx < fr.width and 0 <= yy < fr.height and pf[xx, yy][3] > 128:
-                    pc[xx - L, yy - T_] = pf[xx, yy]
+        pc[x - L, y - T_] = pf[x, y]
     return can, (-L, -T_)
 
 
@@ -125,6 +137,9 @@ def walk(sheet_i, mirror):
 DR = walk(10, False)            # down-right, as drawn
 UR = walk(8, True)              # drawn facing up-left: mirrored to up-right
 FDR, FUR = fists(DR, 'left'), fists(UR, 'right')
+_xs = [g[0][0] for g in FUR]
+BACK_UR = [(max(_xs) - x) / (max(_xs) - min(_xs)) for x in _xs]     # 1 = his right hand fully back (walking away)
+BACK_DR = [0.0] * len(FDR)
 
 if __name__ == '__main__':
     names = ['none', 'sword', 'spear', 'club', 'axe', 'bow', 'crossbow', 'sling']
@@ -134,10 +149,10 @@ if __name__ == '__main__':
         can = Image.new('RGBA', (CW * Z * len(names), CH * Z * 2 + 22), BG); d = ImageDraw.Draw(can)
         for i, wn in enumerate(names):
             d.text((i * CW * Z + 6, 4), wn if wn != 'none' else 'no weapon', fill=(255, 255, 255, 255))
-            for row, (seq, side, fl) in enumerate(((DR, 'left', FDR), (UR, 'right', FUR))):
+            for row, (seq, side, fl, bk) in enumerate(((DR, 'left', FDR, BACK_DR), (UR, 'right', FUR, BACK_UR))):
                 f = seq[t]
                 if wn != 'none':
-                    f, (ox, oy) = place(f, wn, side, fl[t])
+                    f, (ox, oy) = place(f, wn, side, fl[t], bk[t])
                 else:
                     ox = oy = 0
                 cell = Image.new('RGBA', (CW, CH), (0, 0, 0, 0))
