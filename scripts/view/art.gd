@@ -21,6 +21,9 @@ static func get_sprite(category: String, race: String, file: String):
 	var out = null
 	if m != null and ResourceLoader.exists(dir + file):
 		out = {"tex": load(dir + file), "ax": float(m.get("ax", 0)), "ay": float(m.get("ay", 0)), "scale": float(m.get("scale", 1))}
+		if m.get("anim", false):   # Units v2: a sprite sheet (rows of frames: walk down-right, walk up-right, ...)
+			out.merge({"anim": true, "fw": float(m.fw), "fh": float(m.fh), "pad": float(m.get("pad", 0)), "rows": m.rows,
+				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false)})
 	_cache[key] = out
 	return out
 
@@ -89,6 +92,63 @@ static func unit_file(kind: String, dir := "d0") -> String:
 	return "%s_%s.png" % [kind.replace(":", "_").replace("-", "_").to_lower(), dir]
 
 
+# --- Units v2 (2026-12-03): each unit kind has one sprite sheet, `<kind>_anim.png`: a row walking down-right and
+# a row walking up-right (8 frames each; the first frame is how it stands), and for some a row of their work
+# (Masons hammering, Mages casting). The left-facing directions are the same rows mirrored. ---
+
+const WALK_FPS := 10.0
+
+## A unit kind's sprite sheet in its race's folder (else the Realmlings'), or null. Armory designs use the
+## figure of their weapon family (design_art); monsters have none.
+static func unit_anim(game, race: String, kind: String):
+	var sp = race_sprite("units", race, unit_file(kind, "anim"))
+	if sp == null and kind.begins_with("d") and game != null:
+		sp = race_sprite("units", race, unit_file(design_art(game, kind), "anim"))
+	return sp if sp != null and sp.get("anim", false) else null
+
+
+## The sheet row and whether to mirror it for a facing (web th: 0 = toward the camera, clockwise in eighths):
+## down-right, toward the camera and right use the down-right row; up-right and away the up-right row; the left
+## ones mirror them.
+static func anim_dir(th: float) -> Array:
+	match MapView._dir(th):
+		"d5", "d4":
+			return ["ur", false]
+		"d3":
+			return ["ur", true]
+		"d2", "d1":
+			return ["dr", true]
+	return ["dr", false]
+
+
+## Draw one frame of a sprite sheet with its anchor (the feet) on `at`; mirrored about the feet when `flip`.
+static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, frame: int, flip: bool, size_mul := 1.0, alpha := 1.0) -> void:
+	var s: float = size_mul / sp.scale
+	var fw: float = sp.fw
+	var fh: float = sp.fh
+	var src := Rect2(frame * (fw + sp.pad), row * (fh + sp.pad), fw, fh)
+	ci.draw_set_transform(at, 0.0, Vector2(-s if flip else s, s))
+	ci.draw_texture_rect_region(sp.tex, Rect2(-sp.ax, -sp.ay, fw, fh), src, Color(1, 1, 1, alpha))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A unit drawn from its sheet: walking (or gliding) plays the facing's walk row, `work` ("hammer", "cast") plays
+## that row when the sheet has it, else it stands on the first frame. `t` is the clock (seconds), `seed` keeps
+## neighbours out of step. Returns the sheet's top above the feet (world units), for bars drawn over the head.
+static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, moving: bool, work: String, t: float, seed: float, size_mul := 1.0, alpha := 1.0) -> float:
+	var rf := anim_dir(th)
+	var rows: Array = sp.rows
+	var row: int = rows.find(rf[0])
+	var fi := 0
+	if work != "" and rows.has(work):
+		row = rows.find(work)
+		fi = int(t * WALK_FPS + seed) % int(sp.frames)
+	elif moving or sp.get("glide", false):
+		fi = int(t * WALK_FPS + seed) % int(sp.frames)
+	draw_frame(ci, sp, at, maxi(0, row), fi, rf[1], size_mul, alpha)
+	return sp.ay / sp.scale * size_mul
+
+
 ## The art an Armory design is drawn with. The port has art for the starting designs only, so a design made in the
 ## Armory shows the starting soldier of its weapon family (Rider for cavalry). Monsters ("m-") keep their own kind,
 ## so they are drawn as themselves (0.19: Zombies in a battle were drawn as club infantry).
@@ -101,7 +161,7 @@ static func design_art(game, kind: String) -> String:
 	if st.get("cav", false):
 		return A.cav
 	var base: String = A.get(st.get("fam"), A.other)
-	if rc == "swamp" and _has_off(game, kind):   # a Berserker with two weapons (tools/export_art.js dualwield)
+	if rc == "swamp" and _has_off(game, kind):   # a Berserker with two weapons (a weapon in each fist)
 		return base + "-dw"
 	return base
 
@@ -117,9 +177,10 @@ static func _has_off(game, kind: String) -> bool:
 
 
 # the starting design whose figure an Armory design borrows, by race and weapon family
-const DESIGN_ART := {"realm": {"cav": "d-rider", "pole": "d-spear", "blunt": "d-club", "other": "d-sword"},
-	"swamp": {"cav": "d-sw-ogre", "pole": "d-sw-spear", "blunt": "d-sw-club", "other": "d-sw-axe"},
-	"wood": {"cav": "d-wd-champ", "pole": "d-wd-spear", "blunt": "d-wd-club", "other": "d-wd-sword"}}
+# (Units v2: every weapon family has its figure now, the weapon placed in the soldier's fist: tools/art/install_units_v2.py)
+const DESIGN_ART := {"realm": {"cav": "d-rider", "pole": "d-spear", "blunt": "d-club", "axe": "d-axe", "other": "d-sword"},
+	"swamp": {"cav": "d-sw-ogre", "pole": "d-sw-spear", "blunt": "d-sw-club", "sword": "d-sw-sword", "thrust": "d-sw-sword", "other": "d-sw-axe"},
+	"wood": {"cav": "d-wd-champ", "pole": "d-wd-spear", "blunt": "d-wd-club", "axe": "d-wd-axe", "other": "d-wd-sword"}}
 ## the player's race: whose icons the interface shows (set when a game starts)
 static var player_race := "realm"
 

@@ -5,6 +5,10 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.19.8", "date": "December 3, 2026", "items": [
+		["Animated units", "Every unit is redrawn as pixel art that walks: 8 frames a step, facing down or up the map on the diagonals (the left-hand directions are the right-hand ones mirrored). Soldiers carry their own weapon in their fist: sword, spear, club, axe, bow, crossbow or two weapons for Berserkers; Rangers wear a lighter tunic and the Thug a darker one, with no weapon. Masons swing a hammer while they build, Mages raise their staff while they cast, and the Grand Elemental glides instead of walking. Armies' figures walk out of step with each other."],
+		["Building sites", "A building going up is a roped-off building site in its race's style (timber and stone for Realmlings, vines and logs for Woodlings, skulls and sacks for Swamplings), with its progress bar, until it is finished."],
+	]},
 	{"v": "Godot 0.19.7", "date": "November 28, 2026", "items": [
 		["Occupying provinces", "Taking a province now shows on the map, as in the web game: an Occupying (or Liberating) bar fills under the province in the taker's color while an army stands in it, and an occupied province is hatched in its occupier's color. Occupation itself worked before; nothing on the map showed it."],
 		["Warscore on the main screen", "Every war you are in has its own panel under the Diplomacy button: the enemy's flag and name, your warscore and its bar (a Proxy War shows its exhaustion instead). Click one to open Diplomacy on that nation."],

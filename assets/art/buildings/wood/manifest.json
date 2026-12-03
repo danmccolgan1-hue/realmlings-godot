@@ -774,6 +774,15 @@
       "type": "dungeon",
       "variant": "v0",
       "rise": 0.75
+    },
+    "site.png": {
+      "w": 256,
+      "h": 256,
+      "ax": 128,
+      "ay": 149.0,
+      "scale": 3.6495,
+      "pixel": true,
+      "type": "site"
     }
   }
 }

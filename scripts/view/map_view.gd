@@ -690,25 +690,39 @@ func _draw_game() -> void:
 		var working: bool = u.build != null or u.survey != null or u.get("dig") != null
 		var walking2: bool = u.moving or u.survey != null
 		var ttu: float = t2 * 2.4 if walking2 else t2 * 3.0 if working else t2
-		if u.get("monster") == null:
+		var urc: String = game.race(u.owner)
+		# Units v2: a unit with a sprite sheet walks, glides, hammers or casts from it (no hop: the frames move)
+		var anim = Art.unit_anim(game, urc, kind) if u.get("monster") == null else null
+		if anim != null:
+			if anim.glide:   # (the Grand Elemental floats)
+				at.y -= 2.0 + sin(t2 * 2.2 + u.id) * 2.0
+			elif not walking2 and not working:
+				at.y -= sin((ttu + u.id) * 3.2) * 1.3 * 0.5   # breathing
+		elif u.get("monster") == null:
 			at.y += -absf(sin(t2 * 9)) * 3.0 if walking2 else -absf(sin(t2 * 8)) * 2.0 if working else 0.0
 			at.y -= sin((ttu + u.id) * 3.2) * 1.3 * 0.75   # breathing; faster on the move (web: iso.js humanoid bob)
 		# a new unit pops up (web: drawUnitBody born); a sneaking Wayfinder is faint; one marching home is faded
 		var usc := _pop(game.t - u.born) if u.get("born") != null and game.t - u.born < 1.2 else 1.0
 		var ua := 0.55 if u.get("exiting", false) else (0.45 + sin(t2 * 3) * 0.08) if u.get("stealth", false) else 1.0
-		var urc: String = game.race(u.owner)
-		var sp = _run_sprite(urc, kind, _dir(u.th), t2 * 2.4 + u.id) if walking2 else null
-		if sp == null and kind == game.MAGE and u.get("cast") != null:   # web: v78.js castUnitId (staff overhead, the school's lightning)
+		if anim != null:
+			var work := "hammer" if u.build != null else "cast" if kind == game.MAGE and u.get("cast") != null else ""
+			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, u.th, walking2, work, t2, float(u.id) * 3.0, usc, ua)
+			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
+				_mana_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
+		var sp = null if anim != null else _run_sprite(urc, kind, _dir(u.th), t2 * 2.4 + u.id) if walking2 else null
+		if anim == null and sp == null and kind == game.MAGE and u.get("cast") != null:   # web: v78.js castUnitId (staff overhead, the school's lightning)
 			sp = Art.get_sprite("units", urc, "mage_a_cast_%s_%s.png" % [_school_of(u.owner), _dir(u.th)])
-		if sp == null:
+		if anim == null and sp == null:
 			sp = Art.race_sprite("units", urc, Art.unit_file(kind, _dir(u.th)))
 		if sp == null and u.get("monster") != null:
 			# monsters are drawn facing left or right only (web: art.js monster sprites)
 			var side := "d2" if cos(u.th) >= 0 else "d6"
 			sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + kind, side))
-		if sp == null and kind.begins_with("d"):
+		if anim == null and sp == null and kind.begins_with("d"):
 			sp = Art.race_sprite("units", urc, Art.unit_file(Art.design_art(game, kind), _dir(u.th)))   # Armory designs without art yet
-		if sp and u.get("monster") != null:
+		if anim != null:
+			pass   # (drawn above from its sheet)
+		elif sp and u.get("monster") != null:
 			# 0.19: monsters have one picture a side, so they move by themselves: a beast on the march heaves and sways
 			# (a dragon beats its wings and rises), and breathes when it stands
 			var mv: bool = walking2 or u.get("patrolling", false)
@@ -882,6 +896,16 @@ func _army(u: Dictionary) -> void:
 		spots.append({"k": figs[i], "i": i, "x": base.x + (c - (in_row - 1) / 2.0) * gx + (gx * 0.35 if r % 2 else 0.0), "y": base.y + (rows - 1 - r) * gy - (rows - 1) * gy / 2 + 4 * K})
 	spots.sort_custom(func(a, b): return a.y < b.y)
 	for sp_ in spots:
+		# Units v2: figures with a sprite sheet walk from it (no hop), each a little out of step with the next
+		var anim = Art.unit_anim(game, game.race(u.owner), str(sp_.k)) if not str(sp_.k).begins_with("m-") else null
+		if anim != null:
+			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
+			var bob_a := 0.0 if walking or anim.glide else -sin((tt + u.id + sp_.i * 0.7) * 3.2) * 1.3 * K * 0.5
+			if anim.glide:
+				bob_a = -2.0 - sin(t * 2.2 + sp_.i) * 2.0
+			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, str(sp_.k))), Vector2(sp_.x, sp_.y + bob_a), u.th, walking,
+				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, (0.85 if _is_cav(sp_.k) else 1.0) * sc, 0.55 if u.get("exiting", false) else 1.0)
+			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
 		if sp == null and sp_.k == game.MAGE and u.get("cast") != null:
 			sp = Art.get_sprite("units", game.race(u.owner), "mage_a_cast_%s_%s.png" % [_school_of(u.owner), _dir(u.th)])
@@ -1044,6 +1068,11 @@ func _building(type: String, slot: int, p: int, ic: Array, f: float, level: int)
 	var file := base + ".png"
 	if f < 1.0:
 		file = base + "_rise%d.png" % (25 if f < 0.375 else 50 if f < 0.625 else 75)
+		var site = Art.race_sprite("buildings", brc, "site.png") if level <= 1 else null   # (2026-12-03: a roped-off building site while it goes up)
+		if site != null:
+			Art.draw(self, site, at)
+			_bar(at + Vector2(0, -38), f, Color("#e8c547"))
+			return
 	var sp = null
 	if f >= 1.0 and not Settings.calm_map:   # finished: its animation (smoke, flags, wheels, crystals), when it has one
 		var fr := int(fposmod(Time.get_ticks_msec() / 1000.0 + p * 0.37, BLD_LOOP) / BLD_LOOP * BLD_FRAMES)
