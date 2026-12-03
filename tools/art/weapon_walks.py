@@ -70,7 +70,7 @@ W8 = {'sword': (4, (0.5, 0.86)), 'spear': (5, (0.5, 0.62)), 'club': (2, (0.5, 0.
 # swing = extra degrees (counter-clockwise) when his hand is fully back
 POSE = {
     'left': {   # walking down-right (toward the viewer)
-        'sword': dict(angle=-95), 'club': dict(angle=-90), 'axe': dict(angle=-95), 'spear': dict(angle=30),
+        'sword': dict(angle=-95), 'club': dict(angle=-90), 'axe': dict(angle=-95), 'spear': dict(angle=-30),
         'bow': dict(angle=0), 'crossbow': dict(angle=0), 'sling': dict(angle=0)},
     'right': {  # walking up-right (away)
         'sword': dict(angle=-25, mirror=True, swing=12), 'club': dict(angle=-30, mirror=True, swing=12),
