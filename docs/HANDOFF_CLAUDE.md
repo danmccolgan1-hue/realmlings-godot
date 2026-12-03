@@ -61,7 +61,13 @@ soldier body per race (Swamp = the Berserker) + weapon stills (sword, spear, clu
 shared by all races) placed in the fist in code, flipped, swung for attacks; two-weapon Berserkers hold one in each
 fist (the left fist swings). Archers/crossbowmen/slingers = soldier + lighter tunic; Thug = Berserker, no weapon,
 darker tunic (both recoloured in code). Own sheets: Mage x3, Mason x3, Pioneer x3, Rider, Ogre, Champion, Grand
-Elemental. Prompts: tracker tab **Units v2** (23 rows, the Realmling soldier + weapons are the test). Palettes per race
+Elemental. Prompts: tracker tab **Units v2** (74 rows, `tools/art/units_v2b.py`), using Retro Diffusion's "Animate this image"
+(uses the picture as frame one): per unit 1) still facing down-right (normal generator), 2) Rotate 8 frames (take the
+up-right frame), 3) Walking 8 frames on the still, 4) Walking 8 frames on the up-right frame (masons: 5) Custom Action
+hammering). RD fills ~82% of the height on diagonals, so canvases are asked taller (48×73 → ~60 tall); downloads are
+often saved at 2× (halve losslessly); a 96×128 native still halves fine too. Any height works: the game sizes each unit
+from its own picture. Test: Realmling soldier (still chosen 2026-12-03: 96×128, 119 tall, brass-rimmed helmet with
+cheek guards; halve to ~59) + weapons batch 22. Palettes per race
 (`tools/art/units_v2/*_palette.png|hex`, made by `tools/art/make_palettes.py` from the current art) are attached to
 every prompt; palettes and look references are in `Realmlings pixel art\Units v2` on my PC. Old units stay until each
 sheet replaces them. Still to write in code: the 4-direction sheet animator, fist tracking + weapon layering, tunic
