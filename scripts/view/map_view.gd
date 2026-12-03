@@ -495,7 +495,10 @@ func _draw_game() -> void:
 			continue
 		var src: String = str(b.get("ccRace")) if b.get("cc", false) and b.get("ccRace") != null else game.race(b.owner)
 		var sname := "%s_%s_v%d" % [STAGE_ART[b.stage], P.terrain, p % 10]
-		var sp = Art.race_sprite("settlements", src, sname + ".png")
+		# 0.19.7: the pixel art has one picture per stage and race, on every terrain
+		var sp = Art.race_sprite("settlements", src, STAGE_ART[b.stage] + ".png")
+		if sp == null:
+			sp = Art.race_sprite("settlements", src, sname + ".png")
 		# smoke and flags: the still part, then this moment's frame of the part that moves (tools/export_art.js setanim)
 		var base = Art.get_sprite("settlements", src, sname + "_base.png") if sp == null else null
 		if base == null and sp == null and src != "realm":

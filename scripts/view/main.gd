@@ -268,6 +268,9 @@ func _dark(txt: String) -> Label:
 
 
 func _start() -> void:
+	for a in OS.get_cmdline_user_args():   # (pictures: --race=swamp starts as that race)
+		if a.begins_with("--race="):
+			menu._pick_race(a.substr(7))
 	menu.start_game()
 
 

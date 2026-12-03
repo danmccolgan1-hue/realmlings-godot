@@ -1,383 +1,437 @@
 {
- "source": "page.html SPR (via assemble_game.py)",
- "images": {
-  "tree0.png": {
-   "w": 120,
-   "h": 136,
-   "ax": 60,
-   "ay": 124,
-   "scale": 4
-  },
-  "tree1.png": {
-   "w": 120,
-   "h": 136,
-   "ax": 60,
-   "ay": 124,
-   "scale": 4
-  },
-  "tree2.png": {
-   "w": 120,
-   "h": 136,
-   "ax": 60,
-   "ay": 124,
-   "scale": 4
-  },
-  "pine0.png": {
-   "w": 96,
-   "h": 144,
-   "ax": 48,
-   "ay": 132,
-   "scale": 4
-  },
-  "pine1.png": {
-   "w": 96,
-   "h": 144,
-   "ax": 48,
-   "ay": 132,
-   "scale": 4
-  },
-  "mtn0.png": {
-   "w": 160,
-   "h": 144,
-   "ax": 80,
-   "ay": 132,
-   "scale": 4
-  },
-  "mtn1.png": {
-   "w": 160,
-   "h": 144,
-   "ax": 80,
-   "ay": 132,
-   "scale": 4
-  },
-  "mtn2.png": {
-   "w": 160,
-   "h": 144,
-   "ax": 80,
-   "ay": 132,
-   "scale": 4
-  },
-  "pillar.png": {
-   "w": 72,
-   "h": 120,
-   "ax": 36,
-   "ay": 108,
-   "scale": 4
-  },
-  "arch.png": {
-   "w": 120,
-   "h": 120,
-   "ax": 60,
-   "ay": 108,
-   "scale": 4
-  },
-  "rock0.png": {
-   "w": 72,
-   "h": 56,
-   "ax": 36,
-   "ay": 44,
-   "scale": 4
-  },
-  "rock1.png": {
-   "w": 72,
-   "h": 56,
-   "ax": 36,
-   "ay": 44,
-   "scale": 4
-  },
-  "tuft.png": {
-   "w": 48,
-   "h": 36,
-   "ax": 24,
-   "ay": 32,
-   "scale": 4
-  },
-  "flower0.png": {
-   "w": 32,
-   "h": 32,
-   "ax": 16,
-   "ay": 16,
-   "scale": 4
-  },
-  "flower1.png": {
-   "w": 32,
-   "h": 32,
-   "ax": 16,
-   "ay": 16,
-   "scale": 4
-  },
-  "flower2.png": {
-   "w": 32,
-   "h": 32,
-   "ax": 16,
-   "ay": 16,
-   "scale": 4
-  },
-  "dune.png": {
-   "w": 112,
-   "h": 40,
-   "ax": 56,
-   "ay": 28,
-   "scale": 4
-  },
-  "cactus.png": {
-   "w": 64,
-   "h": 88,
-   "ax": 32,
-   "ay": 76,
-   "scale": 4
-  },
-  "puddle.png": {
-   "w": 104,
-   "h": 56,
-   "ax": 52,
-   "ay": 28,
-   "scale": 4
-  },
-  "reeds.png": {
-   "w": 48,
-   "h": 72,
-   "ax": 24,
-   "ay": 64,
-   "scale": 4
-  },
-  "lily.png": {
-   "w": 48,
-   "h": 36,
-   "ax": 24,
-   "ay": 18,
-   "scale": 4
-  },
-  "shroom.png": {
-   "w": 48,
-   "h": 48,
-   "ax": 24,
-   "ay": 40,
-   "scale": 4
-  },
-  "cypress0.png": {
-   "w": 136,
-   "h": 216,
-   "ax": 68,
-   "ay": 200,
-   "scale": 4
-  },
-  "cypress1.png": {
-   "w": 136,
-   "h": 216,
-   "ax": 68,
-   "ay": 200,
-   "scale": 4
-  },
-  "palm0.png": {
-   "w": 160,
-   "h": 184,
-   "ax": 80,
-   "ay": 172,
-   "scale": 4
-  },
-  "palm1.png": {
-   "w": 160,
-   "h": 184,
-   "ax": 80,
-   "ay": 172,
-   "scale": 4
-  },
-  "palm0_L.png": {
-   "w": 320,
-   "h": 368,
-   "ax": 160,
-   "ay": 344,
-   "scale": 4
-  },
-  "palm1_L.png": {
-   "w": 320,
-   "h": 368,
-   "ax": 160,
-   "ay": 344,
-   "scale": 4
-  },
-  "mtn0_L.png": {
-   "w": 320,
-   "h": 288,
-   "ax": 160,
-   "ay": 264,
-   "scale": 4
-  },
-  "mtn1_L.png": {
-   "w": 320,
-   "h": 288,
-   "ax": 160,
-   "ay": 264,
-   "scale": 4
-  },
-  "mtn2_L.png": {
-   "w": 320,
-   "h": 288,
-   "ax": 160,
-   "ay": 264,
-   "scale": 4
-  },
-  "tree0_L.png": {
-   "w": 240,
-   "h": 272,
-   "ax": 120,
-   "ay": 248,
-   "scale": 4
-  },
-  "tree1_L.png": {
-   "w": 240,
-   "h": 272,
-   "ax": 120,
-   "ay": 248,
-   "scale": 4
-  },
-  "tree2_L.png": {
-   "w": 240,
-   "h": 272,
-   "ax": 120,
-   "ay": 248,
-   "scale": 4
-  },
-  "pine0_L.png": {
-   "w": 192,
-   "h": 288,
-   "ax": 96,
-   "ay": 264,
-   "scale": 4
-  },
-  "pine1_L.png": {
-   "w": 192,
-   "h": 288,
-   "ax": 96,
-   "ay": 264,
-   "scale": 4
-  },
-  "cypress0_L.png": {
-   "w": 272,
-   "h": 432,
-   "ax": 136,
-   "ay": 400,
-   "scale": 4
-  },
-  "cypress1_L.png": {
-   "w": 272,
-   "h": 432,
-   "ax": 136,
-   "ay": 400,
-   "scale": 4
-  },
-  "pillar_L.png": {
-   "w": 144,
-   "h": 240,
-   "ax": 72,
-   "ay": 216,
-   "scale": 4
-  },
-  "arch_L.png": {
-   "w": 240,
-   "h": 240,
-   "ax": 120,
-   "ay": 216,
-   "scale": 4
-  },
-  "rock0_L.png": {
-   "w": 144,
-   "h": 112,
-   "ax": 72,
-   "ay": 88,
-   "scale": 4
-  },
-  "rock1_L.png": {
-   "w": 144,
-   "h": 112,
-   "ax": 72,
-   "ay": 88,
-   "scale": 4
-  },
-  "goldgrass.png": {
-   "w": 64,
-   "h": 96,
-   "ax": 32,
-   "ay": 88,
-   "scale": 2
-  },
-  "bigpuddle.png": {
-   "w": 184,
-   "h": 96,
-   "ax": 92,
-   "ay": 48,
-   "scale": 2
-  },
-  "mangrove.png": {
-   "w": 176,
-   "h": 216,
-   "ax": 88,
-   "ay": 200,
-   "scale": 4
-  },
-  "mangrove_L.png": {
-   "w": 352,
-   "h": 432,
-   "ax": 176,
-   "ay": 400,
-   "scale": 4
-  },
-  "crossing0.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing1.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing2.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing3.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing4.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing5.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing6.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
-  },
-  "crossing7.png": {
-   "w": 136,
-   "h": 136,
-   "ax": 68,
-   "ay": 68,
-   "scale": 4
+  "source": "page.html SPR (via assemble_game.py)",
+  "images": {
+    "tree0.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 96.0,
+      "ay": 164.37,
+      "scale": 5.8761,
+      "pixel": true
+    },
+    "tree1.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 95.63,
+      "ay": 165.56,
+      "scale": 5.4803,
+      "pixel": true
+    },
+    "tree2.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 95.27,
+      "ay": 152.71,
+      "scale": 5.0973,
+      "pixel": true
+    },
+    "pine0.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 96.0,
+      "ay": 173.29,
+      "scale": 5.5704,
+      "pixel": true
+    },
+    "pine1.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 98.0,
+      "ay": 160.83,
+      "scale": 4.3889,
+      "pixel": true
+    },
+    "mtn0.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 58.96,
+      "ay": 104.93,
+      "scale": 3.3568,
+      "pixel": true
+    },
+    "mtn1.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 58.49,
+      "ay": 98.98,
+      "scale": 3.6747,
+      "pixel": true
+    },
+    "mtn2.png": {
+      "w": 256,
+      "h": 256,
+      "ax": 125.15,
+      "ay": 177.46,
+      "scale": 4.845,
+      "pixel": true
+    },
+    "pillar.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 61.89,
+      "ay": 113.43,
+      "scale": 4.2264,
+      "pixel": true
+    },
+    "arch.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 63.55,
+      "ay": 111.22,
+      "scale": 3.5926,
+      "pixel": true
+    },
+    "rock0.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 30.21,
+      "ay": 45.06,
+      "scale": 3.5777,
+      "pixel": true
+    },
+    "rock1.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 33.0,
+      "ay": 47.52,
+      "scale": 3.3912,
+      "pixel": true
+    },
+    "tuft.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 46.0,
+      "scale": 4.0,
+      "pixel": true
+    },
+    "flower0.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 30.8,
+      "ay": 36.79,
+      "scale": 5.6044,
+      "pixel": true
+    },
+    "flower1.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 30.8,
+      "ay": 36.79,
+      "scale": 5.6044,
+      "pixel": true
+    },
+    "flower2.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 31.25,
+      "ay": 35.5,
+      "scale": 5.999,
+      "pixel": true
+    },
+    "dune.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 52.21,
+      "scale": 3.9315,
+      "pixel": true
+    },
+    "cactus.png": {
+      "w": 96,
+      "h": 96,
+      "ax": 48.0,
+      "ay": 82.71,
+      "scale": 4.4286,
+      "pixel": true
+    },
+    "puddle.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 64.0,
+      "ay": 67.59,
+      "scale": 4.0636,
+      "pixel": true
+    },
+    "reeds.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 59.27,
+      "scale": 3.6364,
+      "pixel": true
+    },
+    "lily.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.59,
+      "ay": 30.66,
+      "scale": 4.742,
+      "pixel": true
+    },
+    "shroom.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 52.48,
+      "scale": 4.7,
+      "pixel": true
+    },
+    "cypress0.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 97.0,
+      "ay": 175.96,
+      "scale": 3.4393,
+      "pixel": true
+    },
+    "cypress1.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 97.0,
+      "ay": 174.22,
+      "scale": 3.3645,
+      "pixel": true
+    },
+    "palm0.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 111.19,
+      "ay": 172.4,
+      "scale": 3.8681,
+      "pixel": true
+    },
+    "palm1.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 83.88,
+      "ay": 172.4,
+      "scale": 3.8681,
+      "pixel": true
+    },
+    "palm0_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 111.19,
+      "ay": 172.4,
+      "scale": 1.9341,
+      "pixel": true
+    },
+    "palm1_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 83.88,
+      "ay": 172.4,
+      "scale": 1.9341,
+      "pixel": true
+    },
+    "mtn0_L.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 58.96,
+      "ay": 104.93,
+      "scale": 1.6784,
+      "pixel": true
+    },
+    "mtn1_L.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 58.49,
+      "ay": 98.98,
+      "scale": 1.8374,
+      "pixel": true
+    },
+    "mtn2_L.png": {
+      "w": 256,
+      "h": 256,
+      "ax": 125.15,
+      "ay": 177.46,
+      "scale": 2.4225,
+      "pixel": true
+    },
+    "tree0_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 96.0,
+      "ay": 164.37,
+      "scale": 2.9381,
+      "pixel": true
+    },
+    "tree1_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 95.63,
+      "ay": 165.56,
+      "scale": 2.7401,
+      "pixel": true
+    },
+    "tree2_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 95.27,
+      "ay": 152.71,
+      "scale": 2.5486,
+      "pixel": true
+    },
+    "pine0_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 96.0,
+      "ay": 173.29,
+      "scale": 2.7852,
+      "pixel": true
+    },
+    "pine1_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 98.0,
+      "ay": 160.83,
+      "scale": 2.1944,
+      "pixel": true
+    },
+    "cypress0_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 97.0,
+      "ay": 175.96,
+      "scale": 1.7196,
+      "pixel": true
+    },
+    "cypress1_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 97.0,
+      "ay": 174.22,
+      "scale": 1.6823,
+      "pixel": true
+    },
+    "pillar_L.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 61.89,
+      "ay": 113.43,
+      "scale": 2.1132,
+      "pixel": true
+    },
+    "arch_L.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 63.55,
+      "ay": 111.22,
+      "scale": 1.7963,
+      "pixel": true
+    },
+    "rock0_L.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 30.21,
+      "ay": 45.06,
+      "scale": 1.7889,
+      "pixel": true
+    },
+    "rock1_L.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 33.0,
+      "ay": 47.52,
+      "scale": 1.6956,
+      "pixel": true
+    },
+    "goldgrass.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 58.66,
+      "ay": 116.66,
+      "scale": 3.3433,
+      "pixel": true
+    },
+    "bigpuddle.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 94.39,
+      "ay": 111.6,
+      "scale": 3.2109,
+      "pixel": true
+    },
+    "mangrove.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 96.59,
+      "ay": 175.71,
+      "scale": 3.3143,
+      "pixel": true
+    },
+    "mangrove_L.png": {
+      "w": 192,
+      "h": 192,
+      "ax": 96.59,
+      "ay": 175.71,
+      "scale": 1.6571,
+      "pixel": true
+    },
+    "crossing0.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 64.0,
+      "ay": 64.0,
+      "scale": 3.9389,
+      "pixel": true
+    },
+    "crossing1.png": {
+      "w": 168,
+      "h": 168,
+      "ax": 84.0,
+      "ay": 84.0,
+      "scale": 3.7798,
+      "pixel": true
+    },
+    "crossing2.png": {
+      "w": 184,
+      "h": 184,
+      "ax": 92.0,
+      "ay": 92.0,
+      "scale": 3.8392,
+      "pixel": true
+    },
+    "crossing3.png": {
+      "w": 168,
+      "h": 168,
+      "ax": 84.0,
+      "ay": 84.0,
+      "scale": 4.0423,
+      "pixel": true
+    },
+    "crossing4.png": {
+      "w": 128,
+      "h": 128,
+      "ax": 64.0,
+      "ay": 64.0,
+      "scale": 3.9532,
+      "pixel": true
+    },
+    "crossing5.png": {
+      "w": 168,
+      "h": 168,
+      "ax": 84.0,
+      "ay": 84.0,
+      "scale": 3.7798,
+      "pixel": true
+    },
+    "crossing6.png": {
+      "w": 184,
+      "h": 184,
+      "ax": 92.0,
+      "ay": 92.0,
+      "scale": 3.8392,
+      "pixel": true
+    },
+    "crossing7.png": {
+      "w": 168,
+      "h": 168,
+      "ax": 84.0,
+      "ay": 84.0,
+      "scale": 4.0423,
+      "pixel": true
+    }
   }
- }
 }
