@@ -39,11 +39,15 @@ the mason's hammering, building sites (the **Animations** tab of the art tracker
 **The art tracker** is a Sheets artifact, "Realmlings Map Art Tracker" (https://claude.ai/artifact/7HEZhuumTGq5qBnCb6BWwx),
 tabs: Map Art, Next batches (units, batches 1-8), Units guide, Next steps (9-12), Last batches (13-16), Fixes
 (17-21, replaced by Animations), **Animations (open)**, Progress, Style guide. The Animations tab (2026-12-03) is for the art
-model's **animate feature** (its plain prompts kept redrawing the character): one row per unit and view (profile, front,
-back, 3/4 right; 4-frame walk in place), 3 mason hammering loops (profile), no batch numbers, a Priority column, and a
-link per row to a single-view reference `docs/art_refs/units/views/<race>_<unit>_<view>.png` (raw GitHub link; also
-4-view strips in `docs/art_refs/units/`, rebuilt from the installed frames by `tools/art/make_refs.py`). Expected
-files: `units/<race>/<unit>_walk_<view>.png`, `units/<race>/mason_build.png`. Building sites are still batch 21.
+model's **animate feature** (its plain prompts kept redrawing the character). **Decision: units move in 4 diagonal
+directions only** (down-right, up-right; mirrored for the left ones; straight moves use the nearest diagonal; standing =
+the walk's first frame). Rows: per unit `Walk down-right` (ref `views/<race>_<unit>_threequarter.png`) and `Walk up-right`
+(ref `views/<race>_<unit>_back.png`, prompt turns him right), 3 mason hammering loops (down-right), no batch numbers,
+a Priority column. Expected files: `units/<race>/<unit>_walk_downright.png`, `_walk_upright.png`, `mason_build.png`.
+The reference pictures, numbered by tab row, are in `Realmlings pixel art\Animation pictures` on my PC (and in
+`docs/art_refs/units/views/`). Done: Realmling Swordsman both (frames only sent in chat 2026-12-03, not saved yet);
+~18 older Realmling side/front/back walks exist on my PC, unused. Code still to do: 4-direction sprite choice.
+Building sites are still batch 21.
 Walk previews: `/home/claude/scripts/walk_preview.py`-style GIFs (stand/walk alternation) to check art before installing. Each row: batch, done box, file, prompt with exact pixel size, attach, notes.
 The art model does 8 pictures at a time; I had used ~60% of its usage before the units. The earlier UI tracker
 and icon sheets are separate artifacts.
