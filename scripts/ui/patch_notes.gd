@@ -8,6 +8,8 @@ const PORT_NOTES := [
 	{"v": "Godot 0.19.8", "date": "December 3, 2026", "items": [
 		["Animated units", "Every unit is redrawn as pixel art that walks: 8 frames a step, facing down or up the map on the diagonals (the left-hand directions are the right-hand ones mirrored). Soldiers carry their own weapon in their fist: sword, spear, club, axe, bow, crossbow or two weapons for Berserkers; Rangers wear a lighter tunic and the Thug a darker one, with no weapon. Masons swing a hammer while they build, Mages raise their staff while they cast, and the Grand Elemental glides instead of walking. Armies' figures walk out of step with each other."],
 		["Armor colors", "A soldier's vest shows his armor: Realmlings wear a blue vest for chain and grey for plate, Swamplings green for wyvernscale and white for dragonbone, Woodlings pale green for mithril and pale pink for ornate. Leather keeps the art's own colors."],
+		["Finer ground", "The grass, forest, desert and swamp ground is redrawn with pixels three times smaller, to match the units, and calmer: forests and swamps are only greens and blues."],
+		["Text", "Back to the game's own fonts (Alegreya and Cinzel Decorative): the pixel fonts are no longer used, even if they are in assets/fonts."],
 		["Building sites", "A building going up is a roped-off building site in its race's style (timber and stone for Realmlings, vines and logs for Woodlings, skulls and sacks for Swamplings), with its progress bar, until it is finished."],
 	]},
 	{"v": "Godot 0.19.7", "date": "November 28, 2026", "items": [

@@ -1,40 +1,37 @@
 {
-  "note": "Ground textures (pixel art, seamless): tile_px world units per texture pixel.",
+  "note": "Ground textures (pixel art, seamless). Land (2026-12-04): 192 px, 1.5 texture pixels per world unit (3x finer than the first set).",
   "images": {
     "grassland.png": {
-      "w": 64,
-      "h": 64,
+      "w": 192,
+      "h": 192,
       "ax": 0,
       "ay": 0,
-      "scale": 0.5,
-      "pixel": true,
-      "fixed": true
+      "scale": 1.5,
+      "pixel": true
     },
     "forest.png": {
-      "w": 64,
-      "h": 64,
+      "w": 192,
+      "h": 192,
       "ax": 0,
       "ay": 0,
-      "scale": 0.5,
+      "scale": 1.5,
       "pixel": true
     },
     "desert.png": {
-      "w": 64,
-      "h": 64,
+      "w": 192,
+      "h": 192,
       "ax": 0,
       "ay": 0,
-      "scale": 0.5,
-      "pixel": true,
-      "fixed": true
+      "scale": 1.5,
+      "pixel": true
     },
     "swamp.png": {
-      "w": 64,
-      "h": 64,
+      "w": 192,
+      "h": 192,
       "ax": 0,
       "ay": 0,
-      "scale": 0.5,
-      "pixel": true,
-      "fixed": true
+      "scale": 1.5,
+      "pixel": true
     },
     "mountain.png": {
       "w": 64,

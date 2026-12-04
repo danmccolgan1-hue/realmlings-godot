@@ -10,7 +10,8 @@ uniform sampler2D t2 : filter_nearest, repeat_enable;   // desert
 uniform sampler2D t3 : filter_nearest, repeat_enable;   // swamp
 uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3 c3;   // their colors on the baked image
 uniform vec3 m0; uniform vec3 m1; uniform vec3 m2; uniform vec3 m3;   // each texture's average color
-uniform float px = 2.0;
+uniform float px = 0.6667;   // world units per texture pixel (2026-12-04: 3x finer, to match the units' pixels)
+uniform float tsize = 192.0;   // the textures' size in pixels
 uniform vec4 at;     // the baked image's rectangle in the world (x, y, w, h)
 
 varying vec2 wpos;
@@ -28,22 +29,24 @@ float bayer(vec2 p) {
 
 float h21(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
 
-// 0.19.7: break the texture's repeat. The ground is cut into patches 40 texture pixels across, each showing the
+// 0.19.7: break the texture's repeat. The ground is cut into patches 80 world units across, each showing the
 // texture from its own random offset; near a patch's edge the neighbour's offset is dithered in, so no seam shows.
 vec2 bomb(vec2 p) {
-	vec2 cell = floor(p / 40.0);
-	vec2 f = fract(p / 40.0);
-	vec2 o = vec2(h21(cell), h21(cell + 17.0)) * 64.0;
-	vec2 e = min(f, 1.0 - f) * 40.0;            // texture pixels to the patch's nearest edge, per axis
+	float pc = 80.0 / px;                        // a patch, in texture pixels
+	float rim = 12.0 / px;                        // its dithered rim
+	vec2 cell = floor(p / pc);
+	vec2 f = fract(p / pc);
+	vec2 o = vec2(h21(cell), h21(cell + 17.0)) * tsize;
+	vec2 e = min(f, 1.0 - f) * pc;               // texture pixels to the patch's nearest edge, per axis
 	float b = bayer(p);
-	if (e.x < 6.0 && b > e.x / 6.0) o = vec2(h21(cell + vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0)), h21(cell + vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0) + 17.0)) * 64.0;
-	else if (e.y < 6.0 && b > e.y / 6.0) o = vec2(h21(cell + vec2(0.0, f.y < 0.5 ? -1.0 : 1.0)), h21(cell + vec2(0.0, f.y < 0.5 ? -1.0 : 1.0) + 17.0)) * 64.0;
+	if (e.x < rim && b > e.x / rim) o = vec2(h21(cell + vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0)), h21(cell + vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0) + 17.0)) * tsize;
+	else if (e.y < rim && b > e.y / rim) o = vec2(h21(cell + vec2(0.0, f.y < 0.5 ? -1.0 : 1.0)), h21(cell + vec2(0.0, f.y < 0.5 ? -1.0 : 1.0) + 17.0)) * tsize;
 	return p + floor(o);
 }
 
 // slow light and dark patches across the land (in a few dithered steps)
 float shade(vec2 p) {
-	vec2 q = p / 90.0;
+	vec2 q = p * px / 180.0;
 	vec2 i = floor(q);
 	vec2 f = q - i;
 	f = f * f * (3.0 - 2.0 * f);
@@ -53,22 +56,36 @@ float shade(vec2 p) {
 }
 
 vec3 tex(int i, vec2 p) {
-	vec2 uv = (bomb(p) + 0.5) / 64.0;
+	vec2 uv = (bomb(p) + 0.5) / tsize;
 	if (i == 0) return texture(t0, uv).rgb;
 	if (i == 1) return texture(t1, uv).rgb;
 	if (i == 2) return texture(t2, uv).rgb;
 	return texture(t3, uv).rgb;
 }
 
+// the baked image read smoothly (the map draws with nearest filtering, which left its texels as blocks that the
+// terrain choice turned into a checkerboard once the pixels got finer; 2026-12-04)
+vec3 smooth_at(sampler2D tx, vec2 uv) {
+	vec2 sz = vec2(textureSize(tx, 0));
+	vec2 q = uv * sz - 0.5;
+	vec2 i = floor(q);
+	vec2 f = q - i;
+	vec3 a = texture(tx, (i + vec2(0.5, 0.5)) / sz).rgb;
+	vec3 b = texture(tx, (i + vec2(1.5, 0.5)) / sz).rgb;
+	vec3 c = texture(tx, (i + vec2(0.5, 1.5)) / sz).rgb;
+	vec3 d = texture(tx, (i + vec2(1.5, 1.5)) / sz).rgb;
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
 void fragment() {
 	vec2 p = floor(wpos / px);
-	vec3 C = texture(TEXTURE, ((p + 0.5) * px - at.xy) / at.zw).rgb;
+	vec3 C = smooth_at(TEXTURE, ((p + 0.5) * px - at.xy) / at.zw);
 	vec3 cs[4] = vec3[](c0, c1, c2, c3);
 	vec3 ms[4] = vec3[](m0, m1, m2, m3);
 	int a = 0; int b = 1;
 	float da = 9.0; float db = 9.0;
 	for (int i = 0; i < 4; i++) {
-		float d = distance(C, cs[i]);
+		float d = distance(normalize(C + 0.001), normalize(cs[i]));   // (by hue, not brightness: a darker shading patch stays its own terrain)
 		if (d < da) { db = da; b = a; da = d; a = i; }
 		else if (d < db) { db = d; b = i; }
 	}
