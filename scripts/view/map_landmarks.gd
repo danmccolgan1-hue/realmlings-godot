@@ -97,9 +97,7 @@ func body_items(g: Game) -> Array:
 	var items := []
 	var U = game.uq()
 	if U != null:
-		if U.death >= 0 and game.explored.has(U.death):
-			var c: Array = game.G.provs[U.death].ic
-			items.append([c[0], uq_box(U.death).y1 - 40, _paint_on.bind(_death_body.bind(U.death))])
+		# (Death Mountain itself: death_items, its own layer with the mountains round it)
 		if U.oasis >= 0 and game.explored.has(U.oasis):
 			var c: Array = game.G.provs[U.oasis].ic
 			items.append([c[0], c[1] - 60, _paint_on.bind(_sprite.bind("oasis.png", Vector2(c[0], c[1] - 70)))])
@@ -427,35 +425,78 @@ func _death_px(D: Dictionary, B: Dictionary) -> bool:
 	var base := Vector2((B.x0 + B.x1) / 2, B.y0 + ph * 0.8)
 	ci.draw_set_transform(base, 0.0, Vector2(k, k))   # (2026-12-04: the massif alone, no smaller peaks)
 	ci.draw_texture(M.tex, -Vector2(M.ax, M.ay))
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)   # (the small peaks at the corners: _death_front, a layer under the border mountains)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)   # (the small volcanoes: _death_peaks, drawn round it in _death_scene)
 	D.px_top = base + Vector2(0, -float(M.ay) * k * 0.78)
 	return true
 
 
-## 2026-12-04: Death Mountain's small corner peaks, in their own layer under the border mountains, so the mountains
-## on its southern border stand in front of them.
-func front_items(g: Game) -> Array:
+## 2026-12-04: Death Mountain with its small volcanoes and the mountains round it, in one layer, back to front:
+## the northern border mountains, the volcanoes above the middle, Death Mountain, the volcanoes below the middle,
+## the southern border mountains.
+func death_items(g: Game) -> Array:
 	game = g
 	var U = game.uq()
-	if U == null or U.death < 0 or not game.explored.has(U.death):
+	if U == null or U.death < 0:
 		return []
-	return []   # (2026-12-04: the smaller peaks are gone; kept in case they come back)
+	var c: Array = game.G.provs[U.death].ic
+	return [[c[0], c[1], _paint_on.bind(_death_scene.bind(U.death))]]
 
 
-func _death_front(p: int) -> void:
+func _death_scene(p: int) -> void:
+	var B := uq_box(p)
+	var mid: float = (B.y0 + B.y1) / 2
+	var layers: MapLayers = view.get("layers")
+	var mt: Array = layers.death_mtns.duplicate()
+	mt.sort_custom(func(a, b): return a.y < b.y)
+	var north := mt.filter(func(it): return it.y < mid)
+	var south := mt.filter(func(it): return it.y >= mid)
+	for it in north:
+		layers._sprite(ci, it)
+	if game.explored.has(p):
+		var peaks := _death_peaks(p)
+		for q in peaks:
+			if q.y < mid:
+				_death_peak(q)
+		_death_body(p)
+		for q in peaks:
+			if q.y >= mid:
+				_death_peak(q)
+	for it in south:
+		layers._sprite(ci, it)
+
+
+## The small volcanoes filling the province round Death Mountain: {x, y, s (scale), flip}, back to front.
+func _death_peaks(p: int) -> Array:
 	var M = Art.get_sprite("landmarks", "common", "death_mountain.png")
 	var S = Art.get_sprite("landmarks", "common", "death_peak.png")
 	if M == null or S == null:
-		return
+		return []
 	var B := uq_box(p)
 	var pw: float = B.x1 - B.x0
 	var ph: float = B.y1 - B.y0
 	var k := pw * 0.86 / float(M.tex.get_width())
-	var base := Vector2((B.x0 + B.x1) / 2, B.y0 + ph * 0.8)
-	for q in [[-0.40, 0.80, 0.6], [0.40, 0.82, 0.55]]:   # (raised so they rise over the border mountains in front of them)
-		var sk2: float = k * q[2] * 1.6
-		ci.draw_set_transform(Vector2(base.x + pw * q[0], B.y0 + ph * q[1]), 0.0, Vector2(sk2 * (1.0 if q[0] < 0 else -1.0), sk2))
-		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
+	var P: Dictionary = game.G.provs[p]
+	var poly := PackedVector2Array()
+	for q in (P.inner if not P.inner.is_empty() else P.pts):
+		poly.append(Vector2(q[0], q[1]))
+	var out := []
+	# (x, y as parts of the box; size): behind it at its shoulders and top corners, in front at its feet
+	for q in [[-0.30, 0.30, 0.55], [0.32, 0.32, 0.5], [-0.42, 0.50, 0.7], [0.43, 0.52, 0.65],
+			[-0.36, 0.72, 0.6], [0.38, 0.74, 0.55], [-0.20, 0.85, 0.45], [0.24, 0.86, 0.42]]:
+		var at := Vector2((B.x0 + B.x1) / 2 + pw * q[0], B.y0 + ph * q[1])
+		if not Geometry2D.is_point_in_polygon(at, poly):
+			continue
+		out.append({"x": at.x, "y": at.y, "s": k * q[2] * 1.9, "flip": q[0] > 0})
+	out.sort_custom(func(a, b): return a.y < b.y)
+	return out
+
+
+func _death_peak(q: Dictionary) -> void:
+	var S = Art.get_sprite("landmarks", "common", "death_peak.png")
+	if S == null:
+		return
+	ci.draw_set_transform(Vector2(q.x, q.y), 0.0, Vector2(q.s * (-1.0 if q.flip else 1.0), q.s))
+	ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

@@ -446,7 +446,7 @@ func _setup_kept() -> void:
 		landmarks = MapLandmarks.new(self)
 	if labels == null:
 		labels = MapLabels.new(self)
-	_kept("deathfront", -17, func(): return landmarks.body_key(game), func(): return landmarks.front_items(game))   # (under the border mountains)
+	_kept("death", -15, func(): return landmarks.body_key(game), func(): return landmarks.death_items(game))   # (Death Mountain, its volcanoes and the mountains round it)
 	_kept("roads", -11, func(): return hash(game.roads.keys()), _road_items)
 	kept.roads.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # (0.19.7: the cobbles tile along the roads)
 	kept.roads.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

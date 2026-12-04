@@ -468,6 +468,7 @@ func _paint_still(_ci: CanvasItem) -> void:
 ## its own canvas item: the renderer skips the chunks off the screen, which saves most of the drawing (0.17: the map
 ## drew all of them every frame, over 10,000 draw calls on a full island).
 const CHUNK := 1024.0
+var death_mtns := []   # (2026-12-04: the mountains round Death Mountain, drawn by MapLandmarks with the volcanoes)
 
 func _chunk_items() -> void:
 	_build_atlas()
@@ -486,6 +487,14 @@ func _chunk_items() -> void:
 		land_items = land_items.filter(func(it): return it.has("crossing") or off.call(it))
 		still = still.filter(func(it): return str(it.get("s", "")).begins_with("mtn") or off.call(it))
 		sway = sway.filter(off)
+		# its border mountains are drawn with the volcanoes (MapLandmarks.death_items), so they can stand in front of
+		# the lower ones and behind the upper ones
+		var box := Rect2(poly[0], Vector2.ZERO)
+		for v in poly:
+			box = box.expand(v)
+		box = box.grow(70)
+		death_mtns = still.filter(func(it): return str(it.get("s", "")).begins_with("mtn") and box.has_point(Vector2(it.x, it.y)))
+		still = still.filter(func(it): return not death_mtns.has(it))
 	for pair in [["land", land_items], ["still", still], ["sway", sway]]:
 		var host: Layer = layers[pair[0]]
 		var groups := {}
