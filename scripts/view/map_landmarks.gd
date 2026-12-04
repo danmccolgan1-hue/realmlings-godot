@@ -425,13 +425,7 @@ func _death_px(D: Dictionary, B: Dictionary) -> bool:
 	var mw: float = pw * 0.86
 	var k := mw / float(M.tex.get_width())
 	var base := Vector2((B.x0 + B.x1) / 2, B.y0 + ph * 0.8)
-	var peaks := [[-0.34, 0.46, 0.72], [0.35, 0.48, 0.66]]   # (x, y as parts of the box; size)
-	for q in peaks:
-		var sk: float = k * q[2] * 2.2
-		var at := Vector2(base.x + pw * q[0], B.y0 + ph * q[1])
-		ci.draw_set_transform(at, 0.0, Vector2(sk * (1.0 if q[0] < 0 else -1.0), sk))
-		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
-	ci.draw_set_transform(base, 0.0, Vector2(k, k))
+	ci.draw_set_transform(base, 0.0, Vector2(k, k))   # (2026-12-04: the massif alone, no smaller peaks)
 	ci.draw_texture(M.tex, -Vector2(M.ax, M.ay))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)   # (the small peaks at the corners: _death_front, a layer under the border mountains)
 	D.px_top = base + Vector2(0, -float(M.ay) * k * 0.78)
@@ -445,7 +439,7 @@ func front_items(g: Game) -> Array:
 	var U = game.uq()
 	if U == null or U.death < 0 or not game.explored.has(U.death):
 		return []
-	return [[0.0, 0.0, _paint_on.bind(_death_front.bind(U.death))]]
+	return []   # (2026-12-04: the smaller peaks are gone; kept in case they come back)
 
 
 func _death_front(p: int) -> void:
