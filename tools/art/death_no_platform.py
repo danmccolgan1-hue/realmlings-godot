@@ -7,11 +7,42 @@ from PIL import Image
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'art', 'landmarks', 'common')
 
 
+def debone(a):
+    """The bones painted out (2026-12-04): their light pixels and a 2-pixel ring round them (the outline) are filled
+    from the colours around them, the commonest neighbour each time, so the rock's own pixels close over them."""
+    rgb = a[..., :3].astype(int)
+    mx = rgb.max(2); mn = rgb.min(2)
+    light = (a[..., 3] > 0) & (mx > 120) & ((mx - mn) < 0.36 * mx + 1) & (rgb[..., 0] >= rgb[..., 2]) & ~((rgb[..., 0] > 200) & (rgb[..., 2] < 120))
+    from scipy import ndimage
+    lab, n = ndimage.label(light, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(light, lab, range(1, n + 1))
+    bone = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz >= 2])
+    hole = ndimage.binary_dilation(bone, iterations=3) & (a[..., 3] > 0)
+    H, W = hole.shape
+    for _ in range(40):
+        if not hole.any():
+            break
+        new = hole.copy()
+        for y, x in zip(*np.where(hole)):
+            seen = {}
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if (dy or dx) and 0 <= yy < H and 0 <= xx < W and not hole[yy, xx]:
+                        c = tuple(a[yy, xx]) if a[yy, xx, 3] > 0 else (0, 0, 0, 0)
+                        seen[c] = seen.get(c, 0) + 1
+            if sum(seen.values()) >= 3:
+                a[y, x] = max(seen.items(), key=lambda t: t[1])[0]
+                new[y, x] = False
+        hole = new
+    return a
+
+
 def strip(name, FADE, side):
     src = os.path.join(D, name + '_platform.png')
     if not os.path.exists(src):
         shutil.copy(os.path.join(D, name + '.png'), src)
-    a = np.asarray(Image.open(src).convert('RGBA')).copy()
+    a = debone(np.asarray(Image.open(src).convert('RGBA')).copy())
     H, W = a.shape[:2]
     rgb = a[..., :3].astype(int)
     for x in range(W):

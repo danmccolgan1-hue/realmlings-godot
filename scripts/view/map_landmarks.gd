@@ -480,15 +480,36 @@ func _death_peaks(p: int) -> Array:
 	for q in (P.inner if not P.inner.is_empty() else P.pts):
 		poly.append(Vector2(q[0], q[1]))
 	var out := []
-	# (x, y as parts of the box; size): behind it at its shoulders and top corners, in front at its feet
-	for q in [[-0.30, 0.30, 0.55], [0.32, 0.32, 0.5], [-0.42, 0.50, 0.7], [0.43, 0.52, 0.65],
-			[-0.36, 0.72, 0.6], [0.38, 0.74, 0.55], [-0.20, 0.85, 0.45], [0.24, 0.86, 0.42]]:
-		var at := Vector2((B.x0 + B.x1) / 2 + pw * q[0], B.y0 + ph * q[1])
-		if not Geometry2D.is_point_in_polygon(at, poly):
-			continue
-		out.append({"x": at.x, "y": at.y, "s": k * q[2] * 1.9, "flip": q[0] > 0})
+	# 2026-12-04: a field of them filling the province: a staggered grid (parts of the box), a little jittered, sizes
+	# varied, none over Death Mountain's crater and slopes, none on the border (its mountains would hide them)
+	var row := 0
+	var y := 0.14
+	while y <= 1.25:
+		var x := -0.48 + (0.06 if row % 2 == 1 else 0.0)
+		while x <= 0.49:
+			var h: int = absi(hash([p, row, int(x * 100)]))
+			var jx: float = x + float(h % 7 - 3) * 0.008
+			var jy: float = y + float(h / 7 % 7 - 3) * 0.008
+			var core: bool = absf(jx) < 0.30 and jy > 0.28 and jy < 0.80   # (Death Mountain itself)
+			var at := Vector2((B.x0 + B.x1) / 2 + pw * jx, B.y0 + ph * jy)
+			if not core and Geometry2D.is_point_in_polygon(at, poly) and _inside_by(at, poly, 12.0):
+				var size: float = 0.34 + float(h / 49 % 5) * 0.06
+				out.append({"x": at.x, "y": at.y, "s": k * size * 1.9, "flip": h % 2 == 1})
+			x += 0.12
+		y += 0.095
+		row += 1
 	out.sort_custom(func(a, b): return a.y < b.y)
 	return out
+
+
+## Whether a point is at least `d` inside the polygon (not on its border).
+static func _inside_by(at: Vector2, poly: PackedVector2Array, d: float) -> bool:
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		if Geometry2D.get_closest_point_to_segment(at, a, b).distance_to(at) < d:
+			return false
+	return true
 
 
 func _death_peak(q: Dictionary) -> void:
