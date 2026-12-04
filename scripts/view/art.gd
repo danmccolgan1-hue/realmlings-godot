@@ -213,6 +213,8 @@ static func _held(sp: Dictionary, rname: String, fi: int, gear: Dictionary) -> A
 			continue
 		var w: Dictionary = W[gear[slot]]
 		var pose: Dictionary = P.get(str(w.pose), {})
+		if pose.get("hide", false):   # (2026-12-04: no shield while walking away)
+			continue
 		var ang := float(pose.get("angle", 0))
 		var mir: bool = pose.get("mirror", false)
 		var behind: bool = pose.get("behind", false)

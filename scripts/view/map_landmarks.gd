@@ -433,13 +433,36 @@ func _death_px(D: Dictionary, B: Dictionary) -> bool:
 		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
 	ci.draw_set_transform(base, 0.0, Vector2(k, k))
 	ci.draw_texture(M.tex, -Vector2(M.ax, M.ay))
-	for q in [[-0.42, 0.92, 0.6], [0.42, 0.94, 0.55]]:   # small peaks in front, at the corners
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)   # (the small peaks at the corners: _death_front, a layer under the border mountains)
+	D.px_top = base + Vector2(0, -float(M.ay) * k * 0.78)
+	return true
+
+
+## 2026-12-04: Death Mountain's small corner peaks, in their own layer under the border mountains, so the mountains
+## on its southern border stand in front of them.
+func front_items(g: Game) -> Array:
+	game = g
+	var U = game.uq()
+	if U == null or U.death < 0 or not game.explored.has(U.death):
+		return []
+	return [[0.0, 0.0, _paint_on.bind(_death_front.bind(U.death))]]
+
+
+func _death_front(p: int) -> void:
+	var M = Art.get_sprite("landmarks", "common", "death_mountain.png")
+	var S = Art.get_sprite("landmarks", "common", "death_peak.png")
+	if M == null or S == null:
+		return
+	var B := uq_box(p)
+	var pw: float = B.x1 - B.x0
+	var ph: float = B.y1 - B.y0
+	var k := pw * 0.86 / float(M.tex.get_width())
+	var base := Vector2((B.x0 + B.x1) / 2, B.y0 + ph * 0.8)
+	for q in [[-0.40, 0.80, 0.6], [0.40, 0.82, 0.55]]:   # (raised so they rise over the border mountains in front of them)
 		var sk2: float = k * q[2] * 1.6
 		ci.draw_set_transform(Vector2(base.x + pw * q[0], B.y0 + ph * q[1]), 0.0, Vector2(sk2 * (1.0 if q[0] < 0 else -1.0), sk2))
 		ci.draw_texture(S.tex, -Vector2(S.ax, S.ay))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	D.px_top = base + Vector2(0, -float(M.ay) * k * 0.78)
-	return true
 
 
 ## The crater glows; ash and smoke rise (every frame).

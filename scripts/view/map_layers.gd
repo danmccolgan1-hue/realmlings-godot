@@ -474,7 +474,19 @@ func _chunk_items() -> void:
 	var land_items: Array = D.items.reduce(func(acc, items): return acc + items, [])
 	for c in D.crossings:   # (stepping stones after the land's pictures, as before)
 		land_items.append({"x": c.x, "y": c.y, "crossing": c})
-	for pair in [["land", land_items], ["still", D.still], ["sway", D.sway]]:
+	var still: Array = D.still
+	var sway: Array = D.sway
+	var g = view.game if view != null else null
+	if g != null and g.uq() != null and int(g.uq().death) >= 0:   # 2026-12-04: nothing grows or lies on Death Mountain
+		var P: Dictionary = G.provs[int(g.uq().death)]
+		var poly := PackedVector2Array()
+		for q in (P.inner if not P.inner.is_empty() else P.pts):
+			poly.append(Vector2(q[0], q[1]))
+		var off := func(it) -> bool: return not Geometry2D.is_point_in_polygon(Vector2(it.x, it.y), poly)
+		land_items = land_items.filter(func(it): return it.has("crossing") or off.call(it))
+		still = still.filter(func(it): return str(it.get("s", "")).begins_with("mtn") or off.call(it))
+		sway = sway.filter(off)
+	for pair in [["land", land_items], ["still", still], ["sway", sway]]:
 		var host: Layer = layers[pair[0]]
 		var groups := {}
 		for it in pair[1]:

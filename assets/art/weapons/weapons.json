@@ -1,5 +1,5 @@
 {
- "note": "Weapons drawn in the units' fists. grip: where the fist holds the picture (0-1 across, 0-1 down); pose: which pose in \"poses\" it is held in; scale: size multiplier. Pictures are upright, at the units' own pixel size.",
+ "note": "Weapons drawn in the units' fists. grip: where the fist holds the picture (0-1 across, 0-1 down); pose: which pose in \"poses\" it is held in; scale: size multiplier. Pictures are upright, at the units' own pixel size. A pose with \"hide\": true is not drawn (shields while walking away).",
  "weapons": {
   "spear": {
    "file": "spear.png",
@@ -269,7 +269,7 @@
     0.5,
     0.5
    ],
-   "scale": 0.75
+   "scale": 1.15
   },
   "shield_tower": {
    "file": "shield_tower.png",
@@ -278,7 +278,7 @@
     0.5,
     0.5
    ],
-   "scale": 0.75
+   "scale": 1.2
   }
  },
  "poses": {
@@ -341,7 +341,8 @@
    },
    "shield": {
     "angle": 0,
-    "mirror": true
+    "mirror": true,
+    "hide": true
    }
   }
  }

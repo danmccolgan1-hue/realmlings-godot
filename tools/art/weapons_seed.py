@@ -23,7 +23,7 @@ POSES = {
            'bow': {'angle': 0}, 'crossbow': {'angle': 0}, 'sling': {'angle': 0}, 'shield': {'angle': 0}},
     'ur': {'sword': {'angle': -25, 'mirror': True, 'swing': 12}, 'club': {'angle': -30, 'mirror': True, 'swing': 12},
            'axe': {'angle': -25, 'swing': 12}, 'spear': {'angle': -30, 'mirror': True}, 'bow': {'angle': 0, 'mirror': True},
-           'crossbow': {'angle': 0, 'behind': True}, 'sling': {'angle': 0, 'mirror': True}, 'shield': {'angle': 0, 'mirror': True}},
+           'crossbow': {'angle': 0, 'behind': True}, 'sling': {'angle': 0, 'mirror': True}, 'shield': {'angle': 0, 'mirror': True, 'hide': True}},
 }
 
 
