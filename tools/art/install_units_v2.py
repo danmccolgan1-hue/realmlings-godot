@@ -23,7 +23,7 @@ BODIES = {
     'realm_soldier': dict(skin='human', arm_end=False, rows={'dr': ('t', 10, {}), 'ur': ('t', 8, {'mirror': True})}),
     'swamp_soldier': dict(skin='goblin', arm_end=True, rows={'dr': ('z', 130, {'teeth': True}), 'ur': ('z', 128, {})}),
     'wood_soldier': dict(skin='elf', arm_end=True, rows={'dr': ('z', 119, {}), 'ur': ('z', 121, {'keep': [0, 1, 2, 3, 0, 1, 2, 3]})}),
-    'realm_mason': dict(rows={'dr': ('z', 114, {}), 'ur': ('z', 108, {}), 'hammer': ('z', 104, {'mirror': True})}),
+    'realm_mason': dict(rows={'dr': ('z', 112, {}), 'ur': ('z', 108, {}), 'hammer': ('z', 104, {'mirror': True})}),
     'swamp_mason': dict(rows={'dr': ('z', 99, {}), 'ur': ('z', 95, {}), 'hammer': ('z', 97, {})}),
     'wood_mason': dict(rows={'dr': ('z', 88, {'mirror': True}), 'ur': ('z', 90, {'keep': [0, 1, 2, 3, 0, 1, 2, 3]}),
                              'hammer': ('z', 86, {'mirror': True, 'clean': [5, 6, 7]})}),
