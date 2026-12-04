@@ -36,7 +36,12 @@ world units per texel, `tsize` 192; grass/desert made seamless with `tools/art/s
 baked terrain smoothly and picks terrains by hue (fixed a checkerboard of forest squares). Water layers
 (`tiled.gdshader`, sea/shallows/river/beach) are still the old coarse 2-unit pixels. **Fonts back to Alegreya /
 Cinzel Decorative** (the pixel-font block in `fonts.gd` is removed; the pixel font files on my PC are now unused).
-Units' own pixel sizes differ (soldiers ~0.5 world units, masons/mages/Woodlings ~0.7): could be evened out later.
+**2026-12-04 (commit `629e9c8`):** units are now **full size** (`install_units_v2.py` RES = 2: the RD frames are real
+detail; fists found on the half-size copy, weapons placed at 2x), unit .import files have mipmaps on and MapView draws
+with `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`. Building selection ring drawn before buildings; selected army = thin gold
+ring. Armory Training Order window fixed (autowrap labels without width grew it). Notification banners restored to
+the painted originals. `tools/art/building_icons.py` remakes icons/<race>/build_*.png from the map buildings.
+Waiting: new calm swamp (teal, no brown) and forest tiles; water layers still coarse.
 
 ## Where things are
 
