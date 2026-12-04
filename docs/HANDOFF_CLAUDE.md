@@ -30,6 +30,13 @@ Next: attack swings with the weapons, the sling (no unit uses it yet), optional 
 writes copies `<file>_a1.png` / `_a2.png` for the Armory soldiers and Rangers (`install_units_v2.py armor` makes only
 those); `Art.armored` picks the copy, else leaves the picture as it is (Riders, Ogres, Champions have no armor colours).
 Screenshot flag `--armorlooks` (the race's first design in its 3 armors at the capital).
+**2026-12-04 later (commit `5fff69f`):** Realmling Mason walk = sheet 112 (114 barely moved). **Ground 3x finer**: new
+192 px textures from `Realmlings pixel art\Tilesets` (forest/swamp only greens and blues), `land.gdshader` px 0.667
+world units per texel, `tsize` 192; grass/desert made seamless with `tools/art/seamless_tile.py`; the shader reads the
+baked terrain smoothly and picks terrains by hue (fixed a checkerboard of forest squares). Water layers
+(`tiled.gdshader`, sea/shallows/river/beach) are still the old coarse 2-unit pixels. **Fonts back to Alegreya /
+Cinzel Decorative** (the pixel-font block in `fonts.gd` is removed; the pixel font files on my PC are now unused).
+Units' own pixel sizes differ (soldiers ~0.5 world units, masons/mages/Woodlings ~0.7): could be evened out later.
 
 ## Where things are
 
@@ -158,7 +165,6 @@ swamp|wood`, `--houses`, `--capital`, `--zoom=N`, `--play=N`, `--fx` (a battle),
 **Open (my 2026-12-03 list):**
 - Waiting on art (Animations tab): walking poses (alternate with standing, less bobbing), mason hammering (show
   while building), building sites with rope fences (replace the half-built `_rise` pictures).
-- Pixel Operator to download into `assets/fonts`; then tune text sizes from a screenshot.
 - Not done in code yet: province/roster cards, minimap frame, race toggles on New Game, town ground per terrain,
   army banner and name plaque (art exists, unused), shore foam (art failed; coast line stays code).
 - Not checked on screen: stone walls with gates, spell effects in play, the fonts at every size.
