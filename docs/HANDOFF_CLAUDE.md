@@ -41,6 +41,19 @@ detail; fists found on the half-size copy, weapons placed at 2x), unit .import f
 with `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`. Building selection ring drawn before buildings; selected army = thin gold
 ring. Armory Training Order window fixed (autowrap labels without width grew it). Notification banners restored to
 the painted originals. `tools/art/building_icons.py` remakes icons/<race>/build_*.png from the map buildings.
+**2026-12-04 (commit `744afbc`): weapons are drawn by the game.** `assets/art/weapons/` is Daniel's to edit: one
+upright PNG per weapon id (Armory weapons from the gear icons turned upright, bow/crossbow/sling, shield_kite/round/
+tower) + `weapons.json` (grip fractions, pose family, scale, and the `poses` table per row dr/ur). Made once by
+`tools/art/weapons_seed.py` (won't overwrite without --force). Unit sheets now hold the bare body; manifest `hold`
+gives each frame's fist (main + off, sheet px), `k`, `wscale`, `dr_angle`, default `weapons`; `<name>_hands.png`
+redraws the fingers over the handle. `Art.unit_gear` (design weapon/off/shield) + `Art._held/_draw_held` in
+`draw_unit`. Stills d0-d7 still have the old baked weapon (battles, portraits). Other changes that round: Ogre colour
+kinds `d_sw_ogre_friesian/percheron`, sling Slingers, pioneers sized to the Mason, no bobbing, idle look-round
+(`MapView._view_th`, view only), `_sel_ring` one smooth ring, townsfolk detours (`MapTown._obstacles/_detour`),
+plot buildings drawn before settlements, Death Mountain ash (`DEATH_GROUND` + shader `cdeath`), stone walls all
+diagonal pieces, `Hud.building_icon`, race `cmd_*` icons removed (old 0.17 art), auto switches E/R
+(`tools/art/auto_icons.py`), `tools/art/unit_cmd_icons.py`, `Hud.frame_portrait`, Strider/Wright (`Races._short_sw`),
+Fireshock, RULES19: Mason walks to the plot, towers train or upgrade.
 Calm swamp (teal, `ground_src/swamp_raw.png`) and forest (`forest_raw.png`, shifted from its bright #07400c onto the old forest green #386234, marks doubled) installed 2026-12-04. Water layers still coarse.
 
 ## Where things are
