@@ -3277,6 +3277,21 @@ func order_build(u: Dictionary, p: int, type: String, slot := -1) -> bool:
 
 
 func _order_build(u: Dictionary, p: int, type: String, slot := -1) -> bool:
+	if RULES19 and type != "outpost" and BUILD_DEFS.has(type) and build_check(p, type) == null:
+		# 2026-12-04 (RULES19): a Mason walks to the plot itself (in front of it) before he starts, wherever he stands
+		var used := used_slots_all(p)
+		var sl := slot if slot >= 0 and not used.has(slot) else 0
+		while used.has(sl):
+			sl += 1
+		var o := bslot_of(p, sl)
+		var site := [G.provs[p].ic[0] + o[0], G.provs[p].ic[1] + o[1] + 16.0]
+		if u.prov != p or absf(u.x - site[0]) + absf(u.y - site[1]) > 14.0:
+			if not order(u, p, u.prov == p, site):
+				return false
+			u.pending = {"prov": p, "type": type, "slot": sl}
+			if u.prov != p:
+				toast("%s is heading out to build a %s." % [u.name, BUILD_DEFS[type].name])
+			return true
 	if u.prov != p:
 		if not order(u, p):
 			return false
@@ -3843,6 +3858,8 @@ func limit_why(kind: String):
 func train_why(src: String, prov: int, kind: String):
 	if not trainable(src, prov).has(kind):
 		return "Not trained here"
+	if src == "magetower" and tower_upgrading(prov):
+		return "Upgrading: it trains again when the upgrade is done"
 	var lw = limit_why(kind)
 	if lw != null:
 		return lw
@@ -3853,6 +3870,9 @@ func train_why(src: String, prov: int, kind: String):
 func train(src: String, prov: int, kind: String) -> bool:
 	var d: Dictionary = unit_defs.get(kind, {})
 	if not trainable(src, prov).has(kind):
+		return false
+	if src == "magetower" and tower_upgrading(prov):
+		toast("It is being upgraded: it trains again when the upgrade is done.", true)
 		return false
 	if limit_why(kind) != null:
 		var L := unit_limit(kind)
@@ -4481,7 +4501,19 @@ func xup_why(p: int, e: Dictionary):
 	var need = (["battleforge", "warforge"] if e.type == "forge" else ["sanctum", "arcanum"])[lv - 1]
 	if need != null and not has_tech(need):
 		return "Research " + TECH_BY_ID[need].name + " first"
+	if RULES19 and e.type == "magetower" and not queues.get("magetower:%d" % p, []).is_empty():   # (2026-12-04: train or upgrade, not both)
+		return "Training a " + str(unit_defs[GameData.c("MAGE")].name) + ": upgrade when it is done"
 	return lack_text(d.ups[lv].cost)
+
+
+## 2026-12-04: a Mage Tower (Grove, Warlock Tower) being upgraded trains nothing until it is done.
+func tower_upgrading(p: int) -> bool:
+	if not RULES19:
+		return false
+	for x in extras_in(p):
+		if x.type == "magetower" and xup.has("%d@%d" % [p, x.slot]):
+			return true
+	return false
 
 
 func start_xup(p: int, slot: int) -> bool:
@@ -4919,7 +4951,7 @@ var quakes := []        # the banners: {id, from, to, by, kind} of casts by nati
 var quake_seq := 0
 
 func spell2_name(k: String) -> String:
-	return "Earthquake" if k == "quake" else "Fireball" if is_sw() else "Shockwave"   # web: gpc.js SHOCK
+	return "Earthquake" if k == "quake" else "Fireshock" if is_sw() else "Shockwave"   # web: gpc.js SHOCK (2026-12-04: the Warlocks' is the Fireshock)
 
 
 func rep_of(o: int, id: String) -> int:
@@ -4993,7 +5025,7 @@ func start_spell2(c: Dictionary, kind: String, q := -1) -> bool:
 	c.quake = {"kind": kind, "t0": t, "to": q, "id": quake_seq, "T": spell2_time(kind, c.owner)}
 	var where := prov_name(c.prov) if kind == "quake" else prov_name(q)
 	if c.owner == ME:
-		toast(("%s begins an Earthquake in %s: %s of casting. Moving or fighting stops it." if kind == "quake" else "%s begins a Shockwave at the wall toward %s: %s of casting. Moving or fighting stops it.") % [c.name, where, cast_len(c.quake.T)])
+		toast(("%s begins an Earthquake in %s: %s of casting. Moving or fighting stops it." if kind == "quake" else "%s begins a %s at the wall toward %s: %s of casting. Moving or fighting stops it.") % ([c.name, where, cast_len(c.quake.T)] if kind == "quake" else [c.name, spell2_name("shock"), where, cast_len(c.quake.T)]))
 		sfx("mg_arcane", c.prov)
 	elif at_war(ME, c.owner):
 		quakes.append({"id": c.quake.id, "from": c.prov, "to": q, "by": c.owner, "kind": kind})
@@ -5071,7 +5103,7 @@ func step_quakes(now: float) -> void:
 			var gone := spell_hit_wall(i, c, WALL_SPELL.shock)
 			var w := wall_life(i) if not gone else {}
 			if c.owner == ME:
-				toast(("The Shockwave shatters the wall between %s and %s." % [prov_name(c.prov), prov_name(q)]) if gone else ("The Shockwave hits the wall between %s and %s: %d/%d wall health left." % [prov_name(c.prov), prov_name(q), ceili(w.hp), int(w.max)]))
+				toast(("The %s shatters the wall between %s and %s." % [spell2_name("shock"), prov_name(c.prov), prov_name(q)]) if gone else ("The %s hits the wall between %s and %s: %d/%d wall health left." % [spell2_name("shock"), prov_name(c.prov), prov_name(q), ceili(w.hp), int(w.max)]))
 	if not quakes.is_empty():
 		quakes = quakes.filter(func(x): return at_war(ME, x.by) and units.any(func(v): return v.get("quake") and v.quake.id == x.id))
 

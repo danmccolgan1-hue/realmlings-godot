@@ -126,6 +126,16 @@ def leather(c):
 def tunic(im, mode):
     """'light': the brown leather/cloth turned a pale tan (archers, crossbowmen, slingers); 'dark': nearly black-brown (the Thug)."""
     out = im.copy(); px = out.load()
+    if mode in ('ogre_red', 'ogre_blue'):   # (2026-12-04: the Bloodknuckle Ogre's skin red, the Leviathan's blue, like their pictures)
+        hue = 0.0 if mode == 'ogre_red' else 0.53
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if not goblin_skin(c): continue
+                h, s, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
+                r, g, b = colorsys.hsv_to_rgb(hue, min(1.0, s * (1.15 if mode == 'ogre_red' else 0.8)), v * (0.95 if mode == 'ogre_red' else 1.0))
+                px[x, y] = (int(r * 255), int(g * 255), int(b * 255), c[3])
+        return out
     if mode == 'light_green':          # (Woodlings wear white and green: their green cloth gets lighter)
         for y in range(im.height):
             for x in range(im.width):

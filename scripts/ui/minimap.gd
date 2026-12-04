@@ -177,7 +177,10 @@ func _draw() -> void:
 		var a := _to_mini(cam.position - vs / 2)
 		var b := _to_mini(cam.position + vs / 2)
 		draw_rect(Rect2(a, b - a).intersection(Rect2(Vector2.ZERO, SIZE)), Color.WHITE, false, 2.0)
-	draw_rect(Rect2(Vector2.ZERO, SIZE), UiKit.INK, false, 3.0)
+	# 2026-12-04: a frame that shows on the dark sea: ink, gold, ink (like the panels' pixel frames)
+	draw_rect(Rect2(Vector2(1.5, 1.5), SIZE - Vector2(3, 3)), UiKit.INK, false, 3.0)
+	draw_rect(Rect2(Vector2(4.5, 4.5), SIZE - Vector2(9, 9)), Color("#e8c547"), false, 3.0)
+	draw_rect(Rect2(Vector2(7, 7), SIZE - Vector2(14, 14)), UiKit.INK, false, 2.0)
 
 
 func _gui_input(ev: InputEvent) -> void:

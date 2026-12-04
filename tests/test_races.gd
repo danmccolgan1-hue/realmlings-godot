@@ -12,12 +12,12 @@ func run() -> Array:
 	var g := Game.new_practice("ember", "aarg")
 	chk.call(g.race() == "swamp" and g.is_sw(), "aarg's game is a Swampling game")
 	chk.call(g.G.provs[g.capital].terrain == "swamp", "Swamplings start in a swamp")
-	chk.call(g.unit_defs["mason:A"].name == "Swampwright" and g.BUILD_DEFS.stable.name == "Ogre Cave", "Swampling names")
+	chk.call(g.unit_defs["mason:A"].name == "Wright" and g.BUILD_DEFS.stable.name == "Ogre Cave", "Swampling names")
 	chk.call(not g.BUILD_ORDER.has("granary") and not g.CMD["mason:A"].any(func(c): return c.id == "road"), "no Granary, no roads")
 	chk.call(g.tech.gov.done.has("mushroom"), "Mushroom Farming from the start")
 	chk.call(g.footman_of() == "d-sw-axe" and g.designs.all(func(d): return d.race == "swamp"), "Axe Berserkers and only Swampling designs")
 	chk.call(str(g.build_check(g.capital, "granary")).find("Swamplings") >= 0 or str(g.build_check(g.capital, "granary")).begins_with("Research"), "no Granary for Swamplings")
-	chk.call(g.spell2_name("shock") == "Fireball", "Fireball")
+	chk.call(g.spell2_name("shock") == "Fireshock", "Fireshock")
 	chk.call(g.gives_of("market").is_empty() and g.store_of("bank", Game.HOST).wood == 500, "Thug Den gives nothing; Supply Cache stores wood")
 	var y0: int = g.province_income(g.capital, g.buildings[g.capital]).gold
 	g.extras[g.capital] = g.extras.get(g.capital, []) + [{"type": "market", "slot": 5, "born": 0, "thugs": 2}]

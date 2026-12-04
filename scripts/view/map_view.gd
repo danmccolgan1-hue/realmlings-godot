@@ -296,12 +296,15 @@ func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool) -> 
 	var ex := a.lerp(b, f)
 	var d := ex - a
 	var level := absf(d.y) < absf(d.x) * 0.4
+	var flat := level
+	if kind == "stone" and level:   # (2026-12-04: stone walls are the blocky slanted pieces everywhere, lapping over each other on the level borders)
+		level = false
 	var piece = Art.get_sprite("walls", "common", base + ("_front" if level else "_diag") + ".png")
 	if piece == null:
 		return false
 	var flip := (not level) and ((d.x > 0) == (d.y > 0))   # the slanted pieces rise to the right
 	var len := d.length()
-	var step := 15.0 if kind == "stone" else 12.0
+	var step := (10.0 if flat else 15.0) if kind == "stone" else 12.0
 	var n := maxi(1, int(len / step))
 	var at := []
 	for k in n + 1:
@@ -573,6 +576,21 @@ func _draw_game() -> void:
 		effects = MapEffects.new(self)
 	effects.draw_under(game, game.t)
 	var vr := view_rect(260)   # 0.18: only what's on the screen is drawn (this is redrawn every frame)
+	# 2026-12-04: the plot buildings (and those going up) first, so the settlement stands in front of them
+	for p in game.extras:
+		if not game.explored.has(p):
+			continue
+		var ic: Array = game.G.provs[p].ic
+		if not vr.has_point(Vector2(ic[0], ic[1])):
+			continue
+		for e in game.extras[p]:
+			_building(e.type, e.slot, p, ic, 1.0, e.get("level", 1))
+		_retro_bar(p, ic)
+	for u in game.units:
+		if u.build != null and game.BUILD_DEFS.has(u.build.type) and u.build.get("slot") != null and (u.owner == Game.LOCAL or game.explored.has(u.build.prov)):
+			var icb: Array = game.G.provs[u.build.prov].ic
+			if vr.has_point(Vector2(icb[0], icb[1])):
+				_building(u.build.type, u.build.slot, u.build.prov, icb, (game.t - u.build.t0) / u.build.dur, 1)
 	for p in game.buildings:
 		if not game.explored.has(p):
 			continue   # other nations' settlements stay hidden under the fog
@@ -617,15 +635,6 @@ func _draw_game() -> void:
 	var civs_shown: bool = get_viewport().get_canvas_transform().get_scale().x >= town.civ_z and not Settings.calm_map
 	town.step(game, civs_shown)
 	town.draw_houses(game, vr)
-	for p in game.extras:
-		if not game.explored.has(p):
-			continue
-		var ic: Array = game.G.provs[p].ic
-		if not vr.has_point(Vector2(ic[0], ic[1])):
-			continue
-		for e in game.extras[p]:
-			_building(e.type, e.slot, p, ic, 1.0, e.get("level", 1))
-		_retro_bar(p, ic)
 	if civs_shown:
 		town.draw_civs(game, Time.get_ticks_msec() / 1000.0, vr)
 	# battles: the melee in the middle of the province (web: game.js drawBattle)
@@ -645,8 +654,7 @@ func _draw_game() -> void:
 		if not vr.has_point(Vector2(u.x, u.y)) and (u.build == null or not vr.has_point(Vector2(game.G.provs[u.build.prov].ic[0], game.G.provs[u.build.prov].ic[1]))):
 			continue
 		if u.build != null and game.BUILD_DEFS.has(u.build.type) and u.build.get("slot") != null:   # (roads and walls have no plot)
-			var ic: Array = game.G.provs[u.build.prov].ic
-			_building(u.build.type, u.build.slot, u.build.prov, ic, (game.t - u.build.t0) / u.build.dur, 1)
+			pass   # (drawn with the plot buildings, behind the settlement)
 		elif u.build != null and u.build.type == "outpost":   # 0.19: the outpost's site, its stakes and its progress
 			var ic2: Array = game.G.provs[u.build.prov].ic
 			var site := Vector2(ic2[0], ic2[1])
@@ -687,7 +695,7 @@ func _draw_game() -> void:
 			var ring: Color = HOSTILE if hostile else Color(game.player_info(u.owner).color)
 			_ellipse(Vector2(u.x, u.y + 1), rrx, rry, OL, 4.0)
 			_ellipse(Vector2(u.x, u.y + 1), rrx, rry, ring, 2.2)
-		if _is_sel(u):
+		if _is_sel(u) and u.get("battle") == null:
 			_sel_ring(Vector2(u.x, u.y + 1), rrx + 1 * UK_K, rry + 0.5 * UK_K, t2)
 		# workers hop as they walk, and bob as they build or survey
 		var working: bool = u.build != null or u.survey != null or u.get("dig") != null
@@ -697,10 +705,8 @@ func _draw_game() -> void:
 		# Units v2: a unit with a sprite sheet walks, glides, hammers or casts from it (no hop: the frames move)
 		var anim = Art.unit_anim(game, urc, kind) if u.get("monster") == null else null
 		if anim != null:
-			if anim.glide:   # (the Grand Elemental floats)
-				at.y -= 2.0 + sin(t2 * 2.2 + u.id) * 2.0
-			elif not walking2 and not working:
-				at.y -= sin((ttu + u.id) * 3.2) * 1.3 * 0.5   # breathing
+			if anim.glide:   # (the Grand Elemental glides a little above the ground; 2026-12-04: no bobbing)
+				at.y -= 2.0
 		elif u.get("monster") == null:
 			at.y += -absf(sin(t2 * 9)) * 3.0 if walking2 else -absf(sin(t2 * 8)) * 2.0 if working else 0.0
 			at.y -= sin((ttu + u.id) * 3.2) * 1.3 * 0.75   # breathing; faster on the move (web: iso.js humanoid bob)
@@ -709,7 +715,7 @@ func _draw_game() -> void:
 		var ua := 0.55 if u.get("exiting", false) else (0.45 + sin(t2 * 3) * 0.08) if u.get("stealth", false) else 1.0
 		if anim != null:
 			var work := "hammer" if u.build != null else "cast" if kind == game.MAGE and u.get("cast") != null else ""
-			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, u.th, walking2, work, t2, float(u.id) * 3.0, usc, ua)
+			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, _view_th(u, walking2 or working or u.get("cast") != null), walking2, work, t2, float(u.id) * 3.0, usc, ua, Art.unit_gear(game, kind, anim))
 			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
 				_mana_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
 		var sp = null if anim != null else _run_sprite(urc, kind, _dir(u.th), t2 * 2.4 + u.id) if walking2 else null
@@ -851,9 +857,7 @@ func _army(u: Dictionary) -> void:
 	var K := UK_K
 	var t: float = Time.get_ticks_msec() / 1000.0
 	if u.get("battle") != null and not u.get("retreating", false):   # in battle: drawn in the melee (web: drawArmy)
-		if _is_sel(u):
-			_sel_ring(Vector2(u.x, u.y + 2), 44 * K, 18 * K, t)
-		return
+		return   # (2026-12-04: no selection ring over the melee)
 	var figs := army_figures(u)
 	var n := figs.size()
 	if n == 0:
@@ -878,9 +882,7 @@ func _army(u: Dictionary) -> void:
 		_ellipse(Vector2(base.x, base.y + 1), rx * pulse, ry * pulse, OL, 3.0)
 		_ellipse(Vector2(base.x, base.y + 1), rx * pulse, ry * pulse, Color(game.player_info(Game.LOCAL).color), 1.6)
 	if _is_sel(u):   # (2026-12-04: a thin gold ring like a selected building's, just round the figures)
-		var pulse := 1 + sin(t * 4) * 0.03
-		_ellipse(Vector2(base.x, base.y + 2), (rx - 4 * K) * pulse, (ry - 2 * K) * pulse, OL, 6.0)
-		_ellipse(Vector2(base.x, base.y + 2), (rx - 4 * K) * pulse, (ry - 2 * K) * pulse, Color("#ffc93c"), 3.5)
+		_sel_ring(Vector2(base.x, base.y + 2), rx - 4 * K, ry - 2 * K, t)
 	var walking: bool = u.moving or u.get("patrolling", false) or u.get("engage", false)
 	var hop := -absf(sin(t * 9)) * 3.0 if walking else 0.0
 	var tt := t * 2.4 if walking else t
@@ -899,16 +901,15 @@ func _army(u: Dictionary) -> void:
 		var in_row := mini(per, n - r * per)
 		spots.append({"k": figs[i], "i": i, "x": base.x + (c - (in_row - 1) / 2.0) * gx + (gx * 0.35 if r % 2 else 0.0), "y": base.y + (rows - 1 - r) * gy - (rows - 1) * gy / 2 + 4 * K})
 	spots.sort_custom(func(a, b): return a.y < b.y)
+	var army_th := _view_th(u, walking or u.get("cast") != null)
 	for sp_ in spots:
 		# Units v2: figures with a sprite sheet walk from it (no hop), each a little out of step with the next
 		var anim = Art.unit_anim(game, game.race(u.owner), str(sp_.k)) if not str(sp_.k).begins_with("m-") else null
 		if anim != null:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
-			var bob_a := 0.0 if walking or anim.glide else -sin((tt + u.id + sp_.i * 0.7) * 3.2) * 1.3 * K * 0.5
-			if anim.glide:
-				bob_a = -2.0 - sin(t * 2.2 + sp_.i) * 2.0
-			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, str(sp_.k))), Vector2(sp_.x, sp_.y + bob_a), u.th, walking,
-				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, (0.85 if _is_cav(sp_.k) else 1.0) * sc, 0.55 if u.get("exiting", false) else 1.0)
+			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
+			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, str(sp_.k))), Vector2(sp_.x, sp_.y + bob_a), army_th, walking,
+				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, (0.85 if _is_cav(sp_.k) else 1.0) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.unit_gear(game, str(sp_.k), anim))
 			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
 		if sp == null and sp_.k == game.MAGE and u.get("cast") != null:
@@ -963,24 +964,30 @@ func _pillage_fx(u: Dictionary, base: Vector2, half_w: float, top: float, t: flo
 	_bar(Vector2(base.x, top - 26 * K), f, Color("#e0733f"))
 
 
-## The selection ring: a glowing gold oval with a ripple going out. web: v78.js selRing
+## 2026-12-04: a unit left idle for 5 s looks round: every 10 s it turns to another of the 4 diagonals, picked from
+## its id and the time (view only: the rules' facing u.th is untouched). Moving, working or fighting ends it.
+var _idle_since := {}
+func _view_th(u: Dictionary, busy: bool) -> float:
+	var id := int(u.id)
+	if busy or u.get("battle") != null:
+		_idle_since.erase(id)
+		return u.th
+	if not _idle_since.has(id):
+		_idle_since[id] = game.t
+	var idle: float = game.t - _idle_since[id]
+	if idle < 5.0:
+		return u.th
+	var step := int((idle - 5.0) / 10.0)
+	var h := absi(hash([id, step])) % 4
+	return [PI / 4, -PI / 4, 3 * PI / 4, -3 * PI / 4][h]   # (down-right, down-left, up-right, up-left)
+
+
+## The selection ring: one thin gold oval, the same for units, armies and buildings (2026-12-04: the pixel ring
+## and the glow are gone). web: v78.js selRing
 func _sel_ring(c: Vector2, rx: float, ry: float, t: float) -> void:
-	var pulse := 1 + sin(t * 6) * 0.14
-	var ring = Art.get_sprite("marks", "common", "ring_big.png" if rx > 40 else "ring_small.png")
-	if ring != null:   # 0.19.7: the pixel ring in gold, with a fainter one going out
-		var T: Texture2D = ring.tex
-		var ripple := fposmod(t * 0.9, 1.0)
-		for pass_ in 2:
-			var m := (1 + ripple * 0.6) if pass_ == 0 else pulse * 0.9 + 0.1
-			var size := Vector2(rx * 2.2, ry * 2.2) * m
-			draw_texture_rect(T, Rect2(c - size / 2, size), false, Color(1.0, 0.85, 0.35, 0.55 * (1 - ripple)) if pass_ == 0 else Color("#ffd34d"))
-		return
-	var ripple := fposmod(t * 0.9, 1.0)
-	_ellipse(c, rx * (1 + ripple * 0.6), ry * (1 + ripple * 0.6), Color("#ffe27a", 0.55 * (1 - ripple)), 2.5)
-	_ellipse(c, rx * pulse, ry * pulse, Color(1.0, 0.84, 0.35, 0.35), 12.0 + sin(t * 6) * 4)   # (the glow)
+	var pulse := 1 + sin(t * 4) * 0.03
 	_ellipse(c, rx * pulse, ry * pulse, OL, 6.0)
-	_ellipse(c, rx * pulse, ry * pulse, Color("#ffd34d"), 3.6)
-	_ellipse(c, rx * pulse, ry * pulse, Color("#fff8d6"), 1.4)
+	_ellipse(c, rx * pulse, ry * pulse, Color("#ffc93c"), 3.5)
 
 
 ## A caster's mana as a thin blue bar. web: v98.js manaBar

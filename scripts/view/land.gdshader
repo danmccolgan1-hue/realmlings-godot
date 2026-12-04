@@ -10,6 +10,7 @@ uniform sampler2D t2 : filter_nearest, repeat_enable;   // desert
 uniform sampler2D t3 : filter_nearest, repeat_enable;   // swamp
 uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3 c3;   // their colors on the baked image
 uniform vec3 m0; uniform vec3 m1; uniform vec3 m2; uniform vec3 m3;   // each texture's average color
+uniform vec3 cdeath = vec3(0.227, 0.227, 0.243);   // Death Mountain's ash on the baked image (2026-12-04)
 uniform float px = 0.6667;   // world units per texture pixel (2026-12-04: 3x finer, to match the units' pixels)
 uniform float tsize = 192.0;   // the textures' size in pixels
 uniform vec4 at;     // the baked image's rectangle in the world (x, y, w, h)
@@ -63,23 +64,17 @@ vec3 tex(int i, vec2 p) {
 	return texture(t3, uv).rgb;
 }
 
-// the baked image read smoothly (the map draws with nearest filtering, which left its texels as blocks that the
-// terrain choice turned into a checkerboard once the pixels got finer; 2026-12-04)
-vec3 smooth_at(sampler2D tx, vec2 uv) {
-	vec2 sz = vec2(textureSize(tx, 0));
-	vec2 q = uv * sz - 0.5;
-	vec2 i = floor(q);
-	vec2 f = q - i;
-	vec3 a = texture(tx, (i + vec2(0.5, 0.5)) / sz).rgb;
-	vec3 b = texture(tx, (i + vec2(1.5, 0.5)) / sz).rgb;
-	vec3 c = texture(tx, (i + vec2(0.5, 1.5)) / sz).rgb;
-	vec3 d = texture(tx, (i + vec2(1.5, 1.5)) / sz).rgb;
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
 void fragment() {
 	vec2 p = floor(wpos / px);
-	vec3 C = smooth_at(TEXTURE, ((p + 0.5) * px - at.xy) / at.zw);
+	// the baked image read smoothly (the map draws with nearest filtering, which left its texels as blocks that the
+	// terrain choice turned into a checkerboard once the pixels got finer; 2026-12-04). Inline: some renderers
+	// refuse TEXTURE passed to a function.
+	vec2 bsz = vec2(textureSize(TEXTURE, 0));
+	vec2 bq = ((p + 0.5) * px - at.xy) / at.zw * bsz - 0.5;
+	vec2 bi = floor(bq);
+	vec2 bf = bq - bi;
+	vec3 C = mix(mix(texture(TEXTURE, (bi + vec2(0.5, 0.5)) / bsz).rgb, texture(TEXTURE, (bi + vec2(1.5, 0.5)) / bsz).rgb, bf.x),
+		mix(texture(TEXTURE, (bi + vec2(0.5, 1.5)) / bsz).rgb, texture(TEXTURE, (bi + vec2(1.5, 1.5)) / bsz).rgb, bf.x), bf.y);
 	vec3 cs[4] = vec3[](c0, c1, c2, c3);
 	vec3 ms[4] = vec3[](m0, m1, m2, m3);
 	int a = 0; int b = 1;
@@ -90,8 +85,17 @@ void fragment() {
 		else if (d < db) { db = d; b = i; }
 	}
 	int pick = (da / max(da + db, 1e-4) > 0.5 + (bayer(p) - 0.5) * 0.36) ? b : a;
-	vec3 t = tex(pick, p);
-	// the texture, tinted by how this spot's color differs from its terrain's
-	vec3 tint = C / max(cs[pick], vec3(0.05));
-	COLOR = vec4(clamp(t * tint * shade(p), 0.0, 1.0), COLOR.a);
+	// Death Mountain: the desert's sand in dark greys and black, dithered into its neighbours at the edge
+	float dd = distance(C, cdeath);
+	float dn = distance(C, cs[a]);
+	if (dd / max(dd + dn, 1e-4) < 0.5 + (bayer(p) - 0.5) * 0.36) {
+		float l = dot(tex(2, p), vec3(0.299, 0.587, 0.114));
+		vec3 ash = mix(vec3(0.06, 0.06, 0.07), vec3(0.30, 0.30, 0.32), clamp((l - 0.55) * 2.2, 0.0, 1.0));
+		COLOR = vec4(clamp(ash * shade(p) * (C.r / cdeath.r * 0.5 + 0.5), 0.0, 1.0), COLOR.a);
+	} else {
+		vec3 t = tex(pick, p);
+		// the texture, tinted by how this spot's color differs from its terrain's
+		vec3 tint = C / max(cs[pick], vec3(0.05));
+		COLOR = vec4(clamp(t * tint * shade(p), 0.0, 1.0), COLOR.a);
+	}
 }

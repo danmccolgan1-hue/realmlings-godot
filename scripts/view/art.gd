@@ -24,7 +24,9 @@ static func get_sprite(category: String, race: String, file: String):
 			"cat": category, "race": race, "file": file}
 		if m.get("anim", false):   # Units v2: a sprite sheet (rows of frames: walk down-right, walk up-right, ...)
 			out.merge({"anim": true, "fw": float(m.fw), "fh": float(m.fh), "pad": float(m.get("pad", 0)), "rows": m.rows,
-				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false)})
+				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false), "k": float(m.get("k", 1))})
+			if m.has("hold"):   # (2026-12-04: where the fists are in each frame, for the weapons the game draws)
+				out.merge({"hold": m.hold, "wscale": float(m.get("wscale", 1)), "weapons": m.get("weapons", []), "dr_angle": m.get("dr_angle")})
 	_cache[key] = out
 	return out
 
@@ -116,7 +118,7 @@ static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, fr
 ## A unit drawn from its sheet: walking (or gliding) plays the facing's walk row, `work` ("hammer", "cast") plays
 ## that row when the sheet has it, else it stands on the first frame. `t` is the clock (seconds), `seed` keeps
 ## neighbours out of step. Returns the sheet's top above the feet (world units), for bars drawn over the head.
-static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, moving: bool, work: String, t: float, seed: float, size_mul := 1.0, alpha := 1.0) -> float:
+static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, moving: bool, work: String, t: float, seed: float, size_mul := 1.0, alpha := 1.0, gear := {}) -> float:
 	var rf := anim_dir(th)
 	var rows: Array = sp.rows
 	var row: int = rows.find(rf[0])
@@ -126,8 +128,128 @@ static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, mo
 		fi = int(t * WALK_FPS + seed) % int(sp.frames)
 	elif moving or sp.get("glide", false):
 		fi = int(t * WALK_FPS + seed) % int(sp.frames)
+	var held: Array = _held(sp, rows[maxi(0, row)], fi, gear) if sp.has("hold") and not gear.is_empty() else []
+	for w in held:
+		if w.behind:
+			_draw_held(ci, sp, at, rf[1], size_mul, alpha, w)
 	draw_frame(ci, sp, at, maxi(0, row), fi, rf[1], size_mul, alpha)
+	var fingers := false
+	for w in held:
+		if not w.behind:
+			_draw_held(ci, sp, at, rf[1], size_mul, alpha, w)
+			fingers = fingers or w.slot == "main"
+	if fingers:   # (the fingers over the handle)
+		var hs = get_sprite(str(sp.cat), str(sp.race), str(sp.file).get_slice("_anim", 0) + "_hands.png")
+		if hs != null:
+			draw_frame(ci, {"tex": hs.tex, "scale": sp.scale, "fw": sp.fw, "fh": sp.fh, "pad": sp.pad, "ax": sp.ax, "ay": sp.ay}, at, maxi(0, row), fi, rf[1], size_mul, alpha)
 	return sp.ay / sp.scale * size_mul
+
+
+# --- 2026-12-04: weapons in the fists. The pictures and their grips and poses are in assets/art/weapons/
+# (weapons.json), for Daniel to edit; the sheets say where each fist is in every frame (tools/art/install_units_v2.py). ---
+
+static var _wdata = null
+static var _wtex := {}
+
+static func weapons_data() -> Dictionary:
+	if _wdata == null:
+		var txt := FileAccess.get_file_as_string("res://assets/art/weapons/weapons.json")
+		_wdata = JSON.parse_string(txt) if txt != "" else {}
+		if not _wdata is Dictionary:
+			_wdata = {}
+	return _wdata
+
+
+static func _wpic(id: String):
+	var W: Dictionary = weapons_data().get("weapons", {})
+	if not W.has(id):
+		return null
+	if not _wtex.has(id):
+		var path := "res://assets/art/weapons/" + str(W[id].file)
+		_wtex[id] = load(path) if ResourceLoader.exists(path) else null
+	return _wtex[id]
+
+
+## What a unit kind holds: {main, off, shield} weapon ids (its Armory design's gear, else the sheet's own).
+static func unit_gear(game, kind: String, sp: Dictionary) -> Dictionary:
+	var d = _design(game, kind)
+	var out := {}
+	if d != null and d.get("weapon") != null:
+		out.main = str(d.weapon)
+		if d.get("off") != null:
+			out.off = str(d.off)
+		if d.get("shield") != null and str(d.shield) != "sham":
+			out.shield = "shield_" + str(d.shield)
+	elif sp.has("weapons") and not sp.weapons.is_empty():
+		out.main = str(sp.weapons[0])
+		if sp.weapons.size() > 1:
+			out.off = str(sp.weapons[1])
+	return out
+
+
+static func _design(game, kind: String):
+	if game == null:
+		return null
+	var d = game.design_by_id(kind) if game.has_method("design_by_id") else null
+	if d == null and game.get("nations") != null:
+		for id in game.nations:
+			for x in game.nations[id].get("designs", []):
+				if x.id == kind:
+					return x
+	return d
+
+
+## The weapons to draw on this frame: [{slot, pic, fist, angle, mirror, behind, grip, scale}].
+static func _held(sp: Dictionary, rname: String, fi: int, gear: Dictionary) -> Array:
+	var H = sp.hold.get(rname)
+	if H == null:
+		return []
+	var D := weapons_data()
+	var W: Dictionary = D.get("weapons", {})
+	var P: Dictionary = D.get("poses", {}).get(rname, {})
+	var out := []
+	for slot in ["main", "off", "shield"]:
+		if not gear.has(slot) or not W.has(gear[slot]):
+			continue
+		var w: Dictionary = W[gear[slot]]
+		var pose: Dictionary = P.get(str(w.pose), {})
+		var ang := float(pose.get("angle", 0))
+		var mir: bool = pose.get("mirror", false)
+		var behind: bool = pose.get("behind", false)
+		var fist: Array
+		if slot == "main":
+			fist = H.m[fi % H.m.size()]
+			if rname == "dr" and sp.get("dr_angle") != null and not (str(w.pose) in ["bow", "crossbow", "sling"]):
+				ang = float(sp.dr_angle)   # (an Ogre's or Champion's big weapon hangs down-forward)
+			if rname == "ur" and str(H.main) == "left":   # (a near-side hand walking away: leaning the other way)
+				ang = -ang
+				mir = not mir
+			ang += float(pose.get("swing", 0)) * float(fist[2])
+		else:
+			if H.o.is_empty():
+				continue
+			fist = H.o[fi % H.o.size()]
+			if slot == "off":   # (the second weapon: the pose mirrored, behind the body)
+				ang = -ang
+				mir = not mir
+				behind = true
+		out.append({"slot": slot, "pic": _wpic(gear[slot]), "fist": Vector2(fist[0], fist[1]), "angle": ang, "mirror": mir,
+			"behind": behind, "grip": Vector2(w.grip[0], w.grip[1]), "scale": float(w.get("scale", 1))})
+	return out
+
+
+static func _draw_held(ci: CanvasItem, sp: Dictionary, at: Vector2, flip: bool, size_mul: float, alpha: float, w: Dictionary) -> void:
+	var tex = w.pic
+	if tex == null:
+		return
+	var s: float = size_mul / sp.scale
+	var body := Transform2D(0.0, Vector2(-s if flip else s, s), 0.0, at)
+	var k: float = sp.k * sp.get("wscale", 1.0) * w.scale
+	var hand := Transform2D(-deg_to_rad(w.angle), Vector2(-k if w.mirror else k, k), 0.0, w.fist - Vector2(sp.ax, sp.ay))
+	ci.draw_set_transform_matrix(body * hand)
+	var sz := Vector2(tex.get_width(), tex.get_height())
+	ci.draw_texture(tex, -w.grip * sz, Color(1, 1, 1, alpha))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The art an Armory design is drawn with. The port has art for the starting designs only, so a design made in the
@@ -140,6 +262,9 @@ static func design_art(game, kind: String) -> String:
 	var rc: String = str(st.get("race", "realm"))
 	var A: Dictionary = DESIGN_ART.get(rc, DESIGN_ART.realm)
 	if st.get("cav", false):
+		var d = _design(game, kind)
+		if rc == "swamp" and d != null and str(d.get("horse", "")) in ["friesian", "percheron"]:   # (Bloodknuckle red, Leviathan blue)
+			return A.cav + "-" + str(d.horse)
 		return A.cav
 	var base: String = A.get(st.get("fam"), A.other)
 	if rc == "swamp" and _has_off(game, kind):   # a Berserker with two weapons (a weapon in each fist)

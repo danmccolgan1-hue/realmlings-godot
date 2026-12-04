@@ -52,7 +52,8 @@ const WD_WORDS := [["Mage Towers", "Groves"], ["Mage Tower", "Grove"], ["Mage Sa
 # the Swamplings' words for the Realmlings' things (0.17: every tooltip speaks the player's race)
 const SW_WORDS := [["Mage Towers", "Warlock Towers"], ["Mage Tower", "Warlock Tower"], ["Mage Sanctums", "Warlock Sanctums"], ["Mage Sanctum", "Warlock Sanctum"],
 	["Mage Arcanums", "Warlock Arcanums"], ["Mage Arcanum", "Warlock Arcanum"], ["Mages", "Warlocks"], ["Mage", "Warlock"],
-	["Wayfinders", "Swampstriders"], ["Wayfinder", "Swampstrider"], ["Masons", "Swampwrights"], ["Mason", "Swampwright"],
+	["Swampstriders", "Striders"], ["Swampstrider", "Strider"], ["Swampwrights", "Wrights"], ["Swampwright", "Wright"],
+	["Wayfinders", "Striders"], ["Wayfinder", "Strider"], ["Masons", "Wrights"], ["Mason", "Wright"],
 	["Marketplaces", "Thug Dens"], ["Marketplace", "Thug Den"], ["Temples", "Hot Springs"], ["Temple", "Hot Springs"],
 	["Stables", "Ogre Caves"], ["Stable", "Ogre Cave"], ["Banks", "Supply Caches"], ["Bank", "Supply Cache"],
 	["infantry and cavalry", "Berserkers"], ["cavalry", "Ogres"], ["Cavalry", "Ogres"], ["Footmen", "Berserkers"], ["Footman", "Berserker"],
@@ -60,6 +61,13 @@ const SW_WORDS := [["Mage Towers", "Warlock Towers"], ["Mage Tower", "Warlock To
 # the Woodlings' cavalry is their Champions (trained at the Hall of Champions)
 const WD_EXTRA := [["Stables", "Halls of Champions"], ["Stable", "Hall of Champions"], ["infantry and cavalry", "Protectors and Champions"],
 	["cavalry", "Champions"], ["Cavalry", "Champions"], ["Footmen", "Protectors"], ["Footman", "Protector"], ["Riders", "Champions"], ["Rider", "Champion"]]
+
+
+## 2026-12-04: Swampstrider and Swampwright are called Strider and Wright.
+static func _short_sw(t):
+	if not (t is String):
+		return t
+	return t.replace("Swampstrider", "Strider").replace("Swampwright", "Wright")
 
 
 ## A text in the words of race `race` (the Realmlings' own are unchanged). Safe to apply twice.
@@ -120,8 +128,8 @@ static func apply(g, race: String) -> void:
 	if race == "swamp":
 		var T: Dictionary = GameData.c("SW_TEXT")
 		for k in T.units:
-			g.unit_defs[k].name = T.units[k][0]
-			g.unit_defs[k].blurb = T.units[k][1]
+			g.unit_defs[k].name = _short_sw(T.units[k][0])
+			g.unit_defs[k].blurb = _short_sw(T.units[k][1])
 		for k in T.builds:
 			g.BUILD_DEFS[k].merge(T.builds[k].duplicate(true), true)
 		g.BUILD_DEFS.market.erase("gives")
@@ -130,9 +138,9 @@ static func apply(g, race: String) -> void:
 			var x = g.TECH_BY_ID.get(k)
 			if x != null:
 				if T.techs[k][0] != null:
-					x.name = T.techs[k][0]
+					x.name = _short_sw(T.techs[k][0])
 				if T.techs[k][1] != null:
-					x.blurb = T.techs[k][1]
+					x.blurb = _short_sw(T.techs[k][1])
 		_reps(g, T.reps)
 		for k in T.trees:
 			g.TECH_TREES[k].merge(T.trees[k].duplicate(true), true)

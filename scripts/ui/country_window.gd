@@ -234,6 +234,7 @@ func _leader() -> VBoxContainer:
 	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	Hud.pixel_rect(pt)
 	pt.texture = Hud.leader_icon(L.id) if L != null else null
+	Hud.frame_portrait(pt)
 	fr.add_child(pt)
 	v.add_child(fr)
 	if L == null:

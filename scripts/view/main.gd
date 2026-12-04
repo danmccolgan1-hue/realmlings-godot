@@ -850,7 +850,9 @@ func _maybe_screenshot() -> void:
 		var arms: Array = {"realm": ["leather1", "chain1", "plate1"], "swamp": ["stag1", "wyvern1", "dragon1"], "wood": ["spirit1", "mithril1", "ornate1"]}[rc]
 		var spots: Array = [game.capital, game.capital, game.capital]
 		for i in 3:
-			var d := game.add_design({"name": "Look %d" % i, "type": "inf", "weapon": base.weapon, "armor": arms[i], "race": rc, "two": base.get("two", false)})
+			var wpn: String = [base.weapon, {"realm": "warhammer", "swamp": "waraxe", "wood": "rapier"}[rc], {"realm": "longsword", "swamp": "battleaxe", "wood": "wrathspear"}[rc]][i]
+			var d := game.add_design({"name": "Look %d" % i, "type": "inf", "weapon": wpn, "armor": arms[i], "race": rc, "two": false,
+				"shield": "kite" if rc == "realm" and i > 0 else null, "off": "handaxe" if rc == "swamp" and i == 1 else null})
 			game.new_army(spots[i], {d.id: 4})
 	if OS.get_cmdline_user_args().has("--orders"):
 		hud.armory.open(1)

@@ -35,6 +35,7 @@ var order_key := ""
 class Preview extends Control:
 	var kind := "d-sword"
 	var look := 0   # the armor it wears (Art.armored)
+	var gear := {}  # what it holds (Art.unit_gear)
 	var game
 
 	func _process(_dt: float) -> void:
@@ -51,6 +52,14 @@ class Preview extends Control:
 		pts.append(pts[0])
 		draw_polyline(pts, UiKit.INK, 3.0, true)
 		var dir := int(Time.get_ticks_msec() / 1000.0 * 0.6 / (PI / 4)) % 8
+		var an = Art.unit_anim(game, game.race(), kind)
+		if an != null:   # (2026-12-04: the animated figure, turning, with the draft's own weapons and shield)
+			an = Art.armored(an, look)
+			var tall: float = an.fh / an.scale
+			var m: float = size.y * (0.78 if game.DSTATS.get(kind, {}).get("cav", false) or kind.contains("ogre") or kind.contains("champ") else 0.66) / tall
+			var th: float = [PI / 4, -PI / 4, 3 * PI / 4, -3 * PI / 4][int(Time.get_ticks_msec() / 1000.0 * 0.6) % 4]
+			Art.draw_unit(self, an, ctr, th, true, "", Time.get_ticks_msec() / 1000.0, 0.0, m, 1.0, gear)
+			return
 		var sp = Art.armored(Art.race_sprite("units", game.race(), Art.unit_file(Art.design_art(game, kind), "d%d" % dir)), look)
 		if sp == null:
 			return
@@ -312,6 +321,12 @@ func _top(ed: VBoxContainer, st: Dictionary, kind_text: String, named: bool) -> 
 	var pv := Preview.new()
 	pv.game = game
 	pv.kind = game.MAGE if draft.type == "mage" else _draft_art()
+	if draft.type != "mage" and draft.get("weapon") != null:
+		pv.gear = {"main": str(draft.weapon)}
+		if draft.get("off") != null:
+			pv.gear.off = str(draft.off)
+		if draft.get("shield") != null and str(draft.shield) != "sham":
+			pv.gear.shield = "shield_" + str(draft.shield)
 	if draft.type != "mage":   # 0.19: the preview wears the chosen armor
 		var A = GameData.c("ARMORS").get(str(draft.get("armor", "")))
 		pv.look = {"chain": 1, "wyvern": 1, "mithril": 1, "plate": 2, "dragon": 2, "ornate": 2}.get(str(A.type), 0) if A is Dictionary else 0
@@ -400,6 +415,8 @@ func _note(sm: VBoxContainer, t: String) -> void:
 func _draft_art() -> String:
 	var A: Dictionary = Art.DESIGN_ART[game.race()]
 	if draft.type == "cav":
+		if game.is_sw() and str(draft.get("horse", "")) in ["friesian", "percheron"]:   # (Bloodknuckle red, Leviathan blue)
+			return A.cav + "-" + str(draft.horse)
 		return A.cav
 	var base: String = A.get(GameData.c("WEAPONS")[draft.weapon].fam, A.other)
 	return base + "-dw" if game.is_sw() and draft.get("off") != null else base
@@ -873,6 +890,7 @@ func _order_row(O: Dictionary) -> PanelContainer:
 		if x:
 			mix.append("%d %s" % [x, _plural(game.unit_defs[k].name) if x > 1 else game.unit_defs[k].name])
 	var l := UiKit.rich(14)
+	l.custom_minimum_size = Vector2(300, 0)   # (2026-12-04: a wrapping line needs its width, or the window grows off the screen)
 	l.text = "[b]Order %d[/b]  %s → %s" % [O.id, ", ".join(mix), game.prov_name(O.rally.prov)]
 	v.add_child(l)
 	var s := UiKit.ink(12)

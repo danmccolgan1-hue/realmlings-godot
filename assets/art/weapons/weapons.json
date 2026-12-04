@@ -1,0 +1,348 @@
+{
+ "note": "Weapons drawn in the units' fists. grip: where the fist holds the picture (0-1 across, 0-1 down); pose: which pose in \"poses\" it is held in; scale: size multiplier. Pictures are upright, at the units' own pixel size.",
+ "weapons": {
+  "spear": {
+   "file": "spear.png",
+   "pose": "spear",
+   "grip": [
+    0.5,
+    0.62
+   ],
+   "scale": 1.0
+  },
+  "pike": {
+   "file": "pike.png",
+   "pose": "spear",
+   "grip": [
+    0.5,
+    0.62
+   ],
+   "scale": 1.0
+  },
+  "polearm": {
+   "file": "polearm.png",
+   "pose": "spear",
+   "grip": [
+    0.5,
+    0.62
+   ],
+   "scale": 1.0
+  },
+  "halberd": {
+   "file": "halberd.png",
+   "pose": "spear",
+   "grip": [
+    0.5,
+    0.62
+   ],
+   "scale": 1.0
+  },
+  "shortsword": {
+   "file": "shortsword.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "sword": {
+   "file": "sword.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "longsword": {
+   "file": "longsword.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "greatsword": {
+   "file": "greatsword.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "club": {
+   "file": "club.png",
+   "pose": "club",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "mace": {
+   "file": "mace.png",
+   "pose": "club",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "morningstar": {
+   "file": "morningstar.png",
+   "pose": "club",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "warhammer": {
+   "file": "warhammer.png",
+   "pose": "club",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "handaxe": {
+   "file": "handaxe.png",
+   "pose": "axe",
+   "grip": [
+    0.45,
+    0.84
+   ],
+   "scale": 1.0
+  },
+  "beardedaxe": {
+   "file": "beardedaxe.png",
+   "pose": "axe",
+   "grip": [
+    0.45,
+    0.84
+   ],
+   "scale": 1.0
+  },
+  "battleaxe": {
+   "file": "battleaxe.png",
+   "pose": "axe",
+   "grip": [
+    0.45,
+    0.84
+   ],
+   "scale": 1.0
+  },
+  "waraxe": {
+   "file": "waraxe.png",
+   "pose": "axe",
+   "grip": [
+    0.45,
+    0.84
+   ],
+   "scale": 1.0
+  },
+  "dirk": {
+   "file": "dirk.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "gladius": {
+   "file": "gladius.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "rapier": {
+   "file": "rapier.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "estoc": {
+   "file": "estoc.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "champsword": {
+   "file": "champsword.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "ancienthammer": {
+   "file": "ancienthammer.png",
+   "pose": "club",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "wrathspear": {
+   "file": "wrathspear.png",
+   "pose": "spear",
+   "grip": [
+    0.5,
+    0.62
+   ],
+   "scale": 1.0
+  },
+  "worldaxe": {
+   "file": "worldaxe.png",
+   "pose": "axe",
+   "grip": [
+    0.45,
+    0.84
+   ],
+   "scale": 1.0
+  },
+  "oblivion": {
+   "file": "oblivion.png",
+   "pose": "sword",
+   "grip": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.0
+  },
+  "bow": {
+   "file": "bow.png",
+   "pose": "bow",
+   "grip": [
+    0.55,
+    0.5
+   ],
+   "scale": 1.0
+  },
+  "crossbow": {
+   "file": "crossbow.png",
+   "pose": "crossbow",
+   "grip": [
+    0.3,
+    0.62
+   ],
+   "scale": 1.0
+  },
+  "sling": {
+   "file": "sling.png",
+   "pose": "sling",
+   "grip": [
+    0.5,
+    0.06
+   ],
+   "scale": 1.0
+  },
+  "shield_round": {
+   "file": "shield_round.png",
+   "pose": "shield",
+   "grip": [
+    0.5,
+    0.5
+   ],
+   "scale": 0.75
+  },
+  "shield_kite": {
+   "file": "shield_kite.png",
+   "pose": "shield",
+   "grip": [
+    0.5,
+    0.5
+   ],
+   "scale": 0.75
+  },
+  "shield_tower": {
+   "file": "shield_tower.png",
+   "pose": "shield",
+   "grip": [
+    0.5,
+    0.5
+   ],
+   "scale": 0.75
+  }
+ },
+ "poses": {
+  "dr": {
+   "sword": {
+    "angle": -95
+   },
+   "club": {
+    "angle": -90
+   },
+   "axe": {
+    "angle": -95
+   },
+   "spear": {
+    "angle": -30
+   },
+   "bow": {
+    "angle": 0
+   },
+   "crossbow": {
+    "angle": 0
+   },
+   "sling": {
+    "angle": 0
+   },
+   "shield": {
+    "angle": 0
+   }
+  },
+  "ur": {
+   "sword": {
+    "angle": -25,
+    "mirror": true,
+    "swing": 12
+   },
+   "club": {
+    "angle": -30,
+    "mirror": true,
+    "swing": 12
+   },
+   "axe": {
+    "angle": -25,
+    "swing": 12
+   },
+   "spear": {
+    "angle": -30,
+    "mirror": true
+   },
+   "bow": {
+    "angle": 0,
+    "mirror": true
+   },
+   "crossbow": {
+    "angle": 0,
+    "behind": true
+   },
+   "sling": {
+    "angle": 0,
+    "mirror": true
+   },
+   "shield": {
+    "angle": 0,
+    "mirror": true
+   }
+  }
+ }
+}

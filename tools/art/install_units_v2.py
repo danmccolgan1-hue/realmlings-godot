@@ -152,9 +152,11 @@ KINDS = [
     (S, 'd_sw_club_dw', 'd-sw-club-dw', 'swamp_soldier', ['club', 'club'], None, 1, None),
     (S, 'd_sw_spear_dw', 'd-sw-spear-dw', 'swamp_soldier', ['spear', 'spear'], None, 1, None),
     (S, 'd_sw_sword_dw', 'd-sw-sword-dw', 'swamp_soldier', ['sword', 'sword'], None, 1, 'd_sw_axe_dw'),
-    (S, 'rng_swamp', 'rng-swamp', 'swamp_soldier', ['bow'], 'light', 1, None),
+    (S, 'rng_swamp', 'rng-swamp', 'swamp_soldier', ['sling'], 'light', 1, None),   # (2026-12-04: the Slinger, with a sling)
     (S, 'thug_a', 'thug:A', 'swamp_soldier', [], 'dark', 1, None),
     (S, 'd_sw_ogre', 'd-sw-ogre', 'ogre', ['club'], None, 2, None),
+    (S, 'd_sw_ogre_friesian', 'd-sw-ogre-friesian', 'ogre', ['club'], 'ogre_red', 2, 'd_sw_ogre'),       # Bloodknuckle Ogre: red, like its picture
+    (S, 'd_sw_ogre_percheron', 'd-sw-ogre-percheron', 'ogre', ['club'], 'ogre_blue', 2, 'd_sw_ogre'),     # Leviathan Ogre: blue
     (S, 'mage_a', 'mage:A', 'swamp_mage', [], None, 1, None),
     (S, 'mason_a', 'mason:A', 'swamp_mason', [], None, 1, None),
     (S, 'pioneer_b', 'pioneer:B', 'swamp_pioneer', [], None, 1, None),
@@ -219,6 +221,35 @@ def make_kind(bname, weapons, tun, wscale, look=0):
     return out
 
 
+# 2026-12-04: the weapons are drawn by the game (from assets/art/weapons/, which Daniel edits): the sheets hold the
+# bare body, and the manifest says where each fist is in every frame (tools/art/weapons_seed.py made the folder).
+OLD_TO_NEW = {'sword': 'shortsword', 'axe': 'handaxe', 'club': 'club', 'spear': 'spear', 'bow': 'bow', 'crossbow': 'crossbow', 'sling': 'sling'}
+
+
+def kind_fists(bname):
+    """{row: (main side, [((x, y), fingers)], [((x, y), fingers)] off hand, [back])} in the body frames' pixels, or None."""
+    cfg = BODIES[bname]
+    if 'skin' not in cfg:
+        return None
+    halves = body_half(bname); skin = U.SKIN[cfg['skin']]; band = cfg.get('band', (0.42, 0.78)); out = {}
+    up_ = lambda g: (((g[0][0] + 0.5) * RES - 0.5, (g[0][1] + 0.5) * RES - 0.5),
+                     [(x * RES + i, y * RES + j) for x, y in g[1] for i in range(RES) for j in range(RES)])
+    for row in ('dr', 'ur'):
+        seq = [f[0] for f in halves[row]]
+        main = 'left' if row == 'dr' else cfg.get('ur_hand', 'right')
+        off = 'right' if main == 'left' else 'left'
+        fm = [up_(g) for g in U.fists(seq, main, skin, cfg['arm_end'], band)]
+        try:
+            fo = [up_(g) for g in U.fists(seq, off, skin, cfg['arm_end'], band)]
+        except Exception:
+            fo = None
+        xs = [g[0][0] for g in fm]
+        span = max(xs) - min(xs) or 1
+        back = [((max(xs) - x) / span) if main == 'right' else 0.0 for x in xs]
+        out[row] = (main, fm, fo, back)
+    return out
+
+
 # ---------------- stage 3: write ----------------
 def load_man(d):
     return json.load(open(f'{G}/{d}/manifest.json'))
@@ -260,6 +291,11 @@ def px_per_world(race, name, bname, sib):
     if bname in (sb, 'rider', 'champion') or (bname == 'swamp_soldier'):
         return soldier_px
     f = body(bname)['dr'][0][0]
+    if bname.endswith('_pioneer'):     # (2026-12-04: Wayfinders, Striders and Scouts stand as tall as their race's Mason)
+        mb = race + '_mason'
+        m = body(mb)['dr'][0][0]
+        mason_world = (m.getbbox()[3] - m.getbbox()[1]) / px_per_world(race, 'mason_a', mb, None)
+        return (f.getbbox()[3] - f.getbbox()[1]) / mason_world
     return (f.getbbox()[3] - f.getbbox()[1]) / old_world_height(f'units/{race}', sib or name)
 
 
@@ -277,7 +313,8 @@ def armored_kind(name, bname):
 def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache, look=0):
     """Writes <name>_anim.png and <name>_d0..d7.png; with a look, the armor copies <name>_anim_a1.png, <name>_d0_a1.png ..."""
     sfx = f'_a{look}' if look else ''
-    rows = make_kind(bname, weapons, tun, wscale, look)
+    rows = make_kind(bname, [], tun, wscale, look)          # the sheet: the bare body (the game draws the weapons)
+    rows_w = make_kind(bname, weapons, tun, wscale, look)    # the stills: with the kind's own weapon (battles, portraits)
     allf = [f for r in rows.values() for f in r]
     L = max(int(math.ceil(f[1])) for f in allf) + 2
     Rr = max(f[0].width - int(f[1]) for f in allf) + 2
@@ -302,15 +339,47 @@ def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache, loo
     names = [r for r in ROW_ORDER if r in rows]
     pad = 2
     sheet = Image.new('RGBA', ((fw + pad) * 8, (fh + pad) * len(names)), (0, 0, 0, 0))
+    hands = Image.new('RGBA', sheet.size, (0, 0, 0, 0))
+    hold = {}
+    fists = kind_fists(bname) if weapons or bname in U.ARMOR_COL or bname in ('ogre', 'champion', 'rider') else None
     for ri, rn in enumerate(names):
         for i, (f, cx, gy) in enumerate(rows[rn]):
             sheet.alpha_composite(cell(f, cx, gy), (i * (fw + pad), ri * (fh + pad)))
+            if fists and rn in fists:
+                main, fm, fo, back = fists[rn]
+                ox, oy = int(round(ax - cx)), ay - gy
+                h = hold.setdefault(rn, {'main': main, 'm': [], 'o': []})
+                (mx, my), blob = fm[i]
+                h['m'].append([round(((mx + ox) * k + k / 2), 1), round(((my + oy) * k + k / 2), 1), round(back[i], 3)])
+                if fo:
+                    (lx, ly), _ = fo[i]
+                    h['o'].append([round(((lx + ox) * k + k / 2), 1), round(((ly + oy) * k + k / 2), 1)])
+                pf = f.load(); hp = hands.load()
+                for x, y in blob:     # (the fingers, drawn again over the weapon's handle)
+                    X, Y = x + ox + i * (fw + pad), y + oy + ri * (fh + pad)
+                    if 0 <= x < f.width and 0 <= y < f.height and 0 <= X < hands.width and 0 <= Y < hands.height and pf[x, y][3] > 128:
+                        hp[X, Y] = pf[x, y]
     man = man_cache.setdefault(d, load_man(d))
     ent = {'id': kid, 'anim': True, 'fw': fw * k, 'fh': fh * k, 'pad': pad * k, 'frames': 8, 'rows': names,
-           'ax': ax * k + k / 2, 'ay': ay * k + k / 2, 'scale': scale, 'pixel': True}
+           'ax': ax * k + k / 2, 'ay': ay * k + k / 2, 'scale': scale, 'pixel': True, 'k': k}
     if BODIES[bname].get('glide'):
         ent['glide'] = True
+    if hold:
+        ent.update({'hold': hold, 'wscale': wscale, 'weapons': [OLD_TO_NEW.get(w, w) for w in weapons]})
+        if BODIES[bname].get('dr_angle') is not None:
+            ent['dr_angle'] = BODIES[bname]['dr_angle']
+        if not look:
+            up(hands, k).save(f'{G}/{d}/{name}_hands.png'); man['images'][f'{name}_hands.png'] = {'id': kid, 'w': hands.width * k, 'h': hands.height * k, 'ax': 0, 'ay': 0, 'scale': scale}
+            written.append(f'{d}/{name}_hands.png')
     up(sheet, k).save(f'{G}/{d}/{name}_anim{sfx}.png'); man['images'][f'{name}_anim{sfx}.png'] = ent; written.append(f'{d}/{name}_anim{sfx}.png')
+    rows = rows_w
+    allf = [f for r in rows.values() for f in r]   # (the stills' own canvas: the weapon may reach further)
+    L = max(int(math.ceil(f[1])) for f in allf) + 2
+    Rr = max(f[0].width - int(f[1]) for f in allf) + 2
+    T = max(f[2] for f in allf) + 1
+    B = max(max(0, f[0].height - f[2]) for f in allf) + 4
+    fw, fh = L + Rr, T + B
+    ax, ay = L, T
     # the 8 facing stills (first frame of each row; the left ones mirrored)
     casts = [] if look else sorted({n.split('_cast_')[1].rsplit('_', 1)[0] for n in man['images'] if n.startswith(name + '_cast_')})
     for dn, (rn, mir) in DIR_SRC.items():

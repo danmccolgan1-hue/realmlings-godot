@@ -24,6 +24,8 @@ var bsig := ""   # 0.19: the outposts and forts, as last given their hamlets
 var last_t := -1.0
 var civ_z := 0.0
 var seed := ""
+var _obs := {}       # 2026-12-04: prov -> the buildings' footprints there [[cx, cy, rx, ry]], for the townsfolk to walk round
+var _obs_t := -99.0
 
 
 func _init(view: Node2D) -> void:
@@ -288,8 +290,67 @@ func _target(g: Game, cv: Dictionary) -> void:
 		x = lerpf(x, c[0], 0.3)
 		y = lerpf(y, c[1], 0.3)
 		k += 1
+	for o in _obstacles(g, p):   # (2026-12-04: never an errand inside a building: to its front instead)
+		if _in_ell(x, y, o):
+			y = o[1] + o[3] + 4
 	cv.tx = x
 	cv.ty = y
+	cv.erase("wx")
+	cv.nd = 0
+
+
+## The footprints of the buildings in a province (the settlement's and each plot's), as ellipses on the ground.
+func _obstacles(g: Game, p: int) -> Array:
+	if g.t - _obs_t > 3.0 or g.t < _obs_t:
+		_obs.clear()
+		_obs_t = g.t
+	if _obs.has(p):
+		return _obs[p]
+	var c: Array = g.G.provs[p].ic
+	var out := []
+	if g.buildings.has(p):
+		var st: int = g.buildings[p].stage
+		out.append([c[0], c[1] - (14.0 if st == 2 else 6.0), 104.0 if st == 2 else 50.0, 50.0 if st == 2 else 26.0])
+	for e in g.extras_in(p):
+		var o: Array = g.bslot_of(p, e.slot)
+		out.append([c[0] + o[0], c[1] + o[1] - 4.0, 34.0, 18.0])
+	_obs[p] = out
+	return out
+
+
+static func _in_ell(x: float, y: float, o: Array) -> bool:
+	var dx: float = (x - o[0]) / o[2]
+	var dy: float = (y - o[1]) / o[3]
+	return dx * dx + dy * dy < 1.0
+
+
+## Whether the walk a→b crosses the ellipse o.
+static func _crosses(ax: float, ay: float, bx: float, by: float, o: Array) -> bool:
+	var a := Vector2((ax - o[0]) / o[2], (ay - o[1]) / o[3])
+	var b := Vector2((bx - o[0]) / o[2], (by - o[1]) / o[3])
+	var ab := b - a
+	var tt := clampf(-a.dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+	return (a + ab * tt).length() < 1.0
+
+
+## A corner to walk by so the walk to (tx, ty) goes round the first building in its way, or null.
+func _detour(g: Game, cv: Dictionary, tx: float, ty: float):
+	for o in _obstacles(g, cv.prov):
+		if _in_ell(cv.x, cv.y, o) or not _crosses(cv.x, cv.y, tx, ty, o):
+			continue
+		var best = null
+		var bl := INF
+		for w in [Vector2(o[0] - o[2] - 6, o[1] + o[3] * 0.4), Vector2(o[0] + o[2] + 6, o[1] + o[3] * 0.4), Vector2(o[0], o[1] + o[3] + 6)]:
+			if _crosses(cv.x, cv.y, w.x, w.y, o) or _crosses(w.x, w.y, tx, ty, o):
+				continue
+			var l: float = Vector2(cv.x, cv.y).distance_to(w) + w.distance_to(Vector2(tx, ty))
+			if l < bl:
+				bl = l
+				best = w
+		if best == null:   # (round the front corner, then on)
+			best = Vector2(o[0] + (o[2] + 6) * (1 if tx > o[0] else -1), o[1] + o[3] + 6)
+		return best
+	return null
 
 
 ## Townsfolk go about their errands; when danger comes they run indoors (web: content.js stepTowns)
@@ -346,12 +407,24 @@ func step(g: Game, shown: bool) -> void:
 			continue
 		if cv.tx == null:
 			_target(g, cv)
-		var d := Vector2(cv.tx - cv.x, cv.ty - cv.y)
+		if not cv.has("wx"):   # (2026-12-04: round the buildings, not over them; at most 4 corners an errand)
+			var w = _detour(g, cv, cv.tx, cv.ty) if cv.get("nd", 0) < 4 else null
+			cv.nd = cv.get("nd", 0) + (1 if w != null else 0)
+			cv.wx = w.x if w != null else null
+			cv.wy = w.y if w != null else null
+		var gx: float = cv.wx if cv.wx != null else cv.tx
+		var gy: float = cv.wy if cv.wx != null else cv.ty
+		var d := Vector2(gx - cv.x, gy - cv.y)
 		var stp := CIV_SPEED * dt
-		if d.length() <= stp:
+		if d.length() <= stp and cv.wx != null:   # (at the corner: on to the errand, round the next building if any)
+			cv.x = gx
+			cv.y = gy
+			cv.erase("wx")
+		elif d.length() <= stp:
 			cv.x = cv.tx
 			cv.y = cv.ty
 			cv.tx = null
+			cv.erase("wx")
 			cv.wait = 1.5 + randf() * 4.5
 			cv.moving = false
 		else:

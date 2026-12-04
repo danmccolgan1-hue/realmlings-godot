@@ -1711,7 +1711,7 @@ static func leader_start_text(L: Dictionary) -> String:
 		"mage": return "Starts with a %s, a %s and 200 more gold, wood and food, but no soldiers (and the %s technology not researched)." % [tower, {"swamp": "Warlock", "wood": "Druid"}.get(r, "Mage"), tower]
 		"ogres": return "Starts with an Ogre Cave (technology researched, no upkeep) and 4 Ogres as its only soldiers."
 		"twin": return "Starts with a Barracks and 6 Berserkers wielding two axes (Dual Wielding researched)."
-		"navigator": return "Starts with 3 Swampstriders, and 3 Slingers as its only soldiers."
+		"navigator": return "Starts with 3 Striders, and 3 Slingers as its only soldiers."
 		"champion": return "Starts with a Champion as its only soldier, and the Hall of Champions researched."
 		"twohand": return "Starts with a Barracks and 6 Protectors fighting two-handed (Two-Handed Grip researched)."
 		"ranger": return "Starts with 2 Scouts, and 6 Archers as its only soldiers."
@@ -1724,7 +1724,11 @@ static func leader_start_text(L: Dictionary) -> String:
 	return ""
 
 
-static func leader_like_text(L: Dictionary) -> Array:
+static func leader_like_text(L: Dictionary) -> Array:   # (2026-12-04: in the leader's race's words: Ogres, not cavalry)
+	return _like_text(L).map(func(x): return [x[0], Races.words(str(x[1]), str(L.get("race", "realm")))])
+
+
+static func _like_text(L: Dictionary) -> Array:
 	var SW: Dictionary = GameData.c("SCHOOL_WORD")
 	match str(L.get("like", "")):
 		"school": return [["+50", "has adopted %s" % SW.get(L.get("school", ""), "its school")], ["−25", "has adopted another school of magic"]]

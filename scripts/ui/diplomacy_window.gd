@@ -1073,7 +1073,7 @@ func _portrait(L, px: int) -> TextureRect:
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	Hud.pixel_rect(t)
 	t.texture = Hud.leader_icon(L.id) if L != null else null
-	t.draw.connect(func(): t.draw_rect(Rect2(Vector2.ZERO, t.size), UiKit.INK, false, 2.0))
+	Hud.frame_portrait(t)
 	return t
 
 

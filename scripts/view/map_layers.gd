@@ -11,12 +11,15 @@ const SHALLOW := Color("#55a6dc")
 const FOAM := Color("#d8f1ff")
 const SAND := Color("#f2dfa2")
 const TER := {"grassland": ["#9bd95f", "#76b744"], "forest": ["#4ba557", "#378243"], "desert": ["#f4cd72", "#d9a94c"], "swamp": ["#7b9c86", "#5d7d69"]}
+const DEATH_GROUND := ["#3a3a3e", "#26262a"]
 ## 0.18 terrain variants: golden Drylands, a brighter Meadow, a darker Fae Forest, a paler Bog
 const TER_VARIANT := {"drylands": ["#ecc95e", "#d4aa3e"], "meadow": ["#a6df68", "#7fbf4a"], "fae": ["#327d42", "#245f33"], "bog": ["#a3baa8", "#86a08e"]}
 
 
 ## A province's ground colors (its terrain's, or its variant's).
 static func ter_of(G: Dictionary, g, i: int) -> Array:
+	if g != null and g.uq() != null and int(g.uq().death) == i:   # (2026-12-04: Death Mountain's ash, drawn as darkened sand)
+		return DEATH_GROUND
 	var v: String = g.variant_of(i) if g != null else ""
 	return TER_VARIANT[v] if v != "" else TER[G.provs[i].terrain]
 const PADT := 260.0
@@ -427,6 +430,7 @@ func _pixel_ground() -> void:
 		m.set_shader_parameter("t%d" % i, tx[n])
 		m.set_shader_parameter("c%d" % i, Color(TER[n][0]))
 		i += 1
+	m.set_shader_parameter("cdeath", Color(DEATH_GROUND[0]))
 	layers.land.material = m
 	for pair in [["sea", "sea", SEA], ["shore", "shallows", SHALLOW], ["lakes", "shallows", Color("#6cbbe8")], ["rivers", "river", Color("#45a8e4")], ["beach", "beach", SAND]]:
 		var wm := ShaderMaterial.new()

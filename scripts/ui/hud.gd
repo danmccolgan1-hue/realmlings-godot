@@ -452,7 +452,7 @@ func commands_of(u) -> Array:
 			var why = null
 			if not on:
 				why = game.quake_why(u) if k == "quake" else (null if game.mages_in(u) > 0 else "No Mage")
-			var d2: String = str(game.TECH_BY_ID["earthquake"].get("blurb", "")) if k == "quake" else "Click this, then a neighboring enemy province: after %d seconds of casting, the shockwave hits the walls on its border and the armies standing there." % Game.SHOCK_TIME
+			var d2: String = str(game.TECH_BY_ID["earthquake"].get("blurb", "")) if k == "quake" else "Click this, then a neighboring enemy province: after %d seconds of casting, the %s hits the walls on its border and the armies standing there." % [Game.SHOCK_TIME, game.spell2_name("shock")]
 			out[cell] = {"id": "spell2:" + k, "label": "%s\n%s" % [game.spell2_name(k), left if on else "%d mana" % Game.SPELL2_MANA[k]], "why": why,
 				"name": game.spell2_name(k), "desc": d2 + ((" " + left + ".") if on else ""), "ok": "Click to cancel" if on else "Click to cast"}
 			cell += 1
@@ -589,9 +589,17 @@ func commands_of(u) -> Array:
 			if cell <= 14 and out[cell] == null:
 				out[cell] = _relic_cell(str(b[i]) if i < b.size() else "", "Carries a relic when no Reliquary has room; it goes into one as soon as one has.")
 	if u.kind == game.WAYFINDER and u.owner == Game.LOCAL and game.has_tech("autoscout"):
-		for k in [[6, "survey"], [7, "dig"]]:
-			if out[k[0]] == null:
-				out[k[0]] = _auto_cell(u, k[1])
+		# (2026-12-04: Auto Survey on E and Auto Dig on R, next to Auto Explore on W; what stood there moves down a row)
+		var moved := []
+		for k in [[2, "survey"], [3, "dig"]]:
+			if out[k[0]] != null:
+				moved.append(out[k[0]])
+			out[k[0]] = _auto_cell(u, k[1])
+		for c in moved:
+			for cell in [6, 7, 8, 9, 10, 11]:
+				if out[cell] == null:
+					out[cell] = c
+					break
 	return out
 
 
@@ -606,7 +614,8 @@ const AUTO_TEXT := {
 func _auto_cell(u: Dictionary, mode: String) -> Dictionary:
 	var on: bool = str(u.get("amode", "")) == mode
 	var T: Array = AUTO_TEXT[mode]
-	return {"id": "auto:" + mode, "label": "%s\n%s" % [T[0], "ON" if on else "off"], "why": null, "bg": ACTIVE_BG if on else null, "glow": on, "name": "%s: %s" % [T[0], "On" if on else "Off"],
+	return {"id": "auto:" + mode, "label": "%s\n%s" % [T[0], "ON" if on else "off"], "why": null, "bg": ACTIVE_BG if on else null, "glow": on,
+		"icon_path": "icons/common/cmd_auto_%s.png" % mode, "name": "%s: %s" % [T[0], "On" if on else "Off"],
 		"desc": "When idle, the %s %s; with nothing to do it looks again every payday. One automatic mode at a time; any order you give it switches this off. Click to turn it %s." % [game.unit_defs[game.WAYFINDER].name, T[1], "off" if on else "on"]}
 
 
@@ -1171,9 +1180,17 @@ static func leader_icon(id) -> Texture2D:
 			_tex[p] = load("res://assets/art/" + p) if ResourceLoader.exists("res://assets/art/" + p) else null
 			if _tex[p] != null:
 				_tex[p].set_meta("pixel", true)   # (pixel-art portraits: drawn with sharp pixels, see pixel_rect)
+				_tex[p].set_meta("leader", true)
 		if _tex[p] != null:
 			return _tex[p]
 	return null
+
+
+## 2026-12-04: a leader's portrait framed: an ink line with a gold one inside it.
+static func frame_portrait(t: Control) -> void:
+	t.draw.connect(func():
+		t.draw_rect(Rect2(Vector2(1.5, 1.5), t.size - Vector2(3, 3)), UiKit.INK, false, 3.0)
+		t.draw_rect(Rect2(Vector2(4, 4), t.size - Vector2(8, 8)), Color("#e8c547"), false, 2.0))
 
 
 ## Leader portraits are square pixel art (96×96): shown square, without smoothing.
@@ -1221,12 +1238,14 @@ func _decorate(c: Dictionary) -> void:
 		tex = icon(c.icon_path)
 	elif id.begins_with("build:"):
 		var type := id.substr(6)
-		tex = icon("icons/common/cmd_build_%s.png" % type)
+		tex = building_icon(type)
 		var d: Dictionary = game.BUILD_DEFS.get(type, {})
 		if BUILD_BG.has(type) and (d.get("tech") == null or game.has_tech(d.tech)):
 			c.bg = Color(BUILD_BG[type])
 	elif id.begins_with("train:"):
 		tex = unit_icon(id.substr(6))
+	elif id == "spell:gelem":   # (2026-12-04: the Grand Elemental itself)
+		tex = icon("icons/common/cmd_gelem.png")
 	elif id.begins_with("spell:"):
 		tex = icon("icons/realm/tech_%s.png" % game.line_tech(id.substr(6)))
 	elif id.begins_with("spell2:"):
@@ -1244,6 +1263,13 @@ func _decorate(c: Dictionary) -> void:
 	else:
 		tex = icon("icons/common/cmd_%s.png" % id)
 	c.icon = tex
+
+
+## 2026-12-04: a building's picture, as it stands on the map (icons/<race>/build_<type>.png, made from the map art by
+## tools/art/building_icons.py); the Outpost keeps its command picture.
+static func building_icon(type: String) -> Texture2D:
+	var t := icon("icons/realm/build_%s.png" % type)
+	return t if t != null else icon("icons/common/cmd_build_%s.png" % type)
 
 
 ## The tabs over the card: what is selected (web: game.js #cmdTabs)
@@ -1461,6 +1487,10 @@ func part_commands() -> Array:
 		# top rows train, the bottom row is the queue (click to cancel)
 		var qkey := "%s:%d" % [src, prov]
 		var kinds: Array = game.trainable(src, prov)
+		var rk: String = GameData.c("RANGED")[game.race()].id
+		if src == "barracks" and kinds.has(rk):   # (2026-12-04: the ranged soldier first, so a full Armory can't push it off the card)
+			kinds.erase(rk)
+			kinds.push_front(rk)
 		# web: v96.js renderTrainCard: the Q cell is the rally point; the units move one cell along (and round the
 		# cell-3 extras of a Mage Tower or Thug Den)
 		out[0] = _rally_cmd(qkey)
@@ -1682,7 +1712,7 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 		var gv := {} if type == "outpost" else game.gives_of(type)
 		var extra := (" · " + ", ".join(gv.keys().map(func(k): return "+%s %s" % [UiKit.num(gv[k]), k]))) if not gv.is_empty() else (" · " + str(d.note)) if d.get("note") else ""
 		var tt: String = type
-		items.append({"icon": icon("icons/common/cmd_build_%s.png" % type), "bg": Color(BUILD_BG[type]) if BUILD_BG.has(type) and (d.get("tech") == null or game.has_tech(d.tech)) else Color(0, 0, 0, 0),
+		items.append({"icon": building_icon(type), "bg": Color(BUILD_BG[type]) if BUILD_BG.has(type) and (d.get("tech") == null or game.has_tech(d.tech)) else Color(0, 0, 0, 0),
 			"name": d.name, "small": "Build here · %d s%s%s" % [int(game.build_time(type)), cap_note, extra], "cost": d.cost, "why": why,
 			"do": func():
 				var mm = selection.filter(func(v): return v.kind == Game.MASON and v.owner == Game.LOCAL)

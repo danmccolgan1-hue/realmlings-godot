@@ -60,7 +60,7 @@ func run() -> Array:
 		errs.append("Grave Robbing is called %s" % g.spell_name("graverob"))
 	# tooltips in the race's words
 	var t1: String = Races.words("The Mason builds a Stable, which lets a Barracks train cavalry.", "swamp")
-	if t1.contains("Mason") or t1.contains("cavalry") or not t1.contains("Swampwright") or not t1.contains("Ogre"):
+	if t1.contains("Mason") or t1.contains("cavalry") or not t1.contains("Wright") or not t1.contains("Ogre"):
 		errs.append("Swampling words: %s" % t1)
 	var t2: String = Races.words("A Wayfinder and a Mage", "wood")
 	if t2 != "A Scout and a Druid":
