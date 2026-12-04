@@ -140,6 +140,54 @@ def tunic(im, mode):
     return out
 
 
+# ---------------- armor colours (2026-12-04) ----------------
+# A soldier's vest takes his armor's colour (look 1: chain / wyvernscale / mithril, 2: plate / dragonbone / ornate);
+# only the vest's pixels change, found in the torso band of each frame.
+ARMOR_BAND = {'realm_soldier': (0.38, 0.75), 'swamp_soldier': (0.20, 0.80), 'wood_soldier': (0.28, 0.62)}
+ARMOR_COL = {   # (hue, saturation, value x, value +) per look
+    'realm_soldier': {1: (0.60, 0.50, 1.10, 0.10), 2: (0.60, 0.06, 1.20, 0.14)},     # blue chain, grey plate
+    'swamp_soldier': {1: (0.38, 0.65, 1.05, 0.08), 2: (0.12, 0.10, 1.25, 0.30)},     # green wyvernscale, white dragonbone
+    'wood_soldier': {1: (0.30, 0.36, 1.00, 0.0), 2: (0.95, 0.30, 1.00, 0.0)},        # pale green mithril, pale pink ornate
+}
+
+
+def _vest(body):
+    if body == 'wood_soldier':                 # the white top
+        return lambda h, s, v: s <= 0.18 and v >= 0.55
+    if body == 'realm_soldier':                # the leather vest (darker than the sleeves and skin)
+        return lambda h, s, v: 0.0 <= h <= 0.13 and s >= 0.35 and 0.12 <= v <= 0.56
+    return lambda h, s, v: 0.03 <= h <= 0.13 and s >= 0.30 and 0.12 <= v <= 0.75     # (not the red eyes)
+
+
+def _light(c):
+    h, s, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
+    return c[3] > 128 and v > 0.62 and 0.02 <= h <= 0.16 and s > 0.2
+
+
+def armor(im, body, look):
+    """im with the vest in the colour of armor `look` (im itself for leather or a body without armor colours)."""
+    if not look or body not in ARMOR_COL:
+        return im
+    out = im.copy(); px = out.load(); bb = out.getchannel('A').getbbox()
+    if bb is None:
+        return out
+    H = bb[3] - bb[1]; b0, b1 = ARMOR_BAND[body]; test = _vest(body); hh, ss, vm, va = ARMOR_COL[body][look]
+    for y in range(bb[1] + int(H * b0), bb[1] + int(H * b1)):
+        for x in range(out.width):
+            c = px[x, y]
+            if c[3] < 128:
+                continue
+            h, s, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
+            if not test(h, s, v):
+                continue
+            if body == 'realm_soldier' and any(0 <= x + dx < out.width and 0 <= y + dy < out.height and _light(px[x + dx, y + dy])
+                                               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                continue      # (the outline of his face and sleeves)
+            r, g, b = colorsys.hsv_to_rgb(hh, ss, min(1.0, v * vm + va))
+            px[x, y] = (int(r * 255), int(g * 255), int(b * 255), c[3])
+    return out
+
+
 # ---------------- fists ----------------
 def human_skin(c):
     r, g, b, a = c

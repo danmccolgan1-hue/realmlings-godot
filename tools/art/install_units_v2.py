@@ -162,11 +162,11 @@ def body(name):
     return _bodies[name]
 
 
-def make_kind(bname, weapons, tun, wscale):
-    """{row: [(image, cx, gy)]} for a kind: the body's frames (recoloured), weapons placed in the fists."""
+def make_kind(bname, weapons, tun, wscale, look=0):
+    """{row: [(image, cx, gy)]} for a kind: the body's frames (recoloured, the vest in its armor's colour), weapons placed in the fists."""
     cfg = BODIES[bname]; rows = body(bname); out = {}
     for row, fr in rows.items():
-        fr = [[U.tunic(f, tun) if tun else f, cx, gy] for f, cx, gy in fr]
+        fr = [[U.armor(U.tunic(f, tun) if tun else f, bname, look), cx, gy] for f, cx, gy in fr]
         if weapons and row in ('dr', 'ur'):
             skin = U.SKIN[cfg['skin']]; band = cfg.get('band', (0.42, 0.78))
             main = 'left' if row == 'dr' else cfg.get('ur_hand', 'right')
@@ -246,8 +246,15 @@ DIR_SRC = {'d0': ('dr', False), 'd7': ('dr', False), 'd6': ('dr', False), 'd5': 
 written = []
 
 
-def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache):
-    rows = make_kind(bname, weapons, tun, wscale)
+def armored_kind(name, bname):
+    """Kinds whose vest shows their armor: the Armory's soldiers and Rangers (not the Thug, Riders, Ogres, Champions)."""
+    return bname in U.ARMOR_COL and (name.startswith('d_') or name.startswith('rng_'))
+
+
+def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache, look=0):
+    """Writes <name>_anim.png and <name>_d0..d7.png; with a look, the armor copies <name>_anim_a1.png, <name>_d0_a1.png ..."""
+    sfx = f'_a{look}' if look else ''
+    rows = make_kind(bname, weapons, tun, wscale, look)
     allf = [f for r in rows.values() for f in r]
     L = max(int(math.ceil(f[1])) for f in allf) + 2
     Rr = max(f[0].width - int(f[1]) for f in allf) + 2
@@ -280,17 +287,17 @@ def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache):
            'ax': ax * k + k / 2, 'ay': ay * k + k / 2, 'scale': scale, 'pixel': True}
     if BODIES[bname].get('glide'):
         ent['glide'] = True
-    up(sheet, k).save(f'{G}/{d}/{name}_anim.png'); man['images'][f'{name}_anim.png'] = ent; written.append(f'{d}/{name}_anim.png')
+    up(sheet, k).save(f'{G}/{d}/{name}_anim{sfx}.png'); man['images'][f'{name}_anim{sfx}.png'] = ent; written.append(f'{d}/{name}_anim{sfx}.png')
     # the 8 facing stills (first frame of each row; the left ones mirrored)
-    casts = sorted({n.split('_cast_')[1].rsplit('_', 1)[0] for n in man['images'] if n.startswith(name + '_cast_')})
+    casts = [] if look else sorted({n.split('_cast_')[1].rsplit('_', 1)[0] for n in man['images'] if n.startswith(name + '_cast_')})
     for dn, (rn, mir) in DIR_SRC.items():
         f, cx, gy = rows[rn][0]
         c = cell(f, cx, gy, mir)
-        e0 = man['images'].get(f'{name}_{dn}.png', {})
+        e0 = man['images'].get(f'{name}_{dn}.png', {}) if not look else {}
         e = {k2: e0[k2] for k2 in ('id', 'dir', 'th') if k2 in e0}
         e.setdefault('id', kid); e.setdefault('dir', dn); e.setdefault('th', {'d0': 0, 'd1': -0.7854, 'd2': -1.5708, 'd3': -2.3562, 'd4': 3.1416, 'd5': 2.3562, 'd6': 1.5708, 'd7': 0.7854}[dn])
         e.update({'w': fw * k, 'h': fh * k, 'ax': ((fw - ax) if mir else ax) * k + k / 2, 'ay': ay * k + k / 2, 'scale': scale, 'pixel': True})
-        up(c, k).save(f'{G}/{d}/{name}_{dn}.png'); man['images'][f'{name}_{dn}.png'] = e; written.append(f'{d}/{name}_{dn}.png')
+        up(c, k).save(f'{G}/{d}/{name}_{dn}{sfx}.png'); man['images'][f'{name}_{dn}{sfx}.png'] = e; written.append(f'{d}/{name}_{dn}{sfx}.png')
         for sc in casts:
             cn = f'{name}_cast_{sc}_{dn}.png'
             up(U.cast_glow(c, U.SCHOOL[sc]), k).save(f'{G}/{d}/{cn}')
@@ -324,7 +331,20 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'install':
         rows, inf = write_kind(*kd, mc)
         info[f'{kd[0]}/{kd[1]}'] = inf
         print(kd[0], kd[1], 'frame', inf[0], 'x', inf[1], 'k', inf[4], 'scale', inf[5])
+        if armored_kind(kd[1], kd[3]):
+            for lk in (1, 2):
+                write_kind(*kd, mc, look=lk)
     write_monster_elem(mc)
+    for d, m in mc.items():
+        save_man(d, m)
+    print('written', len(written))
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'armor':     # only the armor copies
+    mc = {}
+    for kd in KINDS:
+        if armored_kind(kd[1], kd[3]):
+            for lk in (1, 2):
+                write_kind(*kd, mc, look=lk)
     for d, m in mc.items():
         save_man(d, m)
     print('written', len(written))
