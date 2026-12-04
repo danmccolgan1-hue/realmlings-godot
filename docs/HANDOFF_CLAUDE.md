@@ -41,7 +41,7 @@ detail; fists found on the half-size copy, weapons placed at 2x), unit .import f
 with `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`. Building selection ring drawn before buildings; selected army = thin gold
 ring. Armory Training Order window fixed (autowrap labels without width grew it). Notification banners restored to
 the painted originals. `tools/art/building_icons.py` remakes icons/<race>/build_*.png from the map buildings.
-Waiting: new calm swamp (teal, no brown) and forest tiles; water layers still coarse.
+Calm swamp (teal, `ground_src/swamp_raw.png`) and forest (`forest_raw.png`, shifted from its bright #07400c onto the old forest green #386234, marks doubled) installed 2026-12-04. Water layers still coarse.
 
 ## Where things are
 
