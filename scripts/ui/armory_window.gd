@@ -184,6 +184,16 @@ func _rebuild() -> void:
 		sub.text = "Design the soldiers your Barracks train. Better gear costs more."
 		_build_designs()
 	win.panel.reset_size()
+	_fit.call_deferred()
+
+
+## After the new contents are laid out: as small as they allow, and kept on the screen.
+func _fit() -> void:
+	if not is_instance_valid(win) or not visible:
+		return
+	win.panel.reset_size()
+	var vp := get_viewport_rect().size
+	win.panel.position = win.panel.position.clamp(Vector2.ZERO, (vp - win.panel.size).max(Vector2.ZERO))
 
 
 # the redraw key (web: armKey): research done and the designs' names; the draft changes rebuild the window directly
@@ -765,6 +775,7 @@ func _build_orders() -> void:
 	var note := UiKit.ink(13)
 	note.text = "This rally point is the order's own: it doesn't change the rally points of your buildings."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(320, 0)   # (2026-12-04: a wrapping label needs its width, or it stands one word a line and the window grows off the screen)
 	note.add_theme_color_override("font_color", MUTED)
 	right.add_child(note)
 	var why = game.to_why(order_draft, order_rally)
@@ -786,6 +797,8 @@ func _build_orders() -> void:
 	if why != null and n:
 		var w := UiKit.ink(13)
 		w.text = why
+		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		w.custom_minimum_size = Vector2(320, 0)
 		w.add_theme_color_override("font_color", UiKit.BAD)
 		right.add_child(w)
 	var active := game.train_orders.filter(func(O): return not O.done or game.t - O.get("doneT", game.t) < 60)

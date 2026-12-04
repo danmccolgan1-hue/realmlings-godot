@@ -10,6 +10,11 @@ const PORT_NOTES := [
 		["Armor colors", "A soldier's vest shows his armor: Realmlings wear a blue vest for chain and grey for plate, Swamplings green for wyvernscale and white for dragonbone, Woodlings pale green for mithril and pale pink for ornate. Leather keeps the art's own colors."],
 		["Finer ground", "The grass, forest, desert and swamp ground is redrawn with pixels three times smaller, to match the units, and calmer: forests and swamps are only greens and blues."],
 		["Text", "Back to the game's own fonts (Alegreya and Cinzel Decorative): the pixel fonts are no longer used, even if they are in assets/fonts."],
+		["Sharper units", "Units are drawn from the art at its full size (it was halved before), so they keep all their detail when you zoom in; they shrink smoothly when you zoom out."],
+		["Selection rings", "A selected building's ring lies on the ground behind it, and a selected army has a thin gold ring just round its soldiers (it was a big glowing one)."],
+		["Army Training Order", "The window no longer grows off the screen as you add soldiers."],
+		["Building pictures", "The build menus, the province panel and the lists show each building as it now looks on the map (they showed the old drawings)."],
+		["Notification banners", "Back to the original painted banners."],
 		["Building sites", "A building going up is a roped-off building site in its race's style (timber and stone for Realmlings, vines and logs for Woodlings, skulls and sacks for Swamplings), with its progress bar, until it is finished."],
 	]},
 	{"v": "Godot 0.19.7", "date": "November 28, 2026", "items": [

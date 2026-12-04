@@ -270,22 +270,22 @@
    "dir": "d2",
    "th": -1.5707963267948966,
    "pixel": true,
-   "w": 165,
-   "h": 324,
-   "ax": 84.0,
-   "ay": 307.5,
-   "scale": 3.3592
+   "w": 202,
+   "h": 420,
+   "ax": 102.0,
+   "ay": 409.0,
+   "scale": 4.4789
   },
   "monster_wd_elem_d6.png": {
    "id": "wd-elem",
    "dir": "d6",
    "th": 1.5707963267948966,
    "pixel": true,
-   "w": 165,
-   "h": 324,
-   "ax": 84.0,
-   "ay": 307.5,
-   "scale": 3.3592
+   "w": 202,
+   "h": 420,
+   "ax": 102.0,
+   "ay": 409.0,
+   "scale": 4.4789
   },
   "monster_m_knuckledragger_d2.png": {
    "id": "m-knuckledragger",

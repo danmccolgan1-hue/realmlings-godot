@@ -75,24 +75,40 @@ def prep_row(spec):
     return fr
 
 
+# 2026-12-04: the sheets are kept at their full size (RES = 2: the art model's frames are real detail, not doubled
+# pixels). The fists are still found on a half-size copy (the hand finders' distances are tuned to it) and placed
+# on the full frames at twice the scale.
+RES = 2
+
+
 def prep_body(name):
+    """(full rows, half rows): {row: [[frame, upper-body centre x, ground y]]}; the full frames are what is drawn."""
     cfg = BODIES[name]
     raw = {row: prep_row(spec) for row, spec in cfg['rows'].items()}
     snap = U.Snapper(U.palette([f for fr in raw.values() for f in fr], 3))
-    rows = {}
+    rows, halves = {}, {}
     for row, fr in raw.items():
-        out = []
+        out, hout = [], []
         for f in fr:
             h = snap(U.halve(f))
+            full = snap(U.solid(f)) if RES == 2 else h
             if cfg['rows'][row][2].get('teeth'):
-                h = no_teeth(h)
+                h = no_teeth(h); full = no_teeth(full)
             h = U.drop_specks(h, 3)
+            if RES == 2:
+                full = U.drop_specks(full, 12)
             cx, gy = U.body_info(h)
-            out.append([h, cx, gy])
+            hout.append([h, cx, gy])
+            if RES == 2:
+                cxf, gyf = U.body_info(full)
+                out.append([full, cxf, gyf])
         for dst, src in cfg['rows'][row][2].get('staff_from', {}).items():
-            out[dst][0] = with_staff(out[dst], out[src])
-        rows[row] = out
-    return rows
+            hout[dst][0] = with_staff(hout[dst], hout[src])
+            if RES == 2:
+                out[dst][0] = with_staff(out[dst], out[src])
+        halves[row] = hout
+        rows[row] = out if RES == 2 else hout
+    return rows, halves
 
 
 def robe(c):
@@ -159,21 +175,28 @@ _bodies = {}
 def body(name):
     if name not in _bodies:
         _bodies[name] = prep_body(name)
-    return _bodies[name]
+    return _bodies[name][0]
+
+
+def body_half(name):
+    body(name)
+    return _bodies[name][1]
 
 
 def make_kind(bname, weapons, tun, wscale, look=0):
     """{row: [(image, cx, gy)]} for a kind: the body's frames (recoloured, the vest in its armor's colour), weapons placed in the fists."""
-    cfg = BODIES[bname]; rows = body(bname); out = {}
+    cfg = BODIES[bname]; rows = body(bname); halves = body_half(bname); out = {}
     for row, fr in rows.items():
         fr = [[U.armor(U.tunic(f, tun) if tun else f, bname, look), cx, gy] for f, cx, gy in fr]
         if weapons and row in ('dr', 'ur'):
             skin = U.SKIN[cfg['skin']]; band = cfg.get('band', (0.42, 0.78))
             main = 'left' if row == 'dr' else cfg.get('ur_hand', 'right')
             off = 'right' if main == 'left' else 'left'
-            seq = [f[0] for f in fr]
-            fm = U.fists(seq, main, skin, cfg['arm_end'], band)
-            fo = U.fists(seq, off, skin, cfg['arm_end'], band) if len(weapons) > 1 else None
+            seq = [f[0] for f in halves[row]]          # (the hands are found at half size)
+            up_ = lambda g: (((g[0][0] + 0.5) * RES - 0.5, (g[0][1] + 0.5) * RES - 0.5),
+                             [(x * RES + i, y * RES + j) for x, y in g[1] for i in range(RES) for j in range(RES)])
+            fm = [up_(g) for g in U.fists(seq, main, skin, cfg['arm_end'], band)]
+            fo = [up_(g) for g in U.fists(seq, off, skin, cfg['arm_end'], band)] if len(weapons) > 1 else None
             xs = [g[0][0] for g in fm]
             span = max(xs) - min(xs) or 1
             back = [((max(xs) - x) / span) if main == 'right' else 0.0 for x in xs]      # 1 = the hand fully back (walking away)
@@ -184,11 +207,11 @@ def make_kind(bname, weapons, tun, wscale, look=0):
                     pose['angle'] = cfg['dr_angle']
                 if row == 'ur' and main == 'left':     # (a hand on the near side walking away: lean it the other way)
                     pose['angle'] = -pose['angle']; pose['mirror'] = not pose.get('mirror', False)
-                img, (dx, dy) = U.place(f, Image.open(ZF[WEAPON[weapons[0]]]).convert('RGBA'), weapons[0], fm[t], back[t], pose, wscale)
+                img, (dx, dy) = U.place(f, Image.open(ZF[WEAPON[weapons[0]]]).convert('RGBA'), weapons[0], fm[t], back[t], pose, wscale * RES, RES)
                 if fo:
                     (lx, ly), lb = fo[t]
                     img, (dx2, dy2) = U.place(img, Image.open(ZF[WEAPON[weapons[1]]]).convert('RGBA'), weapons[1],
-                                              ((lx + dx, ly + dy), [(x + dx, y + dy) for x, y in lb]), 0.0, U.left_pose(row, weapons[1]), wscale)
+                                              ((lx + dx, ly + dy), [(x + dx, y + dy) for x, y in lb]), 0.0, U.left_pose(row, weapons[1]), wscale * RES, RES)
                     dx += dx2; dy += dy2
                 new.append([img, cx + dx, gy + dy])
             fr = new

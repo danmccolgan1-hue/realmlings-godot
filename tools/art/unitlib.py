@@ -58,6 +58,16 @@ def halve(im):
     return h
 
 
+def solid(im):
+    """Full size, alpha cut at 110 like halve (no half-see-through pixels)."""
+    out = im.copy(); px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            px[x, y] = (r, g, b, 255) if a >= 110 else (0, 0, 0, 0)
+    return out
+
+
 def drop_specks(im, keep_min=12):
     """Remove small loose bits (stray pixels, flying dust far from the figure): connected pieces under keep_min pixels."""
     px = im.load(); W, H = im.size; seen = set(); out = im.copy(); po = out.load()
@@ -291,7 +301,7 @@ def left_pose(row, wname):
     p['behind'] = True; p.pop('swing', None); return p
 
 
-def place(fr, wimg, wname, got, back=0.0, pose=None, scale=1):
+def place(fr, wimg, wname, got, back=0.0, pose=None, scale=1, res=1):
     """fr with the weapon in the fist at `got` ((x, y), fingers). Returns (image, (dx, dy)) — the frame grew by dx, dy."""
     (gx, gy), blob = got
     fx, fy = GRIP[wname]
@@ -302,7 +312,7 @@ def place(fr, wimg, wname, got, back=0.0, pose=None, scale=1):
         w = w.transpose(Image.FLIP_LEFT_RIGHT); fx = 1 - fx
     tilt = pose['angle'] + pose.get('swing', 0) * back
     if pose.get('swing'):
-        gx -= 3 * back; gy += 2 * back
+        gx -= 3 * res * back; gy += 2 * res * back
     if tilt:
         gxw, gyw = fx * w.width, fy * w.height
         R = int(math.hypot(max(gxw, w.width - gxw), max(gyw, w.height - gyw))) + 2

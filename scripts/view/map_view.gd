@@ -35,6 +35,7 @@ var _c: CanvasItem = null
 
 
 func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # (2026-12-04: the units' full-size art shrinks smoothly, without shimmer)
 	_c = self
 
 
@@ -147,6 +148,8 @@ func _draw() -> void:
 		if orders == null:
 			orders = MapOrders.new(self)
 		orders.draw_sel_provs(game, game.t)
+		if selected_prov >= 0 and selected_part != "":
+			_part_ring()   # (2026-12-04: drawn before the buildings, so it lies on the ground behind them)
 		if not has_meta("no_game"):
 			_draw_game()
 
@@ -773,7 +776,6 @@ func _draw_game() -> void:
 		if u.get("sieging") != null:   # battering a wall
 			_badge(at + Vector2(-30, -70), "⚒")
 	if selected_prov >= 0 and selected_part != "":
-		_part_ring()
 		if selection.is_empty() and game.owned(selected_prov):   # the selected training building's rally point
 			var src := "capital" if selected_part == "settlement" and game.buildings[selected_prov].stage == 2 else selected_part.split("@")[0]
 			if src in ["capital", "barracks", "magetower"] or (game.is_sw() and src in ["market", "stable"]):   # (Thug Den, Ogre Cave)
@@ -875,8 +877,10 @@ func _army(u: Dictionary) -> void:
 		var pulse := 1.0 + sin(t * 4 + float(u.id)) * 0.07
 		_ellipse(Vector2(base.x, base.y + 1), rx * pulse, ry * pulse, OL, 3.0)
 		_ellipse(Vector2(base.x, base.y + 1), rx * pulse, ry * pulse, Color(game.player_info(Game.LOCAL).color), 1.6)
-	if _is_sel(u):
-		_sel_ring(Vector2(base.x, base.y + 2), rx + 2 * K, ry + K, t)
+	if _is_sel(u):   # (2026-12-04: a thin gold ring like a selected building's, just round the figures)
+		var pulse := 1 + sin(t * 4) * 0.03
+		_ellipse(Vector2(base.x, base.y + 2), (rx - 4 * K) * pulse, (ry - 2 * K) * pulse, OL, 6.0)
+		_ellipse(Vector2(base.x, base.y + 2), (rx - 4 * K) * pulse, (ry - 2 * K) * pulse, Color("#ffc93c"), 3.5)
 	var walking: bool = u.moving or u.get("patrolling", false) or u.get("engage", false)
 	var hop := -absf(sin(t * 9)) * 3.0 if walking else 0.0
 	var tt := t * 2.4 if walking else t
