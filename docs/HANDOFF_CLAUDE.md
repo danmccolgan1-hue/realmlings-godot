@@ -24,6 +24,12 @@ teeth flicker, Woodling Ranger tunic lightened in green (white shirt), Champion'
 hand used), Ogre/Champion big weapons held at -140°. Unused: rider sheet 27 (rearing, maybe a charge later).
 Delivered as `Realmlings-godot\pixel_units_v2_update.zip` (extract into `realmlings-godot` itself).
 Next: attack swings with the weapons, the sling (no unit uses it yet), optional redraws listed above.
+**Armor colours (2026-12-04, commit `67ac1f9`, `armor_colors_update.zip`):** soldiers' vests take their armor's colour
+(Realm blue chain / grey plate, Swamp green wyvernscale / white dragonbone, Wood pale green mithril / pale pink ornate).
+`unitlib.armor()` paints only the vest (torso band per body, colour tests in `ARMOR_BAND/ARMOR_COL`); the installer
+writes copies `<file>_a1.png` / `_a2.png` for the Armory soldiers and Rangers (`install_units_v2.py armor` makes only
+those); `Art.armored` picks the copy, else leaves the picture as it is (Riders, Ogres, Champions have no armor colours).
+Screenshot flag `--armorlooks` (the race's first design in its 3 armors at the capital).
 
 ## Where things are
 
