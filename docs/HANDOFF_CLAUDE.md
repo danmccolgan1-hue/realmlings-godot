@@ -1,191 +1,125 @@
-# Handoff for a new Claude conversation (2026-12-03, version 0.19.8)
+# Handoff for a new Claude conversation (2026-12-06, version 0.19.8)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Last conversation (2026-12-02/03) did:** the pixel-art conversion of almost the whole game: icons, the interface,
-map art, units and monsters, ground, fog, villagers, effects, walls, roads, Death Mountain, markers, spells, unit
-portraits, plus a first round of fixes after I played it (see "Pixel art"). Still waiting on art: walking poses,
-the mason's hammering, building sites (the **Animations** tab of the art tracker). Still 0.19.7 (no release yet).
+**Where things stand:** the pixel-art game (0.19.8, not released yet) is on GitHub `server` (`548082e` + this
+handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
+animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
+original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
+pictures for social media. Details by topic below.
 
-**Latest (2026-12-03, 0.19.8, commit `fb8d27e` on `server`):** Units v2 is in the game. All unit sheets (my zip
-`selected-images` → `/home/claude/ua`, files named `A_building_site_on_a...-N.png`, N = number) installed by
-`tools/art/install_units_v2.py install` (uses `tools/art/unitlib.py`; `preview [bodies]` makes check pictures;
-before re-running: `git checkout -- assets/art/units && git clean -fd assets/art/units`). Each kind gets
-`units/<race>/<name>_anim.png` (rows: dr, ur, then hammer or cast; 8 frames; manifest `anim: true, fw, fh, pad, rows`)
-plus regenerated d0-d7 stills (battles and portraits use them). Code: `Art.unit_anim / anim_dir / draw_unit`;
-map_view draws single units and army figures from sheets (Masons hammer while building, Mages cast, the Grand
-Elemental glides with `glide: true`). Building sites (zip 0 wood, 1 realm, 2 swamp) are
-`buildings/<race>/site.png`, drawn while a level-1 building is under construction. Fixes made while installing:
-Woodling soldier and mason up-right walks turned mid-walk (first 4 frames used twice; redo for smoothness), Mage
-up-right staff missing in frames 7-8 (copied in), Woodling mason hammer purple splash removed, mirrored sheets
-(Rider up-right, Woodling mason walk + hammer, Realmling mason hammer, Realmling soldier up-right), Swampling
-teeth flicker, Woodling Ranger tunic lightened in green (white shirt), Champion's fist hidden by the cape (left
-hand used), Ogre/Champion big weapons held at -140°. Unused: rider sheet 27 (rearing, maybe a charge later).
-Delivered as `Realmlings-godot\pixel_units_v2_update.zip` (extract into `realmlings-godot` itself).
-Next: attack swings with the weapons, the sling (no unit uses it yet), optional redraws listed above.
-**Armor colours (2026-12-04, commit `67ac1f9`, `armor_colors_update.zip`):** soldiers' vests take their armor's colour
-(Realm blue chain / grey plate, Swamp green wyvernscale / white dragonbone, Wood pale green mithril / pale pink ornate).
-`unitlib.armor()` paints only the vest (torso band per body, colour tests in `ARMOR_BAND/ARMOR_COL`); the installer
-writes copies `<file>_a1.png` / `_a2.png` for the Armory soldiers and Rangers (`install_units_v2.py armor` makes only
-those); `Art.armored` picks the copy, else leaves the picture as it is (Riders, Ogres, Champions have no armor colours).
-Screenshot flag `--armorlooks` (the race's first design in its 3 armors at the capital).
-**2026-12-04 later (commit `5fff69f`):** Realmling Mason walk = sheet 112 (114 barely moved). **Ground 3x finer**: new
-192 px textures from `Realmlings pixel art\Tilesets` (forest/swamp only greens and blues), `land.gdshader` px 0.667
-world units per texel, `tsize` 192; grass/desert made seamless with `tools/art/seamless_tile.py`; the shader reads the
-baked terrain smoothly and picks terrains by hue (fixed a checkerboard of forest squares). Water layers
-(`tiled.gdshader`, sea/shallows/river/beach) are still the old coarse 2-unit pixels. **Fonts back to Alegreya /
-Cinzel Decorative** (the pixel-font block in `fonts.gd` is removed; the pixel font files on my PC are now unused).
-**2026-12-04 (commit `629e9c8`):** units are now **full size** (`install_units_v2.py` RES = 2: the RD frames are real
-detail; fists found on the half-size copy, weapons placed at 2x), unit .import files have mipmaps on and MapView draws
-with `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`. Building selection ring drawn before buildings; selected army = thin gold
-ring. Armory Training Order window fixed (autowrap labels without width grew it). Notification banners restored to
-the painted originals. `tools/art/building_icons.py` remakes icons/<race>/build_*.png from the map buildings.
-**2026-12-04 (commit `744afbc`): weapons are drawn by the game.** `assets/art/weapons/` is Daniel's to edit: one
-upright PNG per weapon id (Armory weapons from the gear icons turned upright, bow/crossbow/sling, shield_kite/round/
-tower) + `weapons.json` (grip fractions, pose family, scale, and the `poses` table per row dr/ur). Made once by
-`tools/art/weapons_seed.py` (won't overwrite without --force). Unit sheets now hold the bare body; manifest `hold`
-gives each frame's fist (main + off, sheet px), `k`, `wscale`, `dr_angle`, default `weapons`; `<name>_hands.png`
-redraws the fingers over the handle. `Art.unit_gear` (design weapon/off/shield) + `Art._held/_draw_held` in
-`draw_unit`. Stills d0-d7 still have the old baked weapon (battles, portraits). Other changes that round: Ogre colour
-kinds `d_sw_ogre_friesian/percheron`, sling Slingers, pioneers sized to the Mason, no bobbing, idle look-round
-(`MapView._view_th`, view only), `_sel_ring` one smooth ring, townsfolk detours (`MapTown._obstacles/_detour`),
-plot buildings drawn before settlements, Death Mountain ash (`DEATH_GROUND` + shader `cdeath`), stone walls all
-diagonal pieces, `Hud.building_icon`, race `cmd_*` icons removed (old 0.17 art), auto switches E/R
-(`tools/art/auto_icons.py`), `tools/art/unit_cmd_icons.py`, `Hud.frame_portrait`, Strider/Wright (`Races._short_sw`),
-Fireshock, RULES19: Mason walks to the plot, towers train or upgrade.
-Calm swamp (teal, `ground_src/swamp_raw.png`) and forest (`forest_raw.png`, shifted from its bright #07400c onto the old forest green #386234, marks doubled) installed 2026-12-04. Water layers still coarse.
+**How I update my PC now: git, not zips.** Close Godot, then in `realmlings-godot`: `git fetch origin` and
+`git reset --hard origin/server` (my folder tracks `server`; I don't edit files there; untracked files like
+`assets/fonts/*` stay). The old `*_update.zip` files are obsolete.
 
 ## Where things are
 
 - **Repo:** https://github.com/danmccolgan1-hue/realmlings-godot (public). Work branch: **`server`**, not merged
-  into `main`. **GitHub `server` = `1752dda` + this handoff commit** (everything in this file is pushed).
-- **Claude can push now:** the conversation's clone at `/home/claude/realmlings-godot` pushes to `server`
-  (`git -c push.negotiate=true push origin server`). Commit author: the one of commit `d742489`. Never force-push.
-- **My PC (Windows):** `C:\Users\Woods\Documents\Realmlings\Realmlings-godot\realmlings-godot` is a git clone
-  that Claude does not commit in; Claude reaches `C:\Users\Woods\Documents\Realmlings` through the desktop app's
-  device bridge (list, stage, write files; no shell, no deleting).
-  - Small changes: Claude writes the files straight in (CRLF for text; stage first and pass the file's mtime as a
-    guard).
-  - Big changes: Claude writes a zip next to the folder (`Realmlings-godot\pixel_*_update.zip`); I extract it with
-    Extract All **into `realmlings-godot` itself** (delete the zip's own name from the end of the path), replacing
-    files. Extracting into a subfolder gives "Failed to load script res://pixel_..." errors: delete that subfolder.
-  - Zips so far, in order: map, units, ground_fx, final, fixes (all extracted except, at the time of writing,
-    `pixel_fixes_update.zip`). Old art files that were deleted in git are still on my PC (harmless: the manifests
-    no longer list them).
-- **Pixel art folder (mine):** `C:\Users\Woods\Documents\Realmlings\Realmlings pixel art\` (Icons, UI, Flags,
-  Loading Screens, Scenery, Units, `effects, clouds, tiny guys`, `walls, gates, death mountain`). The art model
-  returns zips named `selected-images-<date>.zip`, pictures numbered newest first.
-- **Godot:** 4.7.2, GDScript only. In Claude's workspace: `/home/claude/godot/godot` (download
+  into `main`.
+- **Claude pushes** from its clone `/home/claude/realmlings-godot` to `server`. Commit author: the one of commit
+  `d742489`. Never force-push. A fresh session may need `git fetch --deepen=50` for old history.
+- **My PC (Windows):** `C:\Users\Woods\Documents\Realmlings\Realmlings-godot\realmlings-godot` (git clone, Claude
+  doesn't commit there). Claude reaches `C:\Users\Woods\Documents\Realmlings` through the desktop app's device bridge
+  (list, stage, write files; no shell, no deleting). **Close Godot before git on my PC.**
+- **Pixel art folder (mine):** `C:\Users\Woods\Documents\Realmlings\Realmlings pixel art\` (Icons, UI, Flags, Loading
+  Screens, Scenery, Units, Units v2, Test, Tilesets, `unit animations and building plots`, ...). Retro Diffusion returns
+  zips `selected-images-<date>.zip`, pictures numbered newest first.
+- **Social media pictures:** `C:\Users\Woods\Documents\Realmlings\Social media\` (see below).
+- **Godot:** 4.7.2, GDScript only, warnings are errors. In Claude's workspace:
+  `/home/claude/godot/Godot_v4.7.2-stable_linux.x86_64` (download
   `https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip` if
-  missing), then `--headless --path . --import`. GDScript warnings are errors (e.g. a `:=` from a Variant).
+  missing), then `--headless --path . --import` (~5 min for a fresh clone).
 - **Rules reference:** `reference/web-v106/` (the web game). `docs/RULES_SPEC.md` maps systems to files.
-- **Close Godot before any git operation on my PC** (it rewrites `project.godot` / `export_presets.cfg`).
+- **Trackers (artifacts):** "Realmlings Map Art Tracker" Sheets (https://claude.ai/artifact/7HEZhuumTGq5qBnCb6BWwx;
+  tabs incl. Units v2) and the art-tracker sheet `32db1760-dac4-47dd-8f88-5d69c1f9d6e7`.
 
-## Pixel art (2026-12-02/03)
+## Units (Units v2, 2026-12-03/04)
 
-**The art tracker** is a Sheets artifact, "Realmlings Map Art Tracker" (https://claude.ai/artifact/7HEZhuumTGq5qBnCb6BWwx),
-tabs: Map Art, Next batches (units, batches 1-8), Units guide, Next steps (9-12), Last batches (13-16), Fixes
-(17-21, replaced by Animations), **Animations (open)**, Progress, Style guide. The Animations tab (2026-12-03) is for the art
-model's **animate feature** (its plain prompts kept redrawing the character). **Decision: units move in 4 diagonal
-directions only** (down-right, up-right; mirrored for the left ones; straight moves use the nearest diagonal; standing =
-the walk's first frame). Rows: per unit `Walk down-right` (ref `views/<race>_<unit>_threequarter.png`) and `Walk up-right`
-(ref `views/<race>_<unit>_back.png`, prompt turns him right), 3 mason hammering loops (down-right), no batch numbers,
-a Priority column. Expected files: `units/<race>/<unit>_walk_downright.png`, `_walk_upright.png`, `mason_build.png`.
-The reference pictures, numbered by tab row, are in `Realmlings pixel art\Animation pictures` on my PC (and in
-`docs/art_refs/units/views/`). Done: Realmling Swordsman both (frames only sent in chat 2026-12-03, not saved yet);
-~18 older Realmling side/front/back walks exist on my PC, unused. Code still to do: 4-direction sprite choice.
-Building sites are still batch 21.
-Walk previews: `/home/claude/scripts/walk_preview.py`-style GIFs (stand/walk alternation) to check art before installing. Each row: batch, done box, file, prompt with exact pixel size, attach, notes.
-The art model does 8 pictures at a time; I had used ~60% of its usage before the units. The earlier UI tracker
-and icon sheets are separate artifacts.
+- **Source art:** my finished unit zip in `/home/claude/ua` (files `...-N.png`, N = number; a fresh session must stage
+  it again from `Realmlings pixel art\unit animations and building plots`), plus the Realmling soldier in
+  `Realmlings pixel art\Test` (`A_leather*-10/8/12`). One body per race for soldiers (Swamp = Berserker), own sheets for
+  Mage x3, Mason x3, Pioneer x3, Rider, Ogre, Champion, Grand Elemental (idle, glides). Rotation sheets exist for all 16.
+- **Installer:** `tools/art/install_units_v2.py install` (helpers `tools/art/unitlib.py`; `preview`, `armor` commands).
+  Before re-running: `git checkout -- assets/art/units && git clean -fd assets/art/units`. RES = 2: frames are kept at
+  full size (the art model's frames are real detail); fists are found on a half-size copy.
+  - `units/<race>/<name>_anim.png`: the bare body, rows dr (walking down-right), ur (up-right), then hammer / cast;
+    8 frames. Manifest: `anim, fw, fh, pad, rows, k, scale`, and for armed bodies `hold` (each frame's main and off
+    fist in sheet px + swing-back), `wscale`, `dr_angle` (Ogre/Champion -140), default `weapons`.
+  - `<name>_hands.png`: the fingers, drawn again over the weapon's handle.
+  - `<name>_anim_a1/_a2.png`: armor colours on the vest (Realm blue chain / grey plate, Swamp green wyvernscale /
+    white dragonbone, Wood pale green mithril / pale pink ornate) for the Armory soldiers and Rangers (`unitlib.armor`).
+  - d0-d7 stills (battles, Armory fallback, portraits) still have the old baked weapon.
+  - Kinds include Thug (dark tunic, no weapon), Rangers (light tunic; Slinger with a sling), Ogre colour kinds
+    `d_sw_ogre_friesian` (Bloodknuckle, red) and `_percheron` (Leviathan, blue). Pioneers are sized to their race's Mason.
+- **Fixes made to my sheets:** Woodling soldier and mason up-right walks turned mid-walk (first 4 frames used twice;
+  redo for smoothness), Mage up-right staff missing in frames 7-8, Woodling mason hammer splash, mirrored sheets (Rider
+  up-right, Woodling mason walk + hammer, Realmling mason hammer, Realmling soldier up-right), Swampling teeth flicker,
+  Realmling Mason walk = sheet 112 (114 barely moved). Unused: rider sheet 27 (rearing, maybe a charge later).
+- **Weapons are drawn by the game.** `assets/art/weapons/` is **mine to edit**: one upright PNG per Armory weapon id
+  (made from the gear icons), bow/crossbow/sling, `shield_kite/round/tower`, and `weapons.json` (per weapon: grip
+  fractions, pose family, scale; `poses` per row dr/ur: angle, mirror, behind, swing, hide). Shields are hidden walking
+  away (`hide`), kite 1.15x, tower 1.2x. Made once by `tools/art/weapons_seed.py` (won't overwrite without --force).
+  Code: `Art.unit_gear` (the design's weapon/off/shield), `Art._held`, `Art._draw_held` inside `Art.draw_unit`; off-hand
+  weapons are mirrored and behind the body.
+- **Drawing:** `Art.unit_anim / anim_dir / draw_frame / draw_unit`; map units and army figures walk from sheets, Masons
+  hammer while building, Mages cast; no bobbing; idle units turn to a random diagonal every 10 s after 5 s idle
+  (`MapView._view_th`, view only). Unit art has mipmaps and MapView draws with `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`.
+  Armory preview animates with the draft's gear.
+- **Portraits/icons from unit art:** `tools/art/unit_portraits.py` (d1 stills), `tools/art/unit_cmd_icons.py` (Join
+  army, Detach, Thugs step out, Grand Elemental).
 
-**Units v2 (decided 2026-12-03, replaces the Animations plan):** Retro Diffusion can't turn an existing picture
-reliably (references are only loose guides), so all units are being redone as one sheet per body made in one prompt:
-row 1 facing down-right, row 2 up-right, each 1 standing + 8 walk frames (8 frames: 4 was too choppy), frames 48×64
-(Mage 48×80, Rider 80×96, Ogre 96×96, Champion 64×112, Elemental 64×96); masons have a 3rd row (hammering). **4 diagonal
-directions only**, left ones mirrored. Nation colour stays on flags only. **Soldiers have empty closed fists**: one
-soldier body per race (Swamp = the Berserker) + weapon stills (sword, spear, club, axe, bow, crossbow, sling; batch 22,
-shared by all races) placed in the fist in code, flipped, swung for attacks; two-weapon Berserkers hold one in each
-fist (the left fist swings). Archers/crossbowmen/slingers = soldier + lighter tunic; Thug = Berserker, no weapon,
-darker tunic (both recoloured in code). Own sheets: Mage x3, Mason x3, Pioneer x3, Rider, Ogre, Champion, Grand
-Elemental. Prompts: tracker tab **Units v2** (74 rows, `tools/art/units_v2b.py`), using Retro Diffusion's "Animate this image"
-(uses the picture as frame one): per unit 1) still facing down-right (normal generator), 2) Rotate 8 frames (take the
-up-right frame), 3) Walking 8 frames on the still, 4) Walking 8 frames on the up-right frame (masons: 5) Custom Action
-hammering). RD fills ~82% of the height on diagonals, so canvases are asked taller (48×73 → ~60 tall); downloads are
-often saved at 2× (halve losslessly); a 96×128 native still halves fine too. Any height works: the game sizes each unit
-from its own picture. **Stills are asked at double size** (e.g. 96×146 → ~120 tall, halved to ~60): RD draws
-clean edges big but rough ones small (`tools/art/units_v2c.py` is the current tab builder; `clean_edges.py` adds a
-solid outline and drops stray pixels). Looks: Realmling soldier/rider wear a **pointed Norman nasal helmet** ("round
-steel helmet" kept giving WWII helmets; the soldier uses `realm_soldier_palette` with no greens); **Woodling soldiers
-wear a green hood**. Test: Realmling soldier (still chosen 2026-12-03: 96×128, 119 tall, brass-rimmed helmet with
-cheek guards; halve to ~59) + weapons batch 22. Palettes per race
-(`tools/art/units_v2/*_palette.png|hex`, made by `tools/art/make_palettes.py` from the current art) are attached to
-every prompt; palettes and look references are in `Realmlings pixel art\Units v2` on my PC. Old units stay until each
-sheet replaces them. Still to write in code: the 4-direction sheet animator, fist tracking + weapon layering, tunic
-recolours. Helpers: `save_anims.py` (strips, palette snap, baseline), `clear_bg.py` (white backgrounds),
-`palette_match.py`. The earlier Animations tab and the 5 walks in `tools/art/anim_src/` are superseded.
+## Map and interface (2026-12-04)
 
-**Units v2 test passed (2026-12-03):** Realmling soldier files in `Realmlings pixel art\Test` (weapons 0 sling, 1 crossbow,
-2 club, 3 bow, 4 sword, 5 spear, 6 axe; 9 still + 10 walk down-right; 11/12 rotation; 7 + 8 walk "up-right", which came out
-facing up-left and is mirrored). RD rotation sheets go clockwise from top-left (frame one); **up-right = bottom-left
-cell**. Weapon placement: `tools/art/weapon_walks.py` (halve frames, find the right fist = pink skin r-g>=55 on the outer
-side of the lower body, hidden hand interpolated, weapon rotated around its grip, fingers redrawn over the handle).
-Approved poses in its `POSE` table (down-right: sword/club/axe turned to point forward at the waist, spear -30°; up-right:
-outward lean with a small swing-back, axe not mirrored, crossbow behind the body). I'm now making the other units.
-Swampling soldier (Berserker) done 2026-12-03: `Test\Keep_the_starting_fr...-N.png` (2 still + 3 walk down-right, 0 still +
-1 walk up-right, already facing up-right; 4/5 rotation). `weapon_walks.py swamp`: goblin hands found as the lowest end
-of the bare green arm (`goblin_skin`, `ARM_END`), hand finds far from the usual spot count as hidden, flickering white
-teeth removed, two-weapon Berserkers = mirrored pose in the left fist drawn behind the body.
+- **Ground:** 192 px textures (`assets/art/ground/common/`, raw in `tools/art/ground_src/`), 3x finer than before:
+  `land.gdshader` px 0.6667 world units per texel, `tsize` 192, terrains picked by hue, baked image read smoothly
+  (inline, not through a function). Grass/desert made seamless by `tools/art/seamless_tile.py`; swamp teal (no brown);
+  forest shifted onto the old forest green. **Water layers (`tiled.gdshader`: sea, shallows, rivers, beach) are still
+  the old coarse pixels** (would need new textures).
+- **Death Mountain:** its province ground is dark ash (`MapLayers.DEATH_GROUND` + shader `cdeath`), no scenery on it,
+  the volcano and the small volcanoes without platforms or bones (`tools/art/death_no_platform.py`; originals kept as
+  `death_mountain_platform.png`, `death_peak_platform.png`). Drawn by `MapLandmarks.death_items` in kept layer
+  `death` (z -15) back to front: northern border mountains, volcanoes above the middle, the big volcano, volcanoes
+  below the middle, southern border mountains (`MapLayers.death_mtns` holds those mountains, taken out of `still`).
+  The small volcanoes are a jittered grid filling the province (`_death_peaks`). Picture flag `--landmark=death`.
+- **Buildings:** building sites (`buildings/<race>/site.png`) while a level-1 building goes up; plot buildings drawn
+  before settlements (capitals stand in front); Warlock Tower/Spire pictures swapped to the right levels; menus and
+  action card use pictures made from the map art (`tools/art/building_icons.py`, `Hud.building_icon`).
+- **Selection:** one thin gold ring (`MapView._sel_ring`), building ring drawn under buildings, none over a battle.
+- **Townsfolk** walk round building footprints (`MapTown._obstacles/_detour`). **Stone walls** use the blocky slanted
+  pieces everywhere.
+- **Interface:** original fonts (Alegreya, Cinzel Decorative; no pixel fonts), original painted notification banners,
+  framed leader portraits (`Hud.frame_portrait`) and minimap; old 0.17 race `cmd_*` icons removed; Auto Survey on E,
+  Auto Dig on R with gold-framed icons (`tools/art/auto_icons.py`); Armory: Ogre/Bloodknuckle pictures swapped;
+  Training Order window no longer grows (wrapping labels need a width; `_fit` after layout); ranged soldier first on
+  the Barracks card.
+- **Names/rules:** Strider and Wright (`Races._short_sw`), the Warlocks' Fireshock (orange `icons/swamp/cmd_shock.png`),
+  leader likes in their race's words. Behind `RULES19` (so the web-parity tests still pass): a Mason walks to the plot
+  before building; a Mage Tower / Grove / Warlock Tower can't train and upgrade at the same time.
+- **Picture flags** (`xvfb-run -a <godot> --path . --rendering-driver opengl3 -- <flags> --shot=x.png`):
+  `--race=realm|swamp|wood` (current version only), `--leader=<id>`, `--seed=N`, `--zoom=N`, `--play=N`, `--battle`,
+  `--armory`, `--orders`, `--armorlooks`, `--world=easy --landmark=death --reveal`, `--capital`, `--houses`, `--siege`.
 
-**Rules for the art:** 16-bit pixel art, 3/4 top-down (2:1), 1-px outline #1d1a22, light from the top-left, no
-anti-aliasing, transparent background, exact pixel sizes in every prompt. Units: one strip of 5 views (front,
-3/4 right, right profile, 3/4 away, back); monsters one side view facing right. Anything to be tinted is drawn in
-white/greys.
+## Social media (2026-12-04/06)
 
-**How it is installed** (scripts in `tools/art/`, kept so it can be redone):
-- `install_map_pixel.py`: scenery, landmarks, buildings, towns, houses. Each picture keeps the world size and
-  anchor of the art it replaces (drawn area matched, anchor carried over), enlarged by a whole number (nearest) so
-  the game's smooth filtering stays crisp; manifest entries get `"pixel": true`. Buildings get `_rise25/50/75`
-  (cut from the bottom up); towns are one `<stage>.png` per race (map_view falls back to the old per-terrain
-  names); house roofs/thatch/leaves recoloured per nation colour.
-- `install_units_pixel.py`: strips split at empty columns; d0 front, d7/d6 3/4-right/profile, **d3/d5 = the back
-  view** (the model drew most "3/4 away" views facing front), d1/d2 mirrored; a flat shadow added; Mage cast
-  variants = a coloured glow; monsters d6 as drawn, d2 mirrored; blue/gold dragons recoloured from the red one;
-  Woodling Mason skin recoloured; Ogre and Swamp Pioneer run frames dropped.
-- `unit_portraits.py` (outliner/queue/button pictures from the pixel units), `folk_sheets.py` (villagers: walk
-  frames x skin/clothes variants, `MapTown._draw_px_folk`), `ground_tiles.py` (seamless textures),
-  `fx_strips.py` (effects), `last_batch_prep.py` (walls, roads, river/beach/lava, marks, spells, Death Mountain),
-  `pixelate_banners.py` (notification banners), `make_pixel_flags.py` (emblem highlights capped).
-- UI: `scripts/ui/ui_skin.gd` (UiSkin: theme, 9-slice panels, buttons, cursors, glyphs), `UiKit.skin()`.
+`Documents\Realmlings\Social media\`: before/after the pixel art for each race's capital, Death Mountain with the
+red dragon (wide and "(tall)" versions), and the leaders (Havva, Cormac, Taal, Glurg, Sariel, Ultanitous). "Before"
+= commit `2ebb458` (the last before the pixel art), taken from a worktree at `/home/claude/before`; same seed and
+leader in both (`--leader=havva|phlyo|sariel --seed=4 --play=8 --zoom=2`; Death Mountain `--world=easy
+--landmark=death --reveal --seed=5`). Composer scripts were in `/home/claude/scripts/social.py` and
+`leaders_social.py` (not in the repo).
 
-**Where the game draws them:**
-- Ground: `scripts/view/land.gdshader` (land layer: nearest terrain from the baked blend, dithered borders,
-  texture patches from random offsets + slow light/dark patches) and `tiled.gdshader` (sea, shore, lakes, rivers,
-  beach). Borders and beach have their own layers (`landedge`, `beach`). Textures in `assets/art/ground/common/`.
-- Fog: `fog.gdshader` with pixel clouds (`assets/art/fog/common/`) and a dithered edge.
-- Effects: `Art.fx(ci, name, at, frame, size, col, flip, rot)` / `Art.fx_frame`; strips in `assets/art/fx/common/`
-  (hit, slash, dust, smoke, fire, explosion, magic, projectiles, cast_circle, shockwave, quake_crack, stasis, mend,
-  flame_wall, falling_star, time_warp, ripple, glint, firefly). Every call falls back to the old shapes.
-- Walls: `MapView._px_wall` / `_px_gate` (pieces stepped along the border; straight-on for level borders, slanted
-  and mirrored for sloping ones; towers, cracked stone, rubble; gate pennants tinted). Roads: cobble texture on the
-  `roads` kept layer (its `texture_repeat` is on). Death Mountain: `MapLandmarks._death_px` (massif + 4 peaks).
-  Markers in `assets/art/marks/common/` (battle swords, rings, lair skull, hatching tiled via `_hatch_tiles`).
-- Fonts (`scripts/ui/fonts.gd`): Alagard for titles; for text **Pixel Operator** (`PixelOperator.ttf` +
-  `-Bold.ttf`) if present, else m6x11plus/m6x11; drawn at fixed size 16 and scaled. The font files are only on my
-  PC (`assets/fonts`), not in the repo; credits still to add (Alagard CC-BY: Hewett Tsoi/Pix3M; m6x11: Daniel
-  Linssen; Pixel Operator CC0).
+## Open / ideas
 
-**Picture flags** (`xvfb-run -a godot --path . --rendering-driver opengl3 -- <flags> --shot=x.png`): `--race=realm|
-swamp|wood`, `--houses`, `--capital`, `--zoom=N`, `--play=N`, `--fx` (a battle), `--siege` (walls, needs nations),
-`--reveal`, `--death` (Death Mountain), `--research`, `--armory`, `--settings`, `--newgame --menu`.
-
-**Open (my 2026-12-03 list):**
-- Waiting on art (Animations tab): walking poses (alternate with standing, less bobbing), mason hammering (show
-  while building), building sites with rope fences (replace the half-built `_rise` pictures).
-- Not done in code yet: province/roster cards, minimap frame, race toggles on New Game, town ground per terrain,
-  army banner and name plaque (art exists, unused), shore foam (art failed; coast line stays code).
-- Not checked on screen: stone walls with gates, spell effects in play, the fonts at every size.
+- Weapons: attack swings; battles and portraits still use the stills' baked weapons; tune shields and the Armory
+  weapons in `weapons.json` (I said I'd adjust them myself).
+- Redo the Woodling soldier and mason up-right walks (they turned mid-walk); the Realmling mason's hammering looks like
+  wiping his brow.
+- Monsters have no rotations or walks yet (dragons, Ursa, Ent, zombies, ...).
+- Water layers still coarse; Death Mountain still has small dark smudges where bones were.
+- Six command buttons had no picture before (now done); check the gold boot (it is the move cursor's footprint).
+- Not seen on screen yet: Ogres dual-wielding and their colours, army ring size, idle turning, townsfolk detours.
+- Release 0.19.8: export Windows + Linux Server and update the server (below).
 
 ## The server (DigitalOcean)
 
@@ -205,40 +139,31 @@ swamp|wood`, `--houses`, `--capital`, `--zoom=N`, `--play=N`, `--fx` (a battle),
 - A game with no player left ends after 30 s (at once if the last player left from the menu); a last save is kept
   and `MpServer.fresh_lobby()` reopens a lobby. Multiplayer games start paused; anyone may start them.
 
-## Game rules changed in 0.19.3-0.19.7 (short)
+## Game rules changed in 0.19.3-0.19.8 (short)
 
-- Starting positions (`spawn_first/spawn_block/spawn_pick`, `SPAWN_GAP` 40, Spawn near players); Map Settings with
-  Min/Max for Peninsulas, Coves, Trees, Lakes (`Game.roll_map`); Random race; Dungeon in any multiplayer game;
-  quests start on picking up a relic; automatic Wayfinders (Auto Explore/Survey/Dig); 0.19.6 desync fix (views
-  wrote `shownF`); 0.19.7 occupation bars/hatching and war panels, `set_terrain` fix, dig sites need your own
-  survey, `dig_at`, Develop/Dismantle/Destroy through `game.do`, rally points, tutorial panel fix, late-game speed
-  (`MapTown.danger_provs`), the river freeze, the draw-once map (kept layers). Details: `git log` and
-  `scripts/ui/patch_notes.gd`.
+- Starting positions (`spawn_first/spawn_block/spawn_pick`, `SPAWN_GAP` 40), Map Settings ranges (`Game.roll_map`),
+  Random race, Dungeon in any multiplayer game, quests start on picking up a relic, automatic Wayfinders, 0.19.6
+  desync fix, 0.19.7 occupation/war panels, Pillage, War Exhaustion, rally points, late-game speed, the draw-once
+  map (kept layers); 0.19.8 the RULES19 items above. Details: `git log` and `scripts/ui/patch_notes.gd`.
 
 ## Architecture rules Claude must keep
 
 - Lockstep: STEP 0.05 s, DELAY 3 steps, checksum every 100 steps; a mismatch resyncs by sending the save.
-- Every rule deterministic (`DMath`, the game's own random streams, never `randf()` in rules).
+- Every rule deterministic (`DMath`, the game's own random streams, never `randf()` in rules). Port-only rule
+  changes go behind `Game.RULES19` (the fixture tests compare with the web game with it off).
 - **Views never change state.** Player actions go through `game.do()` → `apply()`; host-only in
   `Lockstep.HOST_ONLY`. Rules never branch on whether `on_dialog` is connected.
 - Per CLAUDE.md: sim never draws; comment ports with `# web: <file> <function>`; `data/*.json` only via
   `tools/export_data.py`; art through `assets/art/**/manifest.json`.
 - Each release: bump `project.godot` + `export_presets.cfg` and add patch notes (`tests/test_build.gd` checks).
-  Pixel-art patch notes are under 0.19.7; animated units and building sites under 0.19.8.
+  Everything since the pixel art is under 0.19.8's notes.
 
 ## Tests
 
-- Full suite: `godot --headless --path . --script res://tests/run_tests.gd` (~12-17 min; run in the background).
-  28 files. On 9b8cd34 all pass except `test_lockstep`, which is flaky ("nation N's order never arrived"): it
-  also fails about 1 in 7 on the commit before the pixel art, so it is not from the art work.
-- One file: copy `run_tests.gd` with `TESTS` set to that file. A script with a parse error never quits: use
-  `timeout`. Compile check: a SceneTree script that `load()`s the changed scripts.
+- Full suite: `godot --headless --path . --script res://tests/run_tests.gd` (~15-25 min; run in the background).
+  28 files, all pass; `test_lockstep` is flaky ("nation N's order never arrived", ~1 in 7) and passes on a rerun.
+- Some files: copy `run_tests.gd` to `tests/_some.gd` (ignored) with `TESTS` set. A script with a parse error never
+  quits: use `timeout`.
 - `test_ui` prints "Drawing is only allowed inside _draw" errors from kept-layer items drawn outside a draw (harmless).
-
-## Open items / ideas (older)
-
-- Performance: at war, computer route planning (`path_avoid`) costs ~2 ms a step; ideas: units by province once
-  per step, cache `stats_of` per step. Whole-map zoom: settlements, houses and units are separate textures.
-- "Orders react late": DELAY 3 steps + ping; could lower DELAY or predict locally.
-- The in-game codex: inventory PDF made (`tools/codex/`); decisions open.
-- Merge `server` → `main` when happy. Try on the Droplet: Host online, Watch, lobby reopening, the 0.19.7 changes.
+- Other ideas (older): `path_avoid` costs ~2 ms a step at war; DELAY 3 makes orders feel late; the in-game codex
+  (`tools/codex/`); merge `server` → `main` when happy.
