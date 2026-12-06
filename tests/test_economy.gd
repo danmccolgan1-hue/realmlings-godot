@@ -25,6 +25,8 @@ func run() -> Array:
 			e = compare_run(fx, g)
 		for m in e.slice(0, 6):
 			errs.append("%s/%s: %s" % [fx.seed, fx.leader, m])
+		if TestRecord.on:
+			TestRecord.write(DIR + f, fx)
 	return errs
 
 
@@ -52,6 +54,9 @@ static func eq(a, b) -> bool:
 static func compare_start(w: Dictionary, g: Game) -> Array:
 	var errs := []
 	var chk := func(name: String, want, got) -> void:
+		if TestRecord.on and w.has(name):
+			w[name] = TestRecord.copy(got)
+			return
 		if not eq(want, got):
 			errs.append("%s: got %s, want %s" % [name, JSON.stringify(got).left(300), JSON.stringify(want).left(300)])
 	chk.call("leader", w.leader, g.leader)
@@ -117,6 +122,10 @@ static func compare_run(fx: Dictionary, g: Game) -> Array:
 		g.update(1.0 + i * 0.1)
 	g.on_payday = Callable()
 	var errs := []
+	if TestRecord.on:
+		fx.end_t = g.t
+		fx.paydays = TestRecord.copy(got)
+		return errs
 	if not eq(fx.end_t, g.t):
 		errs.append("end time %s, want %s" % [g.t, fx.end_t])
 	var want: Array = fx.paydays

@@ -1,20 +1,16 @@
 extends RefCounted
-## 0.19.7's rule changes (all behind Game.RULES19, which the test runner turns off for the web-game comparisons, so
-## this file turns it on for itself): develop times by level, the Lumber Mill's price, food to train, Army Power as
+## 0.19.7's rule changes: develop times by level, the Lumber Mill's price, food to train, Army Power as
 ## shown, Pillage, and War Exhaustion (from a computer nation's demand, a forced demand at 100 warscore, and between
 ## two players in two copies that stay alike).
 
 func run() -> Array:
 	var errs := []
-	var keep := Game.RULES19
-	Game.RULES19 = true
 	_costs(errs)
 	_develop(errs)
 	_power(errs)
 	_pillage(errs)
 	_war_exh_ai(errs)
 	_war_exh_players(errs)
-	Game.RULES19 = keep
 	return errs
 
 
@@ -52,12 +48,6 @@ func _costs(errs: Array) -> void:
 	g.stock.food = 100
 	if not g.train("capital", cap, Game.MASON) or g.stock.food != 90:
 		errs.append("costs: training a Mason didn't take 10 food (food %d)" % g.stock.food)
-	# the web game's rules: no food, the old mill
-	Game.RULES19 = false
-	var w := _world()
-	if w.unit_defs["d-sword"].cost.has("food") or w.BUILD_DEFS.lumber.cost.wood != 100:
-		errs.append("costs: the web game's prices changed too")
-	Game.RULES19 = true
 
 
 func _develop(errs: Array) -> void:

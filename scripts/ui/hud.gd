@@ -533,7 +533,7 @@ func commands_of(u) -> Array:
 			if cells.is_empty():
 				break
 			out[cells.pop_front()] = c
-	if army and not spell_page and Game.RULES19 and u.get("monster") == null:   # 0.19.7: Pillage (cell 4)
+	if army and not spell_page and u.get("monster") == null:   # 0.19.7: Pillage (cell 4)
 		if u.get("pillage") != null:
 			out[4] = {"id": "stoppillage", "label": "Pillaging…\nstop", "why": null, "name": "Pillaging", "icon_path": "icons/common/cmd_pillage.png", "glow": true,
 				"bg": ACTIVE_BG, "badge": "PILLAGING", "prog": clampf((game.t - float(u.pillage.t0)) / Game.PILLAGE_TIME, 0.0, 1.0),

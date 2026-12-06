@@ -1,5 +1,5 @@
 extends RefCounted
-## 0.19.7 battles by distance (Game.RULES19, turned on here): armies fight within 120 (a boss 240), across a border
+## 0.19.7 battles by distance: armies fight within 120 (a boss 240), across a border
 ## without a wall, in the standing army's province; monsters chase inside their own province only; a Wayfinder or
 ## Mason within reach of an enemy is killed; an army sent into a province with an enemy marches at it; retreating
 ## armies aren't caught; friends join within reach. Two copies of a computer war stay alike.
@@ -8,8 +8,6 @@ var errs := []
 
 func run() -> Array:
 	errs = []
-	var keep := Game.RULES19
-	Game.RULES19 = true
 	_border()
 	_range_and_join()
 	_wall()
@@ -17,7 +15,6 @@ func run() -> Array:
 	_civilians()
 	_engage()
 	_two_copies()
-	Game.RULES19 = keep
 	return errs
 
 

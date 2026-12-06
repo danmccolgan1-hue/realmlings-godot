@@ -1819,12 +1819,7 @@ static func pick_kind_v100(g: Game, N: Dictionary, P: Dictionary, stable: bool) 
 
 
 static func rng_forge(g: Game, o: int) -> bool:
-	if Game.RULES19:   # (2026-12-06: ranged soldiers at any Barracks, no Forge needed)
-		return true
-	for p in g.extras:
-		if g.nation_of(p) == o and g.extras[p].any(func(e): return e.type == "forge"):
-			return true
-	return false
+	return true   # (2026-12-06: ranged soldiers at any Barracks, no Forge needed)
 
 
 # web: v104.js aiCounterDesigns: the nation's best polearm (two-handed, no shield) and blunt weapon (with a shield)

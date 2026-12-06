@@ -65,17 +65,17 @@ func _sprite(file: String, at: Vector2, flip := false, mul := 1.0) -> void:
 		Art.draw(ci, sp, at, mul)
 
 
-## Where the Oasis or the Heart stands (its picture's anchor) and its size; as before 2026-12-06 without RULES19.
+## Where the Oasis or the Heart stands (its picture's anchor) and its size.
 func _uq_at(p: int) -> Vector2:
 	var c: Array = game.G.provs[p].ic
-	var r = game.uq_rect(p) if Game.RULES19 else null
+	var r = game.uq_rect(p)
 	if r == null:
 		return Vector2(c[0], c[1] - (70.0 if game.uq_kind(p) == "oasis" else 60.0))
 	return Vector2(c[0], c[1]) + r.anchor
 
 
 func _uq_mul(p: int) -> float:
-	var r = game.uq_rect(p) if Game.RULES19 else null
+	var r = game.uq_rect(p)
 	return 1.0 if r == null else float(r.mul)
 
 

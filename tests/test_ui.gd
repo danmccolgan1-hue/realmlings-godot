@@ -526,10 +526,18 @@ func _arrows_and_sounds(errs: Array) -> void:
 	g.step_arrows(110.0)
 	if g.troop_count(gang) >= 3 or not g.fx.any(func(x): return x.kind == "arrow") or not g.fx.any(func(x): return x.kind == "num"):
 		errs.append("arrows: no arrows loosed after 10 s (troops %d, fx %s)" % [g.troop_count(gang), g.fx.map(func(x): return x.kind)])
+	# (a Mason walks to the plot first: the work sound comes when he starts; a fresh game, without the bandits)
+	g = Game.new_practice("ember", "cormac")
+	g.on_sfx = func(n, _p, _v): heard.append(n)
+	g.paused = false
 	var m = g.units.filter(func(v): return v.kind == Game.MASON)[0]
 	g.stock.gold += 1000
 	g.stock.wood += 1000
 	g.order_build(m, m.prov, "farm")
+	for i in 600:
+		if heard.has("bld_work"):
+			break
+		g.update(1.0 + i * 0.1)
 	if not heard.has("bld_work"):
 		errs.append("sounds: building gives no work sound (heard %s)" % [heard])
 	for k in ["bld_work", "ui_click", "war_declare", "mg_school", "bat_win"]:

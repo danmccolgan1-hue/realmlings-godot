@@ -13,7 +13,10 @@ func run() -> Array:
 		if not f.ends_with(".json"):
 			continue
 		var fx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + f))
-		for m in play(fx).slice(0, 6):
+		var res := play(fx)
+		if TestRecord.on:
+			TestRecord.write(DIR + f, fx)
+		for m in res.slice(0, 6):
 			errs.append("%s: %s" % [fx.seed, m])
 	Game.test_random = -1.0
 	return errs
@@ -91,6 +94,9 @@ static func play(fx: Dictionary, frames := -1) -> Array:
 			var want: Dictionary = fx.snaps[si]
 			si += 1
 			var got := snap(g)
+			if TestRecord.on:
+				TestRecord.take(want, got)
+				continue
 			for key in got:
 				if key == "nations":
 					for j in got.nations.size():

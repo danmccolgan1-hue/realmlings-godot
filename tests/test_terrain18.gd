@@ -7,7 +7,6 @@ extends RefCounted
 
 func run() -> Array:
 	var errs := []
-	Game.VARIANTS = true
 	var g := Game.new_world("ember", "", ["moderate", "moderate"], "center", {}, {}, {}, "realm")
 	var count := {}
 	var total := {}
@@ -19,11 +18,16 @@ func run() -> Array:
 			count[v] = count.get(v, 0) + 1
 			if Game.VARIANT_OF.get(ter, "") != v:
 				errs.append("province %d is %s but its variant is %s" % [i, ter, v])
+			if g.uq() != null and i == int(g.uq().get("heart", -1)):
+				continue   # (0.20.0: the Heart of the Forest is a Fae Forest that keeps its own yields)
 			var Y: Dictionary = Game.VARIANT_YIELD[v]
 			for k in Y:
 				var extra: int = int(g.yields[i].bonus.get(k, 0))
 				if int(g.yields[i][k]) != int(Y[k]) + extra:
 					errs.append("a %s yields %d %s, not %d" % [v, g.yields[i][k], k, Y[k]])
+	var U = g.uq()
+	if U != null and int(U.get("heart", -1)) >= 0 and g.G.provs[U.heart].terrain == "forest" and g.variant_of(U.heart) != "fae":
+		errs.append("the Heart of the Forest isn't a Fae Forest")
 	for ter in Game.VARIANT_OF:
 		var want := int(floor(total.get(ter, 0) * 0.1 + 0.5))
 		var have: int = count.get(Game.VARIANT_OF[ter], 0)
@@ -85,5 +89,4 @@ func run() -> Array:
 		for em in ["crown", "shield", "swords", "eagle"]:
 			if Races.EMBLEMS[rc].has(em):
 				errs.append("%s still fly the %s" % [Races.NAME[rc], em])
-	Game.VARIANTS = false
 	return errs

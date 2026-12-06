@@ -24,6 +24,8 @@ func run() -> Array:
 			printerr("ran ", f)
 		for m in play(fx, maps[fx.seed].duplicate(true)).slice(0, 6):
 			errs.append("%s/%s: %s" % [fx.seed, fx.scenario, m])
+		if TestRecord.on:
+			TestRecord.write(DIR + f, fx)
 	return errs
 
 
@@ -228,6 +230,9 @@ static func snapshot(g: Game) -> Dictionary:
 
 
 static func compare(want: Dictionary, got: Dictionary) -> Array:
+	if TestRecord.on:
+		TestRecord.take(want, got)
+		return []
 	var out := []
 	for k in want:
 		if k == "units":

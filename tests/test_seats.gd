@@ -143,13 +143,14 @@ func _war() -> Array:
 		g.paused = false
 		g.new_war(Game.HOST, o, null)   # (they don't border yet: the war is made directly)
 		g.new_war(ai, o, null)
-		for u in g.units:   # the host's army stands in the Swamplings' capital; theirs in the computer's
+		for u in g.units:   # both armies stand in the Swamplings' capital, within reach of each other (battles by distance)
 			if u.kind == "army" and (u.owner == Game.HOST or u.owner == o):
-				var at: int = cap_o if u.owner == Game.HOST else cap_ai
-				var xy: Array = g.slot_pos(at, 6)
-				u.prov = at
-				u.x = xy[0]
+				var xy: Array = g.slot_pos(cap_o, 6)
+				u.prov = cap_o
+				u.x = xy[0] + (40.0 if u.owner == o else -40.0)
 				u.y = xy[1]
+				u.moving = false
+				u.path = []
 				u.troops[u.troops.keys()[0]] = 20
 	if not a.at_war(Game.HOST, o) or not a.at_war(ai, o):
 		errs.append("the wars were not declared")

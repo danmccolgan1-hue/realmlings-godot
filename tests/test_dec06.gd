@@ -1,27 +1,21 @@
 extends RefCounted
 ## 2026-12-06's list: a requirement in another research tree (Horse Breeding needs Building: Stable), the Fort and
-## Expand Administration caps (RULES19), row orders, splitting off one kind, bridges across rivers, and the army
+## Expand Administration caps, row orders, splitting off one kind, bridges across rivers, and the army
 ## card's spell page; and the second list: wave gangs' size and armor, Sneak, a Lost Armament's leftover map pieces,
 ## sight of occupied provinces, armies walking round monsters.
 
 func run() -> Array:
 	var errs := []
-	var keep := Game.RULES19
 	_cross_tree(errs)
-	Game.RULES19 = true
 	_caps(errs)
-	Game.RULES19 = false
-	_caps_off(errs)
 	_rows(errs)
 	_split_kind(errs)
 	_bridge(errs)
-	Game.RULES19 = true
 	_bandit_waves(errs)
 	_stealth(errs)
 	_pieces(errs)
 	_occupied_sight(errs)
 	_mobs(errs)
-	Game.RULES19 = keep
 	return errs
 
 
@@ -62,15 +56,6 @@ func _caps(errs: Array) -> void:
 		errs.append("caps: Expand Administration should stop at 8")
 	if Game.admin_lv(10) != 8:
 		errs.append("caps: Expand Administration counts past 8")
-
-
-func _caps_off(errs: Array) -> void:
-	var g := _world()
-	for id in ["forts", "forts2", "forts3"]:
-		g.tech.gov.done.append(id)
-	g.rep["rep-forts"] = 5
-	if g.fort_limit() != 17:
-		errs.append("caps: the web game's rules capped the Forts too (%d)" % g.fort_limit())
 
 
 func _rows(errs: Array) -> void:

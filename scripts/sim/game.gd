@@ -44,9 +44,6 @@ var open_nbr := []           # province -> [{q, m}] across open borders
 var all_nbr := []
 var yields := []             # province -> {gold, wood, food, bonus, deposit}
 var variant := []            # province -> "" or a terrain variant ("drylands", "meadow", "fae", "bog"), Godot 0.18
-static var VARIANTS := true  # tests that compare against the web game's numbers turn the variants off
-static var SPAWN19 := true   # 0.19.3's starting positions (spawn_order); off in the tests that compare with the web game
-static var RULES19 := true   # 0.19's rule changes (Aithne's kit, faster and wider roads); off in the same tests
 var tree_border := []
 
 # --- the nation ---
@@ -757,8 +754,6 @@ func roll_variants() -> void:
 	variant = []
 	variant.resize(world.provinces.size())
 	variant.fill("")
-	if not VARIANTS:
-		return
 	var r := Mulberry32.from_string(str(world.seed) + ":variants")
 	var U = uq()
 	var skip := {}
@@ -790,7 +785,7 @@ func roll_variants() -> void:
 				y[res] += 1
 				y.bonus[res] = 1
 	# 0.20.0: the Heart of the Forest is always a Fae Forest (its own yields stay; after the roll, so the others don't change)
-	if RULES19 and U != null and int(U.get("heart", -1)) >= 0 and G.provs[U.heart].terrain == "forest":
+	if U != null and int(U.get("heart", -1)) >= 0 and G.provs[U.heart].terrain == "forest":
 		variant[U.heart] = "fae"
 
 
@@ -1001,8 +996,6 @@ func apply_leader_start0(o := ME) -> void:
 			add_start_extra(cap, "lumber")
 		"scouts":
 			add_start_scouts(2, o)
-			if not RULES19:   # (0.19: no Automating Wayfinders in her kit any more)
-				add_start_tech("autoscout", o)
 			add_start_tech("stealth", o)
 			add_start_tech("farsight", o)
 		"ogres":
@@ -1185,20 +1178,18 @@ func design_stats(d: Dictionary) -> Dictionary:
 	return st
 
 
-## 0.19.7: training costs food (RULES19): 10 for a Mason, 20 for infantry (and ranged), 40 for cavalry, Ogres and
+## 0.19.7: training costs food 10 for a Mason, 20 for infantry (and ranged), 40 for cavalry, Ogres and
 ## Champions. The web game's soldiers cost no food to train.
 const FOOD_WORKER := 10
 const FOOD_INF := 20
 const FOOD_CAV := 40
 
 static func train_food(cav: bool) -> int:
-	return (FOOD_CAV if cav else FOOD_INF) if RULES19 else 0
+	return (FOOD_CAV if cav else FOOD_INF)
 
 
 ## The food price on the built-in units (designs get theirs in design_stats).
 func add_train_food() -> void:
-	if not RULES19:
-		return
 	unit_defs[MASON].cost.food = FOOD_WORKER
 	for k in GameData.c("MILITARY"):
 		if unit_defs.has(k) and DSTATS.has(k):
@@ -1210,11 +1201,9 @@ static func armor_hp(A: Dictionary) -> int:
 	return int(A.hp) if A.has("hp") else int(GameData.c("ARMOR_HP")[int(A.level)])
 
 
-## An armor's price: 0.19 makes every armor 10% cheaper (RULES19; the web-game tests keep the old prices).
+## An armor's price: 0.19 makes every armor 10% cheaper (the web game kept the full price).
 static func armor_cost(A: Dictionary) -> Dictionary:
 	var c: Dictionary = A.get("cost", {})
-	if not RULES19:
-		return c
 	var out := {}
 	for k in c:
 		out[k] = int(JS.round_js(float(c[k]) * 0.9))
@@ -1933,8 +1922,7 @@ func payday(_t: float) -> void:
 		for k in RES:
 			stock[k] = maxi(0, stock[k] + income[k])
 		step_exhaustion(short)
-		if RULES19:
-			step_war_exh())
+		step_war_exh())
 	if not nations.is_empty():
 		Ai.payday(self)
 	each_seat(func():
@@ -2003,15 +1991,12 @@ func update(real_t: float) -> void:
 		payday(nt)
 	each_seat(func(): step_training(t))
 	if not paused:
-		if not RULES19:   # (battles by distance catch armies passing on a border by themselves)
-			meet_head_on()
 		step_battles(t)
 		if not nations.is_empty():
 			step_war(t)
 			step_ai(t)
 		step_arrows(t)
-		if RULES19:
-			step_pillage()
+		step_pillage()
 		step_pyromancy(t)
 		step_scouts(t)
 		step_magic(t, dt)
@@ -2131,7 +2116,7 @@ func can_enter(u: Dictionary, q: int, tgt: int, seen := {}) -> bool:
 		ok = q == tgt or (u.autoWalk != null and q == u.autoWalk.to)
 	elif not ok:
 		ok = not wars.is_empty() and nation_of(q) != 0 and hostile(ME, nation_of(q))
-		if not ok and RULES19 and u.kind == "army" and q == tgt:   # 2026-12-06: an army may march one province into the fog
+		if not ok and u.kind == "army" and q == tgt:   # 2026-12-06: an army may march one province into the fog
 			ok = all_nbr[q].any(func(n): return explored.has(n))   # (beyond walls a Wayfinder can't get past)
 	if not ok:
 		return false
@@ -2371,7 +2356,7 @@ func order(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
 		var r := order0(u, target, quiet, pt)
 		path_avoid = null
 		return r
-	if RULES19 and u.kind == "army" and seats.has(u.owner) and u.get("monster") == null:
+	if u.kind == "army" and seats.has(u.owner) and u.get("monster") == null:
 		# 2026-12-06: a player's army walks round provinces where it has seen monsters or a Bandit Gang, unless it is
 		# sent there (or there is no other way)
 		var mobs := mob_provs(u.owner)
@@ -2554,12 +2539,6 @@ func step_unit(u: Dictionary, dt: float) -> void:
 					u.lastProv = u.prov
 					u.prov = wp.enter
 					if u.kind == "army" and not u.get("retreating", false) and not hostiles_in(u.prov, u.owner).is_empty():
-						if not RULES19:
-							u.path = []
-							u.moving = false
-							u.slot = -1
-							time = 0
-							continue
 						if u.get("final", -1) == u.prov:   # 0.19.7: sent here: march at the enemy (battles by distance)
 							u.path = []
 							u.moving = false
@@ -2606,7 +2585,7 @@ func step_unit(u: Dictionary, dt: float) -> void:
 					u.moving = false
 					u.th = 0.0
 					u.arrived = t
-					if RULES19 and u.kind == "army" and not u.get("retreating", false) and not hostiles_in(u.prov, u.owner).is_empty():
+					if u.kind == "army" and not u.get("retreating", false) and not hostiles_in(u.prov, u.owner).is_empty():
 						u.engage = true
 					if u.get("fleeing", false):
 						u.fleeing = false
@@ -3323,8 +3302,8 @@ func order_build(u: Dictionary, p: int, type: String, slot := -1) -> bool:
 
 
 func _order_build(u: Dictionary, p: int, type: String, slot := -1) -> bool:
-	if RULES19 and type != "outpost" and BUILD_DEFS.has(type) and build_check(p, type) == null:
-		# 2026-12-04 (RULES19): a Mason walks to the plot itself (in front of it) before he starts, wherever he stands
+	if type != "outpost" and BUILD_DEFS.has(type) and build_check(p, type) == null:
+		# 2026-12-04 a Mason walks to the plot itself (in front of it) before he starts, wherever he stands
 		var used := used_slots_all(p)
 		var sl := slot if slot >= 0 and not used.has(slot) else 0
 		while used.has(sl):
@@ -3497,7 +3476,7 @@ func bslot_of(p: int, slot: int) -> Array:
 		var r := Mulberry32.from_string(str(world.seed) + ":plots:" + str(p))
 		var c: Array = P.ic
 		var list := []
-		var ur = uq_rect(p) if Game.RULES19 else null
+		var ur = uq_rect(p)
 		for k in BS.size():
 			var bx: float = BS[k][0]
 			var by: float = BS[k][1]
@@ -3563,23 +3542,21 @@ func fort_limit() -> int:
 	return fort_cap(GameData.c("FORT_LIMIT")[n] + 2 * rep_lv("rep-forts"))
 
 
-## 2026-12-06 (RULES19): no more than 11 Forts, and Expand Administration stops at 8 levels; past them the two
+## 2026-12-06 no more than 11 Forts, and Expand Administration stops at 8 levels; past them the two
 ## repeatables are no longer offered (rep_closed).
 const FORT_CAP := 11
 const ADMIN_CAP := 8
 
 static func fort_cap(n: int) -> int:
-	return mini(FORT_CAP, n) if RULES19 else n
+	return mini(FORT_CAP, n)
 
 
 static func admin_lv(n: int) -> int:
-	return mini(ADMIN_CAP, n) if RULES19 else n
+	return mini(ADMIN_CAP, n)
 
 
 ## Whether repeatable id, at level lv, is past its cap (fort_lim: the nation's Fort limit now).
 static func rep_closed(id: String, lv: int, fort_lim: int) -> bool:
-	if not RULES19:
-		return false
 	return (id == "rep-forts" and fort_lim >= FORT_CAP) or (id == "rep-admin" and lv >= ADMIN_CAP)
 
 
@@ -3758,16 +3735,16 @@ func compute_fog() -> void:
 				vis[p] = true
 				for n in open_nbr[p]:
 					vis[n.q] = true
-				if RULES19:   # 2026-12-06: over walls, rivers and ruins too; only trees and mountains block their sight
-					for q in all_nbr[p]:
-						if _edge_between(p, q, "trees", false) < 0 and _edge_between(p, q, "mountains", false) < 0:
-							vis[q] = true
+				# 2026-12-06: over walls, rivers and ruins too; only trees and mountains block their sight
+				for q in all_nbr[p]:
+					if _edge_between(p, q, "trees", false) < 0 and _edge_between(p, q, "mountains", false) < 0:
+						vis[q] = true
 	for r in eyes:
 		if r.until > t:
 			vis[r.a] = true
 			vis[r.b] = true
-	for p in occ:   # 2026-12-06 (RULES19): a province you occupy is in sight
-		if RULES19 and occ[p] == ME:
+	for p in occ:   # 2026-12-06 a province you occupy is in sight
+		if occ[p] == ME:
 			vis[p] = true
 			known[p] = true
 			exp[p] = true
@@ -3900,20 +3877,13 @@ func trainable(src: String, prov: int) -> Array:
 		if d.get("race", "realm") == race() and (d.type == "inf" or has_stable):
 			list.append(d.id)
 	list = list.slice(0, 12)
-	if RULES19 or _has_forge():   # (2026-12-06: ranged soldiers at any Barracks; the web game wanted a Forge)
-		var k: String = GameData.c("RANGED")[race()].id
-		if not list.has(k):
-			list = (list.slice(0, 11) if list.size() >= 12 else list) + [k]
-			military[k] = true
-			UNIT_SPEED[k] = GameData.c("UNIT_SPEED").get(k, UNIT_SPEED.get(k, 1.0))
+	# (2026-12-06: ranged soldiers at any Barracks; the web game wanted a Forge)
+	var k: String = GameData.c("RANGED")[race()].id
+	if not list.has(k):
+		list = (list.slice(0, 11) if list.size() >= 12 else list) + [k]
+		military[k] = true
+		UNIT_SPEED[k] = GameData.c("UNIT_SPEED").get(k, UNIT_SPEED.get(k, 1.0))
 	return list
-
-
-func _has_forge() -> bool:
-	for p in extras:
-		if owned(p) and extras[p].any(func(e): return e.type == "forge"):
-			return true
-	return false
 
 
 # web: game.js unitLimit() / content.js mageCap()
@@ -4597,15 +4567,13 @@ func xup_why(p: int, e: Dictionary):
 	var need = (["battleforge", "warforge"] if e.type == "forge" else ["sanctum", "arcanum"])[lv - 1]
 	if need != null and not has_tech(need):
 		return "Research " + TECH_BY_ID[need].name + " first"
-	if RULES19 and e.type == "magetower" and not queues.get("magetower:%d" % p, []).is_empty():   # (2026-12-04: train or upgrade, not both)
+	if e.type == "magetower" and not queues.get("magetower:%d" % p, []).is_empty():   # (2026-12-04: train or upgrade, not both)
 		return "Training a " + str(unit_defs[GameData.c("MAGE")].name) + ": upgrade when it is done"
 	return lack_text(d.ups[lv].cost)
 
 
 ## 2026-12-04: a Mage Tower (Grove, Warlock Tower) being upgraded trains nothing until it is done.
 func tower_upgrading(p: int) -> bool:
-	if not RULES19:
-		return false
 	for x in extras_in(p):
 		if x.type == "magetower" and xup.has("%d@%d" % [p, x.slot]):
 			return true
@@ -4671,7 +4639,7 @@ func road_speed() -> float:
 
 
 func road_bonus() -> float:
-	return GameData.c("ROAD_BONUS")[road_tier()] + (ROAD_EXTRA if RULES19 else 0.0)
+	return GameData.c("ROAD_BONUS")[road_tier()] + ROAD_EXTRA
 
 
 func wall_kind() -> String:
@@ -4685,7 +4653,7 @@ func on_road(u: Dictionary, wp: Dictionary) -> bool:
 		return true
 	if not wp.has("enter") and u.has("lastProv") and roads.has(link_key(u.lastProv, u.prov)):
 		return true
-	return RULES19 and near_road(float(u.x), float(u.y))   # 0.19: anyone walking along a road, not only from end to end
+	return near_road(float(u.x), float(u.y))   # 0.19: anyone walking along a road, not only from end to end
 
 
 ## 0.19: how far from a road's middle a unit still walks on it: three times the road's drawn width (20), which
@@ -5825,13 +5793,11 @@ func dev_rec(p: int, make := false):
 	return devel.get(p)
 
 
-## 0.19.7: developing to level 1 takes 60 s, to 2 120 s, to 3 180 s (RULES19; the web game: DEV.time for every level).
+## 0.19.7: developing to level 1 takes 60 s, to 2 120 s, to 3 180 s (the web game: DEV.time for every level).
 const DEV_TIMES := [60.0, 120.0, 180.0]
 
 func dev_time(lv: int) -> float:
-	if RULES19:
-		return DEV_TIMES[clampi(lv, 0, DEV_TIMES.size() - 1)]
-	return float(GameData.c("DEV").time)
+	return DEV_TIMES[clampi(lv, 0, DEV_TIMES.size() - 1)]
 
 
 func dev_cost(lv: int) -> Dictionary:
@@ -6905,8 +6871,7 @@ const RAIDERS := 3
 const ROUND := 0.8
 const DMG_RATE := 0.22
 const RETREAT_LOSS := 0.6
-const RETREAT_LOCK := 10.0
-const RETREAT_LOCK19 := 5.0   # (2026-12-06, RULES19: an army may retreat 5 s into a battle, not 10)
+const RETREAT_LOCK19 := 5.0   # (2026-12-06: an army may retreat 5 s into a battle, not 10)
 const MEET_DIST := 60.0
 const ROW_MIN := 6
 const BACK_DEAL := 0.5
@@ -7399,62 +7364,8 @@ func place_sides(b: Dictionary, sides: Dictionary) -> void:
 
 
 func step_battles(now: float) -> void:
-	if RULES19:
-		form_battles_near(now)
-	else:
-		form_battles_prov(now)
+	form_battles_near(now)
 	fight_battles(now)
-
-
-## web: the first half of stepBattles: hostile armies in one province fight there.
-func form_battles_prov(now: float) -> void:
-	var by_prov := {}
-	for a in units:
-		if a.kind != "army" or a.get("retreating", false) or a.get("exiting", false) or troop_count(a) <= 0:
-			continue
-		if not by_prov.has(a.prov):
-			by_prov[a.prov] = []
-		by_prov[a.prov].append(a)
-	for p in by_prov:
-		var list: Array = by_prov[p]
-		var os := []
-		for a in list:
-			if not os.has(a.owner):
-				os.append(a.owner)
-		var pair = null
-		for x in os:
-			for y in os:
-				if pair == null and hostile(x, y):
-					pair = [x, y]
-		if pair == null:
-			continue
-		var b = null
-		for x in battles:
-			if x.prov == p:
-				b = x
-		if b == null:
-			var first: Dictionary = list[0]
-			var sorted_list := list.duplicate()
-			sorted_list.sort_custom(func(x, y): return x.get("arrived", 0.0) < y.get("arrived", 0.0))
-			first = sorted_list[0]
-			b = {"prov": p, "t0": now, "next": now + ROUND, "defender": buildings[p].owner if buildings.has(p) else first.owner, "start": {}, "lost": {}, "hits": {}}
-			# remember any capture under way: if the capturing side wins this battle, its progress comes back
-			if occ_prog.has(p):
-				b.prog = occ_prog[p].duplicate()
-			battles.append(b)
-			if list.any(func(a): return a.owner == ME):
-				sfx("bat_loop", p)
-				toast("Battle in the %s! %s." % [terrain_name(p), TERRAIN_MOD[world.provinces[p].terrain] + (", defenders +30%" if variant_of(p) == "bog" else "")])
-		for a in list:
-			if a.get("battle") == null and pair.has(a.owner):
-				on_battle_join(a, now)
-				a.battle = b
-				a.path = []
-				a.moving = false
-				a.retreatHome = false
-				b.start[a.owner] = b.start.get(a.owner, 0) + troop_count(a)
-		if quests_on:   # the Freak Man's Bone Regalia takes the enemy's battle spells
-			Quests.steal_buffs(self, b)
 
 
 ## The second half of stepBattles: every battle fights its round.
@@ -7885,7 +7796,7 @@ func ghoul_fall(a: Dictionary, k: String) -> void:
 # --- retreat (game.js retreat / retreatLoss / retreatTo, gpc.js retreatHome) ---
 
 func retreat_lock_left(a: Dictionary) -> float:
-	return maxf(0.0, (RETREAT_LOCK19 if RULES19 else RETREAT_LOCK) - (t - a.battle.t0)) if a.get("battle") != null else 0.0
+	return maxf(0.0, RETREAT_LOCK19 - (t - a.battle.t0)) if a.get("battle") != null else 0.0
 
 
 func retreat_loss(a: Dictionary) -> int:
@@ -8010,27 +7921,6 @@ func retreat(a: Dictionary) -> void:
 	compute_income()
 
 
-# web: v102.js meetHeadOn(): two hostile armies walking into each other's province meet at the border
-func meet_head_on() -> void:
-	var movers := units.filter(func(a): return a.kind == "army" and a.moving and a.get("battle") == null and not a.get("retreating", false) and not a.get("exiting", false) and troop_count(a) > 0)
-	for x in movers.size():
-		for y in range(x + 1, movers.size()):
-			var A: Dictionary = movers[x]
-			var B: Dictionary = movers[y]
-			if A.prov == B.prov or not hostile(A.owner, B.owner) or not all_nbr[A.prov].has(B.prov):
-				continue
-			if JS.hypot(A.x - B.x, A.y - B.y) > MEET_DIST:
-				continue
-			var mover = A if _next_enter(A) == B.prov else B if _next_enter(B) == A.prov else null
-			if mover == null:
-				continue
-			var other: Dictionary = B if is_same(mover, A) else A
-			mover.lastProv = mover.prov
-			mover.prov = other.prov
-			mover.path = []
-			mover.moving = false
-
-
 static func _next_enter(u: Dictionary):
 	for w in u.path:
 		if w.has("enter"):
@@ -8117,18 +8007,13 @@ func step_bandit_waves(now: float) -> void:
 	if free.is_empty():
 		return
 	var p: int = free[int(floor(js_rand.call() * free.size()))]
-	var power: int = BANDIT_WAVE.power + BANDIT_WAVE.grow * n
 	var a := spawn_bandit(p)
 	var R := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 	var k := n / WAVE_NAMES.size() + 1
 	a.name = "The " + WAVE_NAMES[n % WAVE_NAMES.size()] + ((" " + (R[k] if k < R.size() else str(k))) if n >= WAVE_NAMES.size() else "")
-	if RULES19:   # 2026-12-06: 4 Footmen in Chain I from 30 minutes, 6 in Plate I from 60 minutes; no bigger
-		ensure_bandit_designs()
-		a.troops = {BANDIT_GEAR[1].id: 6} if now >= BANDIT_PLATE_AT else {BANDIT_GEAR[0].id: 4}
-		a.wave = n + 1
-		return
-	var fp := maxf(1.0, JS.round_js(raw_strength([{"owner": RAIDERS, "troops": {"d-sword": 1}, "kind": "army"}]) * 10))
-	a.troops = {"d-sword": mini(BANDIT_WAVE.cap, maxi(2, ceili(power / fp)))}
+	# 2026-12-06: 4 Footmen in Chain I from 30 minutes, 6 in Plate I from 60 minutes; no bigger
+	ensure_bandit_designs()
+	a.troops = {BANDIT_GEAR[1].id: 6} if now >= BANDIT_PLATE_AT else {BANDIT_GEAR[0].id: 4}
 	a.wave = n + 1
 
 
@@ -8179,12 +8064,11 @@ func patrol_point(p: int) -> Array:
 
 func step_patrols(now: float, dt: float) -> void:
 	var at := armies_by_prov()
-	if RULES19:
-		step_engage(at, dt)
+	step_engage(at, dt)
 	for u in units:
 		if not u.get("bandit", false) or u.kind != "army" or troop_count(u) <= 0:
 			continue
-		if RULES19 and u.get("battle") == null and not u.moving:   # 0.19.7: mobs chase what comes into their province
+		if u.get("battle") == null and not u.moving:   # 0.19.7: mobs chase what comes into their province
 			var prey = chase_target(u)
 			u.chasing = prey != null
 			if prey != null:
@@ -8321,11 +8205,11 @@ func step_scouts(now: float) -> void:
 			u.stealth = false
 		if u.get("stealth", false):
 			continue
-		if RULES19:   # 0.19.7: a Wayfinder or Mason within reach of an enemy army or a monster is killed
-			var killer = near_foe(u, at)
-			if killer != null:
-				civ_killed(u, killer, now, mine)
-				continue
+		# 0.19.7: a Wayfinder or Mason within reach of an enemy army or a monster is killed
+		var killer = near_foe(u, at)
+		if killer != null:
+			civ_killed(u, killer, now, mine)
+			continue
 		if u.get("warFlee", false) and not u.get("fleeing", false) and not u.moving:
 			u.warFlee = false
 			u.markUntil = now + SCOUT_MARK
@@ -9104,7 +8988,6 @@ func send_to_rest(a: Dictionary) -> void:
 		toast("%s marches to the Barracks at %s to rest." % [a.name, prov_name(p)])
 
 
-
 # =================================================================================================================
 # v95: the unique provinces of a full-size world (web: v95.js uq, uqSkip, uniqueBan, spawnBosses, bossBlock)
 const UQ_NAME := {"death": "Death Mountain", "oasis": "Desert Oasis", "heart": "Heart of the Forest"}
@@ -9433,7 +9316,7 @@ static func new_world(seed: String, leader_id := "", slots := [], start := "cent
 	built(0.66)
 	g.players = GameData.c("PLAYERS").duplicate(true)
 	g.set_nation(nation)
-	g.setup_game("coast" if SPAWN19 else start)   # (0.19.3: the Start position choice is gone)
+	g.setup_game("coast")   # (0.19.3: the Start position choice is gone)
 	g.spawn_ai_nations(slots)
 	built(0.8)
 	g.place_setpieces()
@@ -9622,9 +9505,8 @@ func spawn_ai_nations(slots: Array) -> void:
 	var caps := [capital]
 	var reach := hops_list(capital)
 	var pcaps := [capital]   # (the players' capitals so far)
-	if SPAWN19:
-		spawn_off = {}
-		spawn_block(capital)
+	spawn_off = {}
+	spawn_block(capital)
 	var k := 0
 	var kr := 0
 	var ks := 0
@@ -9640,10 +9522,10 @@ func spawn_ai_nations(slots: Array) -> void:
 			var hid: int = AI_IDS[i]
 			var hrc: String = str(H.get("race", "realm"))
 			hrc = hrc if hrc in ["realm", "swamp", "wood"] else "realm"
-			var hcap := spawn_pick(reach, Races.HOME[hrc], spawn_near) if SPAWN19 else -1
+			var hcap := spawn_pick(reach, Races.HOME[hrc], spawn_near)
 			if hcap < 0:   # (the web game's way; or 0.19.3's when no province is left outside the off-limits ones)
 				hcap = pick_ai_capital(caps, reach, r, Races.HOME[hrc])
-			elif SPAWN19:
+			else:
 				spawn_block(hcap)
 			if hcap < 0:
 				continue
@@ -9664,10 +9546,10 @@ func spawn_ai_nations(slots: Array) -> void:
 		# each opponent is Realmling, Swampling, Woodling or (Random) any of them (web: ai.js spawnAINations races[i])
 		var want: String = str(slot_races[i]) if i < slot_races.size() else "realm"
 		var rc: String = want if want in ["realm", "swamp", "wood"] else ["realm", "swamp", "wood"][int(floor(r.next() * 3))]
-		var cap := spawn_pick(reach, Races.HOME[rc], false, pcaps if spawn_near else []) if SPAWN19 else -1
+		var cap := spawn_pick(reach, Races.HOME[rc], false, pcaps if spawn_near else [])
 		if cap < 0:
 			cap = pick_ai_capital(caps, reach, r, Races.HOME[rc])
-		elif SPAWN19:
+		else:
 			spawn_block(cap)
 		if cap < 0:
 			continue
@@ -9836,7 +9718,6 @@ func ai_redesign(N: Dictionary) -> void:
 	N.designs.append(cav)
 
 
-
 # web: swamp.js / wood.js aiRedesign: Berserkers and Ogres; Protectors and Champions
 func _ai_redesign_race(N: Dictionary, W: Dictionary, A: Dictionary, F: Dictionary, ok_w: Callable) -> void:
 	var sw: bool = N.race == "swamp"
@@ -9939,7 +9820,6 @@ func has_access(x: int, n: int) -> bool:
 	if x == n or not is_nation(x) or not is_nation(n):
 		return false
 	return allied(x, n) or dipl.access.any(func(g): return g.from == n and g.to == x)
-
 
 
 # =================================================================================================================
@@ -10185,11 +10065,11 @@ func opinion_parts(o: int, t2: int) -> Array:
 		out.append(["Difficult nation", DIPL.difficult])
 	if provs_of(t2).size() >= DIPL.threatProvs:
 		out.append(["Existential Threat", DIPL.threat])
-	if RULES19:   # 2026-12-06: an empire of 50 provinces looks down on everyone, and everyone fears it
-		if provs_of(o).size() >= EMPIRE_PROVS:
-			out.append(["Imperialism (50+ provinces: domineering)", EMPIRE_OP])
-		if provs_of(t2).size() >= EMPIRE_PROVS:
-			out.append(["Terrified (an empire of 50+ provinces)", EMPIRE_OP])
+	# 2026-12-06: an empire of 50 provinces looks down on everyone, and everyone fears it
+	if provs_of(o).size() >= EMPIRE_PROVS:
+		out.append(["Imperialism (50+ provinces: domineering)", EMPIRE_OP])
+	if provs_of(t2).size() >= EMPIRE_PROVS:
+		out.append(["Terrified (an empire of 50+ provinces)", EMPIRE_OP])
 	var L = leader_of(o)
 	if L != null:
 		var v := leader_like(L, t2)
@@ -10575,17 +10455,15 @@ func step_war(now: float) -> void:
 		if mine:
 			mine_changed = true
 		occ_changed = true
-	if occ_changed and RULES19:   # (2026-12-06: an occupied province is in its occupier's sight)
+	if occ_changed:   # (2026-12-06: an occupied province is in its occupier's sight)
 		each_seat(func(): compute_fog())
 	if mine_changed:
 		compute_income()
 	for w in wars.duplicate():
 		if wars.has(w):
 			step_one_war(w, now)
-	if RULES19:   # 0.19.7: every human nation hears computer nations' demands (the web game: the one player)
-		each_seat(func(): check_ai_demands(now))
-	else:
-		check_ai_demands(now)
+	# 0.19.7: every human nation hears computer nations' demands (the web game: the one player)
+	each_seat(func(): check_ai_demands(now))
 
 
 func step_one_war(w: Dictionary, now: float) -> void:
@@ -10928,7 +10806,7 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 		return
 	# 0.19.7: a demand for provinces from another player is asked below 100 warscore (refusing it starts War
 	# Exhaustion for them); at 100 they are taken without asking
-	if RULES19 and _from_order and winner == ME and terms.get("kind") == "provs" and seats.has(foe_of(w, ME)) \
+	if _from_order and winner == ME and terms.get("kind") == "provs" and seats.has(foe_of(w, ME)) \
 			and not terms.get("agreed", false) and warscore(w, ME) < W("total"):
 		var asked := terms.duplicate(true)
 		_ask_player(foe_of(w, ME), "h_demand", {"war": w.id, "terms": asked})
@@ -11046,7 +10924,7 @@ func ai_demand(w: Dictionary) -> void:
 	var sc := -warscore(w, ME)
 	var mine: Array = provs_of(ME) if sc >= W("total") and annexable(foe, ME) and provs_of(ME).size() <= demand_max(sc, foe) else connected_pick(foe, ME, demand_max(sc, foe))
 	var terms := {"kind": "provs", "provs": mine} if not mine.is_empty() else {"kind": "gold"}
-	if RULES19 and sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
+	if sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
 		var took: String = "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
 		toast("The %s is at 100 warscore and takes %s. You have no say." % [player_info(foe).name, took], true)
 		if on_dialog.is_valid() and ME == view_seat:
@@ -11090,7 +10968,7 @@ const WEX_COST := 5
 
 ## Start (or keep) War Exhaustion for nation o in war w, after it refused `from`'s demand for provinces.
 func start_war_exh(w: Dictionary, o: int, from: int) -> void:
-	if not RULES19 or not seats.has(o):
+	if not seats.has(o):
 		toast("You refused. The war goes on.")
 		return
 	if not w.has("wex"):
@@ -11687,7 +11565,7 @@ func finish_spy(o: int) -> void:
 		toast(msg)
 		_spy_report(o, "Spy Report", msg + "\n\nThey are shown on your map.")
 	elif r < DIPL.spy.provs + DIPL.spy.power:
-		I.power = nation_shown_power(o) if RULES19 else Ai.nation_power(self, o)
+		I.power = nation_shown_power(o)
 		I.powerT = t
 		var msg := "Your spies counted the %s’s armies: total power %d." % [nm, I.power]
 		toast(msg)
@@ -11991,7 +11869,6 @@ func step_diplomacy() -> void:
 			if due.any(func(c): return c.a == ME or c.b == ME):
 				eject_thugs()
 	D.news = D.news.filter(func(n): return is_nation(n.a) and is_nation(n.b))
-
 
 
 # =================================================================================================================
@@ -12719,7 +12596,6 @@ func hand_to_ai(o: int, diff := "difficult") -> void:
 	toast("%s is now played by the computer (%s)." % [N.name, GameData.c("DIFF_NAME").get(diff, diff)])
 
 
-
 ## Multiplayer hot-join (0.19): a player takes nation o back from the computer (a nation a player had before it was
 ## handed over). It gets its own seat again, with the computer's treasury, research, land and armies as they are.
 func take_from_ai(o: int, player_name := "") -> void:
@@ -13130,7 +13006,7 @@ func _cmd_show_request(id: int, on_screen: bool) -> void:
 
 
 # =================================================================================================================
-# 0.19.7 battles by distance (RULES19; Godot only). Hostile armies fight when they come within BATTLE_RANGE of each
+# 0.19.7 battles by distance (Godot only). Hostile armies fight when they come within BATTLE_RANGE of each
 # other (a boss: BOSS_RANGE), on the march or standing, in one province or across a border without a standing wall.
 # The battle is fought in one province: the standing army's (else the defender's, else whoever was there first);
 # the other army is drawn into it. An army that joins a battle comes within range of someone fighting in it.

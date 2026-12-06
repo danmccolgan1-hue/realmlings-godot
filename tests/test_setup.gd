@@ -17,6 +17,10 @@ func run() -> Array:
 			n.erase("emblem")
 		var g := Game.new_world(fx.seed, fx.leader, fx.slots, fx.start)
 		var got := snapshot(g)
+		if TestRecord.on:
+			TestRecord.take(fx, got)
+			TestRecord.write(DIR + f, fx)
+			continue
 		for k in got:
 			if not TestDecor._close(fx[k], got[k]):
 				var w = fx[k]

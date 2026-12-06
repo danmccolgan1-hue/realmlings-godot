@@ -92,8 +92,6 @@ func _setup_saves() -> Array:
 # --- Starting positions and Spawn near players (0.19.3) ----------------------------------------------------------
 func _near() -> Array:
 	var errs := []
-	var was := Game.SPAWN19
-	Game.SPAWN19 = true
 	var players := {1: {"name": "Host", "nation": {"race": "realm", "color": 0}}, 5: {"name": "Ann", "nation": {"race": "realm", "color": 1}},
 		6: {"name": "Bo", "nation": {"race": "wood", "color": 2}}}
 	for sd in ["ember-oak-12", "moss-fern-40", "river-stone-7"]:
@@ -134,7 +132,6 @@ func _near() -> Array:
 	var g3: Game = Game.new_world("ember-oak-12", "", ["human", "moderate", "moderate", "closed", "closed", "closed", "closed"], "center", {}, {}, {}, "realm", [], {0: {"race": "realm"}}, true)
 	if g3.spawn_near:
 		errs.append("spawn: near on with only 2 computer nations")
-	Game.SPAWN19 = was
 	return errs
 
 

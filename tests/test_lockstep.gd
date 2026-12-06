@@ -51,11 +51,20 @@ func run() -> Array:
 	_run(func(): return hl.step >= 40)
 	for s in [h, a, b]:
 		var G0: Game = L[s].game
-		G0.do("train", ["capital", G0.capital, G0.trainable("capital", G0.capital)[0]])
-	_run(func(): return hl.step >= 400)
+		var kinds: Array = G0.trainable("capital", G0.capital).filter(func(k): return G0.train_why("capital", G0.capital, k) == null)
+		if kinds.is_empty():
+			errs.append("seat %d can train nothing at its capital" % G0.view_seat)
+			continue
+		G0.do("train", ["capital", G0.capital, kinds[0]])
+	var queued := {}   # (watched while it runs: a Wayfinder can be killed by monsters, so the unit count alone can't tell)
+	_run(func():
+		for o in ids:
+			if not hl.game.seats[o].queues.values().all(func(q): return q.is_empty()):
+				queued[o] = true
+		return hl.step >= 400)
 	_settle()
 	for o in ids:
-		if hl.game.seats[o].queues.values().all(func(q): return q.is_empty()) and hl.game.units.filter(func(u): return u.owner == o).size() <= n0[o]:
+		if not queued.has(o) and hl.game.units.filter(func(u): return u.owner == o).size() <= n0[o]:
 			errs.append("nation %d's order never arrived" % o)
 	errs.append_array(_same("after the first orders"))
 	if L[a].resyncs > 0 or L[b].resyncs > 0:
