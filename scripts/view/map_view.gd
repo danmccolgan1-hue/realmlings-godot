@@ -770,7 +770,7 @@ func _draw_game() -> void:
 			# monsters are drawn facing left or right only (web: art.js monster sprites)
 			var side := "d2" if cos(u.th) >= 0 else "d6"
 			sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + kind, side))
-		if anim == null and sp == null and kind.begins_with("d"):
+		if anim == null and sp == null and Art.is_design(game, kind):
 			sp = Art.race_sprite("units", urc, Art.unit_file(Art.design_art(game, kind), _dir(u.th)))   # Armory designs without art yet
 		if anim != null:
 			pass   # (drawn above from its sheet)
@@ -993,7 +993,7 @@ func _army(u: Dictionary) -> void:
 			sp = Art.get_sprite("units", game.race(u.owner), "mage_a_cast_%s_%s.png" % [_school_of(u.owner), _dir(u.th)])
 		if sp == null:
 			sp = Art.race_sprite("units", game.race(u.owner), Art.unit_file(sp_.k, _dir(u.th)))
-		if sp == null and str(sp_.k).begins_with("d"):
+		if sp == null and Art.is_design(game, str(sp_.k)):
 			sp = Art.race_sprite("units", game.race(u.owner), Art.unit_file(Art.design_art(game, sp_.k), _dir(u.th)))
 		if sp == null and str(sp_.k).begins_with("m-"):   # (a monster in an army: its own picture)
 			sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + str(sp_.k), "d2" if cos(u.th) >= 0 else "d6"))

@@ -959,6 +959,11 @@ func _maybe_screenshot() -> void:
 	if OS.get_cmdline_user_args().has("--armycard=spells"):   # (after --spells has selected its army again)
 		hud.set_selection([army])
 		hud.army_spells = true
+	for a in OS.get_cmdline_user_args():   # pictures (0.20.0): the province search box with this text typed
+		if a.begins_with("--search="):
+			hud.minimap._toggle_search()
+			hud.minimap.search_edit.text = a.substr(9)
+			hud.minimap._search_changed(a.substr(9))
 	for i in 3:
 		await get_tree().process_frame
 	if OS.get_cmdline_user_args().has("--fps"):   # how long frames take, playing at full speed, the whole map in view
@@ -1103,6 +1108,30 @@ func _mp_demo() -> void:
 		if _demo_lock != null:
 			_demo_lock.process(0.016)
 		await get_tree().process_frame
+	if OS.get_cmdline_user_args().has("--mpclient"):   # (2026-12-06, checking: the screen on the second player's copy;
+		# the host counts how often it has to send that copy the game again)
+		game = _demo_lock.game
+		Game.LOCAL = _demo_lock.me
+		map.set_game(game)
+		hud.set_game(game)
+		_demo_lock.game_replaced.connect(func(g2):
+			game = g2
+			map.set_game(g2)
+			hud.set_game(g2))
+		var frames := 0
+		for u in game.units:
+			if u.owner == _demo_lock.me:
+				hud.set_selection([u])
+				break
+		while frames < 3000:
+			_demo_net.poll(0.016)
+			_demo_lock.process(0.016)
+			frames += 1
+			if frames % 500 == 0:
+				print("MPCLIENT frame %d step %d resyncs %d (client counted %d)" % [frames, lock.step, lock.resyncs, _demo_lock.resyncs])
+			await get_tree().process_frame
+		get_tree().quit()
+		return
 	_demo_net.send_chat("Hello from the swamp!")
 	if OS.get_cmdline_user_args().has("--dip"):   # pictures: Diplomacy with the other player, and her message
 		for g in [game, _demo_lock.game]:

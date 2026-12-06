@@ -232,6 +232,12 @@ static func apply(g, race: String) -> void:
 			st.opts = st.opts.filter(func(id): return g.TECH_BY_ID.has(id) and race_is(g.TECH_BY_ID[id].get("race"), race))
 			if st.cur != null and not race_is(g.TECH_BY_ID[st.cur].get("race"), race):
 				st.cur = null
+	# 2026-12-06: this seat's unit names, put back whenever the game changes to its seat (Game.apply_unames)
+	var un := {}
+	for k in g.unit_defs:
+		if not g.unit_defs[k].get("design", false):
+			un[k] = [g.unit_defs[k].get("name"), g.unit_defs[k].get("blurb")]
+	g.cur["unames"] = un
 
 
 static func _reps(g, reps: Dictionary) -> void:

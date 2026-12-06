@@ -32,7 +32,8 @@ func setup(g: Game, m: MapView, c: Camera2D) -> void:
 var togs: HBoxContainer
 const TOGS := [["res", "Show or hide each province’s resources"], ["names", "Show each province’s name under its resources"],
 	["realm", "Show nation names over their land"], ["miniColor", "Fill the minimap with each nation’s color"],
-	["miniClaimed", "Hide the provinces no nation has claimed on the minimap"]]
+	["miniClaimed", "Hide the provinces no nation has claimed on the minimap"],
+	["search", "Find a province by typing its name (explored provinces only)"]]
 
 
 func _build_toggles() -> void:
@@ -50,6 +51,11 @@ func _build_toggles() -> void:
 		b.draw.connect(_draw_toggle.bind(b, key))
 		b.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				if key == "search":   # 0.20.0: not a setting; opens or closes the search box
+					_toggle_search()
+					b.queue_redraw()
+					b.accept_event()
+					return
 				Settings.view[key] = not Settings.view.get(key, false)
 				Settings.save_all()
 				b.queue_redraw()
@@ -58,7 +64,7 @@ func _build_toggles() -> void:
 
 
 func _draw_toggle(b: Control, key: String) -> void:
-	var on: bool = Settings.view.get(key, false)
+	var on: bool = (search_box != null and search_box.visible) if key == "search" else Settings.view.get(key, false)
 	var r := Rect2(Vector2.ZERO, b.size)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#ffc93c") if on else Color("#faf1dc")
@@ -111,6 +117,109 @@ func _draw_toggle(b: Control, key: String) -> void:
 			var h2: PackedVector2Array = hx.call(c + Vector2(7, 4))
 			for k in 6:
 				b.draw_line(h2[k], h2[k].lerp(h2[k + 1], 0.55), Color(UiKit.INK, mod.a * 0.8), 1.4)
+		"search":   # a magnifying glass
+			var ink := Color(UiKit.INK, 1.0 if on else 0.45)
+			b.draw_circle(c + Vector2(-3, -3), 8.0, Color("#bfe3f2", 1.0 if on else 0.4))
+			b.draw_arc(c + Vector2(-3, -3), 8.0, 0, TAU, 24, ink, 2.4, true)
+			b.draw_line(c + Vector2(3, 3), c + Vector2(10, 10), ink, 4.0, true)
+
+
+# --- 0.20.0: find a province by its name. A box to the right of the toggles; the matches stand above it, best
+# first. Only provinces you have explored are listed. Enter or a click looks at the province and selects it. ---
+
+var search_box: Control
+var search_edit: LineEdit
+var search_list: VBoxContainer
+var search_hits: Array = []
+
+
+func _toggle_search() -> void:
+	if search_box == null:
+		_build_search()
+	search_box.visible = not search_box.visible
+	if search_box.visible:
+		search_edit.text = ""
+		_search_changed("")
+		search_edit.grab_focus()
+	else:
+		search_edit.release_focus()
+	if togs:
+		for b in togs.get_children():
+			b.queue_redraw()
+
+
+func _build_search() -> void:
+	search_box = Control.new()
+	search_box.position = Vector2(togs.position.x + TOGS.size() * 44 + 6, -44)
+	search_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	search_box.visible = false
+	add_child(search_box)
+	search_edit = LineEdit.new()
+	search_edit.placeholder_text = "Province name…"
+	search_edit.custom_minimum_size = Vector2(230, 38)
+	search_edit.size = Vector2(230, 38)
+	search_edit.add_theme_font_size_override("font_size", 18)
+	search_box.add_child(search_edit)
+	search_edit.text_changed.connect(_search_changed)
+	search_edit.text_submitted.connect(func(_t):
+		if not search_hits.is_empty():
+			_search_go(search_hits[0]))
+	search_edit.gui_input.connect(func(ev):
+		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+			_toggle_search()
+			search_edit.accept_event())
+	search_list = VBoxContainer.new()
+	search_list.add_theme_constant_override("separation", 2)
+	search_box.add_child(search_list)
+
+
+func _search_changed(t: String) -> void:
+	for ch in search_list.get_children():
+		ch.queue_free()
+	search_hits = []
+	var q := t.strip_edges().to_lower()
+	if q == "" or game == null:
+		search_list.size = Vector2.ZERO
+		return
+	var starts: Array = []
+	var inside: Array = []
+	for p in game.explored:
+		var n := game.prov_name(p)
+		var ln := n.to_lower()
+		if ln.begins_with(q):
+			starts.append([n, p])
+		elif ln.contains(q):
+			inside.append([n, p])
+	starts.sort()
+	inside.sort()
+	for h in (starts + inside).slice(0, 8):
+		search_hits.append(h[1])
+	if search_hits.is_empty():
+		var l := Label.new()
+		l.text = "No explored province by that name"
+		l.add_theme_color_override("font_color", Color("#faf1dc"))
+		l.add_theme_color_override("font_outline_color", UiKit.INK)
+		l.add_theme_constant_override("outline_size", 4)
+		search_list.add_child(l)
+	for p in search_hits:
+		var b := Button.new()
+		var own := game.nation_of(p)
+		b.text = game.prov_name(p) + ("  (" + game.player_info(own).name + ")" if own > 0 else "")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(230, 30)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_search_go.bind(p))
+		search_list.add_child(b)
+	# the matches grow upward from the box
+	search_list.reset_size()
+	search_list.position = Vector2(0, -search_list.get_combined_minimum_size().y - 4)
+
+
+func _search_go(p: int) -> void:
+	var hud = get_parent()
+	if hud and hud.has_method("look_at_prov"):
+		hud.look_at_prov(p)
+	_toggle_search()
 
 
 func _to_mini(v: Vector2) -> Vector2:

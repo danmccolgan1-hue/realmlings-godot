@@ -1,13 +1,34 @@
-# Handoff for a new Claude conversation (2026-12-06, version 0.19.8)
+# Handoff for a new Claude conversation (2026-12-06, version 0.20.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.19.8, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.20.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-06 afternoon (0.20.0)
+
+- **Rules (RULES19):** retreat lock 5 s (`RETREAT_LOCK19`); Arcane Scouts see neighbours except across trees or
+  mountains (`compute_fog`); Imperialism / Terrified −200 at 50 provinces (`opinion_parts`, `EMPIRE_PROVS`,
+  `EMPIRE_OP`); the Barracks trains Crossbowmen without a Forge (`trainable`, `Ai.rng_forge`); the Heart of the
+  Forest is always Fae (`roll_variants`, after the roll; `MapDecor.add_variants` gives it no extra clumps).
+- **Unit renames** are a command (`rename_unit`, `unrename_prov`) and stored per seat (`cur.unames`, written into
+  `unit_defs` by `apply_unames()` in `use_seat` and `to_save`, which saves a deep copy). Fixes renames lost on resync
+  and Woodling clients seeing the host's names. An `--mpplay --mpclient` run (client copy with the screen on) had 0
+  resyncs in 8,200 steps.
+- **View:** province search on the minimap (`Minimap._build_search`, picture flag `--search=<text>`); spy report
+  pop-up (`Game._spy_report`); falling-star countdown banner (`Hud._star_tick`, 10 s); Diplomacy minimizes while
+  picking peace provinces (`_minimize`/`_restore`, Esc); `Art.is_design` (computer designs were black dots);
+  per-row `mirror_rows` in unit manifests (Champion "ur", Architect "dr"); `sword.png` and `greatsword.png` flipped
+  upright.
+- **Houses:** `tools/art/house_roofs.py export|install <folder>`: roof masks the user edits (magenta), installed
+  into `assets/art/houses/*/house_vN_r<hex>.png`. Rerun `install` after editing the masks again.
+- **Not done:** Capital City name in New Game: Nation (Feature 5). The Arcane Scouts tech blurb in the data still
+  says "sees all neighboring provinces" (data changes go through tools/export_data.py). The full test suite was not
+  run for 0.20.0 (compile check only).
 
 ## 2026-12-06 session (two lists of fixes, all under 0.19.8's patch notes)
 

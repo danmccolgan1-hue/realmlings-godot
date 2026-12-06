@@ -78,13 +78,13 @@ func _done(reset: bool) -> void:
 	var v := clean(edit.text)
 	if kind == "prov":
 		if reset or v == "":
-			game.prov_rename.erase(id)
+			game.do("unrename_prov", [id])
 		else:
 			game.do("rename_prov", [id, v])
 	else:
 		var u = _unit(id)
 		if u != null and v != "":
-			u.name = v
+			game.do("rename_unit", [id, v])   # (2026-12-06: an order, so it reaches every copy)
 	hide()
 
 

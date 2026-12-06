@@ -29,6 +29,8 @@ var bribe_o := 0        # the nation whose bribe targets are shown (web: dxUI.br
 var drafts := {}        # multiplayer: what you are writing or offering, kept while the window redraws
 var pick_war := -1      # 2026-12-06: the war whose provinces you are choosing (web: v96.js dipTerm 'provs', S.dipPick)
 var picked := []        # the provinces chosen so far
+var pick_min := false   # 2026-12-06: the window is tucked away while you click provinces on the map (Esc: back)
+var pick_bar: PanelContainer
 
 
 ## A nation's summary row: a button whose tooltip is its opinion of you, part by part (web: the #dxTip tooltip).
@@ -103,7 +105,7 @@ func open(o := 0) -> void:
 
 func close() -> void:
 	win.panel.hide()
-	if pick_war >= 0:
+	if pick_war >= 0 and not pick_min:
 		_stop_pick()
 
 
@@ -751,12 +753,12 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 		b.tooltip_text = UiKit.wrap(why if why != "" else _terms_tip(op[1], op[2]))
 		terms.add_child(b)
 	# 2026-12-06: choose the provinces yourself, on the map or from a list
-	var choose := _plain_btn("Choose provinces…" if pick_war != int(w.id) else "Choosing provinces…", func(): _start_pick(w, picks))
+	var choose := _plain_btn("Choose provinces…" if pick_war != int(w.id) else "Pick on the map…", func(): _minimize() if pick_war == int(w.id) else _start_pick(w, picks))
 	if s < game.W("provs"):
 		choose.modulate.a = 0.55
 		choose.tooltip_text = "Needs +%d warscore" % game.W("provs")
 	else:
-		choose.tooltip_text = UiKit.wrap("Pick which of their provinces to demand: click them on the map, or choose them from the list. Up to %d now." % game.demand_max(s))
+		choose.tooltip_text = UiKit.wrap("Pick which of their provinces to demand: the window steps aside while you click them on the map (Esc brings it back, with the list). Up to %d now." % game.demand_max(s))
 	terms.add_child(choose)
 	if pick_war == int(w.id):
 		v.add_child(_pick_panel(w, o, s))
@@ -773,11 +775,73 @@ func _start_pick(w: Dictionary, start: Array) -> void:
 	_show_picks()
 	key = ""
 	_refresh()
+	_minimize()
+
+
+## While picking on the map: the window hides and a bar at the top says how many are picked (Esc: the window again).
+func _minimize() -> void:
+	pick_min = true
+	win.panel.hide()
+	_bar_refresh()
+
+
+func _restore() -> void:
+	pick_min = false
+	if pick_bar != null:
+		pick_bar.hide()
+	key = ""
+	open()
+
+
+func _bar_refresh() -> void:
+	if not pick_min:
+		return
+	var w = _pick_w()
+	if w == null:
+		_stop_pick()
+		return
+	if pick_bar == null:
+		pick_bar = PanelContainer.new()
+		pick_bar.add_theme_stylebox_override("panel", Roster._sb(Color("#f6f1e4"), 2, 8, 8))
+		add_child(pick_bar)
+	for c in pick_bar.get_children():
+		c.queue_free()
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	pick_bar.add_child(h)
+	var foe := Game.foe_of(w, Game.LOCAL)
+	var dm := game.demand_max(game.warscore(w, Game.LOCAL))
+	h.add_child(_note("Choose the %s’s provinces on the map: %d / %d picked. Esc: back to Diplomacy." % [game.player_info(foe).name, picked.size(), dm], 15))
+	var why := game.peace_check(w, "provs", picked)
+	var take := _plain_btn("Take these %d" % picked.size(), func():
+		var list2 := picked.duplicate()
+		if game.peace_check(w, "provs", list2) != "":
+			game.toast(game.peace_check(w, "provs", list2), true)
+			return
+		_stop_pick()
+		_peace(w, "provs", list2))
+	if why != "":
+		take.modulate.a = 0.55
+		take.tooltip_text = UiKit.wrap(why)
+	h.add_child(take)
+	h.add_child(_plain_btn("Back", _restore))
+	pick_bar.show()
+	pick_bar.reset_size()
+	pick_bar.position = Vector2((get_viewport_rect().size.x - pick_bar.size.x) / 2, 96)
+
+
+func _input(ev: InputEvent) -> void:
+	if pick_min and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
+		_restore()
+		get_viewport().set_input_as_handled()
 
 
 func _stop_pick() -> void:
 	pick_war = -1
 	picked = []
+	pick_min = false
+	if pick_bar != null:
+		pick_bar.hide()
 	_show_picks()
 	key = ""
 
@@ -838,11 +902,12 @@ func toggle_pick(p: int) -> void:
 	_show_picks()
 	key = ""
 	_refresh()
+	_bar_refresh()
 
 
 ## A left click on the map while choosing: their province toggles. True when the click was used.
 func map_click(p: int) -> bool:
-	if pick_war < 0 or win.is_empty() or not win.panel.visible or p < 0:
+	if pick_war < 0 or win.is_empty() or not (win.panel.visible or pick_min) or p < 0:
 		return false
 	var w = _pick_w()
 	if w == null:

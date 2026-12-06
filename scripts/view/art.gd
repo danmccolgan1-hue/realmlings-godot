@@ -24,7 +24,7 @@ static func get_sprite(category: String, race: String, file: String):
 			"cat": category, "race": race, "file": file}
 		if m.get("anim", false):   # Units v2: a sprite sheet (rows of frames: walk down-right, walk up-right, ...)
 			out.merge({"anim": true, "fw": float(m.fw), "fh": float(m.fh), "pad": float(m.get("pad", 0)), "rows": m.rows,
-				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false), "k": float(m.get("k", 1)), "mirrored": m.get("mirrored", false)})
+				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false), "k": float(m.get("k", 1)), "mirror_rows": m.get("mirror_rows", [])})
 			if m.has("hold"):   # (2026-12-04: where the fists are in each frame, for the weapons the game draws)
 				out.merge({"hold": m.hold, "wscale": float(m.get("wscale", 1)), "weapons": m.get("weapons", []), "dr_angle": m.get("dr_angle")})
 	_cache[key] = out
@@ -85,9 +85,15 @@ const WALK_FPS := 10.0
 ## figure of their weapon family (design_art); monsters have none.
 static func unit_anim(game, race: String, kind: String):
 	var sp = race_sprite("units", race, unit_file(kind, "anim"))
-	if sp == null and kind.begins_with("d") and game != null:
+	if sp == null and game != null and is_design(game, kind):
 		sp = race_sprite("units", race, unit_file(design_art(game, kind), "anim"))
 	return sp if sp != null and sp.get("anim", false) else null
+
+
+## An Armory design (yours "d…", or a computer nation's "ai…"): drawn with its weapon family's figure.
+## (2026-12-06: computer designs fell through to black dots.)
+static func is_design(game, kind: String) -> bool:
+	return kind.begins_with("d") or (game != null and game.DSTATS.has(kind) and not kind.begins_with("m-"))
 
 
 ## The sheet row and whether to mirror it for a facing (web th: 0 = toward the camera, clockwise in eighths):
@@ -120,8 +126,8 @@ static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, fr
 ## neighbours out of step. Returns the sheet's top above the feet (world units), for bars drawn over the head.
 static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, moving: bool, work: String, t: float, seed: float, size_mul := 1.0, alpha := 1.0, gear := {}) -> float:
 	var rf := anim_dir(th)
-	if sp.get("mirrored", false):   # (2026-12-06: a sheet drawn facing the other way, the Champion's)
-		rf = [rf[0], not rf[1]]
+	if sp.get("mirror_rows", []).has(rf[0]):   # (2026-12-06: a row drawn facing the other way: the Champion walking
+		rf = [rf[0], not rf[1]]                  # away, the Architect walking toward you)
 	var rows: Array = sp.rows
 	var row: int = rows.find(rf[0])
 	var fi := 0

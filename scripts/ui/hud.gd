@@ -351,8 +351,32 @@ func add_banner(msg: String, p: int) -> void:
 	add_toast(msg)
 	if banners == null:
 		return
+	if msg.begins_with("A star has fallen") and is_instance_valid(star_banner) and star_banner.get_meta("prov", -2) == -1:
+		_star_landed(msg, p)   # (0.20.0: the countdown's banner becomes the one that shows where it landed)
+		return
+	var b := _banner_button(msg + "\n▸ Show me")
+	b.tooltip_text = "Look at %s" % game.prov_name(p) if game != null else ""
+	b.pressed.connect(func():
+		if game != null and p >= 0:
+			look_at_prov(p)
+		b.queue_free())
+	banners.add_child(b)
+	get_tree().create_timer(12.0).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
+	_trim_banners()
+
+
+func _trim_banners() -> void:
+	while banners.get_child_count() > 3:
+		var old := banners.get_child(0)
+		if old == star_banner and banners.get_child_count() > 1:
+			old = banners.get_child(1)
+		banners.remove_child(old)
+		old.queue_free()
+
+
+func _banner_button(text: String) -> Button:
 	var b := Button.new()
-	b.text = msg + "\n▸ Show me"
+	b.text = text
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = Vector2(520, 0)
 	b.add_theme_font_size_override("font_size", 16)
@@ -372,18 +396,55 @@ func add_banner(msg: String, p: int) -> void:
 	b.add_theme_stylebox_override("hover", hv)
 	b.add_theme_stylebox_override("pressed", hv)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.tooltip_text = "Look at %s" % game.prov_name(p) if game != null else ""
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.pressed.connect(func():
-		if game != null and p >= 0:
-			look_at_prov(p)
-		b.queue_free())
-	banners.add_child(b)
-	get_tree().create_timer(12.0).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
-	while banners.get_child_count() > 3:
-		var old := banners.get_child(0)
-		banners.remove_child(old)
-		old.queue_free()
+	return b
+
+
+# --- 0.20.0: a falling star's banner. 10 s before a star falls it counts down; when the star lands it says where,
+# and clicking it looks at that province (if you have explored it). The view only: it reads star_next and
+# stars_fallen and changes nothing. prov meta: -1 while counting down, the province once landed, -3 beyond the maps.
+const STAR_WARN := 10.0
+var star_banner: Button
+var star_count := -1   # stars_fallen when the countdown started
+
+
+func _star_tick() -> void:
+	if banners == null or observer or not game.quests_on:
+		return
+	var left: float = game.star_next - game.t
+	if not is_instance_valid(star_banner) and game.star_next >= 0 and left > 0 and left <= STAR_WARN:
+		star_banner = _banner_button("")
+		star_banner.set_meta("prov", -1)
+		star_banner.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		star_banner.pressed.connect(func():
+			var p: int = star_banner.get_meta("prov", -1)
+			if p >= 0:
+				look_at_prov(p)
+				star_banner.queue_free())
+		banners.add_child(star_banner)
+		star_count = game.stars_fallen
+		_trim_banners()
+	if not is_instance_valid(star_banner) or star_banner.get_meta("prov", -2) != -1:
+		return
+	if game.stars_fallen > star_count:   # it fell, but not where you have explored (no notice came)
+		star_banner.text = "✦ The star fell somewhere beyond your maps."
+		star_banner.set_meta("prov", -3)
+		_star_fade()
+		return
+	star_banner.text = "✦ A star is falling from the sky… it lands in %d" % maxi(1, ceili(left))
+
+
+func _star_landed(msg: String, p: int) -> void:
+	star_banner.text = "✦ " + msg + "\n▸ Show me"
+	star_banner.set_meta("prov", p)
+	star_banner.tooltip_text = "Look at %s" % game.prov_name(p)
+	star_banner.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_star_fade()
+
+
+func _star_fade() -> void:
+	var b := star_banner
+	get_tree().create_timer(20.0).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
 
 
 func add_toast(msg: String, warn := false) -> void:
@@ -1030,6 +1091,7 @@ func _process(_delta: float) -> void:
 	var over_ui := get_viewport().gui_get_hovered_control() != null
 	UiSkin.map_cursor("" if over_ui or observer else "cast" if aim != null else "move" if not selection.is_empty() else "")
 	paused_label.visible = game.paused
+	_star_tick()
 	if observer:   # (the map, the minimap, the tooltip and the toasts; nothing of a nation's)
 		paused_label.text = "Paused by %s" % game.seat_names.get(game.paused_by, "a player") if game.paused and game.paused_by != 0 else "Paused"
 		_hover_tip()

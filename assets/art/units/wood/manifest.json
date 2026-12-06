@@ -2198,7 +2198,9 @@
     "shortsword"
    ],
    "dr_angle": -140,
-   "mirrored": true
+   "mirror_rows": [
+    "ur"
+   ]
   },
   "mage_a_anim.png": {
    "id": "mage:A",
@@ -2234,7 +2236,10 @@
    "ay": 143.5,
    "scale": 3.1788,
    "pixel": true,
-   "k": 1
+   "k": 1,
+   "mirror_rows": [
+    "dr"
+   ]
   },
   "pioneer_b_anim.png": {
    "id": "pioneer:B",

@@ -124,7 +124,7 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 	layers.clear()
 	D = MapDecor.build(w, G)
 	if view.game != null and not view.game.variant.is_empty():
-		MapDecor.add_variants(D, w, G, view.game.variant)
+		MapDecor.add_variants(D, w, G, view.game.variant, view.game.uq_skip())
 	var V: Array = w.vertices
 	polys.clear()
 	coast_segs.clear()

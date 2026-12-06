@@ -5,6 +5,19 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.20.0", "date": "December 6, 2026", "items": [
+		["Find a province", "A magnifying glass beside the minimap's toggles: type part of a province's name and pick it from the list (or press Enter) to look at it and select it. Only provinces you have explored are listed."],
+		["Spy reports", "A spy mission's result opens a pop-up with the nation's flag and leader: what your spies found, or that they were caught."],
+		["Falling stars", "A banner counts down the last 10 seconds before a star falls. Once it lands the banner says where; click it to look there (if you have explored it)."],
+		["Heart of the Forest", "The Heart of the Forest is always a Fae Forest (Lumber Mills there harvest +3 wood)."],
+		["Empires", "A computer nation with 50 or more provinces becomes domineering (Imperialism: −200 opinion of every nation), and every computer nation is Terrified (−200) of any nation, player or computer, with 50 or more."],
+		["Retreat", "An army that retreats is locked for 5 seconds (was 10)."],
+		["Arcane Scouts", "Arcane Scouts see over walls and through ruins into neighbouring provinces, but not through trees or mountains."],
+		["Crossbowmen", "The Barracks trains Crossbowmen directly."],
+		["Peace deals", "Choosing provinces on the map tucks the Diplomacy window away: a bar at the top counts your picks, with Take these and Back. Esc goes back to Diplomacy."],
+		["Renaming units", "A unit type's new name sticks (it went back to the old one in multiplayer, and a Woodling player saw Realmling names)."],
+		["Units", "Champions and Architects face the right way walking toward you. Bastard Swords and Great Swords are no longer held upside down. The computer nations' soldiers are drawn as soldiers (some were black dots)."],
+		["Houses", "The houses' roof colors stay on their roofs (they spilled onto walls and trunks)."]]},
 	{"v": "Godot 0.19.8", "date": "December 6, 2026", "items": [
 		["Animated units", "Every unit is redrawn as pixel art that walks: 8 frames a step, facing down or up the map on the diagonals (the left-hand directions are the right-hand ones mirrored). Soldiers carry their own weapon in their fist: sword, spear, club, axe, bow, crossbow or two weapons for Berserkers; Rangers wear a lighter tunic and the Thug a darker one, with no weapon. Masons swing a hammer while they build, Mages raise their staff while they cast, and the Grand Elemental glides instead of walking. Armies' figures walk out of step with each other."],
 		["Armor colors", "A soldier's vest shows his armor: Realmlings wear a blue vest for chain and grey for plate, Swamplings green for wyvernscale and white for dragonbone, Woodlings pale green for mithril and pale pink for ornate. Leather keeps the art's own colors."],

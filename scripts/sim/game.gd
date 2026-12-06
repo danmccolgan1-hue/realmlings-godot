@@ -329,6 +329,21 @@ func use_seat(o) -> void:
 		cur = seats[o]
 		if _spying and o == view_seat:   # (an observer's view, back from a look at another nation: the whole map again)
 			cur = _spy_rec
+		apply_unames()
+
+
+## 2026-12-06: the unit table is shared, but each seat sees its own race's unit names (a Woodling's Masons are
+## Architects even when the host is a Realmling). Races.apply notes them in the seat's record ("unames", not saved);
+## changing seat puts them in the table. Saving is done in the host's seat, so saves and checksums keep the host's.
+func apply_unames() -> void:
+	var un = cur.get("unames")
+	if not (un is Dictionary):
+		return
+	for k in un:
+		if unit_defs.has(k):
+			unit_defs[k].name = un[k][0]
+			if un[k][1] != null:
+				unit_defs[k].blurb = un[k][1]
 
 
 static func _sorted(d: Dictionary) -> Dictionary:
@@ -774,6 +789,9 @@ func roll_variants() -> void:
 				var res: String = ["gold", "wood", "food"][int(floor(r.next() * 3))]
 				y[res] += 1
 				y.bonus[res] = 1
+	# 0.20.0: the Heart of the Forest is always a Fae Forest (its own yields stay; after the roll, so the others don't change)
+	if RULES19 and U != null and int(U.get("heart", -1)) >= 0 and G.provs[U.heart].terrain == "forest":
+		variant[U.heart] = "fae"
 
 
 ## Drylands never border a forest or a mountain range.
@@ -3740,6 +3758,10 @@ func compute_fog() -> void:
 				vis[p] = true
 				for n in open_nbr[p]:
 					vis[n.q] = true
+				if RULES19:   # 2026-12-06: over walls, rivers and ruins too; only trees and mountains block their sight
+					for q in all_nbr[p]:
+						if _edge_between(p, q, "trees", false) < 0 and _edge_between(p, q, "mountains", false) < 0:
+							vis[q] = true
 	for r in eyes:
 		if r.until > t:
 			vis[r.a] = true
@@ -3878,7 +3900,7 @@ func trainable(src: String, prov: int) -> Array:
 		if d.get("race", "realm") == race() and (d.type == "inf" or has_stable):
 			list.append(d.id)
 	list = list.slice(0, 12)
-	if _has_forge():
+	if RULES19 or _has_forge():   # (2026-12-06: ranged soldiers at any Barracks; the web game wanted a Forge)
 		var k: String = GameData.c("RANGED")[race()].id
 		if not list.has(k):
 			list = (list.slice(0, 11) if list.size() >= 12 else list) + [k]
@@ -6681,7 +6703,9 @@ func to_save() -> Dictionary:
 	spy_end()
 	var keep: int = ME
 	use_seat(HOST)
+	apply_unames()   # (the host's names, whichever seat changed the table last)
 	var d := _to_save()
+	d.unit_defs = unit_defs.duplicate(true)   # (a copy: going back to this seat puts its names in the shared table)
 	use_seat(keep)
 	if spied:
 		spy_view()
@@ -6882,6 +6906,7 @@ const ROUND := 0.8
 const DMG_RATE := 0.22
 const RETREAT_LOSS := 0.6
 const RETREAT_LOCK := 10.0
+const RETREAT_LOCK19 := 5.0   # (2026-12-06, RULES19: an army may retreat 5 s into a battle, not 10)
 const MEET_DIST := 60.0
 const ROW_MIN := 6
 const BACK_DEAL := 0.5
@@ -7860,7 +7885,7 @@ func ghoul_fall(a: Dictionary, k: String) -> void:
 # --- retreat (game.js retreat / retreatLoss / retreatTo, gpc.js retreatHome) ---
 
 func retreat_lock_left(a: Dictionary) -> float:
-	return maxf(0.0, RETREAT_LOCK - (t - a.battle.t0)) if a.get("battle") != null else 0.0
+	return maxf(0.0, (RETREAT_LOCK19 if RULES19 else RETREAT_LOCK) - (t - a.battle.t0)) if a.get("battle") != null else 0.0
 
 
 func retreat_loss(a: Dictionary) -> int:
@@ -10160,6 +10185,11 @@ func opinion_parts(o: int, t2: int) -> Array:
 		out.append(["Difficult nation", DIPL.difficult])
 	if provs_of(t2).size() >= DIPL.threatProvs:
 		out.append(["Existential Threat", DIPL.threat])
+	if RULES19:   # 2026-12-06: an empire of 50 provinces looks down on everyone, and everyone fears it
+		if provs_of(o).size() >= EMPIRE_PROVS:
+			out.append(["Imperialism (50+ provinces: domineering)", EMPIRE_OP])
+		if provs_of(t2).size() >= EMPIRE_PROVS:
+			out.append(["Terrified (an empire of 50+ provinces)", EMPIRE_OP])
 	var L = leader_of(o)
 	if L != null:
 		var v := leader_like(L, t2)
@@ -10185,6 +10215,8 @@ func opinion_parts(o: int, t2: int) -> Array:
 
 
 const DIPL_OTHER_RACE := -100
+const EMPIRE_PROVS := 50
+const EMPIRE_OP := -200
 
 func opinion(o: int, t2: int) -> int:
 	var v := 0
@@ -11637,7 +11669,9 @@ func finish_spy(o: int) -> void:
 	if js_rand.call() < DIPL.spy.fail:
 		add_mod(o, ME, "spy", DIPL.spy.cost, DIPL.spy.lock)
 		D.spyLock[o] = t + DIPL.spy.lock
-		toast("Your spies were caught by the %s! Their opinion of you drops by %d for %d minutes, and you can’t spy on them for as long." % [nm, -DIPL.spy.cost, DIPL.spy.lock / 60], true)
+		var msg := "Your spies were caught by the %s! Their opinion of you drops by %d for %d minutes, and you can’t spy on them for as long." % [nm, -DIPL.spy.cost, DIPL.spy.lock / 60]
+		toast(msg, true)
+		_spy_report(o, "Spies Caught", msg)
 		return
 	var r: float = js_rand.call()
 	if r < DIPL.spy.provs:
@@ -11649,13 +11683,28 @@ func finish_spy(o: int) -> void:
 		I.provs = pool
 		I.provsT = t
 		compute_fog()
-		toast("Your spies mapped %d province%s of the %s: %s." % [pool.size(), "" if pool.size() == 1 else "s", nm, ", ".join(pool.map(func(p): return prov_name(p)))])
+		var msg := "Your spies mapped %d province%s of the %s: %s." % [pool.size(), "" if pool.size() == 1 else "s", nm, ", ".join(pool.map(func(p): return prov_name(p)))]
+		toast(msg)
+		_spy_report(o, "Spy Report", msg + "\n\nThey are shown on your map.")
 	elif r < DIPL.spy.provs + DIPL.spy.power:
 		I.power = nation_shown_power(o) if RULES19 else Ai.nation_power(self, o)
 		I.powerT = t
-		toast("Your spies counted the %s’s armies: total power %d." % [nm, I.power])
+		var msg := "Your spies counted the %s’s armies: total power %d." % [nm, I.power]
+		toast(msg)
+		_spy_report(o, "Spy Report", msg)
 	else:
-		toast("Your spies came back from the %s with nothing useful." % nm)
+		var msg := "Your spies came back from the %s with nothing useful." % nm
+		toast(msg)
+		_spy_report(o, "Spy Report", msg)
+
+
+## 0.20.0: a spy mission's result also opens a pop-up with the nation's flag and leader (the view only; the
+## player whose seat is in use, like toast())
+func _spy_report(o: int, title: String, msg: String) -> void:
+	if on_dialog.is_valid() and ME == view_seat:
+		dialog_nation = o
+		on_dialog.call(title, msg, [{"id": "ok", "label": "OK", "why": null}], Callable())
+		dialog_nation = 0
 
 
 ## web: v105.js dxAct + v106.js: the player's request to a computer nation
@@ -12451,7 +12500,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -12537,6 +12586,19 @@ func _cmd_set_auto_tech(tr: String, on: bool) -> void:
 
 func _cmd_rename_prov(id, v: String) -> void:
 	prov_rename[id] = v
+
+
+## 2026-12-06: a province's own name back (the rename box's Reset), as an order like the renaming itself.
+func _cmd_unrename_prov(id) -> void:
+	prov_rename.erase(id)
+
+
+## 2026-12-06: a player renames one of their own units, as an order: it reaches every copy of a multiplayer game
+## (renamed in the window alone, a resync put the old name back).
+func _cmd_rename_unit(id, v: String) -> void:
+	for u in units:
+		if int(u.id) == int(id) and u.owner == ME:
+			u.name = v
 
 
 func _cmd_close_school_popup() -> void:

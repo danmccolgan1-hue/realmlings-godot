@@ -25,7 +25,7 @@ BODIES = {
     'wood_soldier': dict(skin='elf', arm_end=True, rows={'dr': ('z', 119, {}), 'ur': ('z', 121, {'keep': [0, 1, 2, 3, 0, 1, 2, 3]})}),
     'realm_mason': dict(rows={'dr': ('z', 112, {}), 'ur': ('z', 108, {}), 'hammer': ('z', 104, {'mirror': True})}),
     'swamp_mason': dict(rows={'dr': ('z', 99, {}), 'ur': ('z', 95, {}), 'hammer': ('z', 97, {})}),
-    'wood_mason': dict(rows={'dr': ('z', 88, {'mirror': True}), 'ur': ('z', 90, {'keep': [0, 1, 2, 3, 0, 1, 2, 3]}),
+    'wood_mason': dict(mirror_rows=['dr'], rows={'dr': ('z', 88, {'mirror': True}), 'ur': ('z', 90, {'keep': [0, 1, 2, 3, 0, 1, 2, 3]}),
                              'hammer': ('z', 86, {'mirror': True, 'clean': [5, 6, 7]})}),
     'realm_mage': dict(rows={'dr': ('z', 81, {}), 'ur': ('z', 79, {'staff_from': {6: 5, 7: 5}}), 'cast': ('z', 77, {})}),
     'swamp_mage': dict(rows={'dr': ('z', 72, {}), 'ur': ('z', 68, {}), 'cast': ('z', 70, {})}),
@@ -35,7 +35,7 @@ BODIES = {
     'wood_pioneer': dict(rows={'dr': ('z', 38, {}), 'ur': ('z', 36, {})}),
     'rider': dict(skin='human', arm_end=False, band=(0.15, 0.55), rows={'dr': ('z', 31, {}), 'ur': ('z', 29, {'mirror': True})}),
     'ogre': dict(skin='goblin', arm_end=True, dr_angle=-140, rows={'dr': ('z', 22, {}), 'ur': ('z', 18, {})}),
-    'champion': dict(skin='metal', arm_end=True, ur_hand='left', dr_angle=-140, mirrored=True, rows={'dr': ('z', 13, {}), 'ur': ('z', 11, {})}),   # (2026-12-06: drawn facing left: the game flips it)
+    'champion': dict(skin='metal', arm_end=True, ur_hand='left', dr_angle=-140, mirror_rows=['ur'], rows={'dr': ('z', 13, {}), 'ur': ('z', 11, {})}),   # (2026-12-06: its walk away faces left: the game flips it)
     'elemental': dict(glide=True, rows={'dr': ('z', 6, {}), 'ur': ('z', 4, {})}),
 }
 
@@ -364,8 +364,8 @@ def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache, loo
            'ax': ax * k + k / 2, 'ay': ay * k + k / 2, 'scale': scale, 'pixel': True, 'k': k}
     if BODIES[bname].get('glide'):
         ent['glide'] = True
-    if BODIES[bname].get('mirrored'):
-        ent['mirrored'] = True
+    if BODIES[bname].get('mirror_rows'):
+        ent['mirror_rows'] = BODIES[bname]['mirror_rows']
     if hold:
         ent.update({'hold': hold, 'wscale': wscale, 'weapons': [OLD_TO_NEW.get(w, w) for w in weapons]})
         if BODIES[bname].get('dr_angle') is not None:

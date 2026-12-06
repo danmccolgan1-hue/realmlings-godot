@@ -220,7 +220,7 @@ static func build(w: Dictionary, G: Dictionary) -> Dictionary:
 ## The 0.18 terrain variants' extra look, from their own random numbers (the web game's decoration stays as it is):
 ## golden grass swaying in Drylands, more flowers in a Meadow, more and darker trees in a Fae Forest, big pools in a
 ## Bog, and mangroves instead of cypresses in the tree bands round a Bog.
-static func add_variants(D: Dictionary, w: Dictionary, G: Dictionary, variant: Array) -> void:
+static func add_variants(D: Dictionary, w: Dictionary, G: Dictionary, variant: Array, bare := {}) -> void:
 	var r := Mulberry32.from_string(str(w.seed) + ":variant-decor")
 	var V: Array = w.vertices
 	var FAE := Color(0.62, 0.74, 0.7)
@@ -234,6 +234,8 @@ static func add_variants(D: Dictionary, w: Dictionary, G: Dictionary, variant: A
 			for it in items:
 				if str(it.s).begins_with("tree") or str(it.s).begins_with("pine"):
 					it.m = FAE
+		if bare.has(i):   # (0.20.0: the Heart of the Forest: darker trees only, no clumps over its landmark)
+			continue
 		var inner: Array = p.inner
 		var ic: Array = p.ic
 		var bx0 := INF
