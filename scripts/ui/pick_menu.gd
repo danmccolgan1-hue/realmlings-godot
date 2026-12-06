@@ -42,6 +42,8 @@ func open(title: String, sub: String, items: Array, at: Vector2, note := "") -> 
 	if note != "":
 		var n := Label.new()
 		n.text = note
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # (2026-12-06: a long note wraps instead of widening the menu)
+		n.custom_minimum_size = Vector2(380, 0)
 		n.add_theme_font_size_override("font_size", 13)
 		n.add_theme_color_override("font_color", MUTED)
 		col.add_child(n)
@@ -66,6 +68,8 @@ func _item(it: Dictionary) -> Control:
 		nl.add_theme_font_size_override("font_size", 13)
 		nl.add_theme_color_override("font_color", MUTED)
 		return nl
+	if it.has("btns"):   # 2026-12-06: a row with its own buttons, that stays open (the Rows menu: To front / To back)
+		return _btn_row(it)
 	var off: bool = it.get("why") != null and str(it.why) != ""
 	var p := PanelContainer.new()
 	var normal := Roster._sb(Color("#f6f1e4") if not off else Color("#e3e1dc"), 1, 0, 4)
@@ -135,6 +139,54 @@ func _item(it: Dictionary) -> Control:
 	var cost: Dictionary = it.get("cost", {})
 	if not cost.is_empty():
 		h.add_child(CostRow.make(cost, 14))
+	return p
+
+
+## {icon, name, small, btns: [{text, on, do}]}: the icon and words, then a button for each choice (on: lit).
+func _btn_row(it: Dictionary) -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Roster._sb(Color("#f6f1e4"), 1, 0, 4))
+	p.custom_minimum_size = Vector2(380, 0)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	p.add_child(h)
+	if it.get("icon") != null:
+		var ic := TextureRect.new()
+		ic.texture = it.icon
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -2)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	var n := Label.new()
+	n.text = str(it.name)
+	n.add_theme_font_size_override("font_size", 16)
+	n.add_theme_color_override("font_color", INK)
+	v.add_child(n)
+	var sm := Label.new()
+	sm.text = str(it.get("small", ""))
+	sm.add_theme_font_size_override("font_size", 12)
+	sm.add_theme_color_override("font_color", MUTED)
+	sm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sm.custom_minimum_size = Vector2(170, 0)
+	v.add_child(sm)
+	for bt in it.btns:
+		var b := Button.new()
+		b.text = str(bt.text)
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 13)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var on: bool = bt.get("on", false)
+		b.add_theme_stylebox_override("normal", Roster._sb(Color("#f4c44f") if on else Color("#eef2f7"), 1, 4, 3))
+		b.add_theme_stylebox_override("hover", Roster._sb(Color("#ffd86b") if on else Color("#ffffff"), 1, 4, 3))
+		b.add_theme_color_override("font_color", INK)
+		b.add_theme_color_override("font_hover_color", INK)
+		var f: Callable = bt.do
+		b.pressed.connect(func(): f.call())
+		h.add_child(b)
 	return p
 
 

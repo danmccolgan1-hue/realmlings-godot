@@ -56,6 +56,14 @@
       "ay": 26.0,
       "scale": 4,
       "pixel": true
+    },
+    "eyes_forest.png": {
+      "w": 30,
+      "h": 15,
+      "ax": 15.0,
+      "ay": 7.5,
+      "scale": 0.8,
+      "pixel": true
     }
   }
 }

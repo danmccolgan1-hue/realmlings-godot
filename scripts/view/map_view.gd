@@ -10,6 +10,7 @@ const SAND := Color("#f2dfa2")
 const OL := Color("#1d1a22")
 const STYLE_COL := {"mountains": Color("#7d7a86"), "trees": Color("#2b6b35"), "ruins": Color("#9a7b5a"), "river": Color("#55a6dc"), "wall": Color("#8a5a34")}
 const ROAD_COL := Color("#c9a46a")
+var demand_provs := []   # 2026-12-06: provinces being chosen in a peace deal (the Diplomacy window sets them)
 const STAGE_ART := ["outpost", "fort", "capital"]
 
 var world: Dictionary
@@ -145,6 +146,15 @@ func _draw() -> void:
 		Pen.stroke_line(self, outline, OL, maxf(7, 4 / z))
 		_dashes(outline, maxf(4, 2.4 / z), Color("#ffc93c"), 16.0, 10.0, (game.t if game else 0.0) * 20.0)
 	if game:
+		for dp in demand_provs:   # 2026-12-06: the provinces chosen in a peace deal, outlined in red (web: war.js outline)
+			if dp >= 0 and dp < polys.size():
+				var dl := PackedVector2Array()
+				for q in polys[dp]:
+					dl.append(Vector2(q[0], q[1]))
+				dl.append(dl[0])
+				var dz := get_viewport().get_camera_2d().zoom.x if get_viewport().get_camera_2d() else 1.0
+				Pen.stroke_line(self, dl, OL, maxf(7, 4 / dz))
+				_dashes(dl, maxf(4, 2.4 / dz), Color("#ff6b6b"), 16.0, 10.0, 0.0)
 		if orders == null:
 			orders = MapOrders.new(self)
 		orders.draw_sel_provs(game, game.t)
@@ -241,7 +251,14 @@ func part_at(at: Vector2):
 # --- roads, walls and gates (web: govtech.js strokeRoad, strokePalisade, strokeWall, drawGate) ---
 
 ## A road from one province's center over the border's middle to the other's; `f` < 1 while it is being built.
-func _stroke_road(pts: PackedVector2Array, f: float) -> void:
+## A road along pts (3 points), drawn to fraction f. tier 1-3: the dirt, gravel or cobbles picture laid along the road
+## (2026-12-06: by the road research of the nations at its ends; 0: the plain colour). The pictures repeat, so the
+## layer drawing them must have texture_repeat on (the roads' kept layer does).
+const ROAD_TEX := {1: "road.png", 2: "road_gravel.png", 3: "road_paved.png"}
+const ROAD_W := 20.0
+const ROAD_TEXEL := 0.6667   # world units a texture pixel, like the ground
+
+func _stroke_road(pts: PackedVector2Array, f: float, tier := 0) -> void:
 	var line := PackedVector2Array([pts[0]])
 	if f >= 1.0:
 		line = pts
@@ -254,29 +271,46 @@ func _stroke_road(pts: PackedVector2Array, f: float) -> void:
 			line.append(pts[1].lerp(pts[2], minf(1.0, (left - L0) / maxf(L1, 0.01))))
 	if line.size() < 2:
 		return
-	_c.draw_polyline(line, OL, 26.0, true)
-	var tex = Art.get_sprite("ground", "common", "road_paved.png")
-	if tex != null and _c.texture_repeat == CanvasItem.TEXTURE_REPEAT_ENABLED:   # 0.19.7: pixel-art cobbles
-		var T: Texture2D = tex.tex
-		var tw := T.get_width() * 2.0   # (2 world units a texture pixel, like the ground)
-		var white := PackedColorArray([Color.WHITE])
-		for i in line.size() - 1:
-			var p0: Vector2 = line[i]
-			var p1: Vector2 = line[i + 1]
-			var nrm := (p1 - p0).normalized().orthogonal() * 10.0
-			var quad := PackedVector2Array([p0 + nrm, p1 + nrm, p1 - nrm, p0 - nrm])
-			var uv := PackedVector2Array()
-			for q in quad:
-				uv.append(q / tw)
-			_c.draw_polygon(quad, white, uv, T)
-		for q0 in line:   # round joints and ends
-			var disc := MapLayers.ellipse(q0, 10, 10, 0.0, 12)
-			var uv2 := PackedVector2Array()
-			for q in disc:
-				uv2.append(q / tw)
-			_c.draw_polygon(disc, white, uv2, T)
+	_c.draw_polyline(line, OL, ROAD_W + 6.0, true)
+	var sp = Art.get_sprite("ground", "common", ROAD_TEX[tier]) if ROAD_TEX.has(tier) else null
+	if sp == null:
+		_c.draw_polyline(line, ROAD_COL, ROAD_W, true)
 		return
-	_c.draw_polyline(line, ROAD_COL, 20.0, true)
+	var T: Texture2D = sp.tex
+	var tu := T.get_width() * ROAD_TEXEL    # world units along the road for one repeat of the picture
+	var tv := T.get_height() * ROAD_TEXEL   # and across it
+	var white := PackedColorArray([Color.WHITE])
+	var h := ROAD_W / 2
+	var run := 0.0
+	for q0 in line:   # round joints and ends first, in the picture's own direction (their seams sit under the strips)
+		var disc := MapLayers.ellipse(q0, h, h, 0.0, 12)
+		var uv2 := PackedVector2Array()
+		for q in disc:
+			uv2.append(Vector2(q.x / tu, q.y / tv))
+		_c.draw_polygon(disc, white, uv2, T)
+	for i in line.size() - 1:
+		var p0: Vector2 = line[i]
+		var p1: Vector2 = line[i + 1]
+		var seg := p0.distance_to(p1)
+		if seg < 0.01:
+			continue
+		var nrm := (p1 - p0).normalized().orthogonal() * h
+		var quad := PackedVector2Array([p0 + nrm, p1 + nrm, p1 - nrm, p0 - nrm])
+		var u0 := run / tu
+		var u1 := (run + seg) / tu
+		var v1 := ROAD_W / tv   # (the ruts run along the road)
+		_c.draw_polygon(quad, white, PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, v1), Vector2(u0, v1)]), T)
+		run += seg
+
+
+## A road's tier as it is drawn: the best road research among the nations holding its two ends (1 with none).
+func _road_tier(k: String) -> int:
+	var best := 1
+	for p in k.split("_"):
+		var o := game.nation_of(int(p))
+		if o:
+			best = maxi(best, 3 if game.tech_of(o, "roads3") else 2 if game.tech_of(o, "roads2") else 1)
+	return best
 
 
 func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool, kind := "", cracked := false) -> void:
@@ -447,7 +481,7 @@ func _setup_kept() -> void:
 	if labels == null:
 		labels = MapLabels.new(self)
 	_kept("death", -15, func(): return landmarks.body_key(game), func(): return landmarks.death_items(game))   # (Death Mountain, its volcanoes and the mountains round it)
-	_kept("roads", -11, func(): return hash(game.roads.keys()), _road_items)
+	_kept("roads", -11, _roads_key, _road_items)
 	kept.roads.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # (0.19.7: the cobbles tile along the roads)
 	kept.roads.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_kept("walls", -10, _walls_key, _wall_items)
@@ -474,6 +508,13 @@ func _on(ci: CanvasItem, f: Callable) -> void:
 	_c = self
 
 
+func _roads_key() -> int:
+	var k := []
+	for r in game.roads:
+		k.append([r, _road_tier(r)])
+	return hash(k)
+
+
 func _road_items() -> Array:
 	var items := []
 	for k in game.roads:
@@ -482,7 +523,7 @@ func _road_items() -> Array:
 		var b: Array = game.G.provs[int(ab[1])].ic
 		var m: Vector2 = _edge_mid.get(k, Vector2.ZERO)
 		var pts := PackedVector2Array([Vector2(a[0], a[1]), m, Vector2(b[0], b[1])])
-		items.append([m.x, m.y, _on.bind(_stroke_road.bind(pts, 1.0))])
+		items.append([m.x, m.y, _on.bind(_stroke_road.bind(pts, 1.0, _road_tier(k)))])
 	return items
 
 
@@ -719,6 +760,7 @@ func _draw_game() -> void:
 			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, _view_th(u, walking2 or working or u.get("cast") != null), walking2, work, t2, float(u.id) * 3.0, usc, ua, Art.unit_gear(game, kind, anim))
 			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
 				_mana_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
+				_cast_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) * 2 - 12, 18 * UK_K, UK_K)
 		var sp = null if anim != null else _run_sprite(urc, kind, _dir(u.th), t2 * 2.4 + u.id) if walking2 else null
 		if anim == null and sp == null and kind == game.MAGE and u.get("cast") != null:   # web: v78.js castUnitId (staff overhead, the school's lightning)
 			sp = Art.get_sprite("units", urc, "mage_a_cast_%s_%s.png" % [_school_of(u.owner), _dir(u.th)])
@@ -738,22 +780,35 @@ func _draw_game() -> void:
 			var mv: bool = walking2 or u.get("patrolling", false)
 			var ph: float = t2 + float(u.id) * 0.7
 			var fly: bool = str(kind).contains("dragon") or str(kind).contains("inferno")
-			var bob := (absf(sin(ph * (5.0 if fly else 7.0))) * (14.0 if fly else 5.0)) if mv else sin(ph * 2.0) * 1.5
-			var sq := sin(ph * (10.0 if fly else 14.0)) * (0.06 if mv else 0.02)
+			# (2026-12-06: bosses bounce less, the walking ones least: General Sherman is a tree)
+			var calm: float = (0.25 if not fly else 0.5) if u.get("boss") != null else 1.0
+			var bob := (absf(sin(ph * (5.0 if fly else 7.0))) * (14.0 if fly else 5.0) * calm) if mv else sin(ph * 2.0) * 1.5 * calm
+			var sq := sin(ph * (10.0 if fly else 14.0)) * (0.06 if mv else 0.02) * calm
 			if fly and mv:
 				_ellipse(Vector2(u.x, u.y + 2), 26.0 * (1.0 - bob / 40.0), 9.0 * (1.0 - bob / 40.0), Color(0, 0, 0, 0.18), 6.0)
-			Art.draw_xf(self, sp, at - Vector2(0, bob), Vector2(usc * (1.0 - sq * 0.5), usc * (1.0 + sq)), sin(ph * 3.5) * (0.07 if mv else 0.015), ua)
+			Art.draw_xf(self, sp, at - Vector2(0, bob), Vector2(usc * (1.0 - sq * 0.5), usc * (1.0 + sq)), sin(ph * 3.5) * (0.07 if mv else 0.015) * calm, ua)
+			if game.troop_count(u) > 0:   # 2026-12-06: a monster's health over its head
+				var mtop: float = float(sp.ay) / float(sp.scale) * usc + bob
+				_army_health(u, u.x, u.y - mtop - 10 * UK_K, 46 * UK_K, UK_K)
 		elif sp:
 			Art.draw(self, sp, at, usc, ua)
 			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
 				var top: float = sp.ay / sp.scale
 				_mana_bar(u, u.x, u.y - top - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
+				_cast_bar(u, u.x, u.y - top - 3.2 * sqrt(UK_K) * 2 - 12, 18 * UK_K, UK_K)
 		else:
 			draw_circle(at, 18.0, OL)
 		if n > 0 and u.get("monster") == null:   # (a boss is one creature: no number on it)
 			_badge(at + Vector2(26, -70), str(n))
 		if u.kind == "army" and u.get("monster") != null and game.troop_count(u) > 0:   # 0.19: monsters show their power too
-			_army_power(u, Vector2(u.x, u.y + rry + 6 * UK_K))
+			if u.get("boss") != null:   # 2026-12-06: a boss shows the lairs' red skull instead
+				var sk = Art.get_sprite("marks", "common", "lair.png")
+				if sk != null:
+					Art.draw(self, sk, Vector2(u.x, u.y + rry + 16 * UK_K), 1.4)
+				else:
+					_army_power(u, Vector2(u.x, u.y + rry + 6 * UK_K))
+			else:
+				_army_power(u, Vector2(u.x, u.y + rry + 6 * UK_K))
 		if u.survey != null:
 			_bar(at + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
 		elif u.get("dig") != null:   # 0.19.7: each dig cycle's progress, to the next roll (every payday)
@@ -854,6 +909,27 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color, w: float) -> void:
 	_c.draw_polyline(pts, col, w, true)
 
 
+## 2026-12-06: where the Mage stands in army u's formation (the same layout as _army), or the army's spot.
+func mage_spot(u: Dictionary) -> Vector2:
+	var at := Vector2(u.x, u.y - u.get("flyH", 0.0))
+	if u.kind != "army":
+		return Vector2(u.x, u.y)
+	var figs := army_figures(u)
+	var n := figs.size()
+	var i := figs.find(game.MAGE)
+	if n == 0 or i < 0:
+		return at
+	var K := UK_K
+	var per := n if n <= 3 else 4 if n <= 8 else 5
+	var rows := ceili(float(n) / per)
+	var gx := 15.0 * K
+	var gy := 10.0 * K
+	var r := i / per
+	var c := i % per
+	var in_row := mini(per, n - r * per)
+	return Vector2(at.x + (c - (in_row - 1) / 2.0) * gx + (gx * 0.35 if r % 2 else 0.0), at.y + (rows - 1 - r) * gy - (rows - 1) * gy / 2 + 4 * K)
+
+
 func _army(u: Dictionary) -> void:
 	var K := UK_K
 	var t: float = Time.get_ticks_msec() / 1000.0
@@ -932,6 +1008,7 @@ func _army(u: Dictionary) -> void:
 	_army_health(u, base.x, top - 5 * K, minf(56 * K, half_w * 1.6), K)
 	if game.mages_in(u) > 0:   # v99: an army with Mages shows their mana over its health
 		_mana_bar(u, base.x, top - 5 * K - 3.2 * sqrt(K) - 4.5, minf(56 * K, half_w * 1.6), K)
+		_cast_bar(u, base.x, top - 5 * K - 3.2 * sqrt(K) * 2 - 9.5, minf(56 * K, half_w * 1.6), K)
 	_army_power(u, Vector2(base.x, base.y + ry + 6 * K))
 	if u.survey != null:
 		_bar(base + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
@@ -992,6 +1069,36 @@ func _sel_ring(c: Vector2, rx: float, ry: float, t: float) -> void:
 
 
 ## A caster's mana as a thin blue bar. web: v98.js manaBar
+## 2026-12-06: a casting Mage's progress, a bar like his mana bar (just over it) in his school's colour; nothing when
+## he isn't casting something that finishes (Harvest and the Forest Spirit go on until stopped).
+func _cast_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
+	var f := -1.0
+	if c.get("cast") != null and is_finite(float(c.cast.dur)) and float(c.cast.dur) > 0:
+		f = (game.t - float(c.cast.t0)) / float(c.cast.dur)
+	elif c.get("quake"):
+		f = (game.t - float(c.quake.t0)) / maxf(0.01, float(c.quake.T))
+	if f < 0:
+		return
+	f = clampf(f, 0.0, 1.0)
+	var sc = game.current_school() if c.owner == Game.LOCAL else (game.nations[c.owner].get("school") if game.nations.has(c.owner) else null)
+	var S: Dictionary = GameData.c("SCHOOLS")
+	var col: Color = Color(S[sc].color) if sc != null and S.has(sc) else Color("#b06cff")
+	var h := 3.2 * sqrt(K)
+	var outer := StyleBoxFlat.new()
+	outer.bg_color = OL
+	outer.set_corner_radius_all(int((h + 3) / 2))
+	draw_style_box(outer, Rect2(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3))
+	var inner := StyleBoxFlat.new()
+	inner.bg_color = Color("#2a2433")
+	inner.set_corner_radius_all(int(h / 2))
+	draw_style_box(inner, Rect2(x - w / 2, y, w, h))
+	if f > 0:
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = col
+		fill.set_corner_radius_all(int(h / 2))
+		draw_style_box(fill, Rect2(x - w / 2, y, maxf(h, w * f), h))
+
+
 func _mana_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
 	var h := 3.2 * sqrt(K)
 	var f := clampf(Game.mana_of(c) / maxf(1.0, game.mana_cap(c.owner)), 0, 1)

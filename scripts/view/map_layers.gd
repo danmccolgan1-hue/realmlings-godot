@@ -81,6 +81,7 @@ class Kept extends Node2D:
 			if L == null:
 				L = Layer.new()
 				L.name = "%d_%d" % [c.x, c.y]
+				L.texture_repeat = texture_repeat   # (2026-12-06: the roads' pictures repeat along them)
 				add_child(L)
 				_chunks[c] = L
 			var list: Array = groups[c]

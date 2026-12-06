@@ -766,9 +766,11 @@ func _build_orders() -> void:
 	for p in game.world.provinces.size():
 		if game.owned(p):
 			provs.append(p)
-			opt.add_item(game.prov_name(p) + (" (capital)" if game.buildings.has(p) and game.buildings[p].stage == 2 else ""))
+	provs.sort_custom(func(a, b): return game.prov_name(a).naturalnocasecmp_to(game.prov_name(b)) < 0)   # (2026-12-06: by name)
+	for p in provs:
+		opt.add_item(game.prov_name(p) + (" (capital)" if game.buildings.has(p) and game.buildings[p].stage == 2 else ""))
 	if order_rally < 0 and not provs.is_empty():
-		order_rally = provs[0]
+		order_rally = game.capital if provs.has(game.capital) else provs[0]
 	opt.select(provs.find(order_rally))
 	opt.item_selected.connect(func(i):
 		order_rally = provs[i]

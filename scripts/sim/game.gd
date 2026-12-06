@@ -175,6 +175,7 @@ var mp_game := false         # 0.19.3: started from the multiplayer lobby (even 
 var quest_pick := []         # the quests chosen for this map
 var digs := {}               # province -> {item, shown, star}: a relic buried there
 var chests := {}             # province -> [item ids]: relics left on the ground
+var chest_at := {}           # province -> [x, y]: where its chest lies (2026-12-06; none: by the province's middle)
 var star_next := -1.0        # when the next Fallen Star falls
 var stars_fallen := 0        # how many have fallen (each draws from its own stream)
 var star_fx := []            # the view's shooting stars: {prov, t0} (not saved)
@@ -1539,7 +1540,7 @@ func prov_limit() -> int:
 	for p in buildings:
 		if buildings[p].owner == ME and buildings[p].stage >= 1:
 			forts += 1
-	var per_fort: int = GameData.c("OUTPOSTS_PER_FORT") + (2 if has_tech("effadmin") else 0) + 2 * rep_lv("rep-admin")
+	var per_fort: int = GameData.c("OUTPOSTS_PER_FORT") + (2 if has_tech("effadmin") else 0) + 2 * admin_lv(rep_lv("rep-admin"))
 	return forts * (1 + per_fort) + dev_limit_bonus()
 
 
@@ -2112,6 +2113,8 @@ func can_enter(u: Dictionary, q: int, tgt: int, seen := {}) -> bool:
 		ok = q == tgt or (u.autoWalk != null and q == u.autoWalk.to)
 	elif not ok:
 		ok = not wars.is_empty() and nation_of(q) != 0 and hostile(ME, nation_of(q))
+		if not ok and RULES19 and u.kind == "army" and q == tgt:   # 2026-12-06: an army may march one province into the fog
+			ok = all_nbr[q].any(func(n): return explored.has(n))   # (beyond walls a Wayfinder can't get past)
 	if not ok:
 		return false
 	if u.kind == WAYFINDER and u.owner == ME and (seen.bandits.has(q) if not seen.is_empty() else bandits_seen_in(q)):
@@ -2350,7 +2353,32 @@ func order(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
 		var r := order0(u, target, quiet, pt)
 		path_avoid = null
 		return r
-	return order0(u, target, quiet, pt)
+	if RULES19 and u.kind == "army" and seats.has(u.owner) and u.get("monster") == null:
+		# 2026-12-06: a player's army walks round provinces where it has seen monsters or a Bandit Gang, unless it is
+		# sent there (or there is no other way)
+		var mobs := mob_provs(u.owner)
+		if not mobs.is_empty() and not mobs.has(u.prov):
+			path_avoid = mobs
+			var hops = find_path(u, target)
+			path_avoid = null
+			if hops != null:
+				_avoid_hops = hops
+	var r2 := order0(u, target, quiet, pt)
+	_avoid_hops = null
+	return r2
+
+
+## The provinces where nation o sees monsters or a Bandit Gang (a gang it has met, or anything in its sight).
+func mob_provs(o: int) -> Dictionary:
+	var out := {}
+	var vis: Dictionary = (in_seat(o, func(): return visible) if o != ME and seats.has(o) else visible)
+	for v in units:
+		if v.kind == "army" and (v.get("monster") != null or v.get("bandit", false)) and troop_count(v) > 0 and (v.get("seen", false) or vis.has(v.prov)):
+			out[v.prov] = true
+	return out
+
+
+var _avoid_hops = null   # (order: a way round the monsters, found before order0 looks for one)
 
 
 func order0(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
@@ -2372,7 +2400,7 @@ func order0(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
 		if not quiet:
 			toast("%s is exploring. Shift-click to queue orders for afterwards." % u.name, true)
 		return false
-	var hops = find_path(u, target)
+	var hops = _avoid_hops if _avoid_hops != null else find_path(u, target)
 	if hops == null:
 		if not quiet:
 			if u.kind == WAYFINDER:
@@ -3063,7 +3091,7 @@ func req_met(x: Dictionary, st: Dictionary) -> bool:
 	if req == null:
 		return true
 	for r in (req if req is Array else [req]):
-		if not st.done.has(r):
+		if not st.done.has(r) and not has_tech(str(r)):   # (2026-12-06: done in any tree, as the web game: Horse Breeding needs Building: Stable)
 			return false
 	return true
 
@@ -3103,7 +3131,7 @@ func outpost_why():
 	for p in buildings:
 		if buildings[p].owner == ME and buildings[p].stage >= 1:
 			forts += 1
-	var per_fort: int = GameData.c("OUTPOSTS_PER_FORT") + (2 if has_tech("effadmin") else 0) + 2 * rep_lv("rep-admin")
+	var per_fort: int = GameData.c("OUTPOSTS_PER_FORT") + (2 if has_tech("effadmin") else 0) + 2 * admin_lv(rep_lv("rep-admin"))
 	var lim := per_fort * forts + dev_limit_bonus()
 	var n := 0
 	for p in buildings:
@@ -3369,7 +3397,7 @@ func cancel_build(u: Dictionary) -> void:
 func finish_build(u: Dictionary) -> void:
 	var b: Dictionary = u.build
 	var mine: bool = u.owner == ME
-	if b.type in ["road", "wall"]:
+	if b.type in ["road", "wall", "bridge"]:
 		finish_link(b)
 	elif b.type != "outpost":
 		if nation_of(u.prov) == u.owner:
@@ -3451,6 +3479,7 @@ func bslot_of(p: int, slot: int) -> Array:
 		var r := Mulberry32.from_string(str(world.seed) + ":plots:" + str(p))
 		var c: Array = P.ic
 		var list := []
+		var ur = uq_rect(p) if Game.RULES19 else null
 		for k in BS.size():
 			var bx: float = BS[k][0]
 			var by: float = BS[k][1]
@@ -3481,7 +3510,26 @@ func bslot_of(p: int, slot: int) -> Array:
 					continue
 				if absf(x) < 100 and y > 84 and y < 170:
 					continue
+				if ur != null and ur.rect.intersects(Rect2(x - 55, y - 100, 110, 110)):   # (2026-12-06: not in the Oasis's or the Heart's box)
+					continue
 				pick = [JS.round_js(x), JS.round_js(y)]
+			if pick == null and ur != null:   # (2026-12-06: a small province with the Oasis or the Heart: a looser look, still out of its box)
+				tries = 0
+				while tries < 120 and pick == null:
+					tries += 1
+					var a2 := r.next() * TAU
+					var rad2 := 90.0 + r.next() * 200.0
+					var x2 := DMath.cos(a2) * rad2
+					var y2 := DMath.sin(a2) * rad2 * 0.92
+					if not Geo.in_poly(c[0] + x2, c[1] + y2, P.inner) or Geo.dist_to_edges(c[0] + x2, c[1] + y2, P.inner) < 30:
+						continue
+					if ur.rect.intersects(Rect2(x2 - 55, y2 - 100, 110, 110)) or list.any(func(q): return JS.hypot(q[0] - x2, (q[1] - y2) * 1.3) < 70):
+						continue
+					if absf(x2) < 100 and y2 > 84 and y2 < 170:
+						continue
+					pick = [JS.round_js(x2), JS.round_js(y2)]
+				if pick == null:
+					pick = [bx, maxf(by, 40.0)]
 			list.append(pick if pick != null else [bx, by])
 		P._bslots = list
 	return P._bslots[slot] if slot < P._bslots.size() else GameData.c("BSLOTS")[slot]
@@ -3494,7 +3542,27 @@ func fort_limit() -> int:
 	for id in ["forts", "forts2", "forts3"]:
 		if has_tech(id):
 			n += 1
-	return GameData.c("FORT_LIMIT")[n] + 2 * rep_lv("rep-forts")
+	return fort_cap(GameData.c("FORT_LIMIT")[n] + 2 * rep_lv("rep-forts"))
+
+
+## 2026-12-06 (RULES19): no more than 11 Forts, and Expand Administration stops at 8 levels; past them the two
+## repeatables are no longer offered (rep_closed).
+const FORT_CAP := 11
+const ADMIN_CAP := 8
+
+static func fort_cap(n: int) -> int:
+	return mini(FORT_CAP, n) if RULES19 else n
+
+
+static func admin_lv(n: int) -> int:
+	return mini(ADMIN_CAP, n) if RULES19 else n
+
+
+## Whether repeatable id, at level lv, is past its cap (fort_lim: the nation's Fort limit now).
+static func rep_closed(id: String, lv: int, fort_lim: int) -> bool:
+	if not RULES19:
+		return false
+	return (id == "rep-forts" and fort_lim >= FORT_CAP) or (id == "rep-admin" and lv >= ADMIN_CAP)
 
 
 func fort_count() -> int:
@@ -3676,6 +3744,11 @@ func compute_fog() -> void:
 		if r.until > t:
 			vis[r.a] = true
 			vis[r.b] = true
+	for p in occ:   # 2026-12-06 (RULES19): a province you occupy is in sight
+		if RULES19 and occ[p] == ME:
+			vis[p] = true
+			known[p] = true
+			exp[p] = true
 	for h in haunts:
 		if h.until > t:
 			vis[h.prov] = true
@@ -4245,7 +4318,8 @@ func avail_techs(tree: String) -> Array:
 	var out := []
 	for x in TECHS:
 		if x.tree == tree and x.get("tier", 0) <= T and tech_for(x) and not st.done.has(x.id) and x.id != st.cur and req_met(x, st) \
-				and forge_ready(x, st) and (not x.get("rep", false) or rep_open) and (not x.get("afterT3", false) or tier3_done(tree)):
+				and forge_ready(x, st) and (not x.get("rep", false) or rep_open) and (not x.get("afterT3", false) or tier3_done(tree)) \
+				and not rep_closed(x.id, rep_lv(x.id), fort_limit()):
 			out.append(x)
 	if tree == "mag":
 		var sc = current_school()
@@ -5200,8 +5274,46 @@ func walled_own(p: int, q: int) -> bool:
 
 
 ## Why the Mason can't build a road or wall from his province to q, or null.
+# --- bridges (web: v99.js Bridge Building): a Mason next to a river border, one side of it his nation's, builds a
+# bridge; once built anyone may cross the river there (the edge opens, like a forest path: paths[i] = "bridge") ---
+const BRIDGE_COST := {"gold": 150, "wood": 200}
+const BRIDGE_TIME := 90.0
+
+## The closed river border between p and q, or -1 (web: v99.js riverEdge).
+func river_edge(p: int, q: int) -> int:
+	return _edge_between(p, q, "river", false)
+
+
+# web: v99.js bridgeWhy
+func bridge_why(m: Dictionary, q: int):
+	var p: int = m.prov
+	if not has_tech("bridges"):
+		return "Research Bridge Building first"
+	if p == q or not all_nbr[p].has(q):
+		return "The Mason must stand next door"
+	if river_edge(p, q) < 0:
+		return "There is no river between them"
+	if not explored.has(q):
+		return "Explore it first"
+	if not owned(p) and not owned(q):
+		return "One side must be your land"
+	if m.moving:
+		return "He is walking"
+	if m.build != null:
+		return "He is already building"
+	if _link_under_way(p, q, ["bridge"]):
+		return "Already under way"
+	return lack_text(BRIDGE_COST)
+
+
 func link_why(type: String, m: Dictionary, q: int):
 	var p: int = m.prov
+	if type == "bridge":
+		return bridge_why(m, q)
+	if type == "wall":   # (web: v99.js: no wall on a bridge)
+		var bi := _edge_between(p, q, null, true)
+		if bi >= 0 and paths.get(bi) == "bridge":
+			return "There is a bridge here"
 	if type == "road" and walled_own(p, q):   # v106: a road through your own gate
 		if not has_tech("roads"):
 			return "Research Dirt Roads first"
@@ -5257,13 +5369,17 @@ func start_link(m: Dictionary, q: int, type: String) -> bool:
 	if why != null:
 		toast("Can’t build a %s there: %s." % [type, str(why).to_lower()], true)
 		return false
-	var cost: Dictionary = GameData.c("ROAD_COST") if type == "road" else GameData.c("WALL_COST")
+	var cost: Dictionary = BRIDGE_COST if type == "bridge" else GameData.c("ROAD_COST") if type == "road" else GameData.c("WALL_COST")
 	for k in cost:
 		stock[k] -= cost[k]
 	m.surveyQueue = []
 	m.pending = null
-	m.build = {"prov": m.prov, "to": q, "type": type, "t0": t, "paid": cost.duplicate(), "dur": ROAD_TIME if type == "road" else WALL_TIME, "owner": m.owner}
-	toast("Building a %s… (−%s, %d s)" % [type, cost_text(cost), m.build.dur])
+	m.build = {"prov": m.prov, "to": q, "type": type, "t0": t, "paid": cost.duplicate(), "dur": BRIDGE_TIME if type == "bridge" else ROAD_TIME if type == "road" else WALL_TIME, "owner": m.owner}
+	if type == "bridge":
+		toast("Building a bridge to %s… (−%s, %d s)" % [prov_name(q), cost_text(cost), m.build.dur])
+		sfx("bld_work", m.prov)
+	else:
+		toast("Building a %s… (−%s, %d s)" % [type, cost_text(cost), m.build.dur])
 	return true
 
 
@@ -5310,6 +5426,16 @@ func finish_link(b: Dictionary) -> void:
 	if b.type == "road":
 		roads[link_key(p, q)] = true
 		toast("Road finished. Units move %d%% faster along it." % JS.round_js(road_bonus() * 100))
+		return
+	if b.type == "bridge":   # web: v99.js finishLink
+		var ri := river_edge(p, q)
+		if ri < 0:
+			return
+		open_edge(ri, "bridge")
+		walls_ver += 1
+		if int(b.get("owner", ME)) == ME:
+			toast("Bridge finished between %s and %s: anyone may cross the river there now." % [prov_name(p), prov_name(q)])
+			sfx("bld_done", p)
 		return
 	var o: int = b.get("owner", ME)
 	var home := p if (buildings.has(p) and buildings[p].owner == o) else q if (buildings.has(q) and buildings[q].owner == o) else -1
@@ -5506,6 +5632,41 @@ func split_army(a: Dictionary):
 	var b := new_army(a.prov, give, a)
 	compute_income()
 	toast("%s split." % a.name)
+	return b
+
+
+## 2026-12-06: every soldier of kind k leaves army a as a new army; the rest stay (the Mage steps out on his own:
+## mage_detach). web: v78.js splitKind (the Split menu's "Split off the …")
+## 2026-12-06: sneaking Wayfinders (web: game.js extraCmdUse 'stealth'): three times slower, hidden from enemy armies.
+func set_stealth(list: Array, on: bool) -> void:
+	if not has_tech("stealth"):
+		return
+	var ws: Array = list.filter(func(w): return w is Dictionary and w.get("kind") == WAYFINDER and w.owner == ME)
+	if ws.is_empty():
+		return
+	for w in ws:
+		w.stealth = on
+	var nm: String = unit_defs[WAYFINDER].name
+	toast(("%s is sneaking: three times slower, hidden from enemy armies." % nm) if on else ("%s stops sneaking." % nm))
+
+
+func split_kind(a: Dictionary, k: String):
+	if a.kind != "army" or a.owner != ME:
+		return null
+	if a.get("battle") != null or a.moving:
+		toast("The army must be standing still and out of battle to split.", true)
+		return null
+	if k == MAGE:
+		return mage_detach(a)
+	var n: int = int(a.troops.get(k, 0))
+	if n < 1 or n >= troop_count(a):
+		toast("That would leave an empty army.", true)
+		return null
+	a.troops.erase(k)
+	var b := new_army(a.prov, {k: n}, a)
+	compute_income()
+	var nm: String = str(unit_defs[k].name) if unit_defs.has(k) else k
+	toast("%s formed from %s: %d %s." % [b.name, a.name, n, nm])
 	return b
 
 
@@ -6411,9 +6572,11 @@ func step_magic(now: float, dt: float) -> void:
 	each_seat(func(): sync_mana(now))
 	for c in units.duplicate():
 		var cs = c.get("cast")
-		if cs == null or not is_caster(c):
+		if cs == null:
 			continue
-		use_seat(c.owner if seats.has(c.owner) else HOST)
+		use_seat(c.owner if seats.has(c.owner) else HOST)   # (2026-12-06: the caster's own seat first: is_caster asks whether he is ME's)
+		if not is_caster(c):
+			continue
 		if (cs.spell == "harvest" or cs.spell == "q:fspirit") and not c.moving:   # (a Forest Spirit drains 1 mana a second too)
 			c.mana = maxf(0.0, mana_of(c) - dt)
 			if c.mana <= 0:
@@ -6509,7 +6672,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "mp_game", "quest_pick", "digs", "chests", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
+	"quests_on", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -6626,6 +6789,8 @@ static func from_save(d: Dictionary, map: Dictionary = {}) -> Game:
 	for id in g.nations:   # the computer nations' own designs
 		for x in g.nations[id].get("designs", []):
 			g.register_design(x)
+	if g.units.any(func(u): return u.get("troops") is Dictionary and (u.troops.has(BANDIT_GEAR[0].id) or u.troops.has(BANDIT_GEAR[1].id))):   # (2026-12-06: the wave gangs' armored soldiers)
+		g.ensure_bandit_designs()
 	# multiplayer: the other human nations, then the host's last (its Mage and names are what the shared tables keep)
 	var sd: Dictionary = d.get("seats", {})
 	for k in sd:
@@ -6912,6 +7077,42 @@ func row_join_sync(a: Dictionary) -> Array:
 	return j
 
 
+## The ranged kind that is more than half of the soldiers (not the Mage), or "". web: v104.js rngMajor
+func rng_major(a: Dictionary) -> String:
+	var mage: String = GameData.c("MAGE")
+	var ks: Array = row_join_sync(a).filter(func(k): return k != mage)
+	var tot := 0
+	for k in ks:
+		tot += int(a.troops[k])
+	for k in ks:
+		if is_rng(k) and int(a.troops[k]) * 2 > tot:
+			return k
+	return ""
+
+
+## The kinds that get To front / To back: never the Mage; not a kind that is more than half of the soldiers; with
+## exactly two kinds, only one (the ranged one, else the one that joined later). web: v97.js / v104.js rowMovable
+func row_movable(a: Dictionary) -> Array:
+	var mage: String = GameData.c("MAGE")
+	var ks: Array = row_join_sync(a).filter(func(k): return k != mage)
+	if ks.size() < 2:
+		return []
+	var tot := 0
+	for k in ks:
+		tot += int(a.troops[k])
+	for k in ks:
+		if int(a.troops[k]) * 2 > tot:
+			return ks.filter(func(x): return x != k)
+	if ks.size() == 2:
+		var r: Array = ks.filter(func(k): return is_rng(k))
+		return [r[0] if not r.is_empty() else ks[1]]
+	return ks
+
+
+## The front row fills first with kinds ordered to the front (newest order first), then the melee kinds with no
+## order (in the order they joined), then melee kinds ordered to the back (oldest order first) and the ranged ones
+## (before those when a ranged kind is most of the army); the rest stand in back, the Mage always.
+## web: v97.js rowLayout + v104.js (ranged soldiers fill from the back)
 func row_layout(a: Dictionary) -> Dictionary:
 	var mage: String = GameData.c("MAGE")
 	var N := troop_count(a)
@@ -6919,11 +7120,17 @@ func row_layout(a: Dictionary) -> Dictionary:
 	var f := {}
 	var b := {}
 	var ks: Array = row_join_sync(a).filter(func(k): return k != mage)
-	var none := ks.filter(func(k): return not is_rng(k))
-	var rng_k := ks.filter(func(k): return is_rng(k))
+	var can := row_movable(a)
+	var ords: Dictionary = a.get("rowOrd", {}) if a.get("rowOrd") is Dictionary else {}
+	var ord := func(k): return ords.get(k) if can.has(k) else null
+	var fronts: Array = ks.filter(func(k): return ord.call(k) != null and ord.call(k).side == "front")
+	fronts.sort_custom(func(x, y): return int(ord.call(x).t) > int(ord.call(y).t))
+	var none: Array = ks.filter(func(k): return not is_rng(k) and ord.call(k) == null)
+	var backs: Array = ks.filter(func(k): return not is_rng(k) and ord.call(k) != null and ord.call(k).side == "back")
+	backs.sort_custom(func(x, y): return int(ord.call(x).t) < int(ord.call(y).t))
+	var rng_k: Array = ks.filter(func(k): return is_rng(k) and not (ord.call(k) != null and ord.call(k).side == "front"))
 	var room := F
-	var rng_major := false   # (v104 rngMajor: rows ordered by the player come later)
-	for k in none + rng_k if not rng_major else none + rng_k:
+	for k in fronts + none + ((rng_k + backs) if rng_major(a) != "" else (backs + rng_k)):
 		var n := mini(room, a.troops[k])
 		if n:
 			f[k] = n
@@ -6933,6 +7140,39 @@ func row_layout(a: Dictionary) -> Dictionary:
 	if a.troops.get(mage, 0):
 		b[mage] = a.troops[mage]
 	return {"f": f, "b": b}
+
+
+## The rows army a would stand in, for the interface: read only (row_sync keeps a cache on the army; a view
+## mustn't). Null below ROW_MIN soldiers. In battle: the formation as it stands.
+func row_preview(a):
+	if a == null or a.kind != "army" or troop_count(a) < ROW_MIN:
+		return null
+	if a.get("battle") != null and a.get("rowLay") is Dictionary:
+		return a.rowLay
+	var c: Dictionary = a.duplicate(true)
+	return row_layout(c)
+
+
+## 2026-12-06: the player's row order for kind k of army a: side "front" or "back"; the same order again clears it.
+## web: v97.js (the Rows menu's buttons)
+var row_seq := 0
+
+func set_row_order(a: Dictionary, k: String, side: String) -> void:
+	if a == null or a.kind != "army" or a.owner != ME or not side in ["front", "back"]:
+		return
+	if a.get("battle") != null:
+		toast("Rows can’t be changed during a battle.", true)
+		return
+	if not row_movable(a).has(k) or (is_rng(k) and side == "back"):
+		return
+	if not (a.get("rowOrd") is Dictionary):
+		a.rowOrd = {}
+	var o = a.rowOrd.get(k)
+	if o != null and o.side == side:
+		a.rowOrd.erase(k)
+	else:
+		row_seq += 1
+		a.rowOrd[k] = {"side": side, "t": row_seq}
 
 
 func row_reconcile(a: Dictionary, lay: Dictionary) -> void:
@@ -6988,7 +7228,7 @@ func row_sync(a) :
 static func _row_key(a: Dictionary) -> String:
 	var ks: Array = a.troops.keys()
 	ks.sort()
-	return ",".join(ks.map(func(k): return "%s%d" % [k, a.troops[k]]))
+	return ",".join(ks.map(func(k): return "%s%d" % [k, a.troops[k]])) + "|" + str(a.get("rowOrd", {}))
 
 
 func row_fall(a: Dictionary, lay: Dictionary, k: String, front: bool) -> void:
@@ -7857,9 +8097,26 @@ func step_bandit_waves(now: float) -> void:
 	var R := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 	var k := n / WAVE_NAMES.size() + 1
 	a.name = "The " + WAVE_NAMES[n % WAVE_NAMES.size()] + ((" " + (R[k] if k < R.size() else str(k))) if n >= WAVE_NAMES.size() else "")
+	if RULES19:   # 2026-12-06: 4 Footmen in Chain I from 30 minutes, 6 in Plate I from 60 minutes; no bigger
+		ensure_bandit_designs()
+		a.troops = {BANDIT_GEAR[1].id: 6} if now >= BANDIT_PLATE_AT else {BANDIT_GEAR[0].id: 4}
+		a.wave = n + 1
+		return
 	var fp := maxf(1.0, JS.round_js(raw_strength([{"owner": RAIDERS, "troops": {"d-sword": 1}, "kind": "army"}]) * 10))
 	a.troops = {"d-sword": mini(BANDIT_WAVE.cap, maxi(2, ceili(power / fp)))}
 	a.wave = n + 1
+
+
+## 2026-12-06: the wave gangs' soldiers, Footmen in chain and plate. (Their ids start with "d" so the map draws them
+## as Footmen: Art.unit_anim maps an id starting with "d" to its design's figure.)
+const BANDIT_GEAR := [{"id": "dbandit1", "name": "Bandit", "type": "inf", "weapon": "shortsword", "shield": null, "off": null, "armor": "chain1", "horse": null, "race": "realm"},
+	{"id": "dbandit2", "name": "Bandit", "type": "inf", "weapon": "shortsword", "shield": null, "off": null, "armor": "plate1", "horse": null, "race": "realm"}]
+const BANDIT_PLATE_AT := 3600.0
+
+func ensure_bandit_designs() -> void:
+	for d in BANDIT_GEAR:
+		if not DSTATS.has(d.id):
+			register_design(d.duplicate())
 
 
 func spawn_monster(p: int, kind: String, n: int) -> Dictionary:
@@ -8836,6 +9093,30 @@ func uq_kind(p: int):
 	if U == null:
 		return null
 	return "death" if p == U.death else "oasis" if p == U.oasis else "heart" if p == U.heart else null
+
+
+## 2026-12-06: the Desert Oasis and the Heart of the Forest stand above their province's middle, so an outpost fits in
+## the middle; smaller where the province is too short for them. Their picture's box (relative to the province's
+## middle) keeps building plots out (bslot_of). {mul: size, anchor: where the picture stands, rect: its box}, or null.
+## (UQ_ART: each picture's width and its height above and below its anchor, world units, from its manifest.)
+const UQ_ART := {"oasis": [295.0, 197.5, 97.5], "heart": [405.0, 298.0, 107.0]}
+const UQ_CLEAR := 40.0
+
+func uq_rect(p: int):
+	var k = uq_kind(p)
+	if k == null or not UQ_ART.has(k):
+		return null
+	var P: Dictionary = G.provs[p]
+	var A: Array = UQ_ART[k]
+	var c: Array = P.ic
+	var top := INF
+	for q in (P.inner if P.has("inner") and not P.inner.is_empty() else P.pts):
+		top = minf(top, float(q[1]))
+	var room := (float(c[1]) - UQ_CLEAR) - (top + 30.0)
+	var mul := clampf(room / (A[1] + A[2]), 0.45, 1.0)
+	var h: float = (A[1] + A[2]) * mul
+	var w: float = A[0] * mul
+	return {"mul": mul, "anchor": Vector2(0, -UQ_CLEAR - A[2] * mul), "rect": Rect2(-w / 2, -UQ_CLEAR - h, w, h)}
 
 
 func is_death_mtn(p: int) -> bool:
@@ -10203,6 +10484,7 @@ func step_war(now: float) -> void:
 	for b in battles:
 		fighting[b.prov] = true
 	var mine_changed := false
+	var occ_changed := false
 	for p in buildings.keys():
 		if not buildings.has(p):
 			continue
@@ -10260,6 +10542,9 @@ func step_war(now: float) -> void:
 				toast("%s occupied! +%d warscore while you hold this %s." % [name, W("occVal")[b.stage], what] if goal == ME else "The %s has occupied your %s at %s! (−%d)" % [player_info(goal).name, what, name, W("occVal")[b.stage]], goal != ME)
 		if mine:
 			mine_changed = true
+		occ_changed = true
+	if occ_changed and RULES19:   # (2026-12-06: an occupied province is in its occupier's sight)
+		each_seat(func(): compute_fog())
 	if mine_changed:
 		compute_income()
 	for w in wars.duplicate():
@@ -12166,7 +12451,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -12220,7 +12505,7 @@ func apply(cmd: Dictionary):
 	var r = null
 	if args.has(null) and type in ["order", "order_build", "cancel_build", "queue_survey", "cast_spell", "start_spell2",
 			"end_quake", "start_path", "split_army", "dismiss", "send_to_rest", "retreat", "retreat_to", "fly_army",
-			"answer_request", "make_peace", "thug_out", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "start_pillage", "stop_pillage"] and args.size() > 0 and args[0] == null:
+			"answer_request", "make_peace", "thug_out", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "start_pillage", "stop_pillage", "set_row_order", "split_kind"] and args.size() > 0 and args[0] == null:
 		r = null   # (what it was about is gone: a unit died, a war ended, a request ran out)
 	else:
 		_from_order = true

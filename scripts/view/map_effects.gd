@@ -82,7 +82,9 @@ func draw_under(g: Game, t: float) -> void:
 		var m := (a + b) / 2
 		var ang := (b - a).angle()
 		v.draw_set_transform(m, ang, Vector2.ONE)
-		if g.paths[i] == "forest":
+		if g.paths[i] == "bridge":   # 2026-12-06: a wooden bridge across the river (web: v99.js bridgeArt)
+			_bridge_art(1.0)
+		elif g.paths[i] == "forest":
 			_disc(Vector2.ZERO, 30, 24, Color("#9bd95f"))
 			_oval(Vector2.ZERO, 30, 24, Color(OL, 0.35), 2.5)
 			v.draw_rect(Rect2(-9, -26, 18, 52), Color("#c9a46b"))
@@ -106,6 +108,19 @@ func draw_under(g: Game, t: float) -> void:
 				v.draw_polyline(ol, OL, 2.6, true)
 				v.draw_colored_polygon(xf * hole, OL)
 			v.draw_rect(Rect2(-6, -10, 12, 20), Color(0.63, 0.43, 0.86, 0.35))
+		v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	for u in g.units:   # bridges being built: the planks go down one by one (web: v99.js drawMagic)
+		var bu = u.get("build")
+		if bu == null or bu.type != "bridge" or not (g.explored.has(int(bu.prov)) or g.explored.has(int(bu.to))):
+			continue
+		var ri := g.river_edge(int(bu.prov), int(bu.to))
+		if ri < 0:
+			continue
+		var re: Dictionary = g.world.edges[ri]
+		var ra := Vector2(V[re.v[0]][0], V[re.v[0]][1])
+		var rb := Vector2(V[re.v[1]][0], V[re.v[1]][1])
+		v.draw_set_transform((ra + rb) / 2, (rb - ra).angle(), Vector2.ONE)
+		_bridge_art(clampf((g.t - float(bu.t0)) / float(bu.dur), 0.0, 1.0))
 		v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	# the stasis trap (web: S.trap)
 	if g.trap != null and g.visible.has(g.trap.prov):
@@ -136,17 +151,16 @@ func _cast_circle(g: Game, u: Dictionary, t: float) -> void:
 	var K := UKK
 	var long: bool = not is_finite(u.cast.dur) or u.cast.dur >= 30
 	var col := _school_col(g, u.owner)
-	var r := (40.0 if u.kind == "army" else 26.0) * K * (1.25 if long else 1.0)
+	var r := 26.0 * K * (1.25 if long else 1.0)   # (2026-12-06: round the Mage himself, in an army too)
 	var pulse := 1 + sin(t * 3) * 0.05
-	var c := Vector2(u.x, u.y + 2)
+	var ms: Vector2 = v.mage_spot(u)
+	var c := Vector2(ms.x, ms.y + 2)
 	var sy := 0.42
 	if Art.fx(v, "cast_circle", c, int(t * 6), r * 2.4 * pulse, col.lightened(0.25)):   # 0.19.7: pixel art
 		_glow(c, r * 1.25, sy, [col, Color(1, 1, 1, 0)], 0.3)
 		for k in 3:
 			var f2 := fposmod(t * 0.6 + k / 3.0, 1.0)
-			Art.fx(v, "glint", Vector2(u.x + cos(k * 2.1 + t) * r * 0.7, u.y - f2 * 40 * K), int(t * 8) + k, 9 * K, Color(col.lightened(0.4), 1 - f2))
-		if is_finite(u.cast.dur):
-			_progress_dot(Vector2(u.x, u.y - (90.0 if u.kind == "army" else 66.0) * K), minf(1.0, (g.t - u.cast.t0) / u.cast.dur), col)
+			Art.fx(v, "glint", Vector2(c.x + cos(k * 2.1 + t) * r * 0.7, c.y - f2 * 40 * K), int(t * 8) + k, 9 * K, Color(col.lightened(0.4), 1 - f2))
 		return
 	_glow(c, r * 1.25, sy, [col, Color(1, 1, 1, 0)], 0.42 + sin(t * 4) * 0.08)
 	_oval(c, r * pulse, r * pulse * sy, OL, 9)
@@ -171,10 +185,7 @@ func _cast_circle(g: Game, u: Dictionary, t: float) -> void:
 	for k in 6:   # motes rising from the circle
 		var f := fposmod(t * 0.6 + k / 6.0, 1.0)
 		var q := k * 1.7 + t * 0.4
-		v.draw_circle(Vector2(u.x + cos(q) * r * 0.8, u.y + sin(q) * r * 0.32 - f * 46 * K), 2.6 * K, Color(col, 0.85 * (1 - f)))
-	if is_finite(u.cast.dur):
-		var f := minf(1.0, (g.t - u.cast.t0) / u.cast.dur)
-		_progress_dot(Vector2(u.x, u.y - (90.0 if u.kind == "army" else 66.0) * K), f, col)
+		v.draw_circle(Vector2(c.x + cos(q) * r * 0.8, c.y + sin(q) * r * 0.32 - f * 46 * K), 2.6 * K, Color(col, 0.85 * (1 - f)))
 
 
 func _progress_dot(at: Vector2, f: float, col: Color) -> void:
@@ -206,7 +217,7 @@ func _quake_ring(g: Game, u: Dictionary, t: float) -> void:
 			_oval(c, r * (1 + w * 1.6), r * (1 + w * 1.6) * 0.45, Color(col, 1 - w), 3.0)
 	if u.quake.kind == "quake" and sin(t * 1.7 + u.id) > 0.92:
 		_dust(Vector2(u.x + sin(t * 13) * 30 * K, u.y + 6 * K), 14 * K, 0.5)
-	_progress_dot(Vector2(u.x, u.y - (80.0 if u.kind == "army" else 60.0) * K), f, col)
+	# (2026-12-06: its progress is a bar over the caster, MapView._cast_bar)
 
 
 # web: gpc.js dustPuff
@@ -719,19 +730,6 @@ func _bonfire(at: Vector2, t: float, k: float, left: float, mine: bool) -> void:
 
 
 func _race_magic_under(g: Game, t: float) -> void:
-	for P in g.spyres:   # Scouting Pyres
-		if g.visible.has(P.prov):
-			var c: Array = g.G.provs[P.prov].ic
-			_bonfire(Vector2(c[0] + 70, c[1] + 60), t, 1.0, maxf(0, (P.until - g.t) / Game.SPYRE.dur), P.owner == Game.LOCAL)
-	for P in g.sacreds:   # Sacred Pyres: a bigger fire on a ring of stones
-		if g.visible.has(P.prov) and P.until > g.t:
-			var c: Array = g.G.provs[P.prov].ic
-			var at := Vector2(c[0] + 34 * UKK, c[1] + 20 * UKK)
-			for k in 7:
-				var q := TAU * k / 7
-				_disc(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, Color("#9c968c"))
-				_oval(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, OL, 1.5)
-			_bonfire(at, t, 1.25, maxf(0, (P.until - g.t) / Game.SACRED.dur), P.owner == Game.LOCAL)
 	for T in g.ftraps:   # your fire traps: the province border smoulders, a ring of embers on the ground
 		if T.owner != Game.LOCAL or not g.explored.has(T.prov):
 			continue
@@ -761,6 +759,20 @@ func _race_magic_under(g: Game, t: float) -> void:
 		for k in 3:
 			var q := k * 2.09 + t * 0.4
 			v.draw_line(c + Vector2(cos(q) * 10, sin(q) * 5), c + Vector2(cos(q) * 22, sin(q) * 11), Color("#ffb347"), 3.0)
+	for r in g.eyes:   # 2026-12-06: Eyes of the Forest on the tree border, with a ring for the time left (web: v98.js drawMagic)
+		if int(r.owner) != Game.LOCAL or not (g.explored.has(int(r.a)) or g.explored.has(int(r.b))) or int(r.edge) < 0 or float(r.until) <= g.t:
+			continue
+		var ee: Dictionary = g.world.edges[int(r.edge)]
+		var EV: Array = g.world.vertices
+		var em := (Vector2(EV[ee.v[0]][0], EV[ee.v[0]][1]) + Vector2(EV[ee.v[1]][0], EV[ee.v[1]][1])) / 2 - Vector2(0, 26)
+		var left := clampf((float(r.until) - g.t) / Game.SEE_TIME, 0.0, 1.0)
+		var es = Art.get_sprite("marks", "common", "eyes_forest.png")
+		if es != null:
+			Art.draw(v, es, em, 1.0, 0.8 + sin(t * 3) * 0.2)
+		else:
+			_oval(em, 16, 10, Color.WHITE, 3.0)
+		v.draw_arc(em, 26, -PI / 2, -PI / 2 + left * TAU, 32, OL, 5.0, true)
+		v.draw_arc(em, 26, -PI / 2, -PI / 2 + left * TAU, 32, Color("#3f9b4b"), 3.0, true)
 	for r in g.wrocks:   # Whispering Rocks on the mountain border
 		if r.until <= g.t or not (g.visible.has(r.a) or g.visible.has(r.b)) or r.edge < 0:
 			continue
@@ -788,6 +800,21 @@ func _race_magic_under(g: Game, t: float) -> void:
 
 
 func _race_magic_over(g: Game, t: float) -> void:
+	_highwaymen(g, t)
+	# 2026-12-06: the pyres are drawn over the buildings and units, so a building can't hide them
+	for P in g.spyres:   # Scouting Pyres
+		if g.visible.has(P.prov):
+			var c: Array = g.G.provs[P.prov].ic
+			_bonfire(Vector2(c[0] + 70, c[1] + 60), t, 1.0, maxf(0, (P.until - g.t) / Game.SPYRE.dur), P.owner == Game.LOCAL)
+	for P in g.sacreds:   # Sacred Pyres: a bigger fire on a ring of stones
+		if g.visible.has(P.prov) and P.until > g.t:
+			var c: Array = g.G.provs[P.prov].ic
+			var at := Vector2(c[0] + 34 * UKK, c[1] + 20 * UKK)
+			for k in 7:
+				var q := TAU * k / 7
+				_disc(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, Color("#9c968c"))
+				_oval(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, OL, 1.5)
+			_bonfire(at, t, 1.25, maxf(0, (P.until - g.t) / Game.SACRED.dur), P.owner == Game.LOCAL)
 	for b in g.trap_booms:   # a fire trap goes off
 		if not g.visible.has(b.prov):
 			continue
@@ -842,3 +869,59 @@ func _race_magic_over(g: Game, t: float) -> void:
 			for k in 6:
 				var q := k * TAU / 6
 				_disc(Vector2(u.x + cos(q) * (34 + f * 30), u.y - 16 + sin(q) * 12 + f * 20), 4, 3, Color(0.66, 0.64, 0.6, 1 - f))
+
+
+## 2026-12-06: Highwaymen (web: v101.js / v102.js): over each of your Thug Dens that borders another nation, the
+## extra gold its Thugs bring in, a golden number beside a coin.
+func _highwaymen(g: Game, t: float) -> void:
+	if not g.is_sw(Game.LOCAL) or not g.tech_of(Game.LOCAL, "traderoutes"):
+		return
+	for p in g.extras:
+		if not g.visible.has(p) or not g.buildings.has(p) or g.buildings[p].owner != Game.LOCAL or not g.den_borders(p, Game.LOCAL):
+			continue
+		for e in g.extras[p]:
+			if e.type != "market" or int(e.get("thugs", 0)) <= 0:
+				continue
+			var c: Array = g.G.provs[p].ic
+			var o: Array = g.bslot_of(p, int(e.slot))
+			_coin_label(Vector2(c[0] + o[0], c[1] + o[1] - 74 + sin(t * 2.2 + p) * 3), int(e.thugs))
+
+
+## A small golden number with a coin of the same size beside it, centred on at (web: v102.js coinLabel).
+func _coin_label(at: Vector2, n: int) -> void:
+	var txt := str(n)
+	var fs := 22
+	var fnt := _font()
+	var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := 10.0
+	var gap := 4.0
+	var x0 := at.x - (tw + gap + r * 2) / 2
+	var base := Vector2(x0, at.y + fs * 0.35)
+	v.draw_string_outline(fnt, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, OL)
+	v.draw_string(fnt, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#ffd34f"))
+	var cc := Vector2(x0 + tw + gap + r, at.y)
+	v.draw_circle(cc, r, Color("#f4c44f"))
+	v.draw_arc(cc, r, 0, TAU, 24, OL, 2.6, true)
+	v.draw_arc(cc, r - 4, 0, TAU, 20, Color("#c99a2c"), 1.6, true)
+
+
+## A wooden bridge across a river border, in the border's own frame (x along the border, y across it), built to
+## fraction f: its planks, then its rails once finished (web: v99.js bridgeArt).
+func _bridge_art(f: float) -> void:
+	var L := 34.0
+	var W := 13.0
+	var n := maxi(1, roundi(9 * f))
+	v.draw_rect(Rect2(-W - 2, -L + 4, W * 2 + 4, L * 2), Color(0, 0, 0, 0.22))
+	var step := 2 * L / 9
+	for k in mini(n, 9):
+		var r := Rect2(-W, -L + k * step, W * 2, step - 1)
+		v.draw_rect(r, Color("#b98552") if k % 2 else Color("#a8743f"))
+		v.draw_rect(r, OL, false, 1.6)
+	if f >= 1.0:
+		for sd in [-1.0, 1.0]:
+			var x: float = sd * (W + 2)
+			v.draw_line(Vector2(x, -L - 2), Vector2(x, L + 2), OL, 5.0)
+			v.draw_line(Vector2(x, -L - 2), Vector2(x, L + 2), Color("#8a5a30"), 2.6)
+			for y in [-L - 2, 0.0, L + 2]:
+				v.draw_circle(Vector2(x, y), 3.4 + 1.0, OL)
+				v.draw_circle(Vector2(x, y), 3.4, Color("#8a5a30"))

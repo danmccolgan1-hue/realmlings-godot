@@ -27,6 +27,8 @@ var tick := 0.0
 var open_set := {}      # the nations whose sections are open (web: dxUI.open)
 var bribe_o := 0        # the nation whose bribe targets are shown (web: dxUI.bribe)
 var drafts := {}        # multiplayer: what you are writing or offering, kept while the window redraws
+var pick_war := -1      # 2026-12-06: the war whose provinces you are choosing (web: v96.js dipTerm 'provs', S.dipPick)
+var picked := []        # the provinces chosen so far
 
 
 ## A nation's summary row: a button whose tooltip is its opinion of you, part by part (web: the #dxTip tooltip).
@@ -101,6 +103,8 @@ func open(o := 0) -> void:
 
 func close() -> void:
 	win.panel.hide()
+	if pick_war >= 0:
+		_stop_pick()
 
 
 func _process(dt: float) -> void:
@@ -116,7 +120,7 @@ func _process(dt: float) -> void:
 func _state_key() -> String:
 	var D := game.dipl_state()
 	var parts := [game.fallen, game.wars.size(), game.allies.size(), D.news.size(), D.access.size(), D.trade.size(), D.crime.size(),
-		D.spies.size(), D.mods.size(), int(game.stock.gold) / 100, D.intel.size(), open_set.keys(), bribe_o, game.enemy_of(Game.LOCAL)]
+		D.spies.size(), D.mods.size(), int(game.stock.gold) / 100, D.intel.size(), open_set.keys(), bribe_o, game.enemy_of(Game.LOCAL), pick_war, picked]
 	for w in game.wars:
 		parts.append([w.id, game.warscore(w, Game.LOCAL), game.exhaustion_of(w), int(game.t - w.since) / 30])
 	for sp in D.spies.values():
@@ -746,7 +750,175 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 			b.modulate.a = 0.55
 		b.tooltip_text = UiKit.wrap(why if why != "" else _terms_tip(op[1], op[2]))
 		terms.add_child(b)
+	# 2026-12-06: choose the provinces yourself, on the map or from a list
+	var choose := _plain_btn("Choose provinces…" if pick_war != int(w.id) else "Choosing provinces…", func(): _start_pick(w, picks))
+	if s < game.W("provs"):
+		choose.modulate.a = 0.55
+		choose.tooltip_text = "Needs +%d warscore" % game.W("provs")
+	else:
+		choose.tooltip_text = UiKit.wrap("Pick which of their provinces to demand: click them on the map, or choose them from the list. Up to %d now." % game.demand_max(s))
+	terms.add_child(choose)
+	if pick_war == int(w.id):
+		v.add_child(_pick_panel(w, o, s))
 	return v
+
+
+## Start choosing provinces in war w, from the ones the game would pick by itself.
+func _start_pick(w: Dictionary, start: Array) -> void:
+	if game.warscore(w, Game.LOCAL) < game.W("provs"):
+		game.toast("Needs +%d warscore to take provinces." % game.W("provs"), true)
+		return
+	pick_war = int(w.id)
+	picked = start.duplicate()
+	_show_picks()
+	key = ""
+	_refresh()
+
+
+func _stop_pick() -> void:
+	pick_war = -1
+	picked = []
+	_show_picks()
+	key = ""
+
+
+func _show_picks() -> void:
+	if hud != null and hud.map != null:
+		hud.map.demand_provs = picked.duplicate()
+
+
+## The war being chosen for, or null (it may have ended).
+func _pick_w():
+	for w in game.wars:
+		if int(w.id) == pick_war:
+			return w
+	return null
+
+
+## Their provinces you could demand now, by name (web: v102.js dipPickable): explored, not held by a third nation;
+## the capital only at +100 (it goes with everything else).
+func _pickable(w: Dictionary) -> Array:
+	var foe := Game.foe_of(w, Game.LOCAL)
+	var s := game.warscore(w, Game.LOCAL)
+	var out: Array = game.provs_of(foe).filter(func(p): return game.scouted_by(Game.LOCAL, p) and game.takeable(p, Game.LOCAL) \
+		and (game.buildings[p].stage != 2 or s >= game.W("total")))
+	out.sort_custom(func(a, b): return game.prov_name(a).naturalnocasecmp_to(game.prov_name(b)) < 0)
+	return out
+
+
+## Add or remove province p (a map click, the list, a chip's ✕). Says why when it can't be added.
+func toggle_pick(p: int) -> void:
+	var w = _pick_w()
+	if w == null:
+		_stop_pick()
+		return
+	if picked.has(p):
+		picked.erase(p)
+	else:
+		var foe := Game.foe_of(w, Game.LOCAL)
+		var dm := game.demand_max(game.warscore(w, Game.LOCAL))
+		var why := ""
+		if game.nation_of(p) != foe:
+			why = "%s isn’t theirs" % game.prov_name(p)
+		elif not game.scouted_by(Game.LOCAL, p):
+			why = "%s can’t be taken: explore it with a scout or an army first" % game.prov_name(p)
+		elif game.buildings[p].stage == 2 and game.warscore(w, Game.LOCAL) < game.W("total"):
+			why = "%s can’t be taken: their capital only goes with everything else, at +%d" % [game.prov_name(p), game.W("total")]
+		elif not game.takeable(p, Game.LOCAL):
+			why = "%s can’t be taken: another nation occupies it" % game.prov_name(p)
+		elif picked.size() >= dm:
+			why = "You can pick at most %d province%s now" % [dm, "" if dm == 1 else "s"]
+		elif game.seize_why(Game.LOCAL, foe, picked + [p]) != "":
+			why = "%s doesn’t connect to your capital through your land or the provinces picked so far" % game.prov_name(p)
+		if why != "":
+			game.toast(why + ".", true)
+			return
+		picked.append(p)
+	Sound.play("ui_click")
+	_show_picks()
+	key = ""
+	_refresh()
+
+
+## A left click on the map while choosing: their province toggles. True when the click was used.
+func map_click(p: int) -> bool:
+	if pick_war < 0 or win.is_empty() or not win.panel.visible or p < 0:
+		return false
+	var w = _pick_w()
+	if w == null:
+		_stop_pick()
+		return false
+	if game.nation_of(p) != Game.foe_of(w, Game.LOCAL):
+		return false
+	toggle_pick(p)
+	return true
+
+
+func _pick_panel(w: Dictionary, o: int, s: int) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	var dm := game.demand_max(s)
+	box.add_child(_note("Choose up to %d of the %s’s provinces: click them on the map (outlined in red), or pick them from the list. Each must join your capital through your land or the provinces already picked. Picked: %d / %d." % [dm, game.player_info(o).name, picked.size(), dm], 14))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var list := OptionButton.new()
+	list.add_theme_font_size_override("font_size", 14)
+	list.custom_minimum_size = Vector2(300, 0)
+	list.add_item("Add a province…", -1)
+	for p in _pickable(w):
+		if not picked.has(p):
+			list.add_item(game.prov_name(p) + ("  (capital)" if game.buildings[p].stage == 2 else ""), p)
+	list.select(0)
+	list.item_selected.connect(func(i):
+		var id := list.get_item_id(i)
+		if id >= 0:
+			toggle_pick(id))
+	row.add_child(list)
+	row.add_child(_plain_btn("All", func():
+		picked = game.provs_of(Game.foe_of(w, Game.LOCAL)) if _can_annex(Game.foe_of(w, Game.LOCAL), s) else game.connected_pick(Game.LOCAL, Game.foe_of(w, Game.LOCAL), dm)
+		_show_picks()
+		key = ""
+		_refresh()))
+	row.add_child(_plain_btn("None", func():
+		picked = []
+		_show_picks()
+		key = ""
+		_refresh()))
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
+	box.add_child(chips)
+	var sorted := picked.duplicate()
+	sorted.sort_custom(func(a, b): return game.prov_name(a).naturalnocasecmp_to(game.prov_name(b)) < 0)
+	for p in sorted:
+		var pp: int = p
+		var chip := _plain_btn(game.prov_name(p) + "  ✕", func(): toggle_pick(pp))
+		chip.tooltip_text = "Click to take it off the list"
+		chips.add_child(chip)
+	var why := game.peace_check(w, "provs", picked)
+	if why != "":
+		var wl := _note(why, 13)
+		wl.add_theme_color_override("font_color", DOWN)
+		box.add_child(wl)
+	var go := HBoxContainer.new()
+	go.add_theme_constant_override("separation", 6)
+	box.add_child(go)
+	var take := _plain_btn("Take these %d province%s" % [picked.size(), "" if picked.size() == 1 else "s"], func():
+		var list2 := picked.duplicate()
+		if game.peace_check(w, "provs", list2) != "":
+			game.toast(game.peace_check(w, "provs", list2), true)
+			return
+		_stop_pick()
+		_peace(w, "provs", list2))
+	if why != "":
+		take.modulate.a = 0.55
+	take.tooltip_text = UiKit.wrap(why if why != "" else _terms_tip("provs", picked))
+	go.add_child(take)
+	go.add_child(_plain_btn("Cancel", func():
+		_stop_pick()
+		_refresh()))
+	return box
 
 
 # web: war.js wsBar: your share grows right of the middle, theirs left; marks at ±20 and ±50
@@ -811,9 +983,15 @@ func _score_hint(s: int) -> String:
 func _province_pick(s: int, foe: int) -> Array:
 	if s < game.W("provs"):
 		return []
-	if s >= game.W("total") and game.annexable(Game.LOCAL, foe):
+	if _can_annex(foe, s):
 		return game.provs_of(foe)
 	return game.connected_pick(Game.LOCAL, foe, game.demand_max(s))
+
+
+## Annexing takes every province: only when every one is yours to take and explored (2026-12-06: with some still
+## unseen, you take the explored ones instead of nothing at all).
+func _can_annex(foe: int, s: int) -> bool:
+	return s >= game.W("total") and game.annexable(Game.LOCAL, foe) and game.provs_of(foe).all(func(p): return game.scouted_by(Game.LOCAL, p))
 
 
 func _terms_tip(kind: String, provs: Array) -> String:

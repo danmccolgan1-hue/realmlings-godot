@@ -289,19 +289,37 @@ static func give(g, o: int, id: String, u, p: int) -> String:
 
 
 ## Relics left on the ground in province p: a chest with a gold lock, for the first scouting unit to come by.
-static func drop(g, p: int, ids: Array) -> void:
+## at: where it lies ([x, y]); without it, by the province's middle. A second drop in a province with a chest goes
+## into the same chest.
+static func drop(g, p: int, ids: Array, at = null) -> void:
 	if ids.is_empty() or p < 0:
 		return
 	if not g.chests.has(p):
 		g.chests[p] = []
+		if at is Array:
+			g.chest_at[p] = [float(at[0]), float(at[1])]
+		else:
+			g.chest_at.erase(p)
 	g.chests[p].append_array(ids)
+
+
+## 2026-12-06: a scouting unit this close to a chest (a battle's reach, in world units) opens it.
+const CHEST_REACH := 120.0
+
+## Where province p's chest lies: where its carrier fell, else beside the province's middle.
+static func chest_spot(g, p: int) -> Vector2:
+	var at = g.chest_at.get(p)
+	if at is Array:
+		return Vector2(float(at[0]), float(at[1]))
+	var c: Array = g.G.provs[p].ic
+	return Vector2(float(c[0]) - 48.0, float(c[1]) + 44.0)
 
 
 ## A scouting unit is gone (killed, dismissed, its nation fallen): what it carried drops where it stood.
 static func unit_lost(g, u: Dictionary) -> void:
 	var b = u.get("bag")
 	if b is Array and not b.is_empty():
-		drop(g, int(u.prov), b.duplicate())
+		drop(g, int(u.prov), b.duplicate(), [float(u.x), float(u.y)])
 		b.clear()
 
 
@@ -353,29 +371,57 @@ static func step(g) -> void:
 			u["dig"] = null
 	if g.chests.is_empty():
 		return
-	for u in g.units:
-		if u.get("_gone", false) or not is_scout(g, u) or not g.chests.has(u.prov):
+	# (2026-12-06: any nation's scouting unit within CHEST_REACH of the chest opens it, in or out of its province)
+	var ps: Array = g.chests.keys()
+	ps.sort()
+	for p in ps:
+		if not g.chests.has(p):
 			continue
-		if not g.is_nation(u.owner):
-			continue
-		var p: int = u.prov
-		var list: Array = g.chests[p]
-		g.chests.erase(p)
-		var left := []
-		var got := []
-		for id in list:
-			# (a full bag and no Reliquary room: the rest stays in the chest)
-			if room(g, u.owner) == null and bag(u).size() >= carry():
-				left.append(id)
+		var at := chest_spot(g, p)
+		for u in g.units:
+			if u.get("_gone", false) or not is_scout(g, u) or not g.is_nation(u.owner):
 				continue
-			var where := give(g, u.owner, id, u, p)
-			got.append([id, where])
-		if not left.is_empty():
-			g.chests[p] = left
-		for x in got:
-			tell(g, u.owner, "%s opens a chest in %s: %s. %s" % [u.name, g.prov_name(p), item_name(x[0]), _where_text(x[1], u)])
-		if not got.is_empty() and g.seats.has(u.owner):
-			g.in_seat(u.owner, func(): g.sfx("wn_ally", p))
+			if JS.hypot(float(u.x) - at.x, float(u.y) - at.y) > CHEST_REACH:
+				continue
+			if open_chest(g, u, p):
+				break
+
+
+## Scouting unit u opens province p's chest: what fits goes to a Reliquary or his bag, the rest stays. Returns
+## whether he took anything. His nation hears it with a banner and a chime, and a banner for every quest it helps.
+static func open_chest(g, u: Dictionary, p: int) -> bool:
+	var o: int = u.owner
+	var list: Array = g.chests[p]
+	var left := []
+	var got := []
+	var before := {}
+	for id in list:
+		# (a full bag and no Reliquary room: the rest stays in the chest)
+		if room(g, o) == null and bag(u).size() >= carry():
+			left.append(id)
+			continue
+		if not before.has(id):
+			before[id] = _active_for(g, o, str(id))
+		got.append([id, give(g, o, id, u, p)])
+	if got.is_empty():
+		return false
+	if left.is_empty():
+		g.chests.erase(p)
+		g.chest_at.erase(p)
+	else:
+		g.chests[p] = left
+	for x in got:
+		notice(g, o, "%s opens a chest in %s: %s. %s" % [u.name, g.prov_name(p), item_name(x[0]), _where_text(x[1], u)], p)
+		for qid in before[x[0]]:
+			var st = log_of(g, o).get(qid)
+			var line := ""
+			for y in progress(g, o, qid):
+				if str(y.item) == str(x[0]):
+					line = " (%s %d/%d%s)" % [y.label, y.have, y.n, ", one more on its way" if x[1] == "bag" else ""]
+			notice(g, o, words(g, o, "%s found for your quest %s%s%s" % [item_name(x[0]), str(quest(qid).title), line, "." if st is Dictionary and st.get("state") == "active" else ": quest complete!"]), p)
+	if g.seats.has(o):
+		g.in_seat(o, func(): g.sfx("wn_ally", p))
+	return true
 
 
 ## Every payday: diggers roll; what scouting units carry moves into a Reliquary as soon as one has room.
@@ -533,6 +579,7 @@ static func dug_up(g, u: Dictionary, p: int) -> void:
 	var before := _active_for(g, o, id)   # (0.19.7: quests already under way that want this relic)
 	var where := give(g, o, id, u, p)
 	tell(g, o, "%s dug up %s in %s! %s" % [u.name, item_name(id), g.prov_name(p), _where_text(where, u)])
+	clear_pieces(g, id)
 	for qid in before:
 		var st = log_of(g, o).get(qid)
 		var q: Dictionary = quest(qid)
@@ -763,6 +810,35 @@ static func complete(g, o: int, qid: String) -> void:
 	for p in g.digs.keys():
 		if g.digs[p].get("only") != null and str(g.digs[p].item) == str(q.get("part2", {}).get("site", "")):
 			g.digs.erase(p)
+
+
+## 2026-12-06: a Lost Armament's prize (its weapon or shield) is dug up: every piece of its map still about is gone,
+## the dig sites nobody has found, chests, and what any nation keeps or carries.
+static func clear_pieces(g, prize: String) -> void:
+	var qid := ""
+	for k in data().QUESTS:
+		if str(data().QUESTS[k].get("part2", {}).get("site", "")) == prize:
+			qid = str(k)
+	if qid == "":
+		return
+	var pieces := []
+	for id in data().ITEMS:
+		if str(item(id).quest) == qid and str(id) != prize and str(id) != "star":
+			pieces.append(str(id))
+	for p in g.digs.keys():
+		if pieces.has(str(g.digs[p].item)):
+			g.digs.erase(p)
+	for p in g.chests.keys():
+		g.chests[p] = g.chests[p].filter(func(x): return not pieces.has(str(x)))
+		if g.chests[p].is_empty():
+			g.chests.erase(p)
+			g.chest_at.erase(p)
+	for o in g.seat_ids():
+		for id in pieces:
+			take_everywhere(g, o, id)
+	for u in g.units:   # (computer nations' scouts too)
+		if u.get("bag") is Array:
+			u.bag = u.bag.filter(func(x): return not pieces.has(str(x)))
 
 
 ## Take every relic `id` from nation o's Reliquaries and from what its scouting units carry.

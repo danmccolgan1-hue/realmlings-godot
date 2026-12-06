@@ -696,6 +696,13 @@ func _maybe_screenshot() -> void:
 		game.extras[game.capital] = game.extras_in(game.capital) + [{"type": "farm", "slot": 3}]
 		game.compute_income()
 		hud.select_province(game.capital, "farm@3")
+	for a in OS.get_cmdline_user_args():   # pictures (2026-12-06): roads from the capital, of tier N (1 dirt, 2 gravel, 3 cobbles)
+		if a.begins_with("--roads="):
+			var tier := int(a.substr(8))
+			for id in ["roads", "roads2", "roads3"].slice(0, tier):
+				game.tech[game.TECH_BY_ID[id].tree].done.append(id)
+			for n in game.open_nbr[game.capital]:
+				game.roads[Game.link_key(game.capital, int(n.q))] = true
 	var mason = null
 	var wfu = null
 	for u in game.units:
@@ -779,6 +786,23 @@ func _maybe_screenshot() -> void:
 		for o in game.nations:
 			game.met[o] = true
 		map.layers.refresh()
+	for a in OS.get_cmdline_user_args():   # pictures (2026-12-06): an army's card, its spell page, Eyes of the Forest
+		if a.begins_with("--armycard"):
+			army = game.new_army(game.capital, {"d-sword": 6, "d-spear": 3, game.MAGE: 1})
+			army.moving = false
+			hud.set_selection([army])
+			hud.army_spells = a == "--armycard=spells"
+			if a == "--armycard=eyes":
+				for i in game.world.edges.size():
+					var e: Dictionary = game.world.edges[i]
+					if e.style == "trees" and (e.a == game.capital or e.b == game.capital):
+						game.eyes.append({"owner": Game.LOCAL, "a": e.a, "b": e.b, "edge": i, "t0": game.t - 20, "until": game.t + 40})
+						var other: int = e.b if e.a == game.capital else e.a
+						game.explored[other] = true
+						if hud.cam:
+							var V: Array = game.world.vertices
+							hud.cam.position = (Vector2(V[e.v[0]][0], V[e.v[0]][1]) + Vector2(V[e.v[1]][0], V[e.v[1]][1])) / 2
+						break
 	if OS.get_cmdline_user_args().has("--request") and not game.nations.is_empty():   # a computer nation's alliance offer
 		var ids: Array = game.nations.keys()
 		game.dip_request(ids[0], "alliance", {"vs": ids[-1]})
@@ -906,6 +930,17 @@ func _maybe_screenshot() -> void:
 				p = game.finds.keys()[0]
 			elif what == "travelers" and not game.travelers.is_empty():
 				p = game.travelers[0].prov
+			elif what == "boss" or what == "mob":   # (2026-12-06: a boss, or a monster that isn't one)
+				for u in game.units:
+					if u.get("monster") != null and (u.get("boss") != null) == (what == "boss"):
+						u.seen = true
+						p = u.prov
+						cam.position = Vector2(u.x, u.y - 60)
+						break
+				if p >= 0:
+					game.explored[p] = true
+					game.visible[p] = true
+					continue
 			elif what == "lair":
 				for u in game.units:
 					if u.get("bandit", false):
@@ -913,6 +948,17 @@ func _maybe_screenshot() -> void:
 						p = u.prov
 			if p >= 0:
 				cam.position = Vector2(game.G.provs[p].ic[0], game.G.provs[p].ic[1] - 80)
+			if p >= 0 and OS.get_cmdline_user_args().has("--uqtown"):   # (2026-12-06: a fort and its buildings round the landmark)
+				game.buildings[p] = {"stage": 1, "born": 0, "owner": Game.LOCAL}
+				game.extras[p] = [{"type": "farm", "slot": 0, "born": -9}, {"type": "lumber", "slot": 1, "born": -9}, {"type": "barracks", "slot": 2, "born": -9}, {"type": "granary", "slot": 3, "born": -9}]
+				map.layers.refresh()
+	if OS.get_cmdline_user_args().has("--armycard=eyes") and not game.eyes.is_empty():   # (look at the eye)
+		var ee: Dictionary = game.world.edges[int(game.eyes[0].edge)]
+		var EV: Array = game.world.vertices
+		cam.position = (Vector2(EV[ee.v[0]][0], EV[ee.v[0]][1]) + Vector2(EV[ee.v[1]][0], EV[ee.v[1]][1])) / 2
+	if OS.get_cmdline_user_args().has("--armycard=spells"):   # (after --spells has selected its army again)
+		hud.set_selection([army])
+		hud.army_spells = true
 	for i in 3:
 		await get_tree().process_frame
 	if OS.get_cmdline_user_args().has("--fps"):   # how long frames take, playing at full speed, the whole map in view
@@ -1386,6 +1432,8 @@ func _finish_box(at: Vector2, shift: bool) -> void:
 # web: game.js clickAt (a left click): the spell or Slippers aim, a unit (Shift adds or removes it), a building, the province
 func _left_click(shift: bool) -> void:
 	var at := get_global_mouse_position()
+	if hud.aim == null and hud.diplomacy.map_click(map.province_at(at)):   # 2026-12-06: choosing provinces in a peace deal
+		return
 	if hud.aim != null and hud.aim.spell == "road":   # 0.19: picking a road's start and end
 		hud.road_click(map.province_at(at))
 		return
@@ -1408,6 +1456,10 @@ func _left_click(shift: bool) -> void:
 				game.do("start_spell2", [hud.aim.unit, "shock", tp])
 			elif hud.aim.spell == "flamewall":   # (quests: the Wall of Flame)
 				game.do("cast_flamewall", [hud.aim.unit, tp])
+			elif hud.aim.spell == "path":   # 2026-12-06: Open a path (web: features.js pathAim)
+				hud.path_click(hud.aim.unit, tp)
+			elif hud.aim.spell == "bridge":   # 2026-12-06: a Mason's bridge (web: v99.js)
+				game.do("start_link", [hud.aim.unit, tp, "bridge"])
 			else:
 				game.do("cast_spell", [hud.aim.unit, hud.aim.spell, tp])
 		hud.aim = null

@@ -9,6 +9,36 @@ animated units with weapons drawn in their fists, armor colours, full-size unit 
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
 
+## 2026-12-06 session (two lists of fixes, all under 0.19.8's patch notes)
+
+- **Rules:** chests open for any nation's scout within 120 of where the carrier fell (`chest_at`, `Quests.open_chest`,
+  `CHEST_REACH`); row orders (`set_row_order`, `row_movable`, `rng_major`, `row_preview` for views); `split_kind`;
+  bridges (`bridge_why`, `start_link(.., "bridge")`, `open_edge(i, "bridge")`, `BRIDGE_COST/TIME`); cross-tree tech
+  requirements (`req_met` also asks `has_tech`); `set_stealth`; `Quests.clear_pieces` when a prize is dug up;
+  multiplayer Mage casts finish (`step_magic` uses the caster's seat first). Behind `RULES19`: 11 Forts max and
+  Expand Administration 8 (`fort_cap`, `admin_lv`, `rep_closed`), occupied provinces in sight, an army may go one
+  province into the fog, player armies route round seen monsters (`mob_provs`, `_avoid_hops`), wave gangs 4 Chain I /
+  6 Plate I Footmen (`BANDIT_GEAR` ids `dbandit1/2`, `ensure_bandit_designs`), Oasis/Heart box (`uq_rect`) kept out
+  of building plots (`bslot_of`).
+- **Interface:** army card pages (`Hud.army_spells`; Spells on cell 6, Back on 6, Shockwave/Fireshock on 7; nothing
+  overwrites anything), Open a path (`xpath`, aim "path"), Rows and Split menus (`PickMenu` rows with buttons:
+  `btns`), Retrofit menu with pictures, Thug Den slots (cells 3-11), Thug Den flag (`FlagBar.den_rooms`),
+  Highwaymen coin, Bridge on the Mason's Advanced page + Ctrl+right-click, Sneak button, Choose provinces in peace
+  terms (`DiplomacyWindow.pick_war/picked/map_click`, `MapView.demand_provs` red outlines), annexing only when every
+  province is explored, rally list by name.
+- **Look:** roads by tier along the road (`road.png`, new `road_gravel.png` from `tools/art/road_textures.py`,
+  `road_paved.png`; kept chunks now copy `texture_repeat`); Eyes of the Forest (`marks/common/eyes_forest.png` from
+  Daniel's art, `tools/art/eyes_forest.py`); monster health bars, boss skull, calmer bosses; Champion sheet
+  `mirrored`; buildings without slabs (`tools/art/plots_no_platform.py`, reads originals from git `ab95b3f`);
+  Ogre Cave / Hall of Champions research icons; cast effect on the Mage's spot (`MapView.mage_spot`) and cast bars
+  (`MapView._cast_bar`); pyres drawn over buildings; Oasis/Heart above the middle.
+- **Unit animations for Daniel:** `Realmlings pixel art\Unit animations\<body>\<row>.png` (export/install with
+  `tools/art/unit_edits.py`; only edited bodies are rebuilt; stills d0-d7 untouched).
+- **Picture flags added:** `--roads=1|2|3`, `--armycard[=spells|eyes]`, `--landmark=boss|mob`, `--uqtown`.
+- **Not done / to do:** computer nations' designs (`ai…` ids) still draw as black dots (proposed fix: treat any id in
+  `DSTATS` like a `d` id in `Art.unit_anim` and the army figure lookup); the wall-without-vision report wasn't
+  reproduced; house roof masks (plan only); Haunt has no picture; Wayfinder `ssight`/`follow` buttons not built.
+
 **How I update my PC now: git, not zips.** Close Godot, then in `realmlings-godot`: `git fetch origin` and
 `git reset --hard origin/server` (my folder tracks `server`; I don't edit files there; untracked files like
 `assets/fonts/*` stay). The old `*_update.zip` files are obsolete.

@@ -35,7 +35,7 @@ BODIES = {
     'wood_pioneer': dict(rows={'dr': ('z', 38, {}), 'ur': ('z', 36, {})}),
     'rider': dict(skin='human', arm_end=False, band=(0.15, 0.55), rows={'dr': ('z', 31, {}), 'ur': ('z', 29, {'mirror': True})}),
     'ogre': dict(skin='goblin', arm_end=True, dr_angle=-140, rows={'dr': ('z', 22, {}), 'ur': ('z', 18, {})}),
-    'champion': dict(skin='metal', arm_end=True, ur_hand='left', dr_angle=-140, rows={'dr': ('z', 13, {}), 'ur': ('z', 11, {})}),
+    'champion': dict(skin='metal', arm_end=True, ur_hand='left', dr_angle=-140, mirrored=True, rows={'dr': ('z', 13, {}), 'ur': ('z', 11, {})}),   # (2026-12-06: drawn facing left: the game flips it)
     'elemental': dict(glide=True, rows={'dr': ('z', 6, {}), 'ur': ('z', 4, {})}),
 }
 
@@ -364,6 +364,8 @@ def write_kind(race, name, kid, bname, weapons, tun, wscale, sib, man_cache, loo
            'ax': ax * k + k / 2, 'ay': ay * k + k / 2, 'scale': scale, 'pixel': True, 'k': k}
     if BODIES[bname].get('glide'):
         ent['glide'] = True
+    if BODIES[bname].get('mirrored'):
+        ent['mirrored'] = True
     if hold:
         ent.update({'hold': hold, 'wscale': wscale, 'weapons': [OLD_TO_NEW.get(w, w) for w in weapons]})
         if BODIES[bname].get('dr_angle') is not None:

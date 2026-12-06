@@ -133,6 +133,30 @@ func flag_list() -> Array:
 			"tip": "Over your province limit: %d provinces, your forts hold %d. Each province over costs %d gold, %d wood and %d food upkeep (−%d of each now). Build or develop forts to hold more. Left-click for details, right-click to dismiss" % [g.provs_of(Game.LOCAL).size(), g.prov_limit(), per, per, per, over * per]})
 	elif over <= 0:
 		ack.erase("overlimit")
+	# 2026-12-06: a Thug Den with room (web: v101.js flagList 'denroom')
+	var rooms := den_rooms(g)
+	if not rooms.is_empty():
+		var free := 0
+		for d in rooms:
+			free += g.den_cap(Game.LOCAL) - int(d.e.get("thugs", 0))
+		out.append({"id": "denroom", "img": "denroom", "label": "Thug Den has room",
+			"tip": "%s room for %d more Thug%s. Left-click to select it, right-click to dismiss" % ["%d Thug Dens have" % rooms.size() if rooms.size() > 1 else "A Thug Den has", free, "s" if free > 1 else ""]})
+	return out
+
+
+## Your Thug Dens with room for another Thug, not occupied by an enemy: [{p, e}] (web: v101.js denRooms).
+static func den_rooms(g: Game) -> Array:
+	var out := []
+	if not g.is_sw(Game.LOCAL):
+		return out
+	var ps: Array = g.extras.keys()
+	ps.sort()
+	for p in ps:
+		if not g.buildings.has(p) or g.buildings[p].owner != Game.LOCAL or g.occ.has(p):
+			continue
+		for e in g.extras[p]:
+			if e.type == "market" and int(e.get("thugs", 0)) < g.den_cap(Game.LOCAL):
+				out.append({"p": p, "e": e})
 	return out
 
 
@@ -356,6 +380,16 @@ func click(id: String) -> void:
 	elif id.begins_with("dxnews:"):
 		g.do("dismiss_news", [int(id.split(":")[1])])
 		hud.diplomacy.open()
+	elif id == "denroom":   # (web: v101.js: look at the first den with room and select it)
+		var rooms := den_rooms(g)
+		if rooms.is_empty():
+			return
+		var i: int = (cycle.get(id, -1) + 1) % rooms.size()
+		cycle[id] = i
+		var d: Dictionary = rooms[i]
+		hud.set_selection([])
+		hud.look_at_prov(d.p, true)
+		hud.select_province(d.p, "market@%d" % int(d.e.slot))
 	elif id == "overlimit":
 		var n := g.over_limit()
 		var per: int = GameData.c("OVER_UPKEEP")

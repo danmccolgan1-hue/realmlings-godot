@@ -24,7 +24,7 @@ static func get_sprite(category: String, race: String, file: String):
 			"cat": category, "race": race, "file": file}
 		if m.get("anim", false):   # Units v2: a sprite sheet (rows of frames: walk down-right, walk up-right, ...)
 			out.merge({"anim": true, "fw": float(m.fw), "fh": float(m.fh), "pad": float(m.get("pad", 0)), "rows": m.rows,
-				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false), "k": float(m.get("k", 1))})
+				"frames": int(m.get("frames", 8)), "glide": m.get("glide", false), "k": float(m.get("k", 1)), "mirrored": m.get("mirrored", false)})
 			if m.has("hold"):   # (2026-12-04: where the fists are in each frame, for the weapons the game draws)
 				out.merge({"hold": m.hold, "wscale": float(m.get("wscale", 1)), "weapons": m.get("weapons", []), "dr_angle": m.get("dr_angle")})
 	_cache[key] = out
@@ -120,6 +120,8 @@ static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, fr
 ## neighbours out of step. Returns the sheet's top above the feet (world units), for bars drawn over the head.
 static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, moving: bool, work: String, t: float, seed: float, size_mul := 1.0, alpha := 1.0, gear := {}) -> float:
 	var rf := anim_dir(th)
+	if sp.get("mirrored", false):   # (2026-12-06: a sheet drawn facing the other way, the Champion's)
+		rf = [rf[0], not rf[1]]
 	var rows: Array = sp.rows
 	var row: int = rows.find(rf[0])
 	var fi := 0

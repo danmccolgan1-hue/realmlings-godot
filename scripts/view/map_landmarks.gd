@@ -55,14 +55,28 @@ func _on_screen(p: int, pad := 500.0) -> bool:
 	return absf(ic[0] - cam.get_screen_center_position().x) < half.x and absf(ic[1] - cam.get_screen_center_position().y) < half.y
 
 
-func _sprite(file: String, at: Vector2, flip := false) -> void:
+func _sprite(file: String, at: Vector2, flip := false, mul := 1.0) -> void:
 	var sp = Art.get_sprite("landmarks", "common", file)
 	if sp == null:
 		return
 	if flip:
-		Art.draw_xf(ci, sp, at, Vector2(-1, 1))
+		Art.draw_xf(ci, sp, at, Vector2(-mul, mul))
 	else:
-		Art.draw(ci, sp, at)
+		Art.draw(ci, sp, at, mul)
+
+
+## Where the Oasis or the Heart stands (its picture's anchor) and its size; as before 2026-12-06 without RULES19.
+func _uq_at(p: int) -> Vector2:
+	var c: Array = game.G.provs[p].ic
+	var r = game.uq_rect(p) if Game.RULES19 else null
+	if r == null:
+		return Vector2(c[0], c[1] - (70.0 if game.uq_kind(p) == "oasis" else 60.0))
+	return Vector2(c[0], c[1]) + r.anchor
+
+
+func _uq_mul(p: int) -> float:
+	var r = game.uq_rect(p) if Game.RULES19 else null
+	return 1.0 if r == null else float(r.mul)
 
 
 # --- what stands still: drawn once into a kept layer (web: game.js drawGame, the depth-sorted items) ---
@@ -87,7 +101,7 @@ func body_key(g: Game) -> int:
 				k.append([p, game.digs[p].get("star", false)])
 		for p in game.chests:
 			if Quests.chest_seen(game, p):
-				k.append(-p - 1)
+				k.append([-p - 1, Quests.chest_spot(game, p)])
 	return hash(k)
 
 
@@ -98,12 +112,11 @@ func body_items(g: Game) -> Array:
 	var U = game.uq()
 	if U != null:
 		# (Death Mountain itself: death_items, its own layer with the mountains round it)
-		if U.oasis >= 0 and game.explored.has(U.oasis):
-			var c: Array = game.G.provs[U.oasis].ic
-			items.append([c[0], c[1] - 60, _paint_on.bind(_sprite.bind("oasis.png", Vector2(c[0], c[1] - 70)))])
-		if U.heart >= 0 and game.explored.has(U.heart):
-			var c: Array = game.G.provs[U.heart].ic
-			items.append([c[0], c[1] - 70, _paint_on.bind(_sprite.bind("heart.png", Vector2(c[0], c[1] - 60)))])
+		for kk in [["oasis", "oasis.png"], ["heart", "heart.png"]]:   # (2026-12-06: above the middle: Game.uq_rect)
+			var up: int = int(U.get(kk[0], -1))
+			if up >= 0 and game.explored.has(up):
+				var at := _uq_at(up)
+				items.append([at.x, at.y, _paint_on.bind(_sprite.bind(kk[1], at, false, _uq_mul(up)))])
 	for p in game.setpieces:
 		if game.explored.has(p) and game.sp_known(p):
 			var c: Array = game.G.provs[p].ic
@@ -125,8 +138,8 @@ func body_items(g: Game) -> Array:
 				items.append([c[0] + 44, c[1] + 20, _paint_on.bind(_sprite.bind(file, Vector2(c[0] + 44, c[1] + 20)))])
 		for p in game.chests:   # relics left on the ground: a chest with a gold lock (Godot only)
 			if Quests.chest_seen(game, p):
-				var c: Array = game.G.provs[p].ic
-				items.append([c[0] - 48, c[1] + 44, _paint_on.bind(_sprite.bind("chest.png", Vector2(c[0] - 48, c[1] + 44)))])
+				var cs := Quests.chest_spot(game, p)   # (2026-12-06: where its carrier fell)
+				items.append([cs.x, cs.y, _paint_on.bind(_sprite.bind("chest.png", cs))])
 	items.sort_custom(func(a, b): return a[1] < b[1])
 	return items
 
@@ -150,19 +163,24 @@ func draw_live(g: Game, t: float) -> void:
 		if U.death >= 0 and game.explored.has(U.death) and _on_screen(U.death, 900):
 			_death_live(U.death, t)
 		if U.oasis >= 0 and game.explored.has(U.oasis) and _on_screen(U.oasis):
-			var c: Array = game.G.provs[U.oasis].ic
+			var oa := _uq_at(U.oasis)
+			var om := _uq_mul(U.oasis)
+			var ow := oa + Vector2(20, 6) * om   # (the pool, from where the picture stands)
 			for i in 4:   # ripples spreading on the water
 				var ph := fposmod(t * 0.4 + i / 4.0, 1.0)
-				if Art.fx(ci, "ripple", Vector2(c[0] + 20, c[1] - 64), int(ph * 4), 40 + ph * 120, Color(1, 1, 1, 1 - ph)):
+				if Art.fx(ci, "ripple", ow, int(ph * 4), (40 + ph * 120) * om, Color(1, 1, 1, 1 - ph)):
 					continue
-				pen.begin().ellipse(c[0] + 20, c[1] - 64, 20 + ph * 60, 8 + ph * 22, 0.3, 2.6).stroke(2.5, rgba(220, 245, 255, 0.8 * (1 - ph)))
+				pen.begin().ellipse(ow.x, ow.y, (20 + ph * 60) * om, (8 + ph * 22) * om, 0.3, 2.6).stroke(2.5, rgba(220, 245, 255, 0.8 * (1 - ph)))
 		if U.heart >= 0 and game.explored.has(U.heart) and _on_screen(U.heart):
-			var c: Array = game.G.provs[U.heart].ic
+			var ha := _uq_at(U.heart)
+			var hm := _uq_mul(U.heart)
+			var hc := ha + Vector2(0, -60) * hm   # (the tree's crown, from where the picture stands)
 			for i in 10:   # fireflies
 				var a := t * 0.6 + i * 0.63
-				if Art.fx(ci, "firefly", Vector2(c[0] + cos(a) * (60 + i * 8), c[1] - 120 + sin(a * 1.3) * 60), int(t * 6 + i), 10):
+				var fp := hc + Vector2(cos(a) * (60 + i * 8), sin(a * 1.3) * 60) * hm
+				if Art.fx(ci, "firefly", fp, int(t * 6 + i), 10):
 					continue
-				ci.draw_circle(Vector2(c[0] + cos(a) * (60 + i * 8), c[1] - 120 + sin(a * 1.3) * 60), 3, rgba(230, 255, 150, 0.5 + 0.5 * sin(t * 4 + i)))
+				ci.draw_circle(fp, 3, rgba(230, 255, 150, 0.5 + 0.5 * sin(t * 4 + i)))
 	for p in game.setpieces:
 		if game.setpieces[p] == "rift" and game.explored.has(p) and game.sp_known(p) and _on_screen(p):
 			var c: Array = game.G.provs[p].ic
@@ -203,10 +221,10 @@ func draw_live(g: Game, t: float) -> void:
 			if Quests.chest_seen(game, p) and _on_screen(p):
 				var ph := fposmod(t * 0.7, 1.0)
 				if ph < 0.25:   # the gold lock glints now and then
-					var c: Array = game.G.provs[p].ic
+					var cs := Quests.chest_spot(game, p)
 					var sz := sin(ph / 0.25 * PI) * 5
-					var x: float = c[0] - 43
-					var y: float = c[1] + 20
+					var x: float = cs.x + 5
+					var y: float = cs.y - 24
 					pen.begin().move(x - sz, y).line(x + sz, y).move(x, y - sz).line(x, y + sz).stroke(1.6, Color.WHITE)
 	var trav := []
 	for B in game.travelers:
@@ -263,8 +281,15 @@ func _sp_tag(p: int) -> void:
 	var tc: Color = {"gov": Color("#e8c547"), "mil": Color("#d8473a"), "mag": Color("#8a5aff")}.get(D.tree, Color("#aaa"))
 	if not live:
 		tc = Color("#9aa0aa")
-	ci.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 7.5 * k, OL)
-	ci.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 5.8 * k, tc)
+	var pic := UiSkin.glyph(("rp_%s" if live else "rp_%s_off") % D.tree)   # 2026-12-06: the research bar's own banner
+	if pic == null and not live:
+		pic = UiSkin.glyph("rp_%s" % D.tree)
+	if pic != null:
+		var side := 22.0 * k
+		ci.draw_texture_rect(pic, Rect2(x + 15.5 * k - side / 2, y + h / 2 - side / 2, side, side), false, Color.WHITE if live else Color(0.6, 0.6, 0.65, 0.8))
+	else:
+		ci.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 7.5 * k, OL)
+		ci.draw_circle(Vector2(x + 15.5 * k, y + h / 2), 5.8 * k, tc)
 	ci.draw_string(font, Vector2(x + 27 * k, y + h / 2 + 5.5 * k), "+" + str(D.pts), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), OL if live else Color("#6d7280"))
 
 

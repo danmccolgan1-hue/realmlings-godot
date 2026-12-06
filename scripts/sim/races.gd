@@ -204,6 +204,7 @@ static func apply(g, race: String) -> void:
 	for i in mini(adv.size(), ADV_CELL):
 		ca.append({"id": "build:" + adv[i], "cell": i, "key": ""})
 	ca.append({"id": "basic", "cell": ADV_CELL, "key": ""})
+	ca.append({"id": "bridge", "cell": 13, "key": ""})   # (2026-12-06: Bridge Building; web: v99.js, from the Ctrl+right-click menu)
 	ca.append({"id": "cancelbuild", "cell": 14, "key": ""})
 	ca.append({"id": "dismiss", "cell": 15, "key": ""})
 	g.CMD[g.MASON + ADV] = ca

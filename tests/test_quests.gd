@@ -156,8 +156,13 @@ func _reliquary(g: Game, errs: Array) -> void:
 			errs.append("deposit: relic %d didn't go in" % (i + 2))
 	if Quests.room(g, Game.HOST) != null or Quests.items_of(g, Game.HOST).size() != 9:
 		errs.append("deposit: %d relics, room left %s" % [Quests.items_of(g, Game.HOST).size(), Quests.room(g, Game.HOST) != null])
-	# a chest where the scout stands: full Reliquary, so the scout takes it
+	# a chest more than 120 units away stays shut; within 120 the scout takes it (full Reliquary: into his bag)
 	g.chests[u.prov] = ["coin"]
+	g.chest_at[u.prov] = [float(u.x) + 130.0, float(u.y)]
+	Quests.step(g)
+	if not g.chests.has(u.prov) or not Quests.bag_of(u).is_empty():
+		errs.append("chest: opened from 130 units away")
+	g.chest_at[u.prov] = [float(u.x) + 110.0, float(u.y)]
 	Quests.step(g)
 	if g.chests.has(u.prov) or Quests.bag_of(u) != ["coin"]:
 		errs.append("chest: not picked up (%s, bag %s)" % [g.chests, Quests.bag_of(u)])
@@ -172,6 +177,8 @@ func _reliquary(g: Game, errs: Array) -> void:
 	g.dismiss([u])
 	if g.chests.get(u.prov, []) != ["signet"]:
 		errs.append("lost scout: chests %s" % [g.chests])
+	if Quests.chest_spot(g, u.prov) != Vector2(u.x, u.y):
+		errs.append("lost scout: the chest isn't where he fell (%s)" % [Quests.chest_spot(g, u.prov)])
 	# tearing the Reliquary down spills it into a chest
 	var n := Quests.items_of(g, Game.HOST).size()
 	g.destroy_extra(cap, R[0].e.slot)

@@ -2197,7 +2197,8 @@
    "weapons": [
     "shortsword"
    ],
-   "dr_angle": -140
+   "dr_angle": -140,
+   "mirrored": true
   },
   "mage_a_anim.png": {
    "id": "mage:A",

@@ -196,7 +196,7 @@ static func fort_limit(g: Game, N: Dictionary) -> int:
 	for id in ["forts", "forts2", "forts3"]:
 		if has(g, N, id):
 			lv += 1
-	return GameData.c("FORT_LIMIT")[lv] + 2 * rep(N, "rep-forts")
+	return Game.fort_cap(GameData.c("FORT_LIMIT")[lv] + 2 * rep(N, "rep-forts"))
 
 
 static func fort_count(g: Game, N: Dictionary) -> int:
@@ -213,7 +213,7 @@ static func outposts(g: Game, N: Dictionary) -> int:
 
 
 static func per_fort(g: Game, o: int) -> int:
-	return GameData.c("OUTPOSTS_PER_FORT") + (2 if g.tech_of(o, "effadmin") else 0) + 2 * (g.rep_of(o, "rep-admin") if g.is_human(o) else rep(g.nations[o], "rep-admin"))
+	return GameData.c("OUTPOSTS_PER_FORT") + (2 if g.tech_of(o, "effadmin") else 0) + 2 * Game.admin_lv(g.rep_of(o, "rep-admin") if g.is_human(o) else rep(g.nations[o], "rep-admin"))
 
 
 static func forts_held_by(g: Game, o: int) -> int:
@@ -768,7 +768,7 @@ static func over_cap(N: Dictionary, id: String) -> bool:
 static func tech_open(g: Game, N: Dictionary, tree: String, id: String) -> bool:
 	var x = g.TECH_BY_ID.get(id)
 	var st: Dictionary = N.tech[tree]
-	return x != null and x.tree == tree and x.tier <= tier(g, N, tree) and tech_for(x, N.race) and not st.done.has(id) and st.cur != id and req_met(N, x, st) and g.forge_ready(x, st) and not x.get("playerOnly", false) and not over_cap(N, id) and (not x.get("rep", false) or techs_left(g, N, tree) < Game.REP_LEFT)
+	return x != null and x.tree == tree and x.tier <= tier(g, N, tree) and tech_for(x, N.race) and not st.done.has(id) and st.cur != id and req_met(N, x, st) and g.forge_ready(x, st) and not x.get("playerOnly", false) and not over_cap(N, id) and not Game.rep_closed(id, rep(N, id), fort_limit(g, N)) and (not x.get("rep", false) or techs_left(g, N, tree) < Game.REP_LEFT)
 
 
 # web: v103.js aiPriorityTechs + v104.js (Threatened: walls and battle magic first)
