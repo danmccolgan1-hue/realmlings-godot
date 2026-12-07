@@ -77,6 +77,8 @@ func _ready() -> void:
 			var LL: Dictionary = GameData.c("LEADERS")
 			if LL.has(menu.opts.leader):
 				menu.opts.race = LL[menu.opts.leader].race
+		elif a.begins_with("--victory="):   # pictures (0.29.0): a game with this victory condition (--vicend: its card at once)
+			menu.opts.map.victory = a.substr(10)
 		elif a.begins_with("--world="):   # a full map: --world=moderate,difficult,easy
 			shot_slots = a.substr(8).split(",")
 		elif a == "--mphost":   # pictures: a hosted multiplayer lobby
@@ -727,6 +729,34 @@ func _maybe_screenshot() -> void:
 		return
 	map.selected_prov = game.capital
 	hud.select_province(game.capital, "settlement" if OS.get_cmdline_user_args().has("--capital") else "")
+	if not game.vic.is_empty() and game.vic.mode == "crowns" and OS.get_cmdline_user_args().has("--relic"):   # pictures (0.29.0): crowns in the Reliquary
+		Victory.take_crowns(game, Game.HOST, game.ai_ids()[0])
+		for e in game.extras_in(game.capital):
+			if e.type == Quests.RELIQUARY:
+				(func():
+					hud.select_unit(null)
+					map.selected_unit = null
+					hud.select_province(game.capital, "%s@%d" % [e.type, e.slot])).call_deferred()
+	var ve := ""
+	for a in OS.get_cmdline_user_args():
+		if a == "--vicend" or a.begins_with("--vicend="):
+			ve = "win" if a == "--vicend" else a.substr(9)
+	if ve != "" and not game.vic.is_empty():   # pictures (0.29.0): the end card (--vicend=lose: a computer wins)
+		var who: int = Game.HOST if ve == "win" else game.ai_ids()[0]
+		match str(game.vic.mode):
+			"timed":
+				Victory._end_timed(game, game.vic)
+			"crowns":
+				for o in game.ai_ids():
+					if o != who and not game.vic.over:
+						Victory.take_crowns(game, who, o)
+				if not game.vic.over:
+					Victory.take_crowns(game, who, Game.HOST)
+			"boss":
+				for b in game.vic.bosses:
+					Victory.boss_slain(game, b, who)
+			"treasure":
+				Victory.treasure_found(game, who)
 	if OS.get_cmdline_user_args().has("--houses"):   # pictures: three buildings at the capital, and their homes
 		game.extras[game.capital] = game.extras_in(game.capital) + [{"type": "farm", "slot": 1, "born": game.t - 9}, {"type": "lumber", "slot": 3, "born": game.t - 9}, {"type": "granary", "slot": 5, "born": game.t - 9}]
 		game.my_nation.secondary = "#f4d35e"

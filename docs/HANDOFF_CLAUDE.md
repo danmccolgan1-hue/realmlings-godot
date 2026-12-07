@@ -1,13 +1,37 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.28.3)
+# Handoff for a new Claude conversation (2026-12-07, version 0.29.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.28.3, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.29.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.29.0 (Dan: victory conditions for Custom and Multiplayer games)
+
+- `scripts/sim/victory.gd` (`Victory`; `g.vic`, a SAVE_FIELD, empty for Classic): set from the map settings
+  (`opts.victory`, `opts.time_limit` minutes; Map Settings' Victory row and Time limit, `M.map`, both menus; the
+  lobby summary says it). `Victory.step` (unpaused steps) keeps every player's stats (gathered, spent, deaths,
+  kills, wars: `soldier_fell`, `war_begun`) and ends a Timed Game. `finish(g, winners, why)`: results per player.
+- Timed Game: ranks by provinces (ties share a place), every result "rank". Crowns: `vic.crowns` {crown: holder},
+  `need` = `crowns_needed(n)` (2:1, 3:2, else n/2); `declare_why` skips the border and cap rules; peace kind
+  "crowns" at 100 warscore (`peace_check`, `make_peace`, Diplomacy's Take their crowns; computers take crowns first
+  in `ai_peace` / `ai_demand`); `nation_gone` from `kill_nation` / `game_over`; computers: `Ai.crown_war`.
+  Boss Rush: `vic.bosses` at the start, `boss_slain` from `Game.boss_slain`; computers: `Ai.victory_goal` /
+  `boss_target` (gather at their nearest province, go in at 1.25 x the boss's raw strength; plan's powerGoal).
+  Treasure Hunt: quest "treasure" and items trmap (17 sites, icon jmap: `Quests.icon_of`) and treasure
+  (data/quests.json); `Quests.setup` picks it alone (no beasts or stars); reward victory ->
+  `Victory.treasure_found`; computers dig in their land and unowned land (`Quests._ai_dig_ok`), their finds are
+  counted in `vic.treasure.kept` (`ai_found`), nine place their treasure site (`Quests.place_prize`).
+- Crowns and Treasure Hunt give each human player a Reliquary at the capital (`after_quests`; needs Game.QUESTS).
+  Crowns show in the first Reliquary's slots (`Art.crown_texture`: the flag's crown in the nation's colour; a
+  command cell's `icon_tex`).
+- View: ScenarioHud shows `Victory.status_text` in its box (now placed under TopBar.left_col) and the end card
+  (`_show_vic`; `_show_end` takes a title, line, stats and ranking; a multiplayer game isn't paused for it).
+  Pictures: `--victory=<mode>`, `--vicend` / `--vicend=lose`, `--relic` (crowns in the Reliquary).
+- Tests: tests/test_victory.gd.
 
 ## 2026-12-07: 0.28.3 (Dan: a plainer title card)
 

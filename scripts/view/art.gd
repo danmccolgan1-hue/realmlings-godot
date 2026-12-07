@@ -365,6 +365,43 @@ static func flag_texture(col: String, em: String, sec: String):
 	return tex
 
 
+static var _crown_cache := {}
+
+## 0.29.0 (Capture All Crowns): a player's crown: the flag's crown emblem filled with the nation's color, trimmed to it.
+static func crown_texture(col: String):
+	var key := col.trim_prefix("#").to_lower()
+	if _crown_cache.has(key):
+		return _crown_cache[key]
+	var k = get_sprite("flags", "nations", "emblem_crown_k.png")
+	var w = get_sprite("flags", "nations", "emblem_crown_w.png")
+	if k == null or w == null:
+		_crown_cache[key] = null
+		return null
+	var ik: Image = k.tex.get_image()
+	ik.convert(Image.FORMAT_RGBA8)
+	var iw: Image = w.tex.get_image()
+	iw.convert(Image.FORMAT_RGBA8)
+	var S := Color(col)
+	var img := Image.create(ik.get_width(), ik.get_height(), false, Image.FORMAT_RGBA8)
+	for y in ik.get_height():
+		for x in ik.get_width():
+			var a := ik.get_pixel(x, y)
+			if a.a <= 0.0:
+				continue
+			var b := iw.get_pixel(x, y)
+			img.set_pixel(x, y, Color(a.r + (b.r - a.r) * S.r, a.g + (b.g - a.g) * S.g, a.b + (b.b - a.b) * S.b, a.a))
+	var used := img.get_used_rect()
+	if used.size.x > 0:
+		var side := maxi(used.size.x, used.size.y)
+		var sq := Image.create(side, side, false, Image.FORMAT_RGBA8)
+		sq.blit_rect(img, used, Vector2i((side - used.size.x) / 2, (side - used.size.y) / 2))
+		img = sq
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_meta("square", true)
+	_crown_cache[key] = tex
+	return tex
+
+
 # --- effects (0.19.7): pixel-art strips in assets/art/fx/common/ ----------------------------------------------------
 
 static var _fx_info := {}

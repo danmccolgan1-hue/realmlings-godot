@@ -174,6 +174,7 @@ var scn_map := {}   # (the scenario's map as it came, saved with the game; not a
 var scn_run := {}   # (0.25.0: a scenario game's triggers, timers, quests, result and stats: Scenario.new_run)
 ## 0.25.0: a scenario's pop-ups for the view: {kind: notify, speaker, title, text} or {kind: end, result}
 var on_scn: Callable
+var vic := {}   # (0.29.0: a Custom or Multiplayer game's victory condition, its stats and result: Victory)
 var mp_game := false         # 0.19.3: started from the multiplayer lobby (even by one player): the Dungeon is built in it
 var quest_pick := []         # the quests chosen for this map
 var digs := {}               # province -> {item, shown, star}: a relic buried there
@@ -2049,6 +2050,8 @@ func update(real_t: float) -> void:
 		each_seat(rally_arrivals)
 		if not scn_run.is_empty():   # (0.25.0: a scenario's triggers, timers and stats)
 			Scenario.step(self)
+		if not vic.is_empty():   # (0.29.0: the victory condition)
+			Victory.step(self)
 	if not nations.is_empty():
 		each_seat(step_diplomacy)
 	var d := 0.0
@@ -6698,7 +6701,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "scn", "scn_run", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
+	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -7517,6 +7520,8 @@ func pure_damage(a: Dictionary, dmg: float) -> int:
 			a.troops.erase(k)
 		if not scn_run.is_empty():
 			Scenario.soldier_fell(self, a.owner, a.get("battle"))
+		if not vic.is_empty():
+			Victory.soldier_fell(self, a.owner, a.get("battle"))
 		n += 1
 	if troop_count(a) <= 0:
 		remove_army(a)
@@ -7627,6 +7632,8 @@ func apply_damage0(b: Dictionary, armies: Array, dmg: float, now: float, pierce 
 			fx.append({"kind": "fall", "prov": b.prov, "owner": a.owner, "unit": k, "t0": now, "r": fx_rand()})
 			if not scn_run.is_empty():
 				Scenario.soldier_fell(self, a.owner, b)
+			if not vic.is_empty():
+				Victory.soldier_fell(self, a.owner, b)
 			a.troops[k] -= 1
 			if not a.troops[k]:
 				a.troops.erase(k)
@@ -9203,6 +9210,8 @@ func boss_slain(a: Dictionary, b: Dictionary) -> void:
 	if not owner:
 		return
 	grant_artifact(owner, GameData.c("BOSSES")[a.boss].art, a)
+	if not vic.is_empty():   # (0.29.0: Boss Rush)
+		Victory.boss_slain(self, str(a.boss), owner)
 	var D := dipl_state()
 	D.boss[owner] = D.boss.get(owner, 0) + 1
 	if owner == ME:
@@ -9397,8 +9406,12 @@ static func new_world(seed: String, leader_id := "", slots := [], start := "cent
 		g.place_travelers(skip)
 	if sw.get("boss", true):
 		g.spawn_bosses()
+	if scenario.is_empty():
+		Victory.setup(g, opts)   # (0.29.0: the victory condition; before the quests, which Treasure Hunt changes)
 	if (QUESTS and scenario.is_empty()) or (not scenario.is_empty() and sw.get("quests", true)):
 		Quests.setup(g, sw)
+	if scenario.is_empty():
+		Victory.after_quests(g)
 	g.assign_leader(leader_id)
 	for o in g.seat_ids():
 		if o != HOST:
@@ -10289,13 +10302,14 @@ func declare_why(att: int, def: int) -> String:
 	var tl := truce_left(att, def)
 	if tl > 0:
 		return "Truce: %s left" % fmt_time(tl)
-	if not nations_border(att, def):
+	var anyone := Victory.crowns_on(self)   # (0.29.0: Capture All Crowns: anyone may declare war on anyone)
+	if not anyone and not nations_border(att, def):
 		return "You can only declare war on a nation that borders you" if att == ME else "They don’t border each other"
 	var pairs := [[att, def]]
 	for j in allies_of(def):
 		if j != att and not allied(att, j) and not at_war(att, j):
 			pairs.append([att, j])
-	if cap_break(pairs):
+	if not anyone and cap_break(pairs):
 		return "At most %d nations can be at war with you at once" % W("maxVsPlayer") if att == ME else "%s already faces %d enemies" % [player_info(ME).name, W("maxVsPlayer")]
 	var st := stock_of(att)
 	var short := []
@@ -10309,6 +10323,8 @@ func new_war(att: int, def: int, parent) -> Dictionary:
 	war_seq += 1
 	if not scn_run.is_empty() and (att == HOST or def == HOST):
 		scn_run.stats.wars += 1
+	if not vic.is_empty():
+		Victory.war_begun(self, att, def)
 	var w := {"id": war_seq, "a": att, "b": def, "by": att, "base": 0.0, "since": t, "nextTick": t + W("tickEvery"), "battles": 0,
 		"active": false, "winStart": t, "peak": 0.0, "parent": parent, "demandAt": t + 30}
 	wars.append(w)
@@ -10605,6 +10621,9 @@ func ai_peace(w: Dictionary, now: float) -> void:
 	var sc := absi(s)
 	if sc >= W("provs") and now >= w.demandAt:
 		w.demandAt = now + 60
+		if sc >= W("total") and not Victory.crowns_held(self, loser).is_empty():   # (0.29.0: Capture All Crowns: the crowns first)
+			make_peace(w, lead, {"kind": "crowns"})
+			return
 		var provs: Array = provs_of(loser) if sc >= W("total") and annexable(lead, loser) and provs_of(loser).size() <= demand_max(sc, lead) else connected_pick(lead, loser, demand_max(sc, lead))
 		make_peace(w, lead, {"kind": "provs", "provs": provs} if not provs.is_empty() else {"kind": "gold"})
 
@@ -10724,6 +10743,12 @@ func peace_check(w, kind: String, provs := []) -> String:
 			return ""
 		"surrender":
 			return "" if s < 0 else "Only the losing side can surrender"
+		"crowns":   # (0.29.0: Capture All Crowns)
+			if not Victory.crowns_on(self):
+				return "Not in this game"
+			if s < W("total"):
+				return "Needs +%d warscore" % W("total")
+			return "" if not Victory.crowns_held(self, foe).is_empty() else "They hold no crowns"
 		"gold":
 			return "" if s >= W("gold") else "Needs +%d warscore" % W("gold")
 		"provs":
@@ -10926,6 +10951,10 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 				transfer_prov(p, winner)
 			var lst := ", ".join(provs.map(func(p): return prov_name(p)))
 			lines.append("You gain %d province%s: %s" % [provs.size(), "s" if provs.size() > 1 else "", lst] if winner == ME else "You cede %d province%s: %s" % [provs.size(), "s" if provs.size() > 1 else "", lst] if loser == ME else "The %s takes %d province%s" % [Wn, provs.size(), "s" if provs.size() > 1 else ""])
+		"crowns":   # (0.29.0: Capture All Crowns)
+			var got := Victory.take_crowns(self, winner, loser)
+			var cn := Victory._list(got.map(func(c): return Victory.crown_name(self, c)))
+			lines.append("You take %s" % cn if winner == ME else "The %s takes %s" % [Wn, cn])
 		"surrender":
 			var provs := connected_pick(winner, loser, max_take(winner))
 			for p in provs:
@@ -10937,7 +10966,7 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 	# v78: the war's result for the log
 	for r in war_log:
 		if r.id == w.id and r.end == null:
-			var K := {"gold": "gold", "provs": "provinces", "surrender": "surrender"}
+			var K := {"gold": "gold", "provs": "provinces", "surrender": "surrender", "crowns": "crowns"}
 			r.result_pending = "White peace" if terms.kind == "white" or not K.has(terms.kind) else ("Victory · " if winner == ME else "Defeat · ") + K[terms.kind]
 	end_war(w)
 	if annexed:
@@ -10959,6 +10988,7 @@ func kill_nation(o: int, by: int) -> void:
 	if not nations.has(o) or not nations[o].alive:
 		return
 	nations[o].alive = false
+	Victory.nation_gone(self, o, by)   # (0.29.0: the crowns it held)
 	for v in units:
 		if v.owner == o:
 			Quests.unit_lost(self, v)
@@ -10986,6 +11016,7 @@ func game_over(winner: int) -> void:
 	for w in wars_of(ME):
 		end_war(w)
 	allies = allies.filter(func(A): return A.a != ME and A.b != ME)
+	Victory.nation_gone(self, ME, winner)   # (0.29.0: the crowns a fallen player held)
 	if not scn_run.is_empty() and ME == HOST:   # (0.25.0: a scenario's Defeat; its pop-up in place of the usual)
 		Scenario.end(self, "defeat")
 		return
@@ -11010,8 +11041,11 @@ func ai_demand(w: Dictionary) -> void:
 	var sc := -warscore(w, ME)
 	var mine: Array = provs_of(ME) if sc >= W("total") and annexable(foe, ME) and provs_of(ME).size() <= demand_max(sc, foe) else connected_pick(foe, ME, demand_max(sc, foe))
 	var terms := {"kind": "provs", "provs": mine} if not mine.is_empty() else {"kind": "gold"}
+	var crowns_too: bool = sc >= W("total") and not Victory.crowns_held(self, ME).is_empty()   # (0.29.0: Capture All Crowns: your crowns)
+	if crowns_too:
+		terms = {"kind": "crowns"}
 	if sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
-		var took: String = "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
+		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
 		toast("The %s is at 100 warscore and takes %s. You have no say." % [player_info(foe).name, took], true)
 		if on_dialog.is_valid() and ME == view_seat:
 			on_dialog.call("The %s imposes peace" % player_info(foe).name, "They hold 100 warscore and need no answer: they take %s." % took,

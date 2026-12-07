@@ -54,7 +54,7 @@ func _process(_dt: float) -> void:
 
 ## A relic's icon (null when it has none, as for Jailbreak's convicts). Marked "square" for the pop-ups' layout.
 static func item_tex(id: String) -> Texture2D:
-	var path := "res://assets/art/icons/common/item_%s.png" % id
+	var path := "res://assets/art/icons/common/item_%s.png" % Quests.icon_of(id)
 	if not ResourceLoader.exists(path):
 		return null
 	var t: Texture2D = load(path)

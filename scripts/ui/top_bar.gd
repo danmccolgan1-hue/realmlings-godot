@@ -13,6 +13,7 @@ const RED := Color("#b3261e")
 const TREES := ["gov", "mil", "mag"]
 const TREE_NAME := {"gov": "Government", "mil": "Military", "mag": "Magic"}
 
+var left_col: VBoxContainer   # 0.29.0: the top-left column (the scenario / victory box goes under it)
 var hud
 var game: Game
 var res := {}          # k -> {amt, cap, inc, row}
@@ -204,6 +205,7 @@ func _ready() -> void:
 	right.add_child(paper_button("", "bug", "Report a bug: what happened, with a screenshot", func(): hud.bug.toggle()))
 	# top left: the menu, your nation, Armory and Diplomacy
 	var left := VBoxContainer.new()
+	left_col = left
 	left.add_theme_constant_override("separation", 8)
 	add_child(left)
 	left.position = Vector2(12, 12)

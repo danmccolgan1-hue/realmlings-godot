@@ -742,6 +742,8 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 	else:
 		opts.append(["Take provinces", "provs", []])
 	opts.append(["Surrender", "surrender", []])
+	if Victory.crowns_on(game):   # (0.29.0: Capture All Crowns)
+		opts.append(["Take their crowns", "crowns", []])
 	if game.quests_on:   # (quests: the ransom war's endings, Raid Reliquary, Free Prisoners)
 		for qo in Dungeons.peace_options(game, w, Game.LOCAL):
 			opts.append([qo[0], qo[1], []])
@@ -1069,6 +1071,8 @@ func _terms_tip(kind: String, provs: Array) -> String:
 			return "You take: " + ", ".join(provs.map(func(p): return game.prov_name(p)))
 		"surrender":
 			return "You give in: they take what their warscore allows."
+		"crowns":
+			return "You take every crown they hold (theirs and any they took), and a truce."
 	return Dungeons.peace_tip(kind)
 
 

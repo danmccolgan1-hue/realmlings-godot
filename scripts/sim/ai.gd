@@ -1292,6 +1292,10 @@ static func plan(g: Game, N: Dictionary) -> Dictionary:
 				P.powerGoal = maxf(P.powerGoal, strongest * V104_WARY_GOAL)
 		if N.get("rival") != null and g.alive_nation(N.rival) and P.powerGoal != INF:
 			P.powerGoal = maxf(P.powerGoal, def_power(g, N.rival) * 10 * V104_RIVAL_GOAL)
+		if not g.vic.is_empty() and g.vic.mode == "boss" and not g.vic.over and P.powerGoal != INF:   # (0.29.0: Boss Rush: strong enough for a boss)
+			var BT := boss_target(g, N)
+			if not BT.is_empty():
+				P.powerGoal = maxf(P.powerGoal, BT.need * 10)
 	return P
 
 
@@ -2252,6 +2256,12 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 		if a.get("retreating", false) or a.get("exiting", false) or a.get("retreatHome", false):
 			continue
 		if enemies.is_empty():
+			var vg := victory_goal(g, N, a)   # (0.29.0: Boss Rush, Treasure Hunt)
+			if vg >= 0:
+				if (a.moving and a.get("final", -1) == vg) or (not a.moving and a.prov == vg):
+					continue
+				g.order(a, vg, true)
+				continue
 			var goal := bandit_goal(g, N, a) if N.diff != "easy" else -1
 			var tgt := goal if goal >= 0 else cap
 			if tgt >= 0 and a.prov != tgt and not (a.moving and a.get("final", -1) == tgt):
@@ -2265,6 +2275,59 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 		if (a.moving and a.get("final", -1) == tgt2) or (not a.moving and a.prov == tgt2):
 			continue
 		g.order(a, tgt2, true)
+
+
+# ================================================================================================================
+# 0.29.0: victory conditions (Victory): what a computer's armies go after when it is at peace
+
+## Where army a should go for its nation's victory (-1: nowhere in particular). Boss Rush: the armies gather in the
+## nation's province nearest the weakest boss it can beat, and go in together once they are strong enough.
+static func victory_goal(g: Game, N: Dictionary, a: Dictionary) -> int:
+	if g.vic.is_empty() or g.vic.over:
+		return -1
+	if g.vic.mode == "boss":
+		return _boss_goal(g, N, a)
+	return -1
+
+
+const BOSS_MARGIN := 1.25   # (a computer takes on a boss with this much more strength)
+
+
+## Boss Rush: the boss this nation is going after ({} when none is in reach), with where its armies gather.
+static func boss_target(g: Game, N: Dictionary) -> Dictionary:
+	var mine := g.provs_of(N.id)
+	if mine.is_empty():
+		return {}
+	var best := {}
+	var bs := INF
+	for v in Victory.bosses_left(g):
+		var st := g.raw_strength([v])
+		var near := -1
+		var nd := INF
+		var hops: Array = g.hops_list(v.prov, g.all_nbr)
+		for p in mine:
+			if hops[p] < nd:
+				nd = hops[p]
+				near = p
+		if near < 0 or nd == INF:
+			continue
+		var score := st * (1.0 + 0.15 * nd)
+		if score < bs:
+			bs = score
+			best = {"boss": v, "prov": v.prov, "need": st * BOSS_MARGIN, "stage": near}
+	return best
+
+
+static func _boss_goal(g: Game, N: Dictionary, a: Dictionary) -> int:
+	var T := boss_target(g, N)
+	if T.is_empty():
+		return -1
+	var total := army_power(g, N.id)
+	if total < T.need:
+		return -1   # (not yet strong enough: the armies stay home and the nation trains: plan's powerGoal)
+	if a.prov == T.stage and g.raw_strength([a]) >= T.need:
+		return T.prov
+	return T.stage
 
 
 static func bandit_goal(g: Game, N: Dictionary, a: Dictionary) -> int:
@@ -2514,6 +2577,9 @@ static func step_surge(g: Game) -> void:
 static func consider_war(g: Game, N: Dictionary, P: Dictionary) -> void:
 	if N.diff == "easy":
 		return
+	if Victory.crowns_on(g) and not g.vic.over:   # (0.29.0: Capture All Crowns: wars for crowns)
+		crown_war(g, N)
+		return
 	if N.get("stance", "normal") == "threatened":
 		N.warPlan = null
 		return
@@ -2605,6 +2671,40 @@ static func consider_war_base(g: Game, N: Dictionary, P: Dictionary) -> void:
 		return
 	cands = JS.stable_sort(cands, func(x, y): return def_power(g, x) - def_power(g, y))
 	_plan_war(g, N, cands[0])
+
+
+## 0.29.0, Capture All Crowns: a computer at peace goes to war with the crown holder it can beat, the one holding the
+## most crowns first (its own crown back counts double), bordering ones before far ones.
+static func crown_war(g: Game, N: Dictionary) -> void:
+	if not g.enemies_of(N.id).is_empty():
+		N.warPlan = null
+		return
+	var my_pow := army_power(g, N.id)
+	if N.get("warPlan") != null:
+		if g.t < N.warPlan.at:
+			N.warCheck = N.warPlan.at
+			return
+		var tg: int = N.warPlan.target
+		N.warPlan = null
+		if g.declare_why(N.id, tg) == "" and my_pow >= def_power(g, tg):
+			g.declare_war(N.id, tg)
+		return
+	if my_pow <= 0 or N.stock.gold < g.W("declareCost").gold + 20 or g.t < N.get("peaceUntil", 0.0):
+		return
+	var best := -1
+	var bs := 0.0
+	for o in Victory.players(g):
+		if o == N.id or not g.alive_nation(o) or g.declare_why(N.id, o) != "":
+			continue
+		var held := Victory.crowns_held(g, o)
+		if held.is_empty() or my_pow < def_power(g, o) * 1.2:
+			continue
+		var sc := float(held.size() + (1 if held.has(N.id) else 0)) * (2.0 if g.nations_border(N.id, o) else 1.0)
+		if sc > bs:
+			bs = sc
+			best = o
+	if best >= 0:
+		_plan_war(g, N, best)
 
 
 static func _plan_war(g: Game, N: Dictionary, tg: int) -> void:

@@ -36,6 +36,13 @@ static func item(id: String):
 	return data().ITEMS.get(id)
 
 
+## The relic's icon's name (item_<name>.png): its own, or the one it borrows (0.29.0: the Treasure Map Piece's is the
+## Jagged Map Piece's).
+static func icon_of(id: String) -> String:
+	var it = item(id)
+	return str(it.get("icon", id)) if it is Dictionary else id
+
+
 static func item_name(id: String) -> String:
 	var it = item(id)
 	return str(it.name) if it != null else id
@@ -112,6 +119,9 @@ static func place_digs(g, picked: Array) -> void:
 static func setup(g, sw: Dictionary = {}) -> void:
 	g.quests_on = true
 	g.quest_pick = pick(str(g.world.seed))
+	if not g.vic.is_empty() and g.vic.mode == "treasure":   # (0.29.0: Treasure Hunt: its quest alone, no beasts or stars)
+		g.quest_pick = ["treasure"]
+		sw = {"relics": true, "monsters": false, "stars": false}
 	if sw.get("relics", true):
 		place_digs(g, g.quest_pick)
 	if sw.get("monsters", true):
@@ -582,6 +592,10 @@ static func dug_up(g, u: Dictionary, p: int) -> void:
 			v["dig"] = null
 	var o: int = u.owner
 	var before := _active_for(g, o, id)   # (0.19.7: quests already under way that want this relic)
+	if not g.vic.is_empty() and g.vic.mode == "treasure" and g.nations.has(o):   # (0.29.0: a computer's find: Victory keeps count)
+		clear_pieces(g, id)
+		Victory.ai_found(g, o, id)
+		return
 	var where := give(g, o, id, u, p)
 	tell(g, o, "%s dug up %s in %s! %s" % [u.name, item_name(id), g.prov_name(p), _where_text(where, u)])
 	clear_pieces(g, id)
@@ -800,6 +814,9 @@ static func complete(g, o: int, qid: String) -> void:
 		var U: Array = g.seats[o]["quest_unlocks"]
 		if not U.has(str(rw.unlock)):
 			U.append(str(rw.unlock))
+	if rw.get("victory", false):   # (0.29.0: Treasure Hunt: the game's card says it)
+		Victory.treasure_found(g, o)
+		return
 	popup(g, o, "Quest complete: " + str(q.title), str(q.done_text) + "\n\n" + str(q.reward_text), "Splendid")
 	# everyone else who had it fails
 	for o2 in g.seat_ids():
@@ -1409,11 +1426,23 @@ static func _ai_can_dig(d: Dictionary) -> bool:
 	return d.get("only") == null and (d.get("shown", false) or d.get("star", false))
 
 
+## Whether nation N's scout may dig site d in province p: an uncovered site in its own land; in a Treasure Hunt
+## (0.29.0) also in land no one holds, and the treasure's own site, which only it sees.
+static func _ai_dig_ok(g, N: Dictionary, p: int, d: Dictionary) -> bool:
+	var hunt: bool = not g.vic.is_empty() and g.vic.mode == "treasure" and not g.vic.over
+	if d.get("only") != null:
+		return hunt and int(d.only) == int(N.id)
+	if not _ai_can_dig(d):
+		return false
+	var own: int = g.nation_of(p)
+	return own == int(N.id) or (hunt and own == 0)
+
+
 ## A computer nation's scout and the dig sites in its own land (from ai.gd wayfinders): standing on one, it digs;
 ## otherwise it walks to the nearest one no other scout of the nation has taken. True when it has its orders.
 static func ai_dig_step(g, N: Dictionary, u: Dictionary, wfs: Array) -> bool:
 	var d = g.digs.get(u.prov)
-	if d != null and _ai_can_dig(d) and g.nation_of(u.prov) == int(N.id):
+	if d != null and _ai_dig_ok(g, N, u.prov, d):
 		u["dig"] = {"prov": u.prov, "n": 0, "t0": g.t}
 		u.erase("aiTarget")
 		u.erase("aiDig")
@@ -1425,7 +1454,7 @@ static func ai_dig_step(g, N: Dictionary, u: Dictionary, wfs: Array) -> bool:
 	var best := -1
 	var hops: Array = []
 	for p in g.digs:
-		if taken.has(int(p)) or not _ai_can_dig(g.digs[p]) or g.nation_of(p) != int(N.id):
+		if taken.has(int(p)) or not _ai_dig_ok(g, N, int(p), g.digs[p]):
 			continue
 		if hops.is_empty():
 			hops = g.hops_list(u.prov)

@@ -873,7 +873,7 @@ func _relic_cell(id: String, empty_desc: String) -> Dictionary:
 	if id == "":
 		return {"id": "slot", "slot": true, "label": "", "why": null, "name": "Empty slot", "desc": empty_desc, "ok": "Empty"}
 	return {"id": "slot", "slot": true, "label": Quests.item_name(id), "why": null, "name": Quests.item_name(id),
-		"desc": "A relic from the old world.", "icon_path": "icons/common/item_%s.png" % id, "ok": "Kept safe"}
+		"desc": "A relic from the old world.", "icon_path": "icons/common/item_%s.png" % Quests.icon_of(id), "ok": "Kept safe"}
 
 
 ## A command's tooltip, like the web game's hover box: name, what it does, cost, and why it can't be used now
@@ -1485,6 +1485,8 @@ func _decorate(c: Dictionary) -> void:
 	var tex: Texture2D = null
 	if id.begins_with("queue:"):
 		tex = unit_icon(c.kind)
+	elif c.has("icon_tex"):   # (0.29.0: a texture made here, such as a player's crown)
+		tex = c.icon_tex
 	elif c.has("icon_path"):
 		tex = icon(c.icon_path)
 	elif id.begins_with("build:"):
@@ -1830,8 +1832,23 @@ func part_commands() -> Array:
 	if e.type == Quests.RELIQUARY:   # its slots, the top-left 3×3 of the card
 		var its: Array = Quests.items_in(e)
 		var cells := [0, 1, 2, 4, 5, 6, 8, 9, 10]
+		var crowns := []   # (0.29.0: Capture All Crowns: the crowns its nation holds, in its first Reliquary)
+		var rq := Quests.reliquaries(game, game.nation_of(prov))
+		if not rq.is_empty() and is_same(rq[0].e, e):
+			crowns = Victory.crowns_held(game, game.nation_of(prov))
+		var nc := 0
 		for i in cells.size():
-			out[cells[i]] = _relic_cell(str(its[i]) if i < its.size() else "", "An empty slot: the next relic your nation finds goes here.")
+			if i < its.size():
+				out[cells[i]] = _relic_cell(str(its[i]), "")
+			elif nc < crowns.size():
+				var cw: int = crowns[nc]
+				nc += 1
+				var cn := Victory.crown_name(game, cw)
+				out[cells[i]] = {"id": "slot", "slot": true, "label": cn, "why": null, "name": cn, "ok": "Kept safe",
+					"desc": "%s. Win a war at 100 warscore to take a rival's crowns; hold most of your rivals' crowns to win." % ("Your own crown" if cw == game.nation_of(prov) else "The crown of the %s" % game.player_info(cw).name),
+					"icon_tex": Art.crown_texture(str(game.player_info(cw).color))}
+			else:
+				out[cells[i]] = _relic_cell("", "An empty slot: the next relic your nation finds goes here.")
 	var nm2: String = game.BUILD_DEFS[e.type].name
 	out[15] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + nm2,
 		"desc": "Tear down this %s to free its plot. No refund; its upkeep stops. Click twice to confirm." % nm2}

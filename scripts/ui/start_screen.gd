@@ -1048,7 +1048,15 @@ func _mp_summary() -> String:
 		if i < M.slots.size() and str(M.slots[i]) != "closed":
 			ais.append(str(M.slots[i]))
 	return "Island: %s, seed %s%s. %d players and %d computer nation%s%s.%s" % [str(M.map.get("shape", "classic")).capitalize(), str(M.seed), "", humans, ais.size(), "" if ais.size() == 1 else "s", (" (" + ", ".join(ais) + ")") if not ais.is_empty() else "",
-		" The players spawn near one another." if bool(M.get("near", false)) and ais.size() >= Game.NEAR_MIN_AI else ""]
+		(" The players spawn near one another." if bool(M.get("near", false)) and ais.size() >= Game.NEAR_MIN_AI else "") + _vic_line(M.map)]
+
+
+## 0.29.0: the lobby's line on the victory condition.
+func _vic_line(m: Dictionary) -> String:
+	var k := str(m.get("victory", "classic"))
+	if k == "classic":
+		return ""
+	return " Victory: %s%s." % [Victory.mode_name(k), (" (%s)" % Victory._hours(int(m.get("time_limit", 60)) * 60.0)) if k == "timed" else ""]
 
 
 ## What the players agree to when they are ready: the host's island and computer nations (not how many have joined).
@@ -1698,6 +1706,39 @@ func _refresh_map() -> void:
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		h.add_child(note)
 		_row(sl[0], h, map_box)
+	# 0.29.0: the victory condition (Victory), and a Timed Game's length
+	var vk := str(M.map.get("victory", "classic"))
+	var vf := HFlowContainer.new()
+	vf.add_theme_constant_override("h_separation", 6)
+	vf.add_theme_constant_override("v_separation", 6)
+	for x in Victory.MODES:
+		vf.add_child(_tog(x[1], vk == x[0], func():
+			M.map.victory = x[0]
+			_save_map()
+			_refresh_map(), practice, x[2]))
+	_row("Victory", vf, map_box)
+	if vk == "timed":
+		var tl := int(M.map.get("time_limit", 60))
+		var ti := maxi(0, Victory.TIMES.find(tl))
+		var th := HBoxContainer.new()
+		th.add_theme_constant_override("separation", 6)
+		var tstep := func(by: int):
+			M.map.time_limit = Victory.TIMES[clampi(ti + by, 0, Victory.TIMES.size() - 1)]
+			_save_map()
+			_refresh_map()
+		var tm := _btn("−", BLUE, tstep.bind(-1), "Shorter")
+		tm.custom_minimum_size = Vector2(40, 34)
+		tm.disabled = ti <= 0
+		th.add_child(tm)
+		var tv := _lbl(Victory._hours(Victory.TIMES[ti] * 60.0), 17)
+		tv.custom_minimum_size = Vector2(150, 0)
+		tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		th.add_child(tv)
+		var tp := _btn("+", BLUE, tstep.bind(1), "Longer")
+		tp.custom_minimum_size = Vector2(40, 34)
+		tp.disabled = ti >= Victory.TIMES.size() - 1
+		th.add_child(tp)
+		_row("Time limit", th, map_box)
 	# the opponents
 	var ob := VBoxContainer.new()
 	ob.add_theme_constant_override("separation", 6)

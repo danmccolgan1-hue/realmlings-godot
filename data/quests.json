@@ -708,6 +708,40 @@
    "done_text": "Our nation is one that affirms justice. We hold the worst of the worst in our dungeons.",
    "reward": {},
    "reward_text": "Execute them: +300 Government and +300 Military research. Pardon them: 8 Convicts join your army."
+  },
+  "treasure": {
+   "group": "treasure",
+   "title": "Treasure Hunt",
+   "trigger": {
+    "items": [
+     "trmap"
+    ],
+    "tower": false
+   },
+   "text": "A piece of an old treasure map! Seventeen pieces lie buried across the island. Bring nine of them to your Reliquary and the map will show where the treasure lies.",
+   "goals": [
+    {
+     "item": "trmap",
+     "n": 9,
+     "label": "Find Treasure Map Pieces"
+    }
+   ],
+   "part2": {
+    "site": "treasure",
+    "text": "The map is whole enough to read! The treasure lies buried in your own land. Dig it up before anyone else finds theirs.",
+    "goals": [
+     {
+      "item": "treasure",
+      "n": 1,
+      "label": "Dig up the treasure"
+     }
+    ]
+   },
+   "done_text": "The treasure is yours!",
+   "reward": {
+    "victory": true
+   },
+   "reward_text": "You win the Treasure Hunt."
   }
  },
  "ITEMS": {
@@ -1093,6 +1127,30 @@
    "look": {
     "shape": "star",
     "c": "#e6eaf0"
+   }
+  },
+  "trmap": {
+   "name": "Treasure Map Piece",
+   "plural": "Treasure Map Pieces",
+   "rarity": "uncommon",
+   "sites": 17,
+   "quest": "treasure",
+   "icon": "jmap",
+   "look": {
+    "shape": "map",
+    "c": "#e8cf95"
+   }
+  },
+  "treasure": {
+   "name": "The Treasure",
+   "plural": "The Treasure",
+   "rarity": "uncommon",
+   "sites": 0,
+   "quest": "treasure",
+   "icon": "coin",
+   "look": {
+    "shape": "coin",
+    "c": "#f2c14e"
    }
   }
  }

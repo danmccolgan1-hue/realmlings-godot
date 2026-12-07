@@ -18,6 +18,8 @@ var list: VBoxContainer
 var end_panel: PanelContainer
 var quest_key := ""
 var pauses := 0
+var vic_label: Label      # 0.29.0: a victory condition's line (Victory.status_text), in the objectives box
+var vic_shown := false    # 0.29.0: this seat's end card came up
 
 
 func _init() -> void:
@@ -44,7 +46,16 @@ func setup(g: Game, h) -> void:
 	if end_panel:
 		end_panel.queue_free()
 		end_panel = null
-	visible = not g.scn.is_empty()
+	vic_shown = false
+	visible = not g.scn.is_empty() or not g.vic.is_empty()
+	if vic_label:
+		vic_label.queue_free()
+		vic_label = null
+	if not g.vic.is_empty():   # (0.29.0: a victory condition: its line in the box; its card in _process)
+		UiKit.clear(list)
+		vic_label = _label("", 17, UiKit.INK)
+		list.add_child(vic_label)
+		box.visible = true
 	if g.scn.is_empty():
 		return
 	g.on_scn = _on_event
@@ -54,8 +65,35 @@ func setup(g: Game, h) -> void:
 
 
 func _process(_dt: float) -> void:
+	if visible and hud != null and hud.topbar != null and hud.topbar.left_col != null:   # (0.29.0: under the top-left buttons, however many)
+		var lc: VBoxContainer = hud.topbar.left_col
+		box.position.y = maxf(190.0, lc.position.y + lc.size.y + 10)
 	if visible and game != null and not game.scn_run.is_empty():
 		_fill_quests()
+	if visible and game != null and not game.vic.is_empty():
+		var me: int = game.view_seat
+		if vic_label:
+			vic_label.text = Victory.status_text(game, me)
+		if not vic_shown and game.vic.results.has(me):
+			vic_shown = true
+			_show_vic(me)
+
+
+## 0.29.0: a victory condition's card for player me: Victory, Defeat or (Timed Game) their place, with the ranking.
+func _show_vic(me: int) -> void:
+	var V: Dictionary = game.vic
+	var res: String = V.results[me]
+	var head := "Victory!" if res == "victory" else "Defeat" if res == "defeat" else ""
+	var rows := []
+	if res == "rank":
+		for r in V.ranks:
+			if r[0] == me:
+				head = "%s place" % Victory.ordinal(r[2])
+				res = "victory" if r[2] == 1 else "defeat"
+		for r in V.ranks:
+			rows.append([Victory.ordinal(r[2]), str(game.player_info(r[0]).name) + ("  (you)" if r[0] == me else ""), "%d province%s" % [r[1], "" if r[1] == 1 else "s"]])
+	var sub := "%s · %s" % [Victory.mode_name(V.mode), V.why]
+	_show_end(res, head, sub, V.stats.get(me, Victory.new_stats()), rows, game.provs_of(me).size())
 
 
 ## The objectives box (made again only when a quest's status changed).
@@ -124,10 +162,12 @@ func _notify(ev: Dictionary) -> void:
 
 
 ## Victory or Defeat: the art, the stats, Continue or End Game (the game waits, paused).
-func _show_end(result: String) -> void:
+func _show_end(result: String, title := "", sub_text := "", stats := {}, ranking := [], provs := -1) -> void:
 	if end_panel:
 		end_panel.queue_free()
-	game.paused = true
+	var solo: bool = game.seats.size() <= 1 and not game.mp_game   # (0.29.0: a multiplayer game isn't paused for one player's card)
+	if solo:
+		game.paused = true
 	end_panel = PanelContainer.new()
 	end_panel.add_theme_stylebox_override("panel", TopBar.paper(16, 3))
 	end_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -138,18 +178,34 @@ func _show_end(result: String) -> void:
 	var win := result == "victory"
 	if win and Scenario.test_play == "":   # (0.28.0: the profile remembers it; not the editor's Test Play)
 		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
-	var head := _label("Victory!" if win else "Defeat", 40, Color("#7a4b14") if win else Color("#7d2a22"))
+	var head := _label(title if title != "" else ("Victory!" if win else "Defeat"), 40, Color("#7a4b14") if win else Color("#7d2a22"))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
 	v.add_child(_art(result))
-	var sub := _label(str(game.scn.get("title", "")), 18, UiKit.INK)
+	var sub := _label(sub_text if sub_text != "" else str(game.scn.get("title", "")), 18, UiKit.INK)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.custom_minimum_size = Vector2(420, 0)
 	v.add_child(sub)
+	if not ranking.is_empty():   # (0.29.0: a Timed Game's places)
+		var rk := GridContainer.new()
+		rk.columns = 3
+		rk.add_theme_constant_override("h_separation", 20)
+		for r in ranking:
+			for j in 3:
+				var c := _label(r[j], 17, UiKit.INK)
+				if j == 2:
+					c.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				rk.add_child(c)
+		var rc := CenterContainer.new()
+		rc.add_child(rk)
+		v.add_child(rc)
+		v.add_child(HSeparator.new())
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
-	var S: Dictionary = game.scn_run.stats
-	var rows := [["Provinces", str(game.provs_of(Game.HOST).size())]]
+	var S: Dictionary = stats if not stats.is_empty() else game.scn_run.stats
+	var rows := [["Provinces", str(provs if provs >= 0 else game.provs_of(Game.HOST).size())]]
 	for k in Scenario.RES:
 		rows.append(["%s gathered" % k.capitalize(), str(int(S.gathered[k]))])
 	for k in Scenario.RES:
@@ -174,7 +230,7 @@ func _show_end(result: String) -> void:
 	cont.tooltip_text = "Keep playing this map"
 	cont.pressed.connect(func():
 		end_panel.hide()
-		if not game.fallen:
+		if solo and not game.fallen:
 			game.paused = false)
 	bs.add_child(cont)
 	var quit := Button.new()
