@@ -55,6 +55,7 @@ var school: SchoolPopup
 var country: CountryWindow
 var quests: QuestLogWindow    # the Quest Log (L)
 var dialog_queue := []         # pop-ups waiting for the open one to close: [title, text, choices, f, pics]
+var scn_ui: ScenarioHud
 var requests: RequestBox
 var flags: FlagBar
 var settings: SettingsWindow
@@ -191,6 +192,8 @@ func _ready() -> void:
 	add_child(country)
 	quests = QuestLogWindow.new()
 	add_child(quests)
+	scn_ui = ScenarioHud.new()   # (0.25.0: a scenario's objectives, messages and ending)
+	add_child(scn_ui)
 	requests = RequestBox.new()
 	requests.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	requests.position = Vector2(-260, 70)
@@ -257,6 +260,7 @@ func set_game(g: Game) -> void:
 				main.to_main_menu()
 				main.menu.show_screen("setup"))
 	roster.setup(g, self)
+	scn_ui.setup(g, self)
 	if map and cam:
 		minimap.setup(g, map, cam)
 	topbar.setup(g)

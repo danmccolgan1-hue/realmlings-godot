@@ -1,13 +1,38 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.24.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.25.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.24.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.25.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.25.0 (step 5 of the scenario plan: triggers, quests, victory and defeat)
+
+- Rules (`Scenario`, the format is described above `CAUSES`): `g.scn` now also keeps the scenario's `triggers` and
+  `quests` (a save keeps the logic it started with); `g.scn_run` (a SAVE_FIELD, `Scenario.new_run`) keeps fired
+  counts, `was` (for repeating triggers: they fire again only after coming false), timers (countdown / stopwatch,
+  moved by STEP), quest statuses, running effect sequences (a wait holds the rest; game time), the result and the
+  stats. `Scenario.step` runs every unpaused step from `Game.step` (after the bandit waves).
+- Causes: building, unit (a design, mason, wayfinder), resource, tech, provinces, explored, alliance, war, item,
+  time, timer; cmp at_least / at_most / exactly; modes and / or / xor (exactly one) / xand (all or none). Effects:
+  notify (Player 1 only; speaker a leader id), victory, defeat (the first ending stands), quest, spawn_unit,
+  spawn_building (an empty province becomes the player's outpost first; within the plots), resource (less than 0
+  takes; not counted in the stats), tech, timer, wait. `place_troops` / `place_worker` / `place_building` are shared
+  with the setup.
+- Stats: Player 1's stock rises and falls each step (gathered / spent), `soldier_fell` (from the two places soldiers
+  die: kills when a Player 1 army is in that battle), wars Player 1 is in (`new_war`). `game_over` in a scenario is a
+  Defeat (`Scenario.end`) in place of the usual pop-up.
+- View: `scripts/ui/scenario_hud.gd` (`ScenarioHud`, made by the HUD): the objectives on the left under the two
+  buttons; a notify pops up with the speaker's portrait and the active quests and pauses the game until closed
+  (`pauses`); Victory / Defeat pop-up with the art (assets/art/ui/scenario_victory.png / scenario_defeat.png when
+  they are there; a placeholder until then), the stats, Continue and End Game (`main.to_main_menu`, which goes back
+  to the editor after a Test Play).
+- Editor: Quests and Triggers tabs (`_fill_quests`, `_fill_triggers`, `_step_box`, CAUSE_PARAMS / EFFECT_PARAMS);
+  Pick… then a map click fills a province (`pick`, tool "pick").
+- Tests: tests/test_triggers.gd; test_editor covers the tabs and the pick.
 
 ## 2026-12-07: 0.24.0 (step 4 of the scenario plan: painting and setup tools)
 

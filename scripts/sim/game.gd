@@ -171,6 +171,9 @@ var quests_on := false       # this game has quests (full maps only)
 ## 0.22.0: a scenario game (Scenario): {id, version, title, switches, slots (player number -> nation id)}; {} otherwise
 var scn := {}
 var scn_map := {}   # (the scenario's map as it came, saved with the game; not a SAVE_FIELD)
+var scn_run := {}   # (0.25.0: a scenario game's triggers, timers, quests, result and stats: Scenario.new_run)
+## 0.25.0: a scenario's pop-ups for the view: {kind: notify, speaker, title, text} or {kind: end, result}
+var on_scn: Callable
 var mp_game := false         # 0.19.3: started from the multiplayer lobby (even by one player): the Dungeon is built in it
 var quest_pick := []         # the quests chosen for this map
 var digs := {}               # province -> {item, shown, star}: a relic buried there
@@ -2044,6 +2047,8 @@ func update(real_t: float) -> void:
 			step_war_timers()
 		step_bandit_waves(t)
 		each_seat(rally_arrivals)
+		if not scn_run.is_empty():   # (0.25.0: a scenario's triggers, timers and stats)
+			Scenario.step(self)
 	if not nations.is_empty():
 		each_seat(step_diplomacy)
 	var d := 0.0
@@ -6693,7 +6698,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "scn", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
+	"quests_on", "scn", "scn_run", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -7510,6 +7515,8 @@ func pure_damage(a: Dictionary, dmg: float) -> int:
 		a.troops[k] -= 1
 		if a.troops[k] <= 0:
 			a.troops.erase(k)
+		if not scn_run.is_empty():
+			Scenario.soldier_fell(self, a.owner, a.get("battle"))
 		n += 1
 	if troop_count(a) <= 0:
 		remove_army(a)
@@ -7618,6 +7625,8 @@ func apply_damage0(b: Dictionary, armies: Array, dmg: float, now: float, pierce 
 			if lay != null:
 				row_fall(a, lay, k, front)
 			fx.append({"kind": "fall", "prov": b.prov, "owner": a.owner, "unit": k, "t0": now, "r": fx_rand()})
+			if not scn_run.is_empty():
+				Scenario.soldier_fell(self, a.owner, b)
 			a.troops[k] -= 1
 			if not a.troops[k]:
 				a.troops.erase(k)
@@ -10287,6 +10296,8 @@ func declare_why(att: int, def: int) -> String:
 
 func new_war(att: int, def: int, parent) -> Dictionary:
 	war_seq += 1
+	if not scn_run.is_empty() and (att == HOST or def == HOST):
+		scn_run.stats.wars += 1
 	var w := {"id": war_seq, "a": att, "b": def, "by": att, "base": 0.0, "since": t, "nextTick": t + W("tickEvery"), "battles": 0,
 		"active": false, "winStart": t, "peak": 0.0, "parent": parent, "demandAt": t + 30}
 	wars.append(w)
@@ -10964,6 +10975,9 @@ func game_over(winner: int) -> void:
 	for w in wars_of(ME):
 		end_war(w)
 	allies = allies.filter(func(A): return A.a != ME and A.b != ME)
+	if not scn_run.is_empty() and ME == HOST:   # (0.25.0: a scenario's Defeat; its pop-up in place of the usual)
+		Scenario.end(self, "defeat")
+		return
 	if on_game_over.is_valid() and ME == view_seat:
 		on_game_over.call(winner)
 

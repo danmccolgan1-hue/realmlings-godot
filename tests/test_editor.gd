@@ -208,6 +208,22 @@ func _tools(ed, errs: Array) -> void:
 	ed._remove_computer(0)
 	if ed.sc.computers.size() != 1 or ed.sc.preset.alliances.size() != 0 or ed.sc.preset.wars != [[1, 2]]:
 		errs.append("tools: removing Player 2 left %s %s" % [ed.sc.preset.wars, ed.sc.preset.alliances])
+	# step 5: a quest and a trigger, its cause and effects, and a province picked on the map
+	ed._add_quest("main")
+	ed._add_trigger()
+	ed._change(func(): ed.sc.triggers[0].causes.append(ed._new_step("time", true)), false)
+	ed._change(func(): ed.sc.triggers[0].effects.append(ed._new_step("spawn_unit", false)), false)
+	ed._change(func(): ed.sc.triggers[0].effects.append(ed._new_step("quest", false)), false)
+	ed._fill_tabs()
+	if Scenario.check(ed.sc).filter(func(x): return x.contains("no province picked")).size() != 1:
+		errs.append("triggers: a spawn with no province isn't a problem (%s)" % [Scenario.check(ed.sc)])
+	ed.pick = {"trig": 0, "list": "effects", "j": 0}
+	use.call("pick", land[2])
+	var sp: Dictionary = ed.sc.triggers[0].effects[0]
+	if sp.prov != land[2] or ed.tool != "select" or sp.what != "d-spear" or ed.sc.triggers[0].effects[1].what != "q1":
+		errs.append("triggers: the pick gave %s, the quest effect %s" % [sp, ed.sc.triggers[0].effects[1]])
+	if not Scenario.check(ed.sc).is_empty():
+		errs.append("triggers: problems %s" % [Scenario.check(ed.sc)])
 	# every change undoes
 	var before: int = ed.undo.size()
 	for i in before:

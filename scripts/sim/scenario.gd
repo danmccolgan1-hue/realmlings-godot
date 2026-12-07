@@ -118,8 +118,13 @@ static func normalize(d: Dictionary) -> Dictionary:
 	out.wars = R.get("wars", []).map(func(w): return [int(w[0]), int(w[1])])
 	out.alliances = R.get("alliances", []).map(func(w): return [int(w[0]), int(w[1])])
 	d.preset = out
-	d.triggers = d.get("triggers", [])
-	d.quests = d.get("quests", [])
+	d.quests = d.get("quests", []).map(func(Q): return {"id": str(Q.get("id", "")), "kind": str(Q.get("kind", "main")),
+		"title": str(Q.get("title", "")), "text": str(Q.get("text", "")), "status": str(Q.get("status", "hidden"))})
+	var T := []
+	for t in d.get("triggers", []):
+		T.append({"id": str(t.get("id", "")), "name": str(t.get("name", "")), "repeat": bool(t.get("repeat", false)),
+			"mode": str(t.get("mode", "and")), "causes": t.get("causes", []).map(_step_norm), "effects": t.get("effects", []).map(_step_norm)})
+	d.triggers = T
 	var names := {}
 	for k in d.map.get("names", {}):
 		names[int(k)] = str(d.map.names[k])
@@ -129,6 +134,20 @@ static func normalize(d: Dictionary) -> Dictionary:
 		vars[int(k)] = str(d.map.variants[k])
 	d.map.variants = vars
 	return d
+
+
+## A cause or an effect with its numbers back to numbers.
+static func _step_norm(c: Dictionary) -> Dictionary:
+	var out := {}
+	for k in c:
+		var v = c[k]
+		if k in ["player", "other", "prov"]:
+			out[k] = int(v)
+		elif k == "n":
+			out[k] = float(v)
+		else:
+			out[k] = str(v)
+	return out
 
 
 static func _nation(n) -> Dictionary:
@@ -283,6 +302,42 @@ static func check(sc: Dictionary) -> Array:
 	for pr in R.wars + R.alliances:
 		if pr[0] == pr[1] or pr[0] < 1 or pr[1] < 1 or pr[0] > players or pr[1] > players:
 			errs.append("players %d and %d can't be at war or allied" % pr)
+	var qids := {}
+	for Q in sc.get("quests", []):
+		if Q.id == "" or qids.has(Q.id):
+			errs.append("a quest has no id, or the same id as another (%s)" % Q.id)
+		qids[Q.id] = true
+		var ok_st: Array = MAIN_STATUS if Q.kind == "main" else SIDE_STATUS
+		if not ok_st.has(Q.status):
+			errs.append("quest %s starts %s" % [Q.id, Q.status])
+	var tids := {}
+	for T in sc.get("triggers", []):
+		var nm := "trigger \"%s\"" % (T.name if T.name != "" else T.id)
+		if T.id == "" or tids.has(T.id):
+			errs.append("%s has no id, or the same id as another" % nm)
+		tids[T.id] = true
+		if T.causes.is_empty():
+			errs.append("%s has no causes" % nm)
+		for c in T.causes:
+			if not CAUSES.has(c.kind):
+				errs.append("%s: no such cause %s" % [nm, c.kind])
+			elif c.kind != "time" and c.kind != "timer" and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
+				errs.append("%s: there's no Player %d" % [nm, int(c.get("player", 1))])
+			elif c.kind in ["alliance", "war"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+				errs.append("%s: no other player for the %s" % [nm, c.kind])
+			elif c.kind == "explored" and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
+				errs.append("%s: no province picked" % nm)
+		for e in T.effects:
+			if not EFFECTS.has(e.kind):
+				errs.append("%s: no such effect %s" % [nm, e.kind])
+			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
+				errs.append("%s: there's no Player %d" % [nm, int(e.get("player", 1))])
+			elif e.kind in ["spawn_unit", "spawn_building"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
+				errs.append("%s: no province picked to spawn in" % nm)
+			elif e.kind == "quest" and not qids.has(str(e.get("what", ""))):
+				errs.append("%s: no quest %s" % [nm, e.get("what", "")])
+			elif e.kind == "timer" and str(e.get("what", "")) == "":
+				errs.append("%s: a timer with no name" % nm)
 	return errs
 
 
@@ -300,7 +355,9 @@ static func start(sc: Dictionary, leader := "") -> Game:
 	var ids := {1: Game.HOST}
 	for i in sc.computers.size():
 		ids[i + 2] = int(GameData.c("AI_IDS")[i])
-	g.scn = {"id": sc.id, "version": sc.version, "title": sc.title, "switches": sc.switches.duplicate(), "slots": ids}
+	g.scn = {"id": sc.id, "version": sc.version, "title": sc.title, "switches": sc.switches.duplicate(), "slots": ids,
+		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true)}
+	g.scn_run = new_run(sc)
 	_set_up(g, sc, ids)
 	g.prov_names = []   # (made again with the locked names)
 	g.compute_income()
@@ -338,36 +395,15 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 		if ids[st.owner] == Game.HOST:
 			g.surveyed[st.prov] = -10
 	for b in R.buildings:
-		if not ok.call(b.owner, b.prov) or g.nation_of(b.prov) != ids[b.owner] or not g.BUILD_DEFS.has(b.type):
-			continue
-		var used := {}
-		for x in g.extras.get(b.prov, []):
-			used[int(x.slot)] = true
-		var k := 0
-		while used.has(k):
-			k += 1
-		if not g.extras.has(b.prov):
-			g.extras[b.prov] = []
-		g.extras[b.prov].append({"type": b.type, "slot": k, "born": -10})
+		if ok.call(b.owner, b.prov):
+			place_building(g, ids[b.owner], b.prov, b.type)
 	for u in R.units:
 		if not ok.call(u.owner, u.prov):
 			continue
-		var o: int = ids[u.owner]
 		if u.has("troops"):
-			if o == Game.HOST:
-				g.new_army(u.prov, u.troops.duplicate())
-			else:
-				g.ai_new_army(g.nations[o], u.prov, u.troops.duplicate())
+			place_troops(g, ids[u.owner], u.prov, u.troops)
 		else:
-			var kind: String = g.MASON if u.kind == "mason" else str(GameData.c("WAYFINDER"))
-			var c := g.mk_unit(g.next_id, kind, g.unit_defs[kind].name if o == Game.HOST else "", u.prov, -1)
-			g.next_id += 1
-			c.owner = o
-			c.slot = g.free_slot(u.prov, c)
-			var xy: Array = g.slot_pos(u.prov, c.slot)
-			c.x = xy[0]
-			c.y = xy[1]
-			g.units.append(c)
+			place_worker(g, ids[u.owner], u.prov, u.kind)
 	for pl in R.stock:
 		if not ok.call(pl, 0):
 			continue
@@ -389,3 +425,309 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 	for pr in R.wars:
 		if ok.call(pr[0], 0) and ok.call(pr[1], 0) and pr[0] != pr[1]:
 			g.new_war(ids[pr[0]], ids[pr[1]], null)
+
+
+# --- putting things on the map (the setup, and the triggers' Spawn effects) ---
+
+## Soldiers troops ({design: n}) for nation o in province p (a new army).
+static func place_troops(g: Game, o: int, p: int, troops: Dictionary) -> void:
+	if o == Game.HOST:
+		g.in_seat(Game.HOST, func(): g.new_army(p, troops.duplicate()))
+	elif g.nations.has(o):
+		g.ai_new_army(g.nations[o], p, troops.duplicate())
+
+
+## A worker ("mason" or "wayfinder") for nation o in province p.
+static func place_worker(g: Game, o: int, p: int, what: String) -> void:
+	var kind: String = g.MASON if what == "mason" else str(GameData.c("WAYFINDER"))
+	var c := g.mk_unit(g.next_id, kind, g.unit_defs[kind].name if o == Game.HOST else "", p, -1)
+	g.next_id += 1
+	c.owner = o
+	c.slot = g.free_slot(p, c)
+	var xy: Array = g.slot_pos(p, c.slot)
+	c.x = xy[0]
+	c.y = xy[1]
+	g.units.append(c)
+
+
+## A finished building of type on a free plot of nation o's province p; an empty province becomes o's outpost
+## first. Returns whether it was built (no: someone else's province, no plot left, or no such building).
+static func place_building(g: Game, o: int, p: int, type: String) -> bool:
+	if not g.BUILD_DEFS.has(type) or p < 0 or p >= g.G.provs.size() or g.G.provs[p].get("lake", false):
+		return false
+	if not g.buildings.has(p):
+		g.buildings[p] = {"stage": 0, "born": -10, "owner": o}
+		if o == Game.HOST:
+			g.surveyed[p] = -10
+	if g.nation_of(p) != o:
+		return false
+	var used := {}
+	for x in g.extras.get(p, []):
+		used[int(x.slot)] = true
+	var plots: int = GameData.c("PLOTS_BY_STAGE")[mini(int(g.buildings[p].get("stage", 0)), 2)]
+	if used.size() >= plots:
+		return false
+	var k := 0
+	while used.has(k):
+		k += 1
+	if not g.extras.has(p):
+		g.extras[p] = []
+	g.extras[p].append({"type": type, "slot": k, "born": -10})
+	return true
+
+
+# =================================================================================================================
+# Triggers, timers and quests (step 5). In the scenario:
+#   "quests": [{"id", "kind": "main" | "side", "title", "text", "status": "hidden" | "active" | ("failed") | "completed"}]
+#   "triggers": [{"id", "name", "repeat": bool, "mode": "and" | "or" | "xor" | "xand", "causes": [...], "effects": [...]}]
+# A cause: {"kind", "player", "cmp": "at_least" | "at_most" | "exactly", "n", "what", "other", "prov"}:
+#   building (what: a building type), unit (what: a design, or mason / wayfinder), resource (what: gold / wood /
+#   food), tech (what), provinces, explored (prov), alliance (other), war (other: at war now), item (what: in the
+#   Reliquary), time (n seconds since the start), timer (what: its name; n seconds on it).
+# An effect: {"kind", "player", ...}: notify (speaker: a leader, title, text; Player 1 only), victory, defeat,
+#   quest (what: its id, status), spawn_unit (prov, what, n), spawn_building (prov, what), resource (what, n: less
+#   than 0 takes), tech (what), timer (what: its name, type: countdown | stopwatch, n: a countdown's seconds), wait (n).
+# A trigger fires when its causes come true (a repeating one again each time they come true after being false); its
+# effects run in order, a wait holding the rest back (game time: paused, it waits too).
+# Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
+
+const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "time", "timer"]
+const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait"]
+const MODES := ["and", "or", "xor", "xand"]
+const CMPS := ["at_least", "at_most", "exactly"]
+const MAIN_STATUS := ["hidden", "active", "completed"]
+const SIDE_STATUS := ["hidden", "active", "failed", "completed"]
+const RES := ["gold", "wood", "food"]
+
+
+## A game's running scenario state (g.scn_run, saved).
+static func new_run(sc: Dictionary) -> Dictionary:
+	var q := {}
+	for Q in sc.get("quests", []):
+		q[str(Q.id)] = str(Q.get("status", "hidden"))
+	return {"fired": {}, "was": {}, "timers": {}, "quests": q, "seqs": [], "result": "", "qrev": 0,
+		"stats": {"gathered": {"gold": 0.0, "wood": 0.0, "food": 0.0}, "spent": {"gold": 0.0, "wood": 0.0, "food": 0.0},
+			"kills": 0, "deaths": 0, "wars": 0}, "prev": {}}
+
+
+## Every game step of a scenario game that isn't paused (Game.step).
+static func step(g: Game) -> void:
+	var run: Dictionary = g.scn_run
+	if run.is_empty():
+		return
+	for id in run.timers:
+		var T: Dictionary = run.timers[id]
+		if T.on:
+			T.v = maxf(0.0, T.v - Game.STEP) if T.kind == "countdown" else T.v + Game.STEP
+	_stock_stats(g, run)
+	var trigs: Array = g.scn.get("triggers", [])
+	for i in trigs.size():
+		var T: Dictionary = trigs[i]
+		var tid := str(T.get("id", i))
+		if run.fired.has(tid) and not T.get("repeat", false):
+			continue
+		var now := holds(g, T)
+		var was: bool = run.was.get(tid, false)
+		run.was[tid] = now
+		if now and not was:
+			run.fired[tid] = int(run.fired.get(tid, 0)) + 1
+			run.seqs.append({"trig": i, "i": 0, "at": g.t})
+	var keep := []
+	for S in run.seqs:
+		var E: Array = trigs[S.trig].get("effects", [])
+		while S.i < E.size() and g.t >= S.at:
+			var e: Dictionary = E[S.i]
+			S.i += 1
+			if e.kind == "wait":
+				S.at = g.t + float(e.get("n", 0))
+			else:
+				effect(g, e)
+		if S.i < E.size():
+			keep.append(S)
+	run.seqs = keep
+
+
+## Whether trigger T's causes hold, combined as its mode says.
+static func holds(g: Game, T: Dictionary) -> bool:
+	var C: Array = T.get("causes", [])
+	if C.is_empty():
+		return false
+	var n := 0
+	for c in C:
+		if cause(g, c):
+			n += 1
+	match str(T.get("mode", "and")):
+		"or":
+			return n > 0
+		"xor":
+			return n == 1
+		"xand":
+			return n == 0 or n == C.size()
+	return n == C.size()
+
+
+static func _cmp(c: Dictionary, x: float) -> bool:
+	var n := float(c.get("n", 0))
+	match str(c.get("cmp", "at_least")):
+		"at_most":
+			return x <= n
+		"exactly":
+			return is_equal_approx(x, n)
+	return x >= n
+
+
+## The nation of player number n (0: none).
+static func nation(g: Game, n) -> int:
+	return int(g.scn.get("slots", {}).get(int(n), 0))
+
+
+static func cause(g: Game, c: Dictionary) -> bool:
+	var o := nation(g, c.get("player", 1))
+	var what := str(c.get("what", ""))
+	match str(c.kind):
+		"time":
+			return _cmp(c, g.t)
+		"timer":
+			var T = g.scn_run.timers.get(what)
+			return T != null and _cmp(c, float(T.v))
+		"building":
+			var k := 0
+			for p in g.provs_of(o):
+				for x in g.extras.get(p, []):
+					if x.type == what:
+						k += 1
+			return _cmp(c, k)
+		"unit":
+			var k := 0
+			for u in g.units:
+				if u.owner != o or u.get("_gone", false):
+					continue
+				if u.kind == "army":
+					k += int(u.troops.get(what, 0))
+				elif (what == "mason" and u.kind == g.MASON) or (what == "wayfinder" and u.kind == str(GameData.c("WAYFINDER"))):
+					k += 1
+			return _cmp(c, k)
+		"resource":
+			var st: Dictionary = _stock(g, o)
+			return _cmp(c, float(st.get(what, 0)))
+		"tech":
+			return _has_tech(g, o, what)
+		"provinces":
+			return _cmp(c, g.provs_of(o).size())
+		"explored":
+			var p := int(c.get("prov", -1))
+			if o == Game.HOST:
+				return g.seats[Game.HOST].explored.has(p) if g.seats.has(Game.HOST) else g.explored.has(p)
+			return g.nation_of(p) == o or g.nations.get(o, {}).get("surveyed", {}).has(p)
+		"alliance":
+			return g.allied(o, nation(g, c.get("other", 0)))
+		"war":
+			return g.at_war(o, nation(g, c.get("other", 0)))
+		"item":
+			return Quests.count(g, o, what) > 0
+	return false
+
+
+static func _stock(g: Game, o: int) -> Dictionary:
+	if o == Game.HOST:
+		return g.seats[Game.HOST].stock if g.seats.has(Game.HOST) else g.stock
+	return g.nations.get(o, {}).get("stock", {})
+
+
+static func _has_tech(g: Game, o: int, id: String) -> bool:
+	var x = g.TECH_BY_ID.get(id)
+	if x == null:
+		return false
+	if o == Game.HOST:
+		var tech: Dictionary = g.seats[Game.HOST].tech if g.seats.has(Game.HOST) else g.tech
+		return tech[x.tree].done.has(id)
+	return g.nations.has(o) and g.nations[o].tech[x.tree].done.has(id)
+
+
+static func effect(g: Game, e: Dictionary) -> void:
+	var run: Dictionary = g.scn_run
+	var o := nation(g, e.get("player", 1))
+	var what := str(e.get("what", ""))
+	match str(e.kind):
+		"notify":
+			if o == Game.HOST:
+				_event(g, {"kind": "notify", "speaker": str(e.get("speaker", "")), "title": str(e.get("title", "")), "text": str(e.get("text", ""))})
+		"victory", "defeat":
+			end(g, str(e.kind))
+		"quest":
+			if run.quests.has(what):
+				run.quests[what] = str(e.get("status", "active"))
+				run.qrev = int(run.qrev) + 1
+		"spawn_unit":
+			var p := int(e.get("prov", -1))
+			var n := maxi(1, int(e.get("n", 1)))
+			if o == 0 or p < 0 or p >= g.G.provs.size():
+				return
+			if what == "mason" or what == "wayfinder":
+				for i in n:
+					place_worker(g, o, p, what)
+			else:
+				place_troops(g, o, p, {what: n})
+		"spawn_building":
+			if o != 0:
+				place_building(g, o, int(e.get("prov", -1)), what)
+		"resource":
+			var st: Dictionary = _stock(g, o)
+			if st.has(what):
+				st[what] = maxf(0.0, float(st[what]) + float(e.get("n", 0)))
+				if o == Game.HOST:
+					run.prev[what] = st[what]   # (given or taken by the scenario: not gathered or spent)
+		"tech":
+			if o != 0:
+				g.add_start_tech(what, o)
+		"timer":
+			var kind := str(e.get("type", "countdown"))
+			run.timers[what] = {"kind": kind, "v": float(e.get("n", 0)) if kind == "countdown" else 0.0, "on": true}
+
+
+## The scenario ends for Player 1 (the first ending stands).
+static func end(g: Game, result: String) -> void:
+	if g.scn_run.is_empty() or g.scn_run.result != "":
+		return
+	g.scn_run.result = result
+	_event(g, {"kind": "end", "result": result})
+
+
+static func _event(g: Game, ev: Dictionary) -> void:
+	if g.on_scn.is_valid() and g.view_seat == Game.HOST:
+		g.on_scn.call(ev)
+
+
+## Player 1's stock went up (gathered) or down (spent) since the last step.
+static func _stock_stats(g: Game, run: Dictionary) -> void:
+	var st: Dictionary = _stock(g, Game.HOST)
+	for k in RES:
+		var v := float(st.get(k, 0))
+		if run.prev.has(k):
+			var d := v - float(run.prev[k])
+			if d > 0:
+				run.stats.gathered[k] += d
+			elif d < 0:
+				run.stats.spent[k] -= d
+		run.prev[k] = v
+
+
+## A soldier of nation fell (battle or spell): a death for Player 1, or a kill when Player 1 was fighting it.
+static func soldier_fell(g: Game, owner: int, b) -> void:
+	if g.scn_run.is_empty():
+		return
+	if owner == Game.HOST:
+		g.scn_run.stats.deaths += 1
+	elif b is Dictionary and g.units.any(func(a): return a.owner == Game.HOST and a.kind == "army" and is_same(a.get("battle"), b)):
+		g.scn_run.stats.kills += 1
+
+
+## Player 1's quests to show: [{id, kind, title, text, status}] but the hidden ones, main quests first.
+static func shown_quests(g: Game) -> Array:
+	var out := []
+	for kind in ["main", "side"]:
+		for Q in g.scn.get("quests", []):
+			var st := str(g.scn_run.get("quests", {}).get(str(Q.id), "hidden"))
+			if str(Q.get("kind", "main")) == kind and st != "hidden":
+				out.append({"id": Q.id, "kind": kind, "title": Q.get("title", ""), "text": Q.get("text", ""), "status": st})
+	return out

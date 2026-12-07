@@ -66,6 +66,9 @@ var tabs: TabContainer
 var tab_players: VBoxContainer
 var tab_setup: VBoxContainer
 var tab_switches: VBoxContainer
+var tab_quests: VBoxContainer
+var tab_triggers: VBoxContainer
+var pick := {}           # (a trigger's Pick: the cause or effect waiting for a province click)
 var tab_map: VBoxContainer
 var status: Label
 var hover: Label
@@ -140,7 +143,7 @@ func _build_ui() -> void:
 	add_child(ui)
 	var bg := PanelContainer.new()
 	bg.position = Vector2(8, 8)
-	bg.custom_minimum_size = Vector2(380, get_viewport_rect().size.y - 16)
+	bg.custom_minimum_size = Vector2(430, get_viewport_rect().size.y - 16)
 	ui.add_child(bg)
 	panel = VBoxContainer.new()
 	panel.add_theme_constant_override("separation", 6)
@@ -162,7 +165,7 @@ func _build_ui() -> void:
 	_fill_open()
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.custom_minimum_size = Vector2(364, 0)
+	tabs.custom_minimum_size = Vector2(414, 0)
 	panel.add_child(tabs)
 	_build_scenario_tab(_tab("Scenario"))
 	tab_map = _tab("Map")
@@ -170,6 +173,8 @@ func _build_ui() -> void:
 	tab_players = _tab("Players")
 	tab_setup = _tab("Setup")
 	tab_switches = _tab("Switches")
+	tab_quests = _tab("Quests")
+	tab_triggers = _tab("Triggers")
 	status = _label("", 15)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(360, 0)
@@ -177,7 +182,7 @@ func _build_ui() -> void:
 	hover = _label("", 18)
 	hover.add_theme_color_override("font_outline_color", Color.BLACK)
 	hover.add_theme_constant_override("outline_size", 5)
-	hover.position = Vector2(400, 12)
+	hover.position = Vector2(450, 12)
 	ui.add_child(hover)
 
 
@@ -189,7 +194,7 @@ func _tab(title: String) -> VBoxContainer:
 	tabs.add_child(s)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.custom_minimum_size = Vector2(340, 0)
+	v.custom_minimum_size = Vector2(390, 0)
 	s.add_child(v)
 	return v
 
@@ -292,7 +297,7 @@ func _set_tool(id: String, n := 0) -> void:
 		"border": "Border: click near a border.", "unique": "Unique place: click a province.", "start": "Click Player %d's start." % start_for,
 		"settle": "Settlement: click a province (again to remove).", "building": "Building: click one of the player's provinces.",
 		"army": "Army: click a province.", "civ": "Worker: click a province.", "explore": "Explore: click provinces (again to unexplore).",
-		"erase": "Erase: click a province to take away everything set up there."}.get(id, ""))
+		"erase": "Erase: click a province to take away everything set up there.", "pick": "Click the province for the trigger."}.get(id, ""))
 	overlay.queue_redraw()
 
 
@@ -629,6 +634,8 @@ func _fill_tabs() -> void:
 	_fill_players()
 	_fill_setup()
 	_fill_switches()
+	_fill_quests()
+	_fill_triggers()
 
 
 # =================================================================================================================
@@ -771,9 +778,9 @@ func _show_preview() -> void:
 		var b := map.bounds()
 		cam.position = b.get_center()
 		var vp := get_viewport_rect().size
-		var z := minf((vp.x - 400) / b.size.x, vp.y / b.size.y) * 0.9
+		var z := minf((vp.x - 450) / b.size.x, vp.y / b.size.y) * 0.9
 		cam.zoom = Vector2(z, z)
-		cam.offset = Vector2(-200 / z, 0)
+		cam.offset = Vector2(-225 / z, 0)
 
 
 # =================================================================================================================
@@ -812,6 +819,13 @@ func _use_tool(p: int, at: Vector2) -> void:
 	match tool:
 		"select":
 			pass
+		"pick":
+			if not pick.is_empty():
+				var tgt: Dictionary = pick
+				pick = {}
+				_change(func(): _pick_target(tgt).prov = p, false)
+				tabs.current_tab = tabs.get_tab_idx_from_control(tab_triggers.get_parent())
+			_set_tool("select")
 		"terrain":
 			painting[p] = true
 			overlay.queue_redraw()
@@ -1182,3 +1196,234 @@ func _process(dt: float) -> void:
 	if pan != Vector2.ZERO:
 		cam.position += pan * 900.0 * dt / cam.zoom.x
 		overlay.queue_redraw()
+
+
+# =================================================================================================================
+# Quests and Triggers (step 5; the rules: Scenario's triggers)
+
+const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource": "Has resources", "tech": "Has researched",
+	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
+	"item": "Has in the Reliquary", "time": "Time has passed", "timer": "A timer reads"}
+const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
+	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
+	"tech": "Give research", "timer": "Start a timer", "wait": "Wait"}
+const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["player", "cmp", "n", "what"], "resource": ["player", "cmp", "n", "what"],
+	"tech": ["player", "what"], "provinces": ["player", "cmp", "n"], "explored": ["player", "prov"], "alliance": ["player", "other"],
+	"war": ["player", "other"], "item": ["player", "what"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"]}
+const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
+	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
+	"tech": ["player", "what"], "timer": ["what", "type", "n"], "wait": ["n"]}
+const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
+const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
+
+
+func _fill_quests() -> void:
+	UiKit.clear(tab_quests)
+	var v := tab_quests
+	v.add_child(_wrap("Main quests are hidden, active or completed; side quests can also fail. Triggers change them (Set a quest).", 14))
+	for i in sc.quests.size():
+		var Q: Dictionary = sc.quests[i]
+		_head(v, "%s quest %s" % ["Main" if Q.kind == "main" else "Side", Q.id], 17)
+		_row(v, "Kind", _options([["main", "Main"], ["side", "Side"]], Q.kind, func(k): _quest_kind(i, k)))
+		_row(v, "Title", _edit("what the player sees", func(t): if t != Q.title: _change(func(): sc.quests[i].title = t, false), Q.title))
+		var te := TextEdit.new()
+		te.text = Q.text
+		te.custom_minimum_size = Vector2(0, 60)
+		te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		te.placeholder_text = "what to do"
+		te.focus_exited.connect(func(): if te.text != Q.text: _change(func(): sc.quests[i].text = te.text, false))
+		v.add_child(te)
+		var st: Array = Scenario.MAIN_STATUS if Q.kind == "main" else Scenario.SIDE_STATUS
+		var r := _row(v, "At the start", _options(st.map(func(x): return [x, x.capitalize()]), Q.status, func(k): _change(func(): sc.quests[i].status = k, false)))
+		r.add_child(_button("Remove", func(): _change(func(): sc.quests.remove_at(i), false), "Take this quest out"))
+	var add := HBoxContainer.new()
+	add.add_child(_button("Add a main quest", func(): _add_quest("main")))
+	add.add_child(_button("Add a side quest", func(): _add_quest("side")))
+	v.add_child(add)
+
+
+func _quest_kind(i: int, k: String) -> void:
+	_change(func():
+		sc.quests[i].kind = k
+		if k == "main" and sc.quests[i].status == "failed":
+			sc.quests[i].status = "hidden", false)
+
+
+func _add_quest(kind: String) -> void:
+	var n := 1
+	while sc.quests.any(func(q): return q.id == "q%d" % n):
+		n += 1
+	_change(func(): sc.quests.append({"id": "q%d" % n, "kind": kind, "title": "", "text": "", "status": "active" if kind == "main" else "hidden"}), false)
+
+
+func _fill_triggers() -> void:
+	UiKit.clear(tab_triggers)
+	var v := tab_triggers
+	v.add_child(_wrap("A trigger fires when its causes come true (a repeating one each time they come true again); its effects run in order, a Wait holding back the ones after it.", 14))
+	for i in sc.triggers.size():
+		var T: Dictionary = sc.triggers[i]
+		var head := HBoxContainer.new()
+		var hl := _label("Trigger %s" % T.id, 18)
+		hl.add_theme_color_override("font_color", Color("#f6d97b"))
+		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(hl)
+		head.add_child(_button("Remove", func(): _change(func(): sc.triggers.remove_at(i), false), "Take this trigger out"))
+		v.add_child(head)
+		_row(v, "Name", _edit("a note for you", func(t): if t != T.name: _change(func(): sc.triggers[i].name = t, false), T.name))
+		var rr := HBoxContainer.new()
+		rr.add_child(_options([[false, "Once"], [true, "Repeats"]], T.repeat, func(k): _change(func(): sc.triggers[i].repeat = k, false)))
+		rr.add_child(_options(MODE_TEXT, T.mode, func(k): _change(func(): sc.triggers[i].mode = k, false)))
+		v.add_child(rr)
+		v.add_child(_label("When:", 15))
+		for j in T.causes.size():
+			_step_box(v, i, "causes", j)
+		v.add_child(_options([["", "+ Add a cause…"]] + Scenario.CAUSES.map(func(k): return [k, CAUSE_TEXT[k]]), "", func(k):
+			if k != "":
+				_change(func(): sc.triggers[i].causes.append(_new_step(k, true)), false)))
+		v.add_child(_label("Then:", 15))
+		for j in T.effects.size():
+			_step_box(v, i, "effects", j)
+		v.add_child(_options([["", "+ Add an effect…"]] + Scenario.EFFECTS.map(func(k): return [k, EFFECT_TEXT[k]]), "", func(k):
+			if k != "":
+				_change(func(): sc.triggers[i].effects.append(_new_step(k, false)), false)))
+		v.add_child(HSeparator.new())
+	v.add_child(_button("Add a trigger", _add_trigger))
+
+
+func _add_trigger() -> void:
+	var n := 1
+	while sc.triggers.any(func(t): return t.id == "t%d" % n):
+		n += 1
+	_change(func(): sc.triggers.append({"id": "t%d" % n, "name": "", "repeat": false, "mode": "and", "causes": [], "effects": []}), false)
+
+
+func _new_step(kind: String, is_cause: bool) -> Dictionary:
+	var d := {"kind": kind}
+	for k in (CAUSE_PARAMS if is_cause else EFFECT_PARAMS)[kind]:
+		match k:
+			"player":
+				d.player = 1
+			"other":
+				d.other = 2 if sc.computers.size() > 0 else 1
+			"cmp":
+				d.cmp = "at_least"
+			"n":
+				d.n = 1.0
+			"prov":
+				d.prov = -1
+			"what":
+				d.what = _whats(kind, 1, is_cause)[0][0] if not _whats(kind, 1, is_cause).is_empty() else ""
+			"status":
+				d.status = "completed"
+			"type":
+				d.type = "countdown"
+			"speaker":
+				d.speaker = ""
+			_:
+				d[k] = ""
+	return d
+
+
+func _pick_target(tgt: Dictionary) -> Dictionary:
+	return sc.triggers[tgt.trig][tgt.list][tgt.j]
+
+
+## What a cause or effect of kind can name, for player n's race: [[id, text]] (a timer's name is typed instead).
+func _whats(kind: String, n: int, is_cause: bool) -> Array:
+	var rc := _race(clampi(n, 1, 1 + sc.computers.size()))
+	match kind:
+		"building", "spawn_building":
+			var T := Scenario.tables_of(rc)
+			return T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name])
+		"unit", "spawn_unit":
+			var T := Scenario.tables_of(rc)
+			return Scenario.designs_of(rc) + [["mason", T.unit_defs["mason:A"].name], ["wayfinder", T.unit_defs[str(GameData.c("WAYFINDER"))].name]]
+		"resource":
+			return Scenario.RES.map(func(r): return [r, r.capitalize()])
+		"tech":
+			return Scenario.techs_of(rc).map(func(t): return [t[0], t[1]])
+		"item":
+			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k)])
+		"quest":
+			return sc.quests.map(func(q): return [q.id, "%s: %s" % [q.id, q.title]])
+	return []
+
+
+## One cause or effect: its kind, the things it needs, and Remove (effects: Up too).
+func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
+	var e: Dictionary = sc.triggers[i][list][j]
+	var cause := list == "causes"
+	var box := VBoxContainer.new()
+	var top := HBoxContainer.new()
+	var kl := _label(("• " if cause else "%d. " % (j + 1)) + (CAUSE_TEXT if cause else EFFECT_TEXT).get(e.kind, e.kind), 15)
+	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(kl)
+	if not cause and j > 0:
+		top.add_child(_button("↑", func(): _change(func():
+			var E: Array = sc.triggers[i].effects
+			var x = E[j]
+			E[j] = E[j - 1]
+			E[j - 1] = x, false), "Earlier"))
+	top.add_child(_button("✗", func(): _change(func(): sc.triggers[i][list].remove_at(j), false), "Take it out"))
+	box.add_child(top)
+	var set := func(k: String, val) -> void:
+		if e.get(k) != val:
+			_change(func(): sc.triggers[i][list][j][k] = val, false)
+	var players: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
+	for k in (CAUSE_PARAMS if cause else EFFECT_PARAMS).get(e.kind, []):
+		match k:
+			"player":
+				_row(box, "Player", _options(players, int(e.get("player", 1)), func(x): set.call("player", x)))
+			"other":
+				_row(box, "With", _options(players, int(e.get("other", 2)), func(x): set.call("other", x)))
+			"cmp":
+				_row(box, "How many", _options(CMP_TEXT, e.get("cmp", "at_least"), func(x): set.call("cmp", x)))
+			"n":
+				var sp := _spin(-99999 if e.kind == "resource" else 0, 99999, int(e.get("n", 0)))
+				sp.value_changed.connect(func(x): set.call("n", float(x)))
+				_row(box, "Seconds" if e.kind in ["time", "timer", "wait"] else "Number", sp)
+			"what":
+				if e.kind == "timer":
+					_row(box, "Timer", _edit("its name", func(t): set.call("what", t.strip_edges()), str(e.get("what", ""))))
+				else:
+					var W := _whats(e.kind, int(e.get("player", 1)), cause)
+					_row(box, "Which", _options(W, str(e.get("what", "")), func(x): set.call("what", x)))
+			"prov":
+				var pr := HBoxContainer.new()
+				pr.add_child(_label(_pname(int(e.get("prov", -1))) if int(e.get("prov", -1)) >= 0 else "no province yet", 14))
+				pr.add_child(_button("Pick…", func():
+					pick = {"trig": i, "list": list, "j": j}
+					_set_tool("pick"), "Then click the province on the map"))
+				_row(box, "Province", pr)
+			"status":
+				var qk := "main"
+				for q in sc.quests:
+					if q.id == str(e.get("what", "")):
+						qk = q.kind
+				var st: Array = Scenario.MAIN_STATUS if qk == "main" else Scenario.SIDE_STATUS
+				_row(box, "Status", _options(st.map(func(x): return [x, x.capitalize()]), str(e.get("status", "completed")), func(x): set.call("status", x)))
+			"type":
+				_row(box, "Kind", _options([["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"]], str(e.get("type", "countdown")), func(x): set.call("type", x)))
+			"speaker":
+				var L := [["", "No one"]]
+				for rc in Scenario.RACES:
+					L += Scenario.leaders_of(rc)
+				_row(box, "Speaker", _options(L, str(e.get("speaker", "")), func(x): set.call("speaker", x)))
+			"title":
+				_row(box, "Title", _edit("the pop-up's title", func(t): set.call("title", t), str(e.get("title", ""))))
+			"text":
+				var te := TextEdit.new()
+				te.text = str(e.get("text", ""))
+				te.custom_minimum_size = Vector2(0, 70)
+				te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+				te.placeholder_text = "what they say"
+				te.focus_exited.connect(func(): set.call("text", te.text))
+				box.add_child(te)
+	v.add_child(box)
+
+
+func _wrap(t: String, size: int) -> Label:
+	var l := _label(t, size)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(380, 0)
+	return l

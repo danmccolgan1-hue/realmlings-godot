@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.25.0", "date": "December 7, 2026", "items": [
+		["Behind the scenes", "Scenarios can have quests (main and side), triggers that watch what happens and answer with messages from a leader, spawned armies and buildings, gifts, research, timers, and a Victory or Defeat with the game's stats."]]},
 	{"v": "Godot 0.24.0", "date": "December 7, 2026", "items": [
 		["Behind the scenes", "The scenario editor can paint terrain and variants, open and close borders, name provinces, place the unique places, and set up the players, their starts, settlements, buildings, armies, research, stock, wars and alliances."]]},
 	{"v": "Godot 0.23.0", "date": "December 7, 2026", "items": [
