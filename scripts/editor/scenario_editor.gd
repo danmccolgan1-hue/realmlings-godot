@@ -82,6 +82,8 @@ var f_id: LineEdit
 var f_title: LineEdit
 var f_kind: OptionButton
 var f_blurb: TextEdit
+var f_order: SpinBox
+var f_needs: LineEdit
 var f_open: OptionButton
 var f_name: LineEdit
 var tool_btns := {}      # tool -> Button (toggles in one group)
@@ -239,6 +241,13 @@ func _build_scenario_tab(v: VBoxContainer) -> void:
 		f_kind.add_item(k.capitalize())
 	f_kind.item_selected.connect(func(i): _set_meta("kind", KINDS[i]))
 	_row(v, "Kind", f_kind)
+	f_order = _spin(0, 999, 0)
+	f_order.tooltip_text = "Its place in the campaign or the challenges (smaller first). A campaign mission opens when the one before it is won."
+	f_order.value_changed.connect(func(x): _set_meta("order", int(x)))
+	_row(v, "Order", f_order)
+	f_needs = _edit("ids, with commas", func(t): _set_meta("needs", Array(t.split(",", false)).map(func(x): return x.strip_edges()).filter(func(x): return x != "")))
+	f_needs.tooltip_text = "Scenarios (by id) that must be won before this one opens"
+	_row(v, "Needs won", f_needs)
 	f_blurb = TextEdit.new()
 	f_blurb.custom_minimum_size = Vector2(0, 80)
 	f_blurb.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
@@ -865,7 +874,7 @@ func make_island(seed: String) -> bool:
 		_say("No island came out of seed \"%s\" with these settings: try another seed." % seed)
 		return false
 	_change(func():
-		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches}
+		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs}
 		var P: Dictionary = sc.player
 		var C: Array = sc.computers
 		sc = fresh
@@ -904,6 +913,8 @@ func _refresh(show: bool) -> void:
 	f_title.text = sc.title
 	f_kind.selected = maxi(0, KINDS.find(sc.kind))
 	f_blurb.text = sc.blurb
+	f_order.set_value_no_signal(sc.get("order", 0))
+	f_needs.text = ", ".join(sc.get("needs", []))
 	f_seed.text = str(sc.map.get("seed", f_seed.text))
 	f_provs.set_value_no_signal(sc.map.provinces.size())
 	var why := Scenario.check(sc)

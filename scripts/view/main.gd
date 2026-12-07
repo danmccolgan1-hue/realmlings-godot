@@ -108,6 +108,8 @@ func _ready() -> void:
 			play_scenario.call_deferred(a.substr(11))
 		elif a == "--profiles":   # pictures (0.21.0): the start screen's Profiles page (with --menu --shot=)
 			menu.show_screen.call_deferred("profiles")
+		elif a == "--campaign" or a == "--challenges":   # pictures (0.28.0): the Campaign or Challenges page (with --menu --shot=)
+			menu.show_screen.call_deferred("campaign" if a == "--campaign" else "challenge")
 		elif a == "--tutorial":
 			start_tutorial.call_deferred()
 		elif a == "--record":   # record this game (for pictures of a replay), without changing the saved setting

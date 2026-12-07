@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ## {
 ##   "format": 1, "id": "first-steps", "version": 1, "title": "...", "blurb": "...", "kind": "challenge" | "campaign",
+##   "order": its place in the campaign or the challenges (0.28.0), "needs": [ids won before it opens] (0.28.0),
 ##   "map": <the world, as RealmGen makes it; "names": {prov: name} are its locked names; "unique": the places or -1>,
 ##   "switches": {"quests", "stars", "relics", "bandit_waves", "monsters", "boss", "ruins", "ai_diplomacy": bool},
 ##   "player": {"race": "realm", "leaders": ["havva", ...] (empty: any of the race's), "start": prov,
@@ -56,6 +57,21 @@ static func read(path: String) -> Dictionary:
 	return normalize(upgrade(d))
 
 
+## A scenario's file without its map (for the Campaign and Challenges menus): {path, id, version, title, blurb, kind,
+## order, needs, race, leaders} ({} when it can't be read).
+static func header(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (d is Dictionary) or not d.has("map"):
+		return {}
+	var P: Dictionary = d.get("player", {})
+	return {"path": path, "id": str(d.get("id", "")), "version": int(d.get("version", 1)), "title": str(d.get("title", d.get("id", ""))),
+		"blurb": str(d.get("blurb", "")), "kind": str(d.get("kind", "challenge")), "order": int(d.get("order", 0)),
+		"needs": d.get("needs", []).map(func(x): return str(x)), "race": str(P.get("race", "realm")),
+		"leaders": P.get("leaders", []).map(func(x): return str(x))}
+
+
 static func write(path: String, sc: Dictionary) -> void:
 	var d := sc.duplicate(true)
 	d.map = SaveCodec.encode(sc.map)
@@ -78,6 +94,8 @@ static func normalize(d: Dictionary) -> Dictionary:
 	d.title = str(d.get("title", d.id))
 	d.blurb = str(d.get("blurb", ""))
 	d.kind = str(d.get("kind", "challenge"))
+	d.order = int(d.get("order", 0))
+	d.needs = d.get("needs", []).map(func(x): return str(x))
 	var sw := {}
 	for k in SWITCHES:
 		sw[k] = bool(d.get("switches", {}).get(k, true))
@@ -234,6 +252,8 @@ static func check(sc: Dictionary) -> Array:
 		errs.append("its map has %d provinces (%d to %d)" % [n, RealmGen.MIN_PROVS, RealmGen.MAX_PROVS])
 	if sc.id == "" or sc.id.validate_filename() != sc.id:
 		errs.append("its id \"%s\" isn't a plain name" % sc.id)
+	if sc.get("needs", []).has(sc.id):
+		errs.append("it needs itself won before it opens")
 	var P: Dictionary = sc.player
 	if not RACES.has(P.race):
 		errs.append("Player 1's race %s isn't one" % P.race)

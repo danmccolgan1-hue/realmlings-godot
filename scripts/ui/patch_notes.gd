@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.28.0", "date": "December 7, 2026", "items": [
+		["Campaign and Challenges", "Two new buttons on the start screen (they open once the first missions and challenges are in): pick a mission or a challenge, choose your leader and play. Campaign missions open one after another as you win them; each profile keeps its own wins and best times."]]},
 	{"v": "Godot 0.27.0", "date": "December 7, 2026", "items": [
 		["Behind the scenes", "Computer nations in a scenario can play by rule sets made for that scenario: how fast they think and grow, who they may go to war with and when, whom they hunt, and how big an army they keep."]]},
 	{"v": "Godot 0.26.0", "date": "December 7, 2026", "items": [

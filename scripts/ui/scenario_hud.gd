@@ -136,6 +136,8 @@ func _show_end(result: String) -> void:
 	v.add_theme_constant_override("separation", 10)
 	end_panel.add_child(v)
 	var win := result == "victory"
+	if win and Scenario.test_play == "":   # (0.28.0: the profile remembers it; not the editor's Test Play)
+		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
 	var head := _label("Victory!" if win else "Defeat", 40, Color("#7a4b14") if win else Color("#7d2a22"))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)

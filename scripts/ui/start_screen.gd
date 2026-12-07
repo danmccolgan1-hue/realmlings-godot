@@ -53,7 +53,7 @@ func _ready() -> void:
 
 
 func _build_all() -> void:
-	for n in ["main", "tut", "multi", "setup", "setup_map", "profiles"]:
+	for n in ["main", "tut", "multi", "setup", "setup_map", "profiles", "campaign", "challenge"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 12)
 		screens[n] = v
@@ -63,6 +63,8 @@ func _build_all() -> void:
 	_build_setup()
 	_build_setup_map()
 	_build_profiles()
+	_build_scenarios("campaign")
+	_build_scenarios("challenge")
 
 
 ## 0.21.0: another profile is in use: every page again, with its remembered choices.
@@ -102,6 +104,8 @@ func show_screen(n: String) -> void:
 		_refresh_setup()
 	if n == "setup_map" and map_box:
 		_refresh_map()
+	if n in ["campaign", "challenge"]:
+		_fill_scenarios(n)
 
 
 # --- remembered choices (web: localStorage realm-map, realm-slots, realm-start, realm-nation, realm-leader) ---
@@ -336,6 +340,15 @@ func _build_main() -> void:
 	cont_btn = _big("Continue", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
 	v.add_child(_big("New Game", BLUE, func(): open_setup(false)))
+	var sr := HBoxContainer.new()   # 0.28.0: the Campaign and the Challenges, side by side
+	sr.add_theme_constant_override("separation", 10)
+	for k in [["campaign", "Campaign", "The story, one mission after another"], ["challenge", "Challenges", "Set maps with their own goals"]]:
+		var any := not Progress.scenarios(k[0], scn_dir).is_empty()
+		var kb := _big(k[1], BLUE, func(): show_screen(k[0]), "", not any)
+		kb.tooltip_text = k[2] if any else "Coming later"
+		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sr.add_child(kb)
+	v.add_child(sr)
 	v.add_child(_big("Tutorial", PURPLE, func(): show_screen("tut")))
 	v.add_child(_big("Multiplayer", PURPLE, func(): show_screen("multi")))
 	v.add_child(_big("Patch Notes", PURPLE, func(): main.patch_notes.open()))
@@ -541,6 +554,89 @@ func _prof_rename(p: String, t: String, here: bool) -> void:
 		return
 	prof_msg.text = why
 	_prof_fill()
+
+
+# --- 0.28.0: the Campaign and the Challenges (Scenario files in scn_dir; what's won: Progress, per profile) ---
+
+var scn_dir := Scenario.DIR   # (tests point it elsewhere)
+var scn_lists := {}           # kind -> the box its scenarios are listed in
+
+
+func _build_scenarios(kind: String) -> void:
+	var v: VBoxContainer = screens[kind]
+	v.custom_minimum_size = Vector2(560, 0)
+	_sub_head(v, "Campaign" if kind == "campaign" else "Challenges")
+	var note := _lbl("Win each mission to open the next." if kind == "campaign" else "Each challenge is its own map with its own goals.", 15, MUTED)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(note)
+	scn_lists[kind] = VBoxContainer.new()
+	scn_lists[kind].add_theme_constant_override("separation", 10)
+	v.add_child(scn_lists[kind])
+
+
+## The scenarios of kind as cards: title, what it's about, won / new / locked (and why), the leader, Play.
+func _fill_scenarios(kind: String) -> void:
+	var box: VBoxContainer = scn_lists[kind]
+	UiKit.clear(box)
+	var all := Progress.scenarios(kind, scn_dir)
+	var prog := Progress.read()
+	if all.is_empty():
+		box.add_child(_lbl("None yet.", 17, MUTED))
+	var n := 0
+	for h in all:
+		n += 1
+		var why := Progress.locked_why(h, all, prog)
+		var won: bool = prog.won.has(h.id)
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", _sb(CHIP_HI if why == "" else Color("#e3e0d6"), 2, 6, 10))
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 6)
+		pc.add_child(cv)
+		var top := HBoxContainer.new()
+		var t := _lbl(("%d. " % n if kind == "campaign" else "") + h.title, 22, INK if why == "" else MUTED)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(t)
+		var st := ""
+		if won:
+			var tm: int = int(prog.won[h.id].get("time", 0))
+			st = "✓ Won  (best %d:%02d)" % [tm / 60, tm % 60]
+		elif why != "":
+			st = "🔒 " + why
+		else:
+			st = "New"
+		top.add_child(_lbl(st, 15, Color("#2f7a3b") if won else (MUTED if why != "" else Color("#7a4b14"))))
+		cv.add_child(top)
+		if h.blurb != "":
+			var b := _lbl(h.blurb, 15, INK if why == "" else MUTED)
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size = Vector2(520, 0)
+			cv.add_child(b)
+		if why == "":
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			var lds: Array = Scenario.leaders_of(h.race)
+			if not h.leaders.is_empty():
+				lds = lds.filter(func(x): return h.leaders.has(x[0]))
+			var pick: OptionButton = null
+			if lds.size() > 1:
+				pick = OptionButton.new()
+				for x in lds:
+					pick.add_item(x[1])
+					pick.set_item_metadata(pick.item_count - 1, x[0])
+				pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				pick.tooltip_text = "Who leads your nation"
+				row.add_child(_lbl("Leader", 16, INK))
+				row.add_child(pick)
+			else:
+				var only := _lbl("Led by " + lds[0][1] if lds.size() == 1 else "", 16, INK)
+				only.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row.add_child(only)
+			var path: String = h.path
+			var one: String = lds[0][0] if lds.size() == 1 else ""
+			row.add_child(_btn("Play" if not won else "Play again", Color("#3e9b4f"), func():
+				main.play_scenario(path, str(pick.get_item_metadata(pick.selected)) if pick != null else one)))
+			cv.add_child(row)
+		box.add_child(pc)
 
 
 func _build_tut() -> void:
