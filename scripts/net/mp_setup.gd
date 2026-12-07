@@ -29,7 +29,7 @@ static func new_game(o: Dictionary, players: Dictionary, host_pid: int) -> Array
 			continue
 		var n: Dictionary = players[pid].get("nation", {})
 		humans[slots.size()] = {"race": str(n.get("race", "realm")), "leader": "" if str(n.get("leader", "random")) == "random" else str(n.get("leader", "")),
-			"nation": {"name": str(n.get("nation", players[pid].name)), "color": int(n.get("color", 0)), "emblem": str(n.get("emblem", "crown")), "secondary": str(n.get("secondary", "#faf1dc"))},
+			"nation": {"name": str(n.get("nation", players[pid].name)), "color": int(n.get("color", 0)), "emblem": str(n.get("emblem", "crown")), "secondary": str(n.get("secondary", "#faf1dc")), "capital": str(n.get("capital", ""))},
 			"pid": pid}
 		slots.append("human")
 	var cs: Array = o.get("slots", [])   # the host's computer nations, slot by slot (players take the first slots)
@@ -42,7 +42,7 @@ static func new_game(o: Dictionary, players: Dictionary, host_pid: int) -> Array
 	var hn: Dictionary = players[host_pid].get("nation", {})
 	var leader := "" if str(hn.get("leader", "random")) == "random" else str(hn.get("leader", ""))
 	var g := Game.new_world(str(o.get("seed", "realm")), leader, slots, str(o.get("start", "center")), {}, o.get("map", {}),
-		{"name": str(hn.get("nation", "My Realm")), "color": int(hn.get("color", 0)), "emblem": str(hn.get("emblem", "crown")), "secondary": str(hn.get("secondary", "#faf1dc"))},
+		{"name": str(hn.get("nation", "My Realm")), "color": int(hn.get("color", 0)), "emblem": str(hn.get("emblem", "crown")), "secondary": str(hn.get("secondary", "#faf1dc")), "capital": str(hn.get("capital", ""))},
 		str(hn.get("race", "realm")), races, humans, bool(o.get("near", false)))
 	var seat_of := {host_pid: Game.HOST}
 	g.seat_names[Game.HOST] = str(players[host_pid].name)
@@ -146,7 +146,13 @@ static func clash(players: Dictionary) -> String:
 
 # --- saved multiplayer games: <dir>/<name>.json, with a one-line description in <name>.txt ---
 
-const HOST_DIR := "user://mp_saves"
+const HOST_DIR := "user://mp_saves"   # (before 0.21.0; now in the profile's folder: host_dir())
+
+
+static func host_dir() -> String:
+	return Profiles.path("mp_saves")
+
+
 const AUTOSAVE := "autosave"   # the game in progress (the server picks it up again after a restart)
 
 

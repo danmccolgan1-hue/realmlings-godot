@@ -5,6 +5,12 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.21.0", "date": "December 6, 2026", "items": [
+		["Profiles", "Profile on the start screen, with Change: make, rename, switch and delete profiles. Each keeps its own settings, saved games, recordings and (later) campaign progress; the window's size and full screen belong to the computer. Your files from before move into a profile called Default the first time."],
+		["Each race remembers", "Switching race on New Game: Nation brings back what you called that race's nation last time, its leader, colour, flag and capital, so a Swampling nation never starts with a Realmling name. A race you haven't played gets a name of its own."],
+		["Name your capital", "A Capital box on New Game: Nation: your capital starts with that name (empty: the province keeps its own). In multiplayer each player names their own."],
+		["Computer scouts", "Computer nations' Wayfinders keep away from monsters, Bandit Gangs and enemy armies, walk round them, run home when danger comes, and stay away for 5 minutes from where one of theirs was killed (they lost dozens an hour). They also look their own land over for buried relics as they go, not only last."],
+		["Rules", "The web game is no longer the reference: every Godot rule change since 0.19 is simply the rule now."]]},
 	{"v": "Godot 0.20.0", "date": "December 6, 2026", "items": [
 		["Find a province", "A magnifying glass beside the minimap's toggles: type part of a province's name and pick it from the list (or press Enter) to look at it and select it. Only provinces you have explored are listed."],
 		["Spy reports", "A spy mission's result opens a pop-up with the nation's flag and leader: what your spies found, or that they were caught."],

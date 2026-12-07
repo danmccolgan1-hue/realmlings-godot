@@ -859,8 +859,17 @@ func _ai(errs: Array) -> void:
 		g.step_fixed()
 	if Quests.count(g, o, "callum") != 1 or g.nations[o].get("quest_log") != null:
 		errs.append("ai: after %d s: relics %s, Reliquaries %d" % [int(g.t - t0), Quests.items_of(g, o), Quests.reliquaries(g, o).size()])
-	# (2026-12-06: the check that it surveys its own land and digs up a hidden relic there is set aside: with 0.19's
-	# rules its scouts wander off, get stuck or are killed before they look their land over; reported, to be fixed)
+	# a site in its own land it hasn't surveyed yet: it looks its land over, finds it, and digs it up (2026-12-06: its
+	# scouts keep away from monsters and gangs now, so they live to do it)
+	var cap: int = g.capital_of(o)
+	g.digs[cap] = {"item": "lionheart", "shown": false, "star": false}
+	g.nations[o].surveyed.erase(cap)
+	g.nations[o].get("qsurv", {}).erase(str(cap))
+	t0 = g.t
+	while g.digs.has(cap) and g.t - t0 < 1500.0:
+		g.step_fixed()
+	if g.digs.has(cap) or Quests.count(g, o, "lionheart") != 1:
+		errs.append("ai: the buried relic at its own capital wasn't found and dug (%s)" % [g.digs.get(cap)])
 
 
 ## A long game with quests on and every system running: 31 minutes of a full map, no errors, a Fallen Star by then,

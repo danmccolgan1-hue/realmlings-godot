@@ -1442,11 +1442,11 @@ static func ai_needs_survey(g, N: Dictionary, p: int) -> bool:
 
 
 ## Its nearest own province still to be looked over, that no other scout has taken (reach: hops from u), or -1.
-static func ai_own_survey_target(g, N: Dictionary, u: Dictionary, reach: Dictionary, taken: Dictionary) -> int:
+static func ai_own_survey_target(g, N: Dictionary, u: Dictionary, reach: Dictionary, taken: Dictionary, avoid := {}) -> int:
 	var best := -1
 	var bs := INF
 	for p in reach:
-		if taken.has(p) or not ai_needs_survey(g, N, int(p)):
+		if taken.has(p) or avoid.has(p) or not ai_needs_survey(g, N, int(p)):
 			continue
 		if float(reach[p]) < bs:
 			bs = float(reach[p])

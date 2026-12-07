@@ -1,13 +1,34 @@
-# Handoff for a new Claude conversation (2026-12-06, version 0.20.0)
+# Handoff for a new Claude conversation (2026-12-06, version 0.21.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.20.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.21.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-06 night: 0.21.0 (step 1 of the scenario plan, plus the computer scouts)
+
+- **Profiles** (`scripts/core/profiles.gd`): `user://profiles/<name>/` holds settings.json, quicksave, autosave,
+  mp_autosave, mp_saves/ and recordings/ (`main.AUTOSAVE` etc. are properties now; `MpSetup.host_dir()`,
+  `Recorder.dir()`). The profile in use is in `user://profile.json`; window size, full screen and the bug token are
+  in `user://machine.json` (`Settings.MACHINE_KEYS`). First launch moves the old files into Default
+  (`Profiles.setup`). Start screen: "Profile: X  Change" and a Profiles page (`_build_profiles`, `_prof_*`; picture
+  flag `--menu --profiles --shot=`). Switching calls `Settings.reload_profile()` and rebuilds the start screen
+  (`_rebuild_all`). NB: never name a static func `reload` on a class_name script: `Settings.reload()` calls the
+  Script resource's own reload().
+- **Per-race memory**: `opts.by_race[race] = {name, leader, color, emblem, secondary, capital}` in Settings.menu
+  (`StartScreen._remember_race` / `_recall_race`, on race switch, Continue/Done and Start Game).
+- **Capital name**: `nation.capital` (New Game: Nation's Capital box; lobby nations carry it too) is stored in
+  `my_nation.capital` by `set_nation` and applied as `prov_rename[capital]` in `start_capital`.
+- **Computer scouts** (`Ai.scout_danger`): monsters, gangs and enemy armies, plus where one of the nation's
+  Wayfinders died in the last `WF_LOST_FOR` (300 s, `N.wfLost`, set in `civ_killed`), are avoided as targets and on
+  paths (`Game.order` sets `path_avoid` for computer Wayfinders); a scout with danger in its province runs home
+  (`aiFlee`). Own unsurveyed provinces compete with new land for scouts when quests are on. Test game: 45 scout deaths
+  in 20 min before, 0 after. The test_quests survey-own-land check is back.
+- Tests: tests/test_v021.gd. tests/fixtures/ai/crowd.json re-recorded (the scouts).
 
 ## 2026-12-06 evening: step 0 of the scenario plan (claude/scenario-editor-plan.md in the project)
 
@@ -18,9 +39,7 @@ pictures for social media. Details by topic below.
   `tests/test_record.gd` (`RECORD=1`). test_save replays the same games through save and load and passes.
 - Tests adjusted for the 0.19 rules: the work sound waits for the Mason to reach the plot; two human armies stand
   within reach; the Heart's Fae Forest keeps its own yields; lockstep trains an affordable unit.
-- **Found, not fixed (waiting for Dan):** computer Wayfinders wander off, get stuck (one sat "moving" for 450 s on a
-  two-step path) or are killed by monsters, so a computer nation never goes back to survey its own land. The
-  test_quests check for that is set aside. Also `new_world` starts slightly differently from run to run (fine for
+- (Fixed in 0.21.0: computer Wayfinders being killed by monsters and gangs.) `new_world` starts slightly differently from run to run (fine for
   multiplayer, which sends the host's save; a loaded save plays out identically in separate processes).
 
 ## 2026-12-06 afternoon (0.20.0)

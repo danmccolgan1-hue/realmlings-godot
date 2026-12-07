@@ -25,6 +25,7 @@ var holder: ScrollContainer
 var screens := {}           # name -> VBoxContainer
 var opts := {}              # the New Game choices (Settings.menu)
 var nation_edit: LineEdit
+var capital_edit: LineEdit   # 0.21.0: the capital's name
 var setup_box: VBoxContainer
 var leader_info: RichTextLabel
 var how_text: RichTextLabel
@@ -47,7 +48,12 @@ func _ready() -> void:
 	holder = ScrollContainer.new()   # (a page taller than the screen scrolls inside the card)
 	holder.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card.add_child(holder)
-	for n in ["main", "tut", "multi", "setup", "setup_map"]:
+	_build_all()
+	show_screen("main")
+
+
+func _build_all() -> void:
+	for n in ["main", "tut", "multi", "setup", "setup_map", "profiles"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 12)
 		screens[n] = v
@@ -56,7 +62,19 @@ func _ready() -> void:
 	_build_multi()
 	_build_setup()
 	_build_setup_map()
-	show_screen("main")
+	_build_profiles()
+
+
+## 0.21.0: another profile is in use: every page again, with its remembered choices.
+func _rebuild_all(then := "main") -> void:
+	if holder.get_child_count():
+		holder.remove_child(holder.get_child(0))
+	for n in screens:
+		screens[n].queue_free()
+	screens = {}
+	opts = _load_opts()
+	_build_all()
+	show_screen(then)
 
 
 func _process(_dt: float) -> void:
@@ -93,7 +111,8 @@ func _load_opts() -> Dictionary:
 	var d := {"seed": random_seed(), "nation": {"name": NAT.name, "color": NAT.color, "emblem": NAT.emblem, "secondary": "#faf1dc"}, "leader": "random", "race": "realm", "races": ["random", "random", "random", "random", "random", "random", "random"], "start": "center", "practice": false, "random_race": false,
 		"map": {"shape": "classic", "pens": 2, "coves": 2, "trees": 0}, "slots": ["easy", "easy", "moderate", "closed", "closed", "closed", "closed"]}
 	var m: Dictionary = Settings.menu
-	for k in ["nation", "leader", "race", "races", "start", "practice", "map", "slots", "random_race"]:
+	d.by_race = {}   # 0.21.0: each race's last nation name, leader, colour, flag and capital (_remember_race)
+	for k in ["nation", "leader", "race", "races", "start", "practice", "map", "slots", "random_race", "by_race"]:
 		if m.has(k) and typeof(m[k]) == typeof(d[k]):
 			d[k] = m[k]
 	d.practice = false   # 0.19: every island is a full island (the Practice island choice is gone)
@@ -302,6 +321,12 @@ func _build_main() -> void:
 	var tag := _lbl("Explore, settle, research and defend a little fantasy realm.", 17, Color("#4a4f5c"))
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(tag)
+	var prow := HBoxContainer.new()   # 0.21.0: whose profile this is
+	prow.alignment = BoxContainer.ALIGNMENT_CENTER
+	prow.add_theme_constant_override("separation", 10)
+	prow.add_child(_lbl("Profile: " + Profiles.current(), 17, INK))
+	prow.add_child(_link("Change", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress"))
+	v.add_child(prow)
 	parade = Control.new()
 	parade.custom_minimum_size = Vector2(460, 104)
 	parade.draw.connect(_draw_parade)
@@ -337,7 +362,7 @@ func _build_main() -> void:
 	status = _lbl("", 15, Color("#4a4f5c"))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status)
-	var foot := _lbl("Version %s · follows the web game %s · the same seed always makes the same island" % [ProjectSettings.get_setting("application/config/version"), GameData.c("GAME_VERSION")], 13, MUTED)
+	var foot := _lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, MUTED)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
 
@@ -420,6 +445,104 @@ func _sub_head(v: VBoxContainer, title: String, back_to := Callable()) -> Button
 	return back
 
 
+# --- 0.21.0: profiles (Profiles): each has its own settings, saves, recordings and progress ---
+
+var prof_list: VBoxContainer
+var prof_msg: Label
+
+
+func _build_profiles() -> void:
+	var v: VBoxContainer = screens.profiles
+	v.custom_minimum_size = Vector2(540, 0)
+	_sub_head(v, "Profiles")
+	var note := _lbl("Each profile keeps its own settings, saved games, recordings and campaign progress, and remembers each race's nation name, leader, colour and capital.", 15, MUTED)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(520, 0)
+	v.add_child(note)
+	prof_list = VBoxContainer.new()
+	prof_list.add_theme_constant_override("separation", 8)
+	v.add_child(prof_list)
+	var make := HBoxContainer.new()
+	make.add_theme_constant_override("separation", 8)
+	make.add_child(_lbl("New profile", 17, INK))
+	var ne := LineEdit.new()
+	ne.placeholder_text = "Name"
+	ne.max_length = Profiles.MAX_NAME
+	ne.custom_minimum_size = Vector2(200, 0)
+	make.add_child(ne)
+	ne.text_submitted.connect(func(_t): _prof_make(ne))
+	make.add_child(_btn("Make", Color("#3e9b4f"), func(): _prof_make(ne)))
+	v.add_child(make)
+	prof_msg = _lbl("", 15, Color("#b03a2e"))
+	v.add_child(prof_msg)
+	_prof_fill()
+
+
+func _prof_make(ne: LineEdit) -> void:
+	var why := Profiles.create(ne.text)
+	prof_msg.text = why
+	if why == "":
+		ne.text = ""
+		_prof_fill()
+
+
+## The list of profiles: Use, rename (type and press Enter), Delete (asked first). pending: the one being deleted.
+func _prof_fill(pending := "") -> void:
+	UiKit.clear(prof_list)
+	for p in Profiles.list():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var here: bool = p == Profiles.current()
+		var nm := _lbl(p + ("  (in use)" if here else ""), 19, INK if here else Color("#4a4f5c"))
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(nm)
+		if pending == p:
+			row.add_child(_lbl("Delete it and everything in it?", 15, Color("#b03a2e")))
+			row.add_child(_btn("Delete", Color("#a8432f"), func():
+				prof_msg.text = Profiles.delete(p)
+				_prof_fill()))
+			row.add_child(_btn("Keep", PURPLE, func(): _prof_fill()))
+		else:
+			var use := _btn("Use", BLUE, func(): _prof_use(p))
+			row.add_child(use if not here else _gap(use))
+			var ed := LineEdit.new()
+			ed.text = p
+			ed.max_length = Profiles.MAX_NAME
+			ed.custom_minimum_size = Vector2(150, 0)
+			ed.tooltip_text = "Type a new name and press Enter to rename"
+			ed.text_submitted.connect(func(t): _prof_rename(p, t, here))
+			row.add_child(ed)
+			var del := _btn("Delete", Color("#8a5a44"), func(): _prof_fill(p))
+			row.add_child(del if not here else _gap(del))
+		prof_list.add_child(row)
+
+
+## An empty space as big as button b (which is freed), so the rows' boxes line up.
+func _gap(b: Control) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = b.get_combined_minimum_size()
+	b.queue_free()
+	return c
+
+
+func _prof_use(p: String) -> void:
+	var why := Profiles.switch(p)
+	if why != "":
+		prof_msg.text = why
+		return
+	Settings.apply(get_tree())
+	_rebuild_all("profiles")
+
+
+func _prof_rename(p: String, t: String, here: bool) -> void:
+	var why := Profiles.rename(p, t)
+	if why == "" and here:
+		_rebuild_all("profiles")   # (the main page shows its name)
+		return
+	prof_msg.text = why
+	_prof_fill()
+
+
 func _build_tut() -> void:
 	var v: VBoxContainer = screens.tut
 	v.custom_minimum_size = Vector2(500, 0)
@@ -477,9 +600,9 @@ func _mp_nation() -> Dictionary:
 			mp_rand = resolved_nation()
 		var R: Dictionary = mp_rand
 		return {"race": R.race, "color": int(R.nation.color), "emblem": R.nation.emblem,
-			"secondary": R.nation.get("secondary", "#faf1dc"), "nation": R.nation.name, "leader": "random"}
+			"secondary": R.nation.get("secondary", "#faf1dc"), "nation": R.nation.name, "leader": "random", "capital": str(R.nation.get("capital", ""))}
 	return {"race": opts.get("race", "realm"), "color": int(opts.nation.color), "emblem": opts.nation.emblem,
-		"secondary": opts.nation.get("secondary", "#faf1dc"), "nation": opts.nation.name, "leader": opts.leader}
+		"secondary": opts.nation.get("secondary", "#faf1dc"), "nation": opts.nation.name, "leader": opts.leader, "capital": str(opts.nation.get("capital", ""))}
 
 
 func _mp_menu() -> void:
@@ -1127,6 +1250,17 @@ func _build_setup() -> void:
 		opts.nation.name = n
 		_save_opts(), "Random nation name"))
 	_row("Nation", nh, v)
+	capital_edit = LineEdit.new()   # 0.21.0: name your capital (empty: the province keeps its own name)
+	capital_edit.text = str(opts.nation.get("capital", ""))
+	capital_edit.max_length = 24
+	capital_edit.placeholder_text = "Your capital's name (empty: the province's own)"
+	capital_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	capital_edit.add_theme_font_size_override("font_size", 18)
+	capital_edit.text_changed.connect(func(t):
+		opts.nation.capital = t.strip_edges().left(24)
+		_save_opts())
+	_style_edit(capital_edit)
+	_row("Capital", capital_edit, v)
 	setup_box = VBoxContainer.new()
 	setup_box.add_theme_constant_override("separation", 8)
 	v.add_child(setup_box)
@@ -1224,6 +1358,9 @@ func open_setup(lobby: bool, page := "setup") -> void:
 
 
 func _nation_done() -> void:
+	if not opts.get("random_race", false):
+		_remember_race(str(opts.get("race", "realm")))   # (0.21.0)
+		_save_opts()
 	if mp_mode:
 		if net != null:
 			net.set_nation(_mp_nation())
@@ -1287,13 +1424,50 @@ func _pick(k: String, val) -> void:
 
 
 func _pick_race(r: String) -> void:
-	if opts.get("race", "realm") != r or opts.get("random_race", false):
+	var old := str(opts.get("race", "realm"))
+	if old != r:   # 0.21.0: each race keeps its own name, leader, colour, flag and capital
+		_remember_race(old)
+		_recall_race(r)
+	elif opts.get("random_race", false):
 		opts.leader = "random"
 	opts.race = r
 	opts.random_race = false
 	mp_rand = {}
 	_save_opts()
 	_refresh_setup()
+
+
+## 0.21.0: keep what the page shows for race rc (the profile's settings keep it: Settings.menu.by_race).
+func _remember_race(rc: String) -> void:
+	if not opts.has("by_race") or not (opts.by_race is Dictionary):
+		opts.by_race = {}
+	opts.by_race[rc] = {"name": str(opts.nation.name), "leader": str(opts.leader), "color": int(opts.nation.color),
+		"emblem": str(opts.nation.emblem), "secondary": str(opts.nation.get("secondary", "#faf1dc")), "capital": str(opts.nation.get("capital", ""))}
+
+
+## Put race rc's remembered choices on the page; a race not played yet gets a nation name of its own and a random leader.
+func _recall_race(rc: String) -> void:
+	var R = opts.get("by_race", {}).get(rc)
+	if R is Dictionary:
+		opts.nation.name = str(R.get("name", opts.nation.name))
+		opts.leader = str(R.get("leader", "random"))
+		opts.nation.color = int(R.get("color", opts.nation.color))
+		opts.nation.emblem = str(R.get("emblem", opts.nation.emblem))
+		opts.nation.secondary = str(R.get("secondary", "#faf1dc"))
+		opts.nation.capital = str(R.get("capital", ""))
+	else:
+		var n := random_nation_name(rc)
+		var k := 0
+		while n.length() > 24 and k < 50:
+			n = random_nation_name(rc)
+			k += 1
+		opts.nation.name = n
+		opts.leader = "random"
+		opts.nation.capital = ""
+	if nation_edit:
+		nation_edit.text = opts.nation.name
+	if capital_edit:
+		capital_edit.text = str(opts.nation.get("capital", ""))
 
 
 ## 0.19.3: Random: a random race, with a random leader, a nation name of that race and one of its flags, chosen when
@@ -1321,6 +1495,7 @@ func resolved_nation() -> Dictionary:
 	while str(o.nation.name).length() > 24:
 		o.nation.name = random_nation_name(rc)
 	o.nation.emblem = Races.EMBLEMS[rc].pick_random()
+	o.nation.capital = str(opts.get("by_race", {}).get(rc, {}).get("capital", ""))   # (0.21.0: that race's capital name)
 	return o
 
 
@@ -1748,6 +1923,8 @@ func start_game() -> void:
 		if seed_map_edit:
 			seed_map_edit.text = seed
 	opts.seed = seed
+	if not opts.get("random_race", false):
+		_remember_race(str(opts.get("race", "realm")))   # (0.21.0: what this race was called this time)
 	_save_opts()
 	if start_btn:
 		start_btn.text = "Building the realm…"

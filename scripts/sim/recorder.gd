@@ -10,7 +10,12 @@ const REC_SNAP := 30.0          # web: REC_SNAP
 const FRAME_EVERY := 5.0
 const MS_PROV := [10, 20, 30, 40]
 const MS_POW := [1000, 5000, 10000, 20000]
-const DIR := "user://recordings/"
+const DIR := "user://recordings/"   # (before 0.21.0; now in the profile's folder: dir())
+
+
+static func dir() -> String:
+	return Profiles.path("recordings/")
+
 
 
 # web: v102.js recOn
@@ -340,4 +345,4 @@ static func export(g: Game) -> Dictionary:
 
 ## Where this game's recording is written.
 static func path_of(g: Game) -> String:
-	return DIR + str(g.rec.id).validate_filename() + ".json"
+	return dir() + str(g.rec.id).validate_filename() + ".json"

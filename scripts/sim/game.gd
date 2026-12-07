@@ -531,6 +531,9 @@ func set_nation(n: Dictionary) -> void:
 	my_nation = {"name": str(n.get("name", NAT.get("name", "My Realm"))).strip_edges().left(24), "color": int(n.get("color", NAT.color)), "emblem": em, "secondary": str(n.get("secondary", "#faf1dc"))}
 	if my_nation.name == "":
 		my_nation.name = "My Realm"
+	var cn := str(n.get("capital", "")).strip_edges().left(24)   # 0.21.0: the capital's name (New Game: Nation)
+	if cn != "":
+		my_nation.capital = cn
 	var NC: Array = GameData.c("NATION_COLORS")
 	var c: Array = NC[clampi(my_nation.color, 0, NC.size() - 1)]
 	if players.is_empty():
@@ -662,6 +665,8 @@ func start_capital(best: int, first: bool) -> void:
 		if best < variant.size():
 			variant[best] = ""   # (a capital moved onto its race's home terrain is plain)
 	capital = best
+	if str(my_nation.get("capital", "")) != "":   # (0.21.0: the name the player chose for their capital)
+		prov_rename[best] = my_nation.capital
 	buildings[best] = {"stage": 2, "born": -10, "owner": ME}
 	surveyed[best] = -10
 	tech = {}
@@ -2351,6 +2356,13 @@ func step_dig_at(u: Dictionary) -> void:
 
 
 func order(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
+	if u.kind == WAYFINDER and nations.has(u.owner):   # 2026-12-06: a computer's Wayfinder walks round danger (Ai.scout_danger)
+		var avoid := Ai.scout_danger(self, nations[u.owner])
+		if not avoid.has(u.prov):
+			path_avoid = avoid
+		var r0 := order0(u, target, quiet, pt)
+		path_avoid = null
+		return r0
 	if u.kind == "army" and nations.has(u.owner) and not enemies_of(u.owner).is_empty():
 		path_avoid = Ai.danger_for(self, nations[u.owner], raw_strength([u]))
 		var r := order0(u, target, quiet, pt)
@@ -13228,6 +13240,10 @@ func near_foe(u: Dictionary, at: Dictionary):
 
 func civ_killed(u: Dictionary, foe: Dictionary, now: float, mine: bool) -> void:
 	u._gone = true
+	if u.kind == WAYFINDER and nations.has(u.owner):   # (2026-12-06: the nation keeps away from there for a while)
+		var lost: Dictionary = nations[u.owner].get("wfLost", {})
+		lost[u.prov] = now
+		nations[u.owner].wfLost = lost
 	if visible.has(u.prov):
 		fx.append({"kind": "fall", "prov": u.prov, "owner": u.owner, "unit": u.kind, "t0": now, "r": 0.5})
 	Quests.unit_lost(self, u)

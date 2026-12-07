@@ -37,12 +37,12 @@ func close() -> void:
 ## {path, made, seed, nations, length, events} for every recording, newest first.
 static func list() -> Array:
 	var out := []
-	if not DirAccess.dir_exists_absolute(Recorder.DIR):
+	if not DirAccess.dir_exists_absolute(Recorder.dir()):
 		return out
-	for f in DirAccess.get_files_at(Recorder.DIR):
+	for f in DirAccess.get_files_at(Recorder.dir()):
 		if not f.ends_with(".json"):
 			continue
-		var path: String = Recorder.DIR + f
+		var path: String = Recorder.dir() + f
 		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if not (d is Dictionary) or not d.has("header") or d.get("frames", []).is_empty():
 			continue

@@ -99,6 +99,8 @@ func _ready() -> void:
 			for r in OS.get_cmdline_user_args():   # (--race=wood: that race's leaders)
 				if r.begins_with("--race="):
 					menu._pick_race(r.substr(7))
+		elif a == "--profiles":   # pictures (0.21.0): the start screen's Profiles page (with --menu --shot=)
+			menu.show_screen.call_deferred("profiles")
 		elif a == "--tutorial":
 			start_tutorial.call_deferred()
 		elif a == "--record":   # record this game (for pictures of a replay), without changing the saved setting
@@ -312,7 +314,8 @@ func _on_ready(g: Game, from_thread := true) -> void:
 # =================================================================================================================
 # multiplayer (the lobby is on the start screen's Multiplayer page; New Game stays single-player)
 
-const MP_SAVE := "user://mp_autosave.json"   # the last multiplayer game, kept by every player
+var MP_SAVE: String:   # the last multiplayer game, kept by every player (0.21.0: in the profile's folder)
+	get: return Profiles.path("mp_autosave.json")
 var _mp_pending := {}
 var drop_asking := false   # the host is being asked whether to wait for a player who dropped out
 
@@ -350,12 +353,12 @@ const LAST_MP := "@last"
 func host_save_text(name: String) -> String:
 	if name == LAST_MP:
 		return FileAccess.get_file_as_string(MP_SAVE) if FileAccess.file_exists(MP_SAVE) else ""
-	return MpSetup.read_save(MpSetup.HOST_DIR, name)
+	return MpSetup.read_save(MpSetup.host_dir(), name)
 
 
 ## The saved multiplayer games this computer can host, newest first ([{name, when, desc}], LAST_MP first).
 func host_saves() -> Array:
-	var out := MpSetup.list_saves(MpSetup.HOST_DIR)
+	var out := MpSetup.list_saves(MpSetup.host_dir())
 	if FileAccess.file_exists(MP_SAVE):
 		out.push_front({"name": LAST_MP, "when": FileAccess.get_modified_time(MP_SAVE), "desc": "your last multiplayer game"})
 	return out
@@ -367,7 +370,7 @@ func save_mp() -> void:
 	if lock == null or game == null:
 		return
 	if lock.is_host:
-		var nm := MpSetup.write_save(MpSetup.HOST_DIR, game)
+		var nm := MpSetup.write_save(MpSetup.host_dir(), game)
 		hud.add_toast("Saved. Choose it under Load a saved game in the lobby to carry on." if nm != "" else "Couldn't save.", nm == "")
 	elif lock.net != null and lock.net.is_leader():
 		lock.net.send_to(1, {"t": "save_now"})
@@ -485,8 +488,10 @@ func _end_mp() -> void:
 	Game.LOCAL = Game.HOST
 
 
-const QUICKSAVE := "user://quicksave.json"
-const AUTOSAVE := "user://autosave.json"
+var QUICKSAVE: String:   # (0.21.0: in the profile's folder)
+	get: return Profiles.path("quicksave.json")
+var AUTOSAVE: String:
+	get: return Profiles.path("autosave.json")
 const AUTOSAVE_EVERY := 300.0   # web: an autosave every 5 minutes of play
 var next_autosave := AUTOSAVE_EVERY
 
@@ -660,7 +665,7 @@ func _process(delta: float) -> void:
 func save_recording() -> void:
 	if game == null or game.rec.is_empty() or game.rec.get("frames", []).is_empty():
 		return
-	DirAccess.make_dir_recursive_absolute(Recorder.DIR)
+	DirAccess.make_dir_recursive_absolute(Recorder.dir())
 	var f := FileAccess.open(Recorder.path_of(game), FileAccess.WRITE)
 	if f == null:
 		return

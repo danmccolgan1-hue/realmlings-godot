@@ -126,8 +126,9 @@ func _flags_world(errs: Array) -> void:
 
 
 func _settings(errs: Array) -> void:
-	var keep := [Settings.PATH, Settings.ui_scale, Settings.calm_map, Settings.fullscreen, Settings.record_games]
+	var keep := [Settings.PATH, Settings.ui_scale, Settings.calm_map, Settings.fullscreen, Settings.record_games, Settings.MACHINE_PATH]
 	Settings.PATH = "user://test_settings.json"
+	Settings.MACHINE_PATH = "user://test_machine.json"
 	Settings.ui_scale = 1.3
 	Settings.calm_map = true
 	Settings.record_games = true
@@ -140,7 +141,9 @@ func _settings(errs: Array) -> void:
 	if not (is_equal_approx(Settings.ui_scale, 1.3) and Settings.calm_map and Settings.record_games):
 		errs.append("settings: not remembered (%s, %s, %s)" % [Settings.ui_scale, Settings.calm_map, Settings.record_games])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.MACHINE_PATH))
 	Settings.PATH = keep[0]
+	Settings.MACHINE_PATH = keep[5]
 	Settings.ui_scale = keep[1]
 	Settings.calm_map = keep[2]
 	Settings.fullscreen = keep[3]

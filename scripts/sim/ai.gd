@@ -2094,15 +2094,38 @@ static func on_transfer(g: Game, p: int, from: int, to: int) -> void:
 # ================================================================================================================
 # Wayfinders: survey the land around the nation (web: ai.js aiWayfinders)
 
+const WF_LOST_FOR := 300.0   # (how long a nation keeps away from where one of its Wayfinders was killed)
+
+
+## 2026-12-06: where nation N's Wayfinders must not go: provinces with monsters, a Bandit Gang or an enemy army in
+## them (0.19.7: a Wayfinder within their reach is killed), and where one of its Wayfinders was killed lately.
+static func scout_danger(g: Game, N: Dictionary) -> Dictionary:
+	var out := {}
+	for v in g.units:
+		if v.kind == "army" and g.troop_count(v) > 0 and g.hostile(v.owner, N.id):
+			out[v.prov] = true
+	var lost: Dictionary = N.get("wfLost", {})
+	for p in lost:
+		if g.t - float(lost[p]) < WF_LOST_FOR:
+			out[int(p)] = true
+	return out
+
 static func wayfinders(g: Game, N: Dictionary, P: Dictionary) -> void:
 	var mine := g.provs_of(N.id)
 	var near := g.hops_list(mine, g.all_nbr)
 	var wfs := units_of(g, N, g.WAYFINDER)
-	var bandit_at := {}   # g.bandits_in, worked out once
-	for v in g.units:
-		if v.get("bandit", false) and g.troop_count(v) > 0:
-			bandit_at[v.prov] = true
+	var bandit_at := scout_danger(g, N)   # (2026-12-06: monsters, gangs, enemy armies and recent losses, not only gangs)
 	for u in wfs:
+		# 2026-12-06: danger in its province: drop the survey and go home the safe way
+		if bandit_at.has(u.prov) and u.get("dig") == null and not u.get("exiting", false) and not u.get("aiFlee", false):
+			u.erase("aiSurvey")
+			u.erase("aiTarget")
+			var home := g.capital_of(N.id)
+			if home >= 0 and home != u.prov and g.order(u, home, true):
+				u.aiFlee = true
+				continue
+		if u.get("aiFlee", false) and not u.moving:
+			u.erase("aiFlee")
 		if u.moving or u.get("aiSurvey") != null or u.get("exiting", false) or u.get("dig") != null:
 			continue
 		if u.has("aiTarget") and u.aiTarget == u.prov and (not N.surveyed.has(u.prov) or Quests.ai_needs_survey(g, N, u.prov)):
@@ -2124,8 +2147,11 @@ static func wayfinders(g: Game, N: Dictionary, P: Dictionary) -> void:
 			if sc < bs:
 				bs = sc
 				best = p
-		if best < 0 and g.quests_on:   # (Godot quests: nothing new to survey: look over its own land for buried relics)
-			best = Quests.ai_own_survey_target(g, N, u, d, taken)
+		if g.quests_on:   # (Godot quests: its own land is looked over for buried relics; 2026-12-06: a nearer own province
+			# comes first, not only once nothing new is left)
+			var own := Quests.ai_own_survey_target(g, N, u, d, taken, bandit_at)
+			if own >= 0 and (best < 0 or float(d[own]) <= bs):
+				best = own
 		if best < 0:
 			u.erase("aiTarget")
 			var cap := g.capital_of(N.id)
