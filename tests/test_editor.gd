@@ -84,7 +84,7 @@ func _tools(ed, errs: Array) -> void:
 		ed._set_tool(tool, n)
 		ed.click(at.call(p))
 	# players: two computer nations, and everyone's start
-	ed.tabs.current_tab = 2
+	ed.tabs.current_tab = ed.tabs.get_tab_idx_from_control(ed.tab_players.get_parent())
 	ed._change(func(): ed.sc.computers.append({"race": "swamp", "start": -1, "leader": "", "ai": "moderate", "nation": {"name": "Bog Kings"}}))
 	ed._change(func(): ed.sc.computers.append({"race": "wood", "start": -1, "leader": "", "ai": "easy", "nation": {}}))
 	var a: int = land[0]

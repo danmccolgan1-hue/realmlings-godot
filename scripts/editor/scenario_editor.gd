@@ -89,6 +89,12 @@ var group := ButtonGroup.new()
 var dragging := false
 var lefting := false
 var rebuild_queued := false
+var tab_shape: VBoxContainer
+var shape_from := []      # (split: [province, point]; merge: [province])
+var river_path := []      # (corners clicked for a new river)
+var corner_drag := -1     # (the corner being moved)
+var drag_to := Vector2.ZERO
+const SHAPE_TOOLS := ["corner", "split", "merge", "sink", "lake", "raise", "grow", "shrink", "river", "unriver"]
 
 
 func _ready() -> void:
@@ -124,6 +130,8 @@ func _ready() -> void:
 			make_island("harbor7")
 		if a.begins_with("--tab="):
 			tabs.current_tab = int(a.substr(6))
+		if a.begins_with("--tool="):
+			_set_tool(a.substr(7))
 		if a.begins_with("--shot="):
 			_shot.call_deferred(a.substr(7))
 
@@ -170,6 +178,8 @@ func _build_ui() -> void:
 	_build_scenario_tab(_tab("Scenario"))
 	tab_map = _tab("Map")
 	_build_map_tab(tab_map)
+	tab_shape = _tab("Shape")
+	_build_shape_tab(tab_shape)
 	tab_players = _tab("Players")
 	tab_setup = _tab("Setup")
 	tab_switches = _tab("Switches")
@@ -270,6 +280,141 @@ func _build_map_tab(v: VBoxContainer) -> void:
 	v.add_child(nb)
 
 
+func _build_shape_tab(v: VBoxContainer) -> void:
+	_head(v, "Shapes", 19)
+	v.add_child(_wrap("Change the island's shapes. An edit that would leave a shape crossing itself or another, or too small, isn't made. Province numbers can change: starts, settlements, triggers, names and unique places follow.", 14))
+	_tool_row(v, "corner", "Move corner", "Drag a corner (where borders or the coast meet) to a new place")
+	_tool_row(v, "split", "Split", "Click two points: the line through them cuts the province under the first in two")
+	_tool_row(v, "merge", "Merge", "Click a province, then a neighbour: they become one (the first keeps its name and terrain)")
+	_tool_row(v, "grow", "Bigger", "Click a province: 10% bigger (its neighbours give the ground)")
+	_tool_row(v, "shrink", "Smaller", "Click a province: 10% smaller (its neighbours take the ground)")
+	_head(v, "Land and water", 19)
+	_tool_row(v, "sink", "Sink to sea", "Click a province on the coast: it goes under the sea")
+	_tool_row(v, "lake", "Make a lake", "Click an inland province: it becomes a lake (or part of the lake next to it)")
+	_tool_row(v, "raise", "Raise land", "Click the sea near the coast for a new province there, or a lake to make it land again")
+	var ir := HBoxContainer.new()
+	ir.add_child(_button("Island bigger", func(): _shape_edit(func(): return MapEdit.scale_island(sc, 1.1), "The island is 10% bigger."), "Everything 10% further apart"))
+	ir.add_child(_button("Island smaller", func(): _shape_edit(func(): return MapEdit.scale_island(sc, 1.0 / 1.1), "The island is 10% smaller."), "Everything 10% closer together"))
+	v.add_child(ir)
+	_head(v, "Rivers", 19)
+	_tool_row(v, "river", "Draw river", "Click corners along borders, starting on the coast at its mouth; then Finish")
+	var rr := HBoxContainer.new()
+	rr.add_child(_button("Finish river", _finish_river, "The river along the corners clicked"))
+	rr.add_child(_button("Clear", func(): river_path = []; overlay.queue_redraw(), "Start the river again"))
+	v.add_child(rr)
+	_tool_row(v, "unriver", "Remove river", "Click near a river: it goes (its borders open)")
+	_head(v, "Check", 19)
+	v.add_child(_button("Check the shapes", _check_shapes, "Every shape and crossing, and provinces armies can't walk to"))
+
+
+## A shape edit: f returns "" or why it was refused (MapEdit leaves sc as it was then); one Undo each.
+func _shape_edit(f: Callable, done: String) -> bool:
+	var before := sc.duplicate(true)
+	var why: String = f.call()
+	if why != "":
+		_say("Not done: " + why + ".")
+		overlay.queue_redraw()
+		return false
+	undo.append(before)
+	if undo.size() > UNDO_MAX:
+		undo.pop_front()
+	redo.clear()
+	dirty = true
+	selected = -1
+	fitted = "%s:%d" % [sc.map.get("seed", ""), sc.map.provinces.size()]   # (the camera stays put)
+	_refresh(true)
+	_say(done)
+	return true
+
+
+## A click with a shape tool at world point at (it needn't be on land).
+func _shape_click(at: Vector2) -> void:
+	var p := map.province_at(at)
+	var reach := 40.0 / cam.zoom.x
+	match tool:
+		"corner":
+			corner_drag = MapEdit.corner_near(sc.map, at, reach)
+			drag_to = at
+			if corner_drag < 0:
+				_say("No corner there: click on one (where borders meet).")
+		"split":
+			if p < 0:
+				return
+			if shape_from.is_empty() or shape_from[0] != p:
+				shape_from = [p, at]
+				_say("Split %s: now click a second point; the line through both cuts it." % _pname(p))
+			else:
+				var a: Vector2 = shape_from[1]
+				shape_from = []
+				_shape_edit(func(): return MapEdit.split(sc, p, a, at), "Split in two: the new half is #%d." % sc.map.provinces.size())
+		"merge":
+			if p < 0:
+				return
+			if shape_from.is_empty():
+				shape_from = [p]
+				_say("Merge %s with: click a neighbour." % _pname(p))
+			else:
+				var a: int = shape_from[0]
+				shape_from = []
+				if a != p:
+					_shape_edit(func(): return MapEdit.merge(sc, a, p), "Merged into #%d." % mini(a, p))
+		"sink":
+			if p >= 0:
+				_shape_edit(func(): return MapEdit.sink(sc, p), "%s went under the sea." % _pname(p))
+		"lake":
+			if p >= 0:
+				_shape_edit(func(): return MapEdit.sink(sc, p, true), "%s is a lake now." % _pname(p))
+		"raise":
+			_shape_edit(func(): return MapEdit.raise(sc, at), "New land: #%d." % sc.map.provinces.size())
+		"grow", "shrink":
+			if p >= 0:
+				var by := 1.1 if tool == "grow" else 1.0 / 1.1
+				_shape_edit(func(): return MapEdit.scale_province(sc, p, by), "%s is %s." % [_pname(p), "bigger" if tool == "grow" else "smaller"])
+		"river":
+			var v := MapEdit.corner_near(sc.map, at, reach)
+			if v < 0:
+				_say("Click on a corner (where borders meet).")
+			elif river_path.has(v):
+				_say("That corner is on the river already.")
+			else:
+				river_path.append(v)
+				_say("River: %d corner%s. Finish when it's done." % [river_path.size(), "" if river_path.size() == 1 else "s"])
+		"unriver":
+			_shape_edit(func(): return MapEdit.remove_river(sc, at), "The river went.")
+	overlay.queue_redraw()
+
+
+func _corner_done() -> void:
+	if corner_drag < 0:
+		return
+	var v := corner_drag
+	corner_drag = -1
+	var to := drag_to
+	_shape_edit(func(): return MapEdit.move_corner(sc, v, to), "Corner moved.")
+
+
+func _finish_river() -> void:
+	if river_path.size() < 2:
+		_say("Click two corners or more first, starting on the coast.")
+		return
+	var vs := river_path.duplicate()
+	if _shape_edit(func(): return MapEdit.add_river(sc, vs), "A new river."):
+		river_path = []
+
+
+func _check_shapes() -> void:
+	var why := MapEdit.problems(sc.map)
+	var off := MapEdit.cut_off(sc.map)
+	var lines := []
+	if why.is_empty():
+		lines.append("The shapes are fine.")
+	else:
+		lines.append("Shapes: " + "; ".join(why) + ".")
+	if not off.is_empty():
+		lines.append("Armies can't walk to %d province%s from #0: %s." % [off.size(), "" if off.size() == 1 else "s", ", ".join(off.slice(0, 12).map(func(p): return _pname(p)))])
+	_say(" ".join(lines))
+
+
 func _tool_row(v: VBoxContainer, id: String, text: String, tip: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	var b := Button.new()
@@ -289,6 +434,10 @@ func _tool_row(v: VBoxContainer, id: String, text: String, tip: String) -> HBoxC
 
 func _set_tool(id: String, n := 0) -> void:
 	tool = id
+	shape_from = []
+	corner_drag = -1
+	if id != "river":
+		river_path = []
 	if id == "start":
 		start_for = n
 	if tool_btns.has(id) and is_instance_valid(tool_btns[id]):
@@ -297,7 +446,11 @@ func _set_tool(id: String, n := 0) -> void:
 		"border": "Border: click near a border.", "unique": "Unique place: click a province.", "start": "Click Player %d's start." % start_for,
 		"settle": "Settlement: click a province (again to remove).", "building": "Building: click one of the player's provinces.",
 		"army": "Army: click a province.", "civ": "Worker: click a province.", "explore": "Explore: click provinces (again to unexplore).",
-		"erase": "Erase: click a province to take away everything set up there.", "pick": "Click the province for the trigger."}.get(id, ""))
+		"erase": "Erase: click a province to take away everything set up there.", "pick": "Click the province for the trigger.",
+		"corner": "Move corner: drag a corner.", "split": "Split: click two points across a province.", "merge": "Merge: click two neighbouring provinces.",
+		"sink": "Sink: click a coastal province.", "lake": "Lake: click an inland province.", "raise": "Raise land: click the sea by the coast, or a lake.",
+		"grow": "Bigger: click a province.", "shrink": "Smaller: click a province.", "river": "River: click corners from the coast inland, then Finish.",
+		"unriver": "Remove river: click near one."}.get(id, ""))
 	overlay.queue_redraw()
 
 
@@ -1063,6 +1216,34 @@ func _draw_overlay() -> void:
 		var pts := PackedVector2Array(G.provs[selected].pts)
 		pts.append(pts[0])
 		overlay.draw_polyline(pts, Color("#ffe066"), 6.0 / cam.zoom.x)
+	var w: Dictionary = sc.map
+	var dot := 7.0 / cam.zoom.x
+	if tool in ["corner", "river"]:
+		var used := {}
+		for P in w.provinces:
+			for v in P.verts:
+				used[v] = true
+		for v in used:
+			overlay.draw_circle(MapEdit.vpos(w, v), dot, Color(1, 1, 1, 0.7))
+	if corner_drag >= 0:
+		for i in MapEdit.provinces_at(w, corner_drag):
+			var line := PackedVector2Array()
+			for v in w.provinces[i].verts:
+				line.append(drag_to if v == corner_drag else MapEdit.vpos(w, v))
+			line.append(line[0])
+			overlay.draw_polyline(line, Color("#ffe066"), 4.0 / cam.zoom.x)
+		overlay.draw_circle(drag_to, dot * 1.6, Color("#ffe066"))
+	if not river_path.is_empty():
+		var rl := PackedVector2Array(river_path.map(func(v): return MapEdit.vpos(w, v)))
+		if rl.size() > 1:
+			overlay.draw_polyline(rl, Color("#5ab4ff"), 8.0 / cam.zoom.x)
+		for q in rl:
+			overlay.draw_circle(q, dot * 1.5, Color("#5ab4ff"))
+	if tool == "split" and shape_from.size() == 2:
+		overlay.draw_circle(shape_from[1], dot * 1.5, Color("#ff7b5a"))
+		overlay.draw_line(shape_from[1], get_global_mouse_position(), Color("#ff7b5a"), 4.0 / cam.zoom.x)
+	if tool == "merge" and shape_from.size() == 1 and shape_from[0] < G.provs.size():
+		overlay.draw_colored_polygon(PackedVector2Array(G.provs[shape_from[0]].pts), Color(1, 0.6, 0.3, 0.35))
 	var starts := [[1, sc.player.start]]
 	for i in sc.computers.size():
 		starts.append([i + 2, sc.computers[i].start])
@@ -1138,11 +1319,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 				click(get_global_mouse_position())
 			else:
 				_paint_done()
+				_corner_done()
 	elif ev is InputEventMouseMotion:
 		if dragging:
 			cam.position -= ev.relative / cam.zoom.x
 		var at := get_global_mouse_position()
 		var p := map.province_at(at)
+		if corner_drag >= 0:
+			drag_to = at
+		if corner_drag >= 0 or (tool == "split" and shape_from.size() == 2):
+			overlay.queue_redraw()
 		if lefting and tool == "terrain" and p >= 0 and not painting.has(p):
 			painting[p] = true
 			overlay.queue_redraw()
@@ -1154,6 +1340,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_ESCAPE:
 			_set_tool("select")
+		elif ev.keycode == KEY_ENTER and tool == "river":
+			_finish_river()
 		elif ev.ctrl_pressed and ev.keycode == KEY_Z:
 			_undo()
 		elif ev.ctrl_pressed and ev.keycode == KEY_Y:
@@ -1164,6 +1352,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 ## A left click on the map at world point at: picks the province and uses the tool on it.
 func click(at: Vector2) -> void:
+	if tool in SHAPE_TOOLS:
+		_shape_click(at)
+		return
 	var p := map.province_at(at)
 	if p < 0:
 		return

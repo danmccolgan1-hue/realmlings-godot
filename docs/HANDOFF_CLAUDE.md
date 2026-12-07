@@ -1,13 +1,36 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.25.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.26.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.25.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.26.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.26.0 (step 7 of the scenario plan: shape editing; step 6 waits for Dan)
+
+- `scripts/editor/map_edit.gd` (`MapEdit`, editor only): every edit changes only province polygons (`verts`) and
+  `vertices` (and lakes / rivers), then `rebuild(w)` makes the rest again the generator's way: edges (open / style
+  kept by their corner pair; a river's edges closed, style river), each province's id (index + 1), edges, nbr / adj,
+  coast `[u, v, lake?1:0]`, site (centroid), rivers whose borders went are dropped, `_junctions`, `_bounds`. On a
+  fresh island `rebuild` gives back the same data.
+- Edits return "" or why not (the scenario is put back in place: `restore`, so holders of `sc.map` see it):
+  `move_corner`, `scale_province`, `scale_island`, `split` (the line through two points must cross exactly two
+  sides; the new half is appended), `merge` (the two must share exactly two corners), `sink` (to the sea; to a lake
+  only inland, joining a lake next to it), `raise` (a lake cell back to land, or a quad out from the nearest sea
+  coast), `add_river` (mouth on the sea coast, every step a border, not along a river already), `remove_river`.
+  `problems(w, only)` (corners, crossing itself, too small: MIN_AREA, crossing another shape) and `cut_off(w)`
+  (provinces armies can't walk to from #0). A province that goes: `_drop_province` -> `remap_provs`, which
+  renumbers starts, presets, explored, trigger provinces, locked names, variants and unique places.
+- Editor: a Shape tab (`_build_shape_tab`; tools in SHAPE_TOOLS go to `_shape_click`, which needn't be on land);
+  `_shape_edit(f, done)` makes one Undo per edit and keeps the camera. Move corner drags (`corner_drag`, `drag_to`,
+  `_corner_done` on release); Split and Merge take two clicks (`shape_from`); Draw river clicks corners then Finish
+  or Enter (`river_path`); Check the shapes (`_check_shapes`). `--tool=<id>` for pictures. Tabs moved up one after
+  Map (`--tab=2` is Shape now).
+- Tests: tests/test_map_edit.gd (every edit, refusals, renumbering, then check / save / start / 300 steps / save
+  round trip after each; and the Shape tab through clicks).
 
 ## 2026-12-07: 0.25.0 (step 5 of the scenario plan: triggers, quests, victory and defeat)
 

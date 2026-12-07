@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.26.0", "date": "December 7, 2026", "items": [
+		["Behind the scenes", "The scenario editor can reshape the island: move corners, split and merge provinces, make them bigger or smaller, sink land to the sea or into a lake, raise new land, resize the whole island, and draw or remove rivers, with a check that every shape still fits."]]},
 	{"v": "Godot 0.25.0", "date": "December 7, 2026", "items": [
 		["Behind the scenes", "Scenarios can have quests (main and side), triggers that watch what happens and answer with messages from a leader, spawned armies and buildings, gifts, research, timers, and a Victory or Defeat with the game's stats."]]},
 	{"v": "Godot 0.24.0", "date": "December 7, 2026", "items": [
