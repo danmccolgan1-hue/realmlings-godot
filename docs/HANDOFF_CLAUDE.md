@@ -1,13 +1,30 @@
-# Handoff for a new Claude conversation (2026-12-06, version 0.22.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.23.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.22.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.23.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.23.0 (step 3 of the scenario plan: the editor shell)
+
+- `scenes/editor.tscn` + `scripts/editor/scenario_editor.gd`: developers only, left out of both exports
+  (export_presets exclude_filter). Open: `godot --path . -- --editor` (main.gd hands over at the top of _ready), or
+  open scenes/editor.tscn in Godot and press F6.
+- The panel: New, Save (res://scenarios/<id>.json), Undo/Redo (Ctrl+Z / Ctrl+Y, 40 steps; every change goes through
+  `_change`), Open (the scenarios list), Island (seed, provinces 20-199, shape, peninsulas, coves, trees, lakes;
+  `make_island`), Scenario (id, title, kind, blurb), Problems (`Scenario.check`), Test Play. The map is a paused,
+  fully revealed preview game (`Scenario.start`; made again when the map may have changed); hover shows the
+  province's number, name and terrain. `MapView.no_clouds`.
+- Test Play: writes user://editor_test_play.json, keeps the editor's state in the static `kept`, sets
+  `Scenario.test_play` and changes to the main scene, which plays it; `to_main_menu` goes back to the editor.
+- Picture flags: `--editor --shot=<png>` (`--provs=N`: an island of that size).
+- tests/run_tests.gd now starts one frame late (`_run.call_deferred()`), so a test can add a scene and get its
+  _ready; a test whose run() stops with a script error now FAILS (it used to count as a pass). The compile check
+  covers scripts/editor/. tests/test_editor.gd.
 
 ## 2026-12-06 late: 0.22.0 (step 2 of the scenario plan: scenario files and playing them)
 

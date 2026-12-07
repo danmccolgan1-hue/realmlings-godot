@@ -2,13 +2,17 @@ extends SceneTree
 ## Headless test runner: godot --headless --path . --script res://tests/run_tests.gd
 ## Each test file in TESTS has a run() -> Array[String] returning failure messages (empty = pass).
 
-const TESTS := ["res://tests/test_world_gen.gd", "res://tests/test_economy.gd", "res://tests/test_play.gd", "res://tests/test_save.gd", "res://tests/test_tutorial.gd", "res://tests/test_decor.gd", "res://tests/test_setup.gd", "res://tests/test_war.gd", "res://tests/test_ai.gd", "res://tests/test_siege.gd", "res://tests/test_dipl.gd", "res://tests/test_ui.gd", "res://tests/test_replay.gd", "res://tests/test_build.gd", "res://tests/test_races.gd", "res://tests/test_determinism.gd", "res://tests/test_net.gd", "res://tests/test_seats.gd", "res://tests/test_lockstep.gd", "res://tests/test_mp_dipl.gd", "res://tests/test_playtest17.gd", "res://tests/test_terrain18.gd", "res://tests/test_quests.gd", "res://tests/test_server.gd", "res://tests/test_dmath.gd", "res://tests/test_mp_events.gd", "res://tests/test_v197b.gd", "res://tests/test_near.gd", "res://tests/test_dec06.gd", "res://tests/test_v021.gd", "res://tests/test_scenarios.gd"]
+const TESTS := ["res://tests/test_world_gen.gd", "res://tests/test_economy.gd", "res://tests/test_play.gd", "res://tests/test_save.gd", "res://tests/test_tutorial.gd", "res://tests/test_decor.gd", "res://tests/test_setup.gd", "res://tests/test_war.gd", "res://tests/test_ai.gd", "res://tests/test_siege.gd", "res://tests/test_dipl.gd", "res://tests/test_ui.gd", "res://tests/test_replay.gd", "res://tests/test_build.gd", "res://tests/test_races.gd", "res://tests/test_determinism.gd", "res://tests/test_net.gd", "res://tests/test_seats.gd", "res://tests/test_lockstep.gd", "res://tests/test_mp_dipl.gd", "res://tests/test_playtest17.gd", "res://tests/test_terrain18.gd", "res://tests/test_quests.gd", "res://tests/test_server.gd", "res://tests/test_dmath.gd", "res://tests/test_mp_events.gd", "res://tests/test_v197b.gd", "res://tests/test_near.gd", "res://tests/test_dec06.gd", "res://tests/test_v021.gd", "res://tests/test_scenarios.gd", "res://tests/test_editor.gd"]
 
 func _initialize() -> void:
+	_run.call_deferred()   # (0.23.0: once the tree is up, so a test can add a scene and have its _ready called)
+
+
+func _run() -> void:
 	var failures := 0
 	Game.QUESTS = false     # (quests are a game option: tests/test_quests.gd turns them on for itself)
 	# a script that doesn't compile fails the run (its tests could otherwise pass vacuously)
-	for dir in ["res://scripts/core/", "res://scripts/gen/", "res://scripts/sim/", "res://scripts/view/", "res://scripts/ui/", "res://scripts/net/"]:
+	for dir in ["res://scripts/core/", "res://scripts/gen/", "res://scripts/sim/", "res://scripts/view/", "res://scripts/ui/", "res://scripts/net/", "res://scripts/editor/"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".gd"):
 				var sc: GDScript = load(dir + f)
@@ -22,7 +26,13 @@ func _initialize() -> void:
 			print("FAIL does not compile: ", path)
 			continue
 		var t = ts.new()
-		var errs: Array = t.run()
+		var res = t.run()
+		if not (res is Array):   # (a script error stops run() part way: it returns nothing, which isn't a pass)
+			failures += 1
+			print("FAIL ", path)
+			print("    stopped with a script error (see above)")
+			continue
+		var errs: Array = res
 		if errs.is_empty():
 			print("PASS ", path)
 		else:

@@ -35,6 +35,8 @@ const FOG_DIM := Color("#10182e", 0.28)
 var _c: CanvasItem = null
 
 
+var no_clouds := false   # (0.23.0: the scenario editor draws no drifting clouds)
+
 func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # (2026-12-04: the units' full-size art shrinks smoothly, without shimmer)
 	_c = self

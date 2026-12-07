@@ -25,6 +25,10 @@ const EXT := ".json"
 const SWITCHES := ["quests", "stars", "relics", "bandit_waves", "monsters", "boss", "ruins", "ai_diplomacy"]
 const RACES := ["realm", "swamp", "wood"]
 const STAGES := [0, 1]   # (an outpost or a fort; a capital is the start)
+const EDITOR_SCENE := "res://scenes/editor.tscn"   # (developers only: not in the game's exports)
+
+## The editor's Test Play: the main scene plays this scenario file, and Return to main menu goes back to the editor.
+static var test_play := ""
 
 
 # --- files ---

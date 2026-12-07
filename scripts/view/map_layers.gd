@@ -836,6 +836,8 @@ func refresh() -> void:
 # --- clouds (web: page.html frame) ------------------------------------------------------------------------------
 
 func _paint_clouds(ci: CanvasItem) -> void:
+	if view.no_clouds:   # (0.23.0: the scenario editor)
+		return
 	var fit := view.fit_zoom()
 	var ca := clampf(0.8 - (cam_zoom() / fit - 1) * 0.45, 0, 0.8)
 	if ca <= 0.02:

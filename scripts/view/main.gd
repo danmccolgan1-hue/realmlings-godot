@@ -44,6 +44,9 @@ func _ready() -> void:
 		server = MpServer.new()
 		add_child(server)
 		return
+	if OS.get_cmdline_user_args().has("--editor") and Scenario.test_play == "" and ResourceLoader.exists(Scenario.EDITOR_SCENE):
+		get_tree().change_scene_to_file.call_deferred(Scenario.EDITOR_SCENE)   # 0.23.0 (developers only): the scenario editor
+		return
 	Settings.load_all()
 	Settings.apply(get_tree())
 	# Alegreya and Cinzel Decorative, bundled; symbols they lack (✓ ✗ ✕ ▸ ▾ ⚒ ⚔ ✦ ☐ ✔ …) come from DejaVu Sans
@@ -63,6 +66,8 @@ func _ready() -> void:
 	hud.cam = cam
 	add_child(hud)
 	_build_menu()
+	if Scenario.test_play != "":   # (0.23.0: the editor's Test Play)
+		play_scenario.call_deferred(Scenario.test_play)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
 			menu.opts.seed = a.substr(7)
@@ -260,6 +265,10 @@ func _on_file(path: String) -> void:
 
 ## Leave the game for the start screen (from the in-game menu).
 func to_main_menu() -> void:
+	if Scenario.test_play != "":   # (0.23.0: the editor's Test Play: back to the editor)
+		Scenario.test_play = ""
+		get_tree().change_scene_to_file(Scenario.EDITOR_SCENE)
+		return
 	hide_loading()
 	if lock != null:
 		if game and not lock.observer:
