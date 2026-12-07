@@ -1,0 +1,8 @@
+{
+  "AI_RULES_NOTE": "A computer nation's rule set: a scenario picks one for each computer (Ai.rule_set). base: the difficulty underneath (AI_DIFF). diff: AI_DIFF values changed (think: seconds between decisions; maxProvs; wf: wayfinders; masons, masons2: masons before and after 6 provinces; outpostGap: seconds between outposts; family: sword / pole / blunt; armor: leather / chain / plate; school: life / death / arcane / pyro / elemental). war: normal, never, player (only on Player 1) or not_player (never on Player 1). war_after: no war declared before this many seconds. rival: player (Player 1 is always its rival). army: soldiers it keeps, times this. Rule sets whose id starts with _ are for tests and not offered in the editor.",
+  "AI_RULES": {
+    "easy": {"name": "Easy", "about": "The usual Easy computer: grows slowly, never starts wars.", "base": "easy"},
+    "moderate": {"name": "Moderate", "about": "The usual Moderate computer.", "base": "moderate"},
+    "difficult": {"name": "Difficult", "about": "The usual Difficult computer.", "base": "difficult"}
+  }
+}

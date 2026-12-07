@@ -10,8 +10,8 @@ extends RefCounted
 ##   "switches": {"quests", "stars", "relics", "bandit_waves", "monsters", "boss", "ruins", "ai_diplomacy": bool},
 ##   "player": {"race": "realm", "leaders": ["havva", ...] (empty: any of the race's), "start": prov,
 ##              "nation": {"name", "color", "emblem", "secondary", "capital"}},
-##   "computers": [{"race", "start", "leader", "ai": "easy" | "moderate" | "difficult" (stand-ins for the
-##              computer rule sets of step 8), "nation": {...}}],
+##   "computers": [{"race", "start", "leader", "ai": a rule set id (data/ai_rules.json: easy, moderate, difficult and
+##              the scenarios' own; Ai.rule_set), "nation": {...}}],
 ##   "preset": {"settlements": [{"prov", "owner", "stage"}], "buildings": [{"prov", "owner", "type"}],
 ##              "units": [{"prov", "owner", "troops": {kind: n}} | {"prov", "owner", "kind": "mason" | "wayfinder"}],
 ##              "stock": {player: {gold, wood, food}}, "techs": {player: [id]}, "explored": {player: [prov]},
@@ -256,8 +256,8 @@ static func check(sc: Dictionary) -> Array:
 		var C: Dictionary = sc.computers[i]
 		if not RACES.has(C.race):
 			errs.append("Player %d's race %s isn't one" % [i + 2, C.race])
-		if not GameData.c("DIFF_NAME").has(C.ai):
-			errs.append("Player %d's computer %s isn't one" % [i + 2, C.ai])
+		if Ai.rule_set(C.ai).is_empty():
+			errs.append("Player %d's computer rule set %s isn't one" % [i + 2, C.ai])
 	if sc.computers.size() > GameData.c("AI_IDS").size():
 		errs.append("%d computer nations (at most %d)" % [sc.computers.size(), GameData.c("AI_IDS").size()])
 	var LD: Dictionary = GameData.c("LEADERS")
@@ -348,7 +348,7 @@ static func start(sc: Dictionary, leader := "") -> Game:
 	var P: Dictionary = sc.player
 	if not P.leaders.is_empty() and not P.leaders.has(leader):
 		leader = P.leaders[0]
-	var slots: Array = sc.computers.map(func(c): return c.ai)
+	var slots: Array = sc.computers.map(func(c): return Ai.rule_set(c.ai).get("base", "moderate"))   # (0.27.0: the rule set's difficulty)
 	var races: Array = sc.computers.map(func(c): return c.race)
 	var g := Game.new_world(str(sc.map.seed), leader, slots, "coast", sc.map.duplicate(true), {}, P.nation, P.race, races, {}, false, sc)
 	g.scn_map = sc.map.duplicate(true)

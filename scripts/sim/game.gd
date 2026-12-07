@@ -9641,6 +9641,11 @@ func spawn_ai_nations(slots: Array) -> void:
 			kr += 1
 		players[str(id)] = {"name": name, "color": cl[0], "light": cl[1]}
 		var D: Dictionary = DIFF[diff]
+		var R := {}   # (0.27.0: a scenario computer's rule set; its difficulty values in place of the usual)
+		if i < scn_setup.get("computers", []).size():
+			R = Ai.rule_set(str(scn_setup.computers[i].get("ai", "")))
+			if not R.is_empty():
+				D = R.D
 		var tech_state := {}
 		for tr in GameData.c("TREE_KEYS"):
 			tech_state[tr] = {"cur": null, "prog": 0, "bank": 0, "opts": [], "done": [], "tier": 0, "sticky": []}
@@ -9664,6 +9669,8 @@ func spawn_ai_nations(slots: Array) -> void:
 			"spellT": 0, "dv": 0, "design": {"inf": "d-sw-axe", "cav": "d-sw-ogre"} if rc == "swamp" else {"inf": "d-sword", "cav": "d-rider"}, "armyN": 0, "income": {"gold": 0, "wood": 0, "food": 0}}
 		if rc == "swamp":
 			N.tech.gov.done.append("mushroom")
+		if not R.is_empty():
+			N.rules = R
 		nations[id] = N
 		buildings[cap] = {"stage": 2, "born": -10, "owner": id}
 		var wf := mk_unit(next_id, GameData.c("WAYFINDER"), "", cap, 0)
@@ -10272,6 +10279,10 @@ func declare_why(att: int, def: int) -> String:
 		return "Already at war"
 	if allied(att, def):
 		return "Allies can’t go to war with each other"
+	if nations.has(att) and nations[att].has("rules"):   # (0.27.0: a computer's rule set)
+		var ow := Ai.war_why(self, nations[att], def)
+		if ow != "":
+			return ow
 	var wl := war_lock_left(att)
 	if wl > 0:
 		return "You surrendered: no wars for %s" % fmt_time(wl) if att == ME else "They surrendered recently"

@@ -70,7 +70,7 @@ func _made(errs: Array) -> void:
 	bad.computers[1].ai = "hard"
 	bad.preset.buildings = [{"prov": land[2], "owner": 1, "type": "farm"}]
 	var why := Scenario.check(bad)
-	for want in ["start in the same province", "isn't one of Player 1's race", "race elf", "isn't Player 1's", "computer hard"]:
+	for want in ["start in the same province", "isn't one of Player 1's race", "race elf", "isn't Player 1's", "rule set hard"]:
 		if not why.any(func(e): return e.contains(want)):
 			errs.append("check: \"%s\" wasn't caught (%s)" % [want, why])
 	var none := sc.duplicate(true)

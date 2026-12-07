@@ -1,13 +1,28 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.26.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.27.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.26.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.27.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.27.0 (step 8 of the scenario plan: the computer rule set framework)
+
+- Dan's decision: `data/*.json` is edited directly now (CLAUDE.md says so); don't re-export from the web game.
+- `data/ai_rules.json` (AI_RULES, and AI_RULES_NOTE listing the keys): a rule set has name, about, base (the
+  AI_DIFF difficulty underneath), diff (AI_DIFF values changed), war (normal / never / player / not_player),
+  war_after (seconds), rival (player), army (times the soldiers kept). easy / moderate / difficult are plain sets;
+  ids starting with _ are for tests and not offered in the editor. Dan describes a computer's behaviour; Claude adds
+  a set (and a new key with its hook when the behaviour needs one).
+- Scenario computers' `ai` is a rule set id (`Scenario.check` refuses unknown ones); `Scenario.start` passes the
+  set's base as the slot. `new_world` gives the nation a copy, `N.rules` (`Ai.rule_set`: with `D`, the merged
+  difficulty values), so saves keep it; `Ai.D(N)` reads `N.rules.D`. Hooks: `Game.declare_why` (`Ai.war_why`: also
+  stops bribed wars; a dungeon ransom war still starts), `Ai.plan` (army), `Ai.v104_think` (rival). Editor:
+  Players tab "Plays as" lists `Ai.rule_sets()` with the about text as tooltips.
+- Tests: tests/test_ai_rules.gd.
 
 ## 2026-12-07: 0.26.0 (step 7 of the scenario plan: shape editing; step 6 waits for Dan)
 

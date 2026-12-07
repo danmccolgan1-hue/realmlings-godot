@@ -59,7 +59,52 @@ const AI_POWER_GOAL := {"easy": 4000.0, "moderate": 6000.0}
 # small questions (web: ai.js top)
 
 static func D(N: Dictionary) -> Dictionary:
+	if N.has("rules"):
+		return N.rules.D
 	return GameData.c("AI_DIFF")[N.diff]
+
+
+# ================================================================================================================
+# rule sets (0.27.0; data/ai_rules.json, whose note lists the keys): a scenario picks one for each computer nation.
+# The nation keeps a copy (N.rules, with D: its difficulty values), so a save plays on as it started.
+
+## Rule set id ready for a nation ({} if there's no such set).
+static func rule_set(id: String) -> Dictionary:
+	var all: Dictionary = GameData.c("AI_RULES")
+	if not all.has(id):
+		return {}
+	var R: Dictionary = all[id].duplicate(true)
+	R.id = id
+	R.base = str(R.get("base", "moderate"))
+	var d: Dictionary = GameData.c("AI_DIFF")[R.base].duplicate(true)
+	d.merge(R.get("diff", {}), true)
+	R.D = d
+	return R
+
+
+## The rule sets the editor offers: [[id, name, about]] (not the tests' own, whose ids start with _).
+static func rule_sets() -> Array:
+	var all: Dictionary = GameData.c("AI_RULES")
+	var out := []
+	for id in all:
+		if not str(id).begins_with("_"):
+			out.append([id, str(all[id].get("name", id)), str(all[id].get("about", ""))])
+	return out
+
+
+## What nation N's rule set says about k (dflt: it says nothing; a nation without a rule set says nothing).
+static func rule(N: Dictionary, k: String, dflt):
+	return N.get("rules", {}).get(k, dflt)
+
+
+## Whether nation N's rule set lets it declare war on o ("") or why not.
+static func war_why(g: Game, N: Dictionary, o: int) -> String:
+	var w: String = rule(N, "war", "normal")
+	if w == "never" or (w == "player" and o != Game.HOST) or (w == "not_player" and o == Game.HOST):
+		return "Its orders forbid that war"
+	if g.t < float(rule(N, "war_after", 0.0)):
+		return "Its orders forbid war until %s" % g.fmt_time(float(rule(N, "war_after", 0.0)) - g.t)
+	return ""
 
 
 static func has(g: Game, N: Dictionary, id: String) -> bool:
@@ -1227,7 +1272,7 @@ static func plan(g: Game, N: Dictionary) -> Dictionary:
 	var army := 3 if n < 4 else 3 + floori(n / 5.0)
 	if not enemies.is_empty():
 		army = maxi(army, int(JS.round_js(enemy_max * (0.7 if N.diff == "easy" else 1.1))))
-	P.army = army
+	P.army = army if float(rule(N, "army", 1.0)) == 1.0 else int(JS.round_js(army * float(rule(N, "army", 1.0))))
 	P.late = st.dev
 	P.powerGoal = INF if st.dev else AI_EARLY_POWER if st.s6 else 0.0
 	P.useCav = N.get("exp", false)
@@ -2625,6 +2670,9 @@ static func v104_think(g: Game, N: Dictionary) -> void:
 	if N.get("rival") != null and not g.alive_nation(N.rival):
 		N.rivalWas = N.rival
 		N.rival = null
+	if rule(N, "rival", "") == "player" and N.get("rival") != Game.HOST and g.alive_nation(Game.HOST) and not g.allied(N.id, Game.HOST):
+		N.rival = Game.HOST   # (0.27.0: its rule set)
+		N.rivalSince = g.t
 	var nb := v104_neighbors(g, N)
 	var threats: Array = nb.filter(func(o): return v104_threatens(g, N, o))
 	if not threats.is_empty():

@@ -15,6 +15,8 @@
   "AI_POWER_GOAL": "data/web/ai.json",
   "AI_RAID_MIN_PUSH": "data/web/v100.json",
   "AI_RNG_SHARE": "data/web/v104.json",
+  "AI_RULES": "data/ai_rules.json",
+  "AI_RULES_NOTE": "data/ai_rules.json",
   "AI_SCHOOL_GOLD": "data/web/v103.json",
   "AI_SCHOOL_WOOD": "data/web/v103.json",
   "AI_SIEGE_HOPS": "data/web/v104.json",

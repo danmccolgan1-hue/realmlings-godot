@@ -584,7 +584,12 @@ func _fill_players() -> void:
 				sc.computers[i].leader = ""
 				sc.computers[i].nation.erase("emblem"))))
 		_row(v, "Leader", _options([["", "Random"]] + Scenario.leaders_of(C.race), C.leader, func(k): _change(func(): sc.computers[i].leader = k)))
-		_row(v, "Computer", _options(GameData.c("DIFF_NAME").keys().map(func(k): return [k, str(GameData.c("DIFF_NAME")[k])]), C.ai, func(k): _change(func(): sc.computers[i].ai = k)))
+		var rs := Ai.rule_sets()
+		var ob := _options(rs.map(func(x): return [x[0], x[1]]), C.ai, func(k): _change(func(): sc.computers[i].ai = k))
+		for j in rs.size():
+			ob.set_item_tooltip(j, rs[j][2])
+		ob.tooltip_text = "How this computer plays: its rule set (data/ai_rules.json)"
+		_row(v, "Plays as", ob)
 		_nation_rows(v, C.nation, C.race, func(f): _change(func(): f.call(sc.computers[i].nation)))
 		var sr := _start_row(n, C.start)
 		sr.add_child(_button("Remove", func(): _remove_computer(i), "Take this computer nation out (everything set up for it goes too)"))
