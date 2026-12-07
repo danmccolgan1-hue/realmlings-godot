@@ -1,13 +1,19 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.28.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.28.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.28.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.28.1, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.28.1 (Dan: a Single Player page)
+
+- The main menu: Continue, Single Player, Multiplayer, Patch Notes, Quit. The `single` page (`_build_single`):
+  Campaign, Custom Game (the New Game pages, now titled "Custom Game: Nation" / "Custom Game: Map Settings", also in
+  a multiplayer lobby), Challenges, Tutorial; their Back buttons lead to it. `--menu --single` for pictures.
 
 ## 2026-12-07: 0.28.0 (step 9 of the scenario plan: the Campaign and Challenges menus, unlocks per profile)
 
@@ -16,7 +22,7 @@ pictures for social media. Details by topic below.
 - `scripts/core/progress.gd` (`Progress`): `progress.json` in the profile's folder, `{won: {id: {version, time (the
   fastest, s), date}}}`; `scenarios(kind, dir)` in order; `locked_why(h, all)`: a campaign mission needs the one
   before it won, any scenario its needs; `record_win`, called by ScenarioHud's Victory pop-up (not in Test Play).
-- Start screen: Campaign and Challenges side by side under New Game (disabled, "Coming later", while there are
+- Start screen (moved to the Single Player page in 0.28.1): Campaign and Challenges (disabled, "Coming later", while there are
   none: res://scenarios/ has no scenarios yet); pages `campaign` / `challenge` (`_build_scenarios`,
   `_fill_scenarios`, refreshed each time they open): a card each with won (best time) / New / locked (why), the
   leader (the scenario's allowed ones, or any of its race) and Play -> `main.play_scenario(path, leader)`.

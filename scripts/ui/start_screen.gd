@@ -1,6 +1,6 @@
 class_name StartScreen
 extends Control
-## The title card over the island: the main menu (a little parade of your folk, music and sound, Continue, New Game,
+## The title card over the island: the main menu (a little parade of your folk, music and sound, Continue, Single Player (the Campaign, Custom Game, Challenges, Tutorial),
 ## Tutorial, Multiplayer, Patch Notes, Load a save file, Recorded games, Settings, How to play), the Tutorial and
 ## Multiplayer screens, and the New Game page (seed, nation name, race, leader, start position, color, flag, island
 ## shape and sliders, the 7 opponent slots). Choices are remembered between games.
@@ -53,11 +53,12 @@ func _ready() -> void:
 
 
 func _build_all() -> void:
-	for n in ["main", "tut", "multi", "setup", "setup_map", "profiles", "campaign", "challenge"]:
+	for n in ["main", "single", "tut", "multi", "setup", "setup_map", "profiles", "campaign", "challenge"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 12)
 		screens[n] = v
 	_build_main()
+	_build_single()
 	_build_tut()
 	_build_multi()
 	_build_setup()
@@ -339,17 +340,7 @@ func _build_main() -> void:
 		_audio_row(v, a[0], a[1], a[2])
 	cont_btn = _big("Continue", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
-	v.add_child(_big("New Game", BLUE, func(): open_setup(false)))
-	var sr := HBoxContainer.new()   # 0.28.0: the Campaign and the Challenges, side by side
-	sr.add_theme_constant_override("separation", 10)
-	for k in [["campaign", "Campaign", "The story, one mission after another"], ["challenge", "Challenges", "Set maps with their own goals"]]:
-		var any := not Progress.scenarios(k[0], scn_dir).is_empty()
-		var kb := _big(k[1], BLUE, func(): show_screen(k[0]), "", not any)
-		kb.tooltip_text = k[2] if any else "Coming later"
-		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sr.add_child(kb)
-	v.add_child(sr)
-	v.add_child(_big("Tutorial", PURPLE, func(): show_screen("tut")))
+	v.add_child(_big("Single Player", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
 	v.add_child(_big("Multiplayer", PURPLE, func(): show_screen("multi")))
 	v.add_child(_big("Patch Notes", PURPLE, func(): main.patch_notes.open()))
 	v.add_child(_big("Quit", Color("#8a5a44"), func():
@@ -565,7 +556,7 @@ var scn_lists := {}           # kind -> the box its scenarios are listed in
 func _build_scenarios(kind: String) -> void:
 	var v: VBoxContainer = screens[kind]
 	v.custom_minimum_size = Vector2(560, 0)
-	_sub_head(v, "Campaign" if kind == "campaign" else "Challenges")
+	_sub_head(v, "Campaign" if kind == "campaign" else "Challenges", func(): show_screen("single"))
 	var note := _lbl("Win each mission to open the next." if kind == "campaign" else "Each challenge is its own map with its own goals.", 15, MUTED)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(note)
@@ -639,10 +630,27 @@ func _fill_scenarios(kind: String) -> void:
 		box.add_child(pc)
 
 
+## 0.28.1: Single Player: the Campaign, a Custom Game (the New Game pages), the Challenges and the Tutorial.
+func _build_single() -> void:
+	var v: VBoxContainer = screens.single
+	v.custom_minimum_size = Vector2(500, 0)
+	_sub_head(v, "Single Player")
+	for k in [["campaign", "Campaign", "The story, one mission after another"], ["custom", "Custom Game", "An island and opponents of your choosing"],
+			["challenge", "Challenges", "Set maps with their own goals"], ["tut", "Tutorial", "Learn to play"]]:
+		var any: bool = k[0] in ["custom", "tut"] or not Progress.scenarios(k[0], scn_dir).is_empty()
+		var b := _big(k[1], BLUE if k[0] != "tut" else PURPLE, func():
+			if k[0] == "custom":
+				open_setup(false)
+			else:
+				show_screen(k[0]), "", not any)
+		b.tooltip_text = k[2] if any else "Coming later"
+		v.add_child(b)
+
+
 func _build_tut() -> void:
 	var v: VBoxContainer = screens.tut
 	v.custom_minimum_size = Vector2(500, 0)
-	_sub_head(v, "Tutorial")
+	_sub_head(v, "Tutorial", func(): show_screen("single"))
 	v.add_child(_big("Basic Tutorial", BLUE, func(): main.start_tutorial(), "Explore, expand and train your first army"))
 	v.add_child(_big("Combat Tutorial", PURPLE, Callable(), "Coming later", true))
 
@@ -1322,7 +1330,7 @@ func _build_setup() -> void:
 	var v: VBoxContainer = screens.setup
 	v.custom_minimum_size = Vector2(760, 0)
 	v.add_theme_constant_override("separation", 8)
-	_sub_head(v, "New Game: Nation", func(): show_screen("multi" if mp_mode else "main"))
+	_sub_head(v, "Custom Game: Nation", func(): show_screen("multi" if mp_mode else "single"))
 	var nh := HBoxContainer.new()
 	nation_edit = LineEdit.new()
 	nation_edit.text = opts.nation.name
@@ -1478,7 +1486,7 @@ func _build_setup_map() -> void:
 	var v: VBoxContainer = screens.setup_map
 	v.custom_minimum_size = Vector2(760, 0)
 	v.add_theme_constant_override("separation", 8)
-	map_back = _sub_head(v, "New Game: Map Settings", func(): show_screen("multi" if mp_mode else "setup"))
+	map_back = _sub_head(v, "Custom Game: Map Settings", func(): show_screen("multi" if mp_mode else "setup"))
 	var sh := HBoxContainer.new()
 	seed_map_edit = LineEdit.new()
 	seed_map_edit.text = str(opts.seed)
