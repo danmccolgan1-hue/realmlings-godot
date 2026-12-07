@@ -1,6 +1,7 @@
 class_name SettingsWindow
 extends Control
-## Settings (from the in-game menu and the start screen): UI size, full screen, Calm map, Record games, and while a
+## Settings (from the in-game menu and the start screen): UI size, full screen, Calm map, Record games (and on the
+## start screen, Recorded games), and while a
 ## game is on, its map seed and the debug switches. web: page.html #settings, v78 / v96 / v102 toggles, swamp.js
 ## debug buttons. Settings are remembered (Settings, user://settings.json); the debug switches belong to the game.
 
@@ -8,6 +9,7 @@ var game: Game          # null on the start screen
 var win: Dictionary
 var body: VBoxContainer
 var on_change: Callable  # called after a setting changes (the HUD re-applies the UI size)
+var on_recordings: Callable   # 0.28.2 (the start screen's): open Recorded games
 
 
 func _ready() -> void:
@@ -117,11 +119,17 @@ func _fill() -> void:
 	_row("Calm map", "Trees stand still on the map (for a quieter screen).", _switch(Settings.calm_map, func(v):
 		Settings.calm_map = v
 		_changed()))
-	_row("Record games", "Records new full-map games (and this one, from now on) so you can watch them back from the start screen: the map as it changed, every nation's growth, and the decisions that shaped it. Practice and tutorial games aren't recorded.", _switch(Settings.record_games, func(v):
+	_row("Record games", "Records new full-map games (and this one, from now on) so you can watch them back (Settings on the start screen, Recorded games): the map as it changed, every nation's growth, and the decisions that shaped it. Practice and tutorial games aren't recorded.", _switch(Settings.record_games, func(v):
 		Settings.record_games = v
 		_changed()
 		if game != null and game.has_method("rec_toggle"):
 			game.do("rec_toggle", [v])))
+	if game == null and on_recordings.is_valid():
+		var rb := UiKit.button("Watch…", 18)
+		rb.pressed.connect(func():
+			close()
+			on_recordings.call())
+		_row("Recorded games", "Watch your recorded games back.", rb)
 	var tok := LineEdit.new()
 	tok.secret = true
 	tok.text = Settings.bug_token

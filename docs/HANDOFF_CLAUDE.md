@@ -1,13 +1,20 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.28.1)
+# Handoff for a new Claude conversation (2026-12-07, version 0.28.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.28.1, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.28.2, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.28.2 (Dan: the start screen tidied)
+
+- Main menu: Continue, Single Player, Multiplayer, Settings, Patch Notes, Quit; the links under it are gone (How to
+  play removed; HOWTO_SHORT is unused now). Single Player has Load Game (`main.import_save`) last. The start
+  screen's Settings has a Recorded games row (Watch… -> `SettingsWindow.on_recordings`, set by main to
+  `recordings.open`; not in a game). `--menu --settings` for pictures.
 
 ## 2026-12-07: 0.28.1 (Dan: a Single Player page)
 

@@ -28,7 +28,6 @@ var nation_edit: LineEdit
 var capital_edit: LineEdit   # 0.21.0: the capital's name
 var setup_box: VBoxContainer
 var leader_info: RichTextLabel
-var how_text: RichTextLabel
 var cont_btn: Button
 var status: Label
 var start_btn: Button
@@ -342,27 +341,11 @@ func _build_main() -> void:
 	v.add_child(cont_btn)
 	v.add_child(_big("Single Player", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
 	v.add_child(_big("Multiplayer", PURPLE, func(): show_screen("multi")))
+	v.add_child(_big("Settings", PURPLE, func(): main.menu_settings.toggle(null)))   # (0.28.2: Recorded games are in Settings)
 	v.add_child(_big("Patch Notes", PURPLE, func(): main.patch_notes.open()))
 	v.add_child(_big("Quit", Color("#8a5a44"), func():
 		Settings.save_all()
 		get_tree().quit()))
-	var links := HFlowContainer.new()
-	links.alignment = FlowContainer.ALIGNMENT_CENTER
-	links.add_theme_constant_override("h_separation", 18)
-	links.add_child(_link("Load a save file", func(): main.import_save(), "Load a game exported from the menu (a .realmsave file)"))
-	links.add_child(_link("Recorded games", func(): main.recordings.open()))
-	links.add_child(_link("Settings", func(): main.menu_settings.toggle(null)))
-	links.add_child(_link("How to play", func(): how_text.visible = not how_text.visible))
-	v.add_child(links)
-	how_text = RichTextLabel.new()
-	how_text.bbcode_enabled = true
-	how_text.fit_content = true
-	how_text.custom_minimum_size = Vector2(480, 0)
-	how_text.add_theme_color_override("default_color", INK)
-	how_text.add_theme_font_size_override("normal_font_size", 15)
-	how_text.text = "\n".join(GameData.c("HOWTO_SHORT").map(func(s): return "• " + s))
-	how_text.hide()
-	v.add_child(how_text)
 	status = _lbl("", 15, Color("#4a4f5c"))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status)
@@ -630,17 +613,21 @@ func _fill_scenarios(kind: String) -> void:
 		box.add_child(pc)
 
 
-## 0.28.1: Single Player: the Campaign, a Custom Game (the New Game pages), the Challenges and the Tutorial.
+## 0.28.1: Single Player: the Campaign, a Custom Game (the New Game pages), the Challenges, the Tutorial and (0.28.2)
+## Load Game.
 func _build_single() -> void:
 	var v: VBoxContainer = screens.single
 	v.custom_minimum_size = Vector2(500, 0)
 	_sub_head(v, "Single Player")
 	for k in [["campaign", "Campaign", "The story, one mission after another"], ["custom", "Custom Game", "An island and opponents of your choosing"],
-			["challenge", "Challenges", "Set maps with their own goals"], ["tut", "Tutorial", "Learn to play"]]:
-		var any: bool = k[0] in ["custom", "tut"] or not Progress.scenarios(k[0], scn_dir).is_empty()
-		var b := _big(k[1], BLUE if k[0] != "tut" else PURPLE, func():
+			["challenge", "Challenges", "Set maps with their own goals"], ["tut", "Tutorial", "Learn to play"],
+			["load", "Load Game", "Load a game exported from the in-game menu (a .realmsave file)"]]:
+		var any: bool = k[0] in ["custom", "tut", "load"] or not Progress.scenarios(k[0], scn_dir).is_empty()
+		var b := _big(k[1], BLUE if not k[0] in ["tut", "load"] else PURPLE, func():
 			if k[0] == "custom":
 				open_setup(false)
+			elif k[0] == "load":
+				main.import_save()
 			else:
 				show_screen(k[0]), "", not any)
 		b.tooltip_text = k[2] if any else "Coming later"

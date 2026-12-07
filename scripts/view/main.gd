@@ -108,6 +108,8 @@ func _ready() -> void:
 			play_scenario.call_deferred(a.substr(11))
 		elif a == "--profiles":   # pictures (0.21.0): the start screen's Profiles page (with --menu --shot=)
 			menu.show_screen.call_deferred("profiles")
+		elif a == "--settings":   # pictures (0.28.2): the start screen's Settings (with --menu --shot=)
+			menu_settings.open.call_deferred(null)
 		elif a == "--single":   # pictures (0.28.1): the Single Player page (with --menu --shot=)
 			menu.show_screen.call_deferred("single")
 		elif a == "--campaign" or a == "--challenges":   # pictures (0.28.0): the Campaign or Challenges page (with --menu --shot=)
@@ -143,6 +145,7 @@ func _build_menu() -> void:
 	recordings = RecordingsWindow.new()
 	ui.add_child(recordings)
 	recordings.on_watch = start_replay
+	menu_settings.on_recordings = recordings.open   # (0.28.2: Recorded games are in Settings)
 	how_to = HowToWindow.new()
 	ui.add_child(how_to)
 	files = FileDialog.new()

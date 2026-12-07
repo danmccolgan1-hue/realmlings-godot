@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.28.2", "date": "December 7, 2026", "items": [
+		["Start screen", "Settings has its own button, and Recorded games are inside it. Load Game (a saved game file) is on the Single Player page. How to play is gone from the start screen (the Tutorial teaches the game)."]]},
 	{"v": "Godot 0.28.1", "date": "December 7, 2026", "items": [
 		["Start screen", "A Single Player button holds the Campaign, Custom Game (what New Game was), the Challenges and the Tutorial."]]},
 	{"v": "Godot 0.28.0", "date": "December 7, 2026", "items": [
