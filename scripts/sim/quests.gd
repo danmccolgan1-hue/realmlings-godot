@@ -108,14 +108,19 @@ static func place_digs(g, picked: Array) -> void:
 
 
 ## A new full-map game's quests: chosen, buried, and the Reliquary on every human nation's build lists.
-static func setup(g) -> void:
+## sw: a scenario's switches (0.22.0): relics (the Lost Armaments' dig sites), monsters (the beasts), stars.
+static func setup(g, sw: Dictionary = {}) -> void:
 	g.quests_on = true
 	g.quest_pick = pick(str(g.world.seed))
-	place_digs(g, g.quest_pick)
-	spawn_beasts(g)
+	if sw.get("relics", true):
+		place_digs(g, g.quest_pick)
+	if sw.get("monsters", true):
+		spawn_beasts(g)
 	var sf: Array = c("STAR_FIRST")
 	var r := Mulberry32.from_string(str(g.world.seed) + ":stars")
 	g.star_next = float(sf[0]) + floor(r.next() * (float(sf[1]) - float(sf[0]) + 1.0))
+	if not sw.get("stars", true):
+		g.star_next = -1.0
 	g.each_seat(func(): add_tables(g))
 
 

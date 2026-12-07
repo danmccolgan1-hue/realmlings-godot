@@ -1,13 +1,33 @@
-# Handoff for a new Claude conversation (2026-12-06, version 0.21.0)
+# Handoff for a new Claude conversation (2026-12-06, version 0.22.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.21.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.22.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-06 late: 0.22.0 (step 2 of the scenario plan: scenario files and playing them)
+
+- `scripts/sim/scenario.gd` (`Scenario`): the file format (top of the file), `list`, `read` (JSON settings +
+  SaveCodec map, `normalize` back to ints), `write`, `upgrade` (format migrations: none yet, FORMAT 1), `make(id,
+  seed, provs, opts)` (an island with no unique places: `unique` all -1), `check` (what's wrong), `start(sc, leader)`.
+  Player numbers: 1 = the human (HOST), 2.. = `computers` in order = `AI_IDS[i]`; `g.scn.slots` maps them.
+- Game hooks: `new_world(..., scenario)` sets `scn_setup` (not saved) so `setup_game` / `spawn_ai_nations` take the
+  scenario's starts and the world extras obey the switches (ruins = setpieces, ruins and travelers; monsters = lairs
+  and beasts; boss; quests; relics = digs; stars = star_next -1). `g.scn` (saved) holds id, version, title,
+  switches, slots; `g.scn_on(k)` (true outside scenarios) guards bandit waves, `check_ai_demands` and `dip_request`
+  (ai_diplomacy). Locked names: `world.names`, put into the name table by `prov_name` (a rename and reset go back to
+  it). Saves of a scenario carry `d.map` (= `g.scn_map`, the map as it came); `from_save` uses it for mode "scenario".
+- Preset exploring goes into `known` (compute_fog makes `explored` from known and Wayfinder visits).
+- Generator: `opts.provs` (RealmGen.MIN_PROVS 20 .. MAX_PROVS 199; under SMALL_PROVS 60 no lakes unless asked:
+  they don't fit). 12 provinces fail the barrier step.
+- `--scenario=<path>` plays a scenario file (developers; works with `--shot=`). `scenarios/` (packed:
+  export_presets include_filter) is empty: the editor (step 3) makes them. tests/test_scenarios.gd checks every file
+  there plus tests/fixtures/scenarios/trial.json, and a made-up scenario for every feature.
+- Difficulty names are easy / moderate / difficult (DIFF_NAME), stand-ins until step 8's rule sets.
 
 ## 2026-12-06 night: 0.21.0 (step 1 of the scenario plan, plus the computer scouts)
 

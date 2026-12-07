@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.22.0", "date": "December 6, 2026", "items": [
+		["Scenarios (behind the scenes)", "The groundwork for the coming campaign and challenges: scenario files with their own island (20 to 199 provinces, with or without the unique places), starting nations, settlements, buildings, armies, stock, research, wars and alliances, locked province names, and switches for stars, quests, relics, bandit waves, monsters, the boss, ruins and computer diplomacy. A scenario's saved games keep its map."],
+		["Computer nations", "Computer nations in a scenario can be told not to make offers or demands."]]},
 	{"v": "Godot 0.21.0", "date": "December 6, 2026", "items": [
 		["Profiles", "Profile on the start screen, with Change: make, rename, switch and delete profiles. Each keeps its own settings, saved games, recordings and (later) campaign progress; the window's size and full screen belong to the computer. Your files from before move into a profile called Default the first time."],
 		["Each race remembers", "Switching race on New Game: Nation brings back what you called that race's nation last time, its leader, colour, flag and capital, so a Swampling nation never starts with a Realmling name. A race you haven't played gets a name of its own."],

@@ -99,6 +99,8 @@ func _ready() -> void:
 			for r in OS.get_cmdline_user_args():   # (--race=wood: that race's leaders)
 				if r.begins_with("--race="):
 					menu._pick_race(r.substr(7))
+		elif a.begins_with("--scenario="):   # 0.22.0 (developers only): play a scenario file, e.g. --scenario=res://scenarios/x.json
+			play_scenario.call_deferred(a.substr(11))
 		elif a == "--profiles":   # pictures (0.21.0): the start screen's Profiles page (with --menu --shot=)
 			menu.show_screen.call_deferred("profiles")
 		elif a == "--tutorial":
@@ -112,7 +114,7 @@ func _ready() -> void:
 		elif a.begins_with("--shot=") and (OS.get_cmdline_user_args().has("--patch") or Array(OS.get_cmdline_user_args()).any(func(x): return x.begins_with("--replay="))):
 			if OS.get_cmdline_user_args().has("--patch"):
 				_menu_shot.call_deferred(a.substr(7))
-		elif a.begins_with("--shot=") and not OS.get_cmdline_user_args().has("--tutorial") and not OS.get_cmdline_user_args().has("--mpplay") and not OS.get_cmdline_user_args().has("--mpwatch") and not OS.get_cmdline_user_args().has("--loading"):
+		elif a.begins_with("--shot=") and not OS.get_cmdline_user_args().has("--tutorial") and not OS.get_cmdline_user_args().has("--mpplay") and not OS.get_cmdline_user_args().has("--mpwatch") and not OS.get_cmdline_user_args().has("--loading") and not Array(OS.get_cmdline_user_args()).any(func(x): return x.begins_with("--scenario=")):
 			_start.call_deferred()
 
 
@@ -209,6 +211,21 @@ func start_from_menu(o: Dictionary) -> void:
 
 func start_tutorial() -> void:
 	_on_ready(Tutorial.start(), false)
+
+
+## 0.22.0 (developers only, --scenario=): play a scenario file; what's wrong with it is printed instead.
+func play_scenario(path: String, leader := "") -> void:
+	var sc := Scenario.read(path)
+	if sc.is_empty():
+		push_error("Scenario: can't read " + path)
+		status.text = "Can't read the scenario " + path
+		return
+	var errs := Scenario.check(sc)
+	if not errs.is_empty():
+		push_error("Scenario %s: %s" % [path, "; ".join(errs)])
+		status.text = "The scenario can't be played: " + "; ".join(errs)
+		return
+	_on_ready(Scenario.start(sc, leader), false)
 
 
 ## Load a game from a file the player picks (web: save.js importSave, the menu's "Load a save file").

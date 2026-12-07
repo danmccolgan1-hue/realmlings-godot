@@ -13,6 +13,9 @@ const W := 9390.0
 const H := 6976.0
 const S := 286.0
 const NPROV := 200
+const MIN_PROVS := 20   # (0.22.0: the smallest island a scenario may ask for; at most MAX_PROVS. Under SMALL_PROVS the
+const SMALL_PROVS := 60   # island has no lakes unless asked: they don't fit)
+const MAX_PROVS := 199   # (the largest a scenario may ask for)
 const MIN_EDGE := 40.0
 const TERRAINS := ["grassland", "forest", "desert", "swamp"]
 ## lakes (Godot 0.19.3): how many inland lakes, 0-5, each 2-3 provinces; -1 (the web game's way): 1-3 at random.
@@ -231,10 +234,16 @@ static func generate_world(seed: String, opts = null, with_uniques := false) -> 
 	var o := DEFAULT_OPTS.duplicate()
 	if opts is Dictionary:
 		o.merge(opts, true)
+	if o.has("provs"):
+		o.provs = clampi(int(o.provs), MIN_PROVS, MAX_PROVS)
+		if o.provs < SMALL_PROVS and int(o.lakes) < 0:
+			o.lakes = 0
 	var classic: bool = o.shape == "classic" and o.pens == 2 and o.coves == 2 and not o.trees and int(o.lakes) < 0
 	var key := seed if classic else "%s|%s:%s:%s:%s" % [seed, o.shape, o.pens, o.coves, o.trees]
 	if int(o.lakes) >= 0:   # (0.19.3: a chosen number of lakes is another island)
 		key += ":L%d" % int(o.lakes)
+	if int(o.get("provs", NPROV)) != NPROV:   # (0.22.0, scenarios: another size of island)
+		key += ":P%d" % int(o.provs)
 	var tries := 80 if classic else 160
 	var reasons := {}
 	for attempt in tries:
@@ -946,7 +955,7 @@ class _Attempt:
 		var lake_cells := 0
 		for s in lake_sizes:
 			lake_cells += s
-		var target := NPROV + lake_cells
+		var target := int(o.get("provs", NPROV)) + lake_cells
 		A = sqrt(target * cell_area * ratio / PI)
 		B = A / ratio
 		var c0 := W / 2.0 + (rng.next() - 0.5) * 50.0

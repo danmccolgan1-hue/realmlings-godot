@@ -168,6 +168,9 @@ var sp_found := {}
 # quests, relics and dig sites (Godot only; docs/QUESTS_PLAN.md, scripts/sim/quests.gd)
 static var QUESTS := true    # tests that compare against the web game turn quests off
 var quests_on := false       # this game has quests (full maps only)
+## 0.22.0: a scenario game (Scenario): {id, version, title, switches, slots (player number -> nation id)}; {} otherwise
+var scn := {}
+var scn_map := {}   # (the scenario's map as it came, saved with the game; not a SAVE_FIELD)
 var mp_game := false         # 0.19.3: started from the multiplayer lobby (even by one player): the Dungeon is built in it
 var quest_pick := []         # the quests chosen for this map
 var digs := {}               # province -> {item, shown, star}: a relic buried there
@@ -625,7 +628,9 @@ func setup_game(where := "center") -> void:
 	var cands: Array = home2 if not home2.is_empty() else home if not home.is_empty() else range(G.provs.size()).filter(func(i): return not unique_ban(i))
 	var fit := func(i: int) -> float: return open_nbr[i].size() * 420 - (2000 if G.provs[i].coastal or G.provs[i].lakeside else 0)
 	var best := -1
-	if where == "coast":   # 0.19.3: any suitable province on the coast or one in from it (see spawn_order)
+	if scn_setup.get("player", {}).get("start", -1) is int and int(scn_setup.get("player", {}).get("start", -1)) >= 0:
+		best = int(scn_setup.player.start)   # (0.22.0: where the scenario puts Player 1)
+	elif where == "coast":   # 0.19.3: any suitable province on the coast or one in from it (see spawn_order)
 		best = spawn_first()
 	elif where == "random":
 		var good := cands.filter(func(i): return open_nbr[i].size() >= 2 and not G.provs[i].coastal and not G.provs[i].lakeside)
@@ -6672,7 +6677,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
+	"quests_on", "scn", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -6700,6 +6705,8 @@ func _to_save() -> Dictionary:
 		edges.append([e.open, e.style])
 	d.edges = edges
 	d.terrain = G.provs.map(func(P): return P.terrain)
+	if not scn.is_empty():   # (0.22.0: a scenario's map has no seed that makes it again: it goes with the save)
+		d.map = scn_map
 	for f in SAVE_FIELDS:
 		d[f] = get(f)
 	# a unit's battle is saved as the battle's place in the list (and linked up again on loading)
@@ -6763,7 +6770,11 @@ static func from_save(d: Dictionary, map: Dictionary = {}) -> Game:
 		return null
 	var g := Game.new()
 	var md: String = d.get("mode", "practice")
-	if md == "normal" or md.begins_with("map:"):
+	if md == "scenario":   # (0.22.0: the map came with the save)
+		g.scn_map = d.map
+		g.world = map if not map.is_empty() else d.map.duplicate(true)
+		g.world.mode = md
+	elif md == "normal" or md.begins_with("map:"):
 		g.world = map if not map.is_empty() else RealmGen.scale_world(RealmGen.generate_world(d.seed, null if md == "normal" else map_opts_of(md), true))
 		g.world.mode = md
 	else:
@@ -8000,6 +8011,8 @@ var bandit_next := -1.0
 var bandit_waves := 0
 
 func step_bandit_waves(now: float) -> void:
+	if not scn_on("bandit_waves"):
+		return
 	if world.get("mode", "practice") == "practice":   # web: v96.js (every full map, whatever its shape)
 		return
 	if bandit_next < 0:
@@ -8968,7 +8981,17 @@ func prov_name(p: int) -> String:
 			for k in UQ_NAME:
 				if U[k] >= 0:
 					prov_names[U[k]] = UQ_NAME[k]
+		var locked: Dictionary = world.get("names", {})   # (0.22.0: a scenario's own names for its provinces)
+		for q in locked:
+			if int(q) < prov_names.size():
+				prov_names[int(q)] = str(locked[q])
 	return prov_rename.get(p, prov_names[p])
+
+
+## 0.22.0: a scenario's switch (stars, quests, relics, bandit_waves, monsters, boss, ruins, ai_diplomacy); every
+## one is on in a game that isn't a scenario.
+func scn_on(k: String) -> bool:
+	return scn.is_empty() or bool(scn.get("switches", {}).get(k, true))
 
 
 # web: gpc.js sendToRest / restSite: march a wounded army to the nearest of your Barracks
@@ -9314,8 +9337,9 @@ func player_info(o: int) -> Dictionary:
 ## nation, started at that slot's capital with its own seat.
 ## near (multiplayer, 0.19.3): Spawn near players: with 3 or more computer nations, the players' capitals are put
 ## near one another and the computer nations' around them.
-static func new_world(seed: String, leader_id := "", slots := [], start := "center", map: Dictionary = {}, opts: Dictionary = {}, nation: Dictionary = {}, race := "", races := [], humans: Dictionary = {}, near := false) -> Game:
+static func new_world(seed: String, leader_id := "", slots := [], start := "center", map: Dictionary = {}, opts: Dictionary = {}, nation: Dictionary = {}, race := "", races := [], humans: Dictionary = {}, near := false, scenario: Dictionary = {}) -> Game:
 	var g := Game.new()
+	g.scn_setup = scenario   # (0.22.0: a scenario's starts and switches, while the world is made: Scenario.start)
 	g.pick_race(race, leader_id)
 	g.slot_races = races
 	g.seat_wants = humans
@@ -9323,7 +9347,7 @@ static func new_world(seed: String, leader_id := "", slots := [], start := "cent
 	var mode := map_mode(roll_map(seed, opts))   # (0.19.3: the Map Settings' ranges, drawn now)
 	g.world = map if not map.is_empty() else RealmGen.scale_world(RealmGen.generate_world(seed, map_opts_of(mode) if mode != "normal" else null, true))
 	built(0.62)   # (the island's shape, terrain and mountains)
-	g.world.mode = mode
+	g.world.mode = mode if scenario.is_empty() else "scenario"
 	g.G = WorldPrep.prep(g.world)
 	built(0.66)
 	g.players = GameData.c("PLAYERS").duplicate(true)
@@ -9331,20 +9355,25 @@ static func new_world(seed: String, leader_id := "", slots := [], start := "cent
 	g.setup_game("coast")   # (0.19.3: the Start position choice is gone)
 	g.spawn_ai_nations(slots)
 	built(0.8)
-	g.place_setpieces()
+	var sw: Dictionary = scenario.get("switches", {})   # (0.22.0: a scenario turns these off; every one is on otherwise)
 	var uqs := g.uq_skip()
-	var ruins := g.place_ruins(uqs)
 	var skip := uqs.duplicate()
-	if ruins >= 0:
-		skip[ruins] = true
-	g.spawn_lairs(skip)
+	if sw.get("ruins", true):
+		g.place_setpieces()
+		var ruins := g.place_ruins(uqs)
+		if ruins >= 0:
+			skip[ruins] = true
+	if sw.get("monsters", true):
+		g.spawn_lairs(skip)
 	for u in g.units:
 		if u.get("bandit", false):
 			skip[u.prov] = true
-	g.place_travelers(skip)
-	g.spawn_bosses()
-	if QUESTS:
-		Quests.setup(g)
+	if sw.get("ruins", true):
+		g.place_travelers(skip)
+	if sw.get("boss", true):
+		g.spawn_bosses()
+	if (QUESTS and scenario.is_empty()) or (not scenario.is_empty() and sw.get("quests", true)):
+		Quests.setup(g, sw)
 	g.assign_leader(leader_id)
 	for o in g.seat_ids():
 		if o != HOST:
@@ -9426,6 +9455,7 @@ const NEAR_MIN_AI := 3
 ## How many provinces no other nation may start in, for each capital: the capital and the ones nearest it.
 const SPAWN_GAP := 40
 var spawn_near := false   # (only while the world is made; not saved)
+var scn_setup := {}       # (0.22.0: the scenario being started, only while the world is made; not saved)
 var spawn_off := {}       # (while placing: province -> true where no capital may go)
 var _spawn_r: Mulberry32
 
@@ -9558,8 +9588,11 @@ func spawn_ai_nations(slots: Array) -> void:
 		# each opponent is Realmling, Swampling, Woodling or (Random) any of them (web: ai.js spawnAINations races[i])
 		var want: String = str(slot_races[i]) if i < slot_races.size() else "realm"
 		var rc: String = want if want in ["realm", "swamp", "wood"] else ["realm", "swamp", "wood"][int(floor(r.next() * 3))]
-		var cap := spawn_pick(reach, Races.HOME[rc], false, pcaps if spawn_near else [])
-		if cap < 0:
+		var forced := int(scn_setup.get("computers", [])[i].get("start", -1)) if i < scn_setup.get("computers", []).size() else -1
+		var cap := forced if forced >= 0 else spawn_pick(reach, Races.HOME[rc], false, pcaps if spawn_near else [])   # (0.22.0: the scenario's start)
+		if forced >= 0:
+			spawn_block(cap)
+		elif cap < 0:
 			cap = pick_ai_capital(caps, reach, r, Races.HOME[rc])
 		else:
 			spawn_block(cap)
@@ -10921,7 +10954,7 @@ func game_over(winner: int) -> void:
 
 # --- a computer nation's demands to the player ---
 func check_ai_demands(now: float) -> void:
-	if demand != null or fallen:
+	if demand != null or fallen or not scn_on("ai_diplomacy"):
 		return
 	for w in wars_of(ME):
 		var s := warscore(w, ME)
@@ -11740,6 +11773,8 @@ func req_text(r: Dictionary) -> Array:
 
 
 func dip_request(from: int, kind: String, data := {}):
+	if not scn_on("ai_diplomacy"):   # (0.22.0: a scenario's computer nations may make no offers or requests)
+		return null
 	var D := dipl_state()
 	if not is_nation(from) or not alive_nation(from) or fallen or D.reqs.any(func(r): return r.from == from and r.kind == kind):
 		return null
