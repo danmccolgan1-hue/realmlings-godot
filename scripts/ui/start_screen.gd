@@ -1,6 +1,6 @@
 class_name StartScreen
 extends Control
-## The title card over the island: the main menu (a little parade of your folk, music and sound, Continue, Single Player (the Campaign, Custom Game, Challenges, Tutorial),
+## The title card over the island: the main menu (the profile, Continue, Single Player (the Campaign, Custom Game, Challenges, Tutorial),
 ## Tutorial, Multiplayer, Patch Notes, Load a save file, Recorded games, Settings, How to play), the Tutorial and
 ## Multiplayer screens, and the New Game page (seed, nation name, race, leader, start position, color, flag, island
 ## shape and sliders, the 7 opponent slots). Choices are remembered between games.
@@ -10,6 +10,7 @@ const INK := Color("#1d1a22")
 const MUTED := Color("#5a6475")
 const CARD := Color("#f3e4c4")
 const CHIP_HI := Color("#faf1dc")
+const LEFT := 48.0   # 0.28.3: the card's distance from the left edge
 const BLUE := Color("#4a9be8")
 const PURPLE := Color("#8a6fd0")
 const SUN := Color("#ffc93c")
@@ -17,7 +18,6 @@ const SLOT_BG := {"closed": Color("#e3e6ec"), "easy": Color("#dff3e0"), "moderat
 const SLOT_TEXT := {"closed": "Closed", "easy": "Easy", "moderate": "Moderate", "difficult": "Difficult"}
 const SLOT_CYCLE := ["closed", "easy", "moderate", "difficult"]
 const SHAPES := [["classic", "Classic", "The island you know"], ["crescent", "Half-moon", "A half-moon arch"], ["ring", "Ring", "A ring of land around a great lake"], ["random", "Random", "Any outline, with forests, deserts and swamps scattered anywhere"]]
-const PARADE := ["pioneer:B", "mason:A", "d-sword", "d-spear", "d-rider", "mage:A"]
 
 var main                    # the scene's entry node: starts games, loads saves, opens windows
 var card: PanelContainer
@@ -31,7 +31,6 @@ var leader_info: RichTextLabel
 var cont_btn: Button
 var status: Label
 var start_btn: Button
-var parade: Control
 
 
 func _init() -> void:
@@ -81,16 +80,14 @@ func _rebuild_all(then := "main") -> void:
 
 func _process(_dt: float) -> void:
 	_mp_poll(_dt)
-	# the card fits the screen (scrolling when its page is taller) and stays in the middle
+	# the card fits the screen (scrolling when its page is taller), on the left, in the middle from top to bottom (0.28.3)
 	if holder.get_child_count():
 		var need: Vector2 = holder.get_child(0).get_combined_minimum_size()
 		var room: float = get_viewport_rect().size.y - 110
 		holder.custom_minimum_size = Vector2(need.x + (16 if need.y > room else 0), minf(need.y, room))
 	card.reset_size()
 	var vs := get_viewport_rect().size
-	card.position = ((vs - card.size) / 2).floor()
-	if parade and parade.is_visible_in_tree():
-		parade.queue_redraw()
+	card.position = Vector2(LEFT, floorf((vs.y - card.size.y) / 2))
 
 
 func show_screen(n: String) -> void:
@@ -322,21 +319,12 @@ func _build_main() -> void:
 	title.add_theme_color_override("font_shadow_color", Color(INK, 0.5))
 	title.add_theme_constant_override("shadow_offset_y", 4)
 	v.add_child(title)
-	var tag := _lbl("Explore, settle, research and defend a little fantasy realm.", 17, Color("#4a4f5c"))
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(tag)
 	var prow := HBoxContainer.new()   # 0.21.0: whose profile this is
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	prow.add_theme_constant_override("separation", 10)
 	prow.add_child(_lbl("Profile: " + Profiles.current(), 17, INK))
 	prow.add_child(_link("Change", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress"))
 	v.add_child(prow)
-	parade = Control.new()
-	parade.custom_minimum_size = Vector2(460, 104)
-	parade.draw.connect(_draw_parade)
-	v.add_child(parade)
-	for a in [["Music", "music_on", "music_vol"], ["Sound effects", "sfx_on", "sfx_vol"]]:
-		_audio_row(v, a[0], a[1], a[2])
 	cont_btn = _big("Continue", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
 	v.add_child(_big("Single Player", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
@@ -352,52 +340,6 @@ func _build_main() -> void:
 	var foot := _lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, MUTED)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
-
-
-func _audio_row(v: VBoxContainer, label: String, on_key: String, vol_key: String) -> void:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	var l := _lbl(label.to_upper(), 13, MUTED)
-	l.custom_minimum_size = Vector2(130, 0)
-	h.add_child(l)
-	var holder := HBoxContainer.new()
-	h.add_child(holder)
-	var rebuild := func(): pass
-	rebuild = func():
-		UiKit.clear(holder)
-		holder.add_child(_tog("On" if Settings.audio(on_key) else "Off", Settings.audio(on_key), func():
-			Settings.set_audio(on_key, not Settings.audio(on_key))
-			rebuild.call(), false, "Sound and music come in a later batch; this is remembered for then"))
-	rebuild.call()
-	var s := HSlider.new()
-	s.min_value = 0
-	s.max_value = 100
-	s.value = Settings.audio(vol_key) * 100
-	s.custom_minimum_size = Vector2(120, 0)
-	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.value_changed.connect(func(x): Settings.set_audio(vol_key, x / 100.0))
-	h.add_child(s)
-	v.add_child(h)
-
-
-## A little parade of the realm's folk, hopping in place. web: menu.js menuParade
-func _draw_parade() -> void:
-	var w := parade.size.x
-	var h := parade.size.y
-	var t := Time.get_ticks_msec() / 1000.0
-	for i in PARADE.size():
-		var x := w * (i + 0.5) / PARADE.size()
-		var hop := -absf(sin(t * 6 + i * 1.1)) * 6
-		var pts := PackedVector2Array()
-		for k in 25:
-			var a := TAU * k / 24
-			pts.append(Vector2(x + cos(a) * 30, h - 10 + sin(a) * 8))
-		parade.draw_colored_polygon(pts, Color(INK, 0.18))
-		var sp = Art.get_sprite("units", "realm", Art.unit_file(PARADE[i], MapView._dir(0.6 if i % 2 else -0.6)))
-		if sp == null:
-			sp = Art.get_sprite("units", "realm", Art.unit_file(PARADE[i], "d0"))
-		if sp:
-			Art.draw(parade, sp, Vector2(x, h - 10 + hop), (0.82 if PARADE[i] == "d-rider" else 1.05) * 1.6)
 
 
 # --- Tutorial and Multiplayer ---
