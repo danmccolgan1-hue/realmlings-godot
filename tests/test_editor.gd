@@ -60,6 +60,7 @@ func run() -> Array:
 		errs.append("test play: nothing handed over")
 	Scenario.test_play = ""
 	ed.kept = {}
+	_tools(ed, errs)
 	ed.queue_free()
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(DIR + f)
@@ -68,3 +69,148 @@ func run() -> Array:
 	if ex.count("scripts/editor/*") < 2 or ex.count("scenes/editor.tscn") < 2:
 		errs.append("export: the editor isn't left out of every export")
 	return errs
+
+
+## Step 4: every tool, used the way a click on the map uses it.
+func _tools(ed, errs: Array) -> void:
+	ed.f_provs.value = 40
+	ed.make_island("harbor7")
+	var W: Dictionary = ed.sc.map
+	var land: Array = range(W.provinces.size()).filter(func(i): return not W.provinces[i].get("lake", false))
+	var at := func(p: int) -> Vector2:
+		var c = ed.preview.G.provs[p].c
+		return Vector2(c[0], c[1]) if c is Array else c
+	var use := func(tool: String, p: int, n := 0) -> void:
+		ed._set_tool(tool, n)
+		ed.click(at.call(p))
+	# players: two computer nations, and everyone's start
+	ed.tabs.current_tab = 2
+	ed._change(func(): ed.sc.computers.append({"race": "swamp", "start": -1, "leader": "", "ai": "moderate", "nation": {"name": "Bog Kings"}}))
+	ed._change(func(): ed.sc.computers.append({"race": "wood", "start": -1, "leader": "", "ai": "easy", "nation": {}}))
+	var a: int = land[0]
+	var b: int = land[land.size() / 2]
+	var c: int = land[land.size() - 1]
+	use.call("start", a, 1)
+	use.call("start", b, 2)
+	use.call("start", c, 3)
+	if ed.sc.player.start != a or ed.sc.computers[0].start != b or ed.sc.computers[1].start != c or ed.tool != "select":
+		errs.append("tools: starts %s, tool %s" % [[ed.sc.player.start, ed.sc.computers[0].start, ed.sc.computers[1].start], ed.tool])
+	if ed.preview.capital != a or ed.preview.nations.get(ed.preview.scn.slots[2], {}).get("capital") != b:
+		errs.append("tools: the preview doesn't start the players where they were put")
+	# terrain: a drag over three provinces is one change
+	var n0: int = ed.undo.size()
+	ed.t_terrain = "desert"
+	ed._set_tool("terrain")
+	for p in [land[1], land[2], land[3]]:
+		ed.painting[p] = true
+	ed._paint_done()
+	if not [land[1], land[2], land[3]].all(func(p): return ed.sc.map.provinces[p].terrain == "desert") or ed.undo.size() != n0 + 1:
+		errs.append("tools: terrain painting (%d undos)" % (ed.undo.size() - n0))
+	if ed.preview.G.provs[land[1]].terrain != "desert":
+		errs.append("tools: the preview doesn't show the painted terrain")
+	# variant on, then the preview has it
+	ed.t_variant = "on"
+	use.call("variant", land[2])
+	if ed.preview.variant_of(land[2]) != "drylands" or ed.preview.yields[land[2]].gold != Game.VARIANT_YIELD.drylands.gold:
+		errs.append("tools: variant on gives %s" % ed.preview.variant_of(land[2]))
+	ed.t_variant = "off"
+	use.call("variant", land[2])
+	if ed.preview.variant_of(land[2]) != "" or ed.preview.yields[land[2]].wood != 0:
+		errs.append("tools: variant off gives %s" % ed.preview.variant_of(land[2]))
+	# a border closed with mountains, at the middle of one of its sides
+	var e := -1
+	for id in W.provinces[a].edges:
+		var E: Dictionary = ed.sc.map.edges[id]
+		if E.b >= 0 and E.style != "river":
+			e = id
+	var V: Array = ed.sc.map.vertices
+	var E0: Dictionary = ed.sc.map.edges[e]
+	var va = V[E0.v[0]]
+	var vb = V[E0.v[1]]
+	var mid := (Vector2(va[0], va[1]) + Vector2(vb[0], vb[1])) / 2.0 if va is Array else (Vector2(va.x, va.y) + Vector2(vb.x, vb.y)) / 2.0
+	ed.t_border = "mountains"
+	ed._set_tool("border")
+	ed._use_tool(a, mid.lerp(at.call(a), 0.1))
+	if ed.sc.map.edges[e].open or ed.sc.map.edges[e].style != "mountains":
+		errs.append("tools: the border clicked isn't mountains (%s)" % [ed.sc.map.edges[e]])
+	# a locked name
+	ed._set_tool("select")
+	ed.click(at.call(land[4]))
+	ed.f_name.text = "Lockwood"
+	ed._lock_name()
+	if ed.sc.map.names.get(land[4]) != "Lockwood" or ed.preview.prov_name(land[4]) != "Lockwood":
+		errs.append("tools: the name isn't locked")
+	# a unique place, then its guard moved
+	var hp := -1
+	for p in land:
+		if p != a and p != b and p != c and W.provinces[p].nbr.filter(func(q): return not W.provinces[q].get("lake", false)).size() >= 2 and not W.provinces[p].nbr.has(a):
+			hp = p
+			break
+	ed.t_unique = "heart"
+	use.call("unique", hp)
+	var U: Dictionary = ed.sc.map.unique
+	if U.heart != hp or U.heartGuard < 0 or ed.sc.map.provinces[hp].terrain != "forest":
+		errs.append("tools: the Heart isn't placed (%s)" % [U])
+	var ways: Array = ed.sc.map.provinces[hp].edges.filter(func(id): return ed.sc.map.edges[id].open and ed.sc.map.edges[id].b >= 0)
+	if ways.size() != 1:
+		errs.append("tools: the Heart has %d ways in" % ways.size())
+	var other: int = ed.sc.map.provinces[hp].nbr.filter(func(q): return q != U.heartGuard and not W.provinces[q].get("lake", false))[0]
+	ed.t_unique = "guard"
+	use.call("unique", other)
+	if ed.sc.map.unique.heartGuard != other:
+		errs.append("tools: the guard didn't move")
+	if ed.preview.uq() == null or ed.preview.uq().heart != hp or ed.preview.variant_of(hp) != "fae":
+		errs.append("tools: the preview has no Heart of the Forest")
+	# setup: a fort with a farm, soldiers, a worker, exploring, stock, research, a war and an alliance
+	ed.for_player = 1
+	var f: int = -1
+	for p in W.provinces[a].nbr:
+		if not W.provinces[p].get("lake", false) and p != b and p != c and p != hp:
+			f = p
+			break
+	ed.t_stage = 1
+	use.call("settle", f)
+	ed.t_building = "barracks"
+	use.call("building", f)
+	ed.t_building = "farm"
+	use.call("building", a)
+	ed.t_design = "d-spear"
+	ed.t_count = 7
+	use.call("army", a)
+	use.call("army", a)
+	ed.t_civ = "mason"
+	use.call("civ", f)
+	use.call("explore", c)
+	ed.for_player = 2
+	ed.t_building = "farm"
+	use.call("building", a)   # (not Player 2's: refused)
+	ed.for_player = 1
+	ed._set_stock("gold", 777)
+	ed._set_diplo(1, 3, "war")
+	ed._set_diplo(2, 3, "alliance")
+	ed._change(func(): ed.sc.preset.techs[1] = ["roads"])
+	ed._change(func(): ed.sc.switches.monsters = false)
+	var R: Dictionary = ed.sc.preset
+	if R.settlements.size() != 1 or R.buildings.size() != 2 or R.units.filter(func(u): return u.has("troops")).size() != 1 \
+			or R.units.filter(func(u): return u.has("troops"))[0].troops.get("d-spear") != 14 or R.units.size() != 2 or R.explored.get(1, []) != [c]:
+		errs.append("tools: the setup is %s" % [R])
+	var why := Scenario.check(ed.sc)
+	if not why.is_empty():
+		errs.append("tools: problems %s" % [why])
+	var g: Game = ed.preview
+	if g.nation_of(f) != Game.HOST or not g.extras.get(f, []).any(func(x): return x.type == "barracks") or g.stock.gold != 777 or not g.at_war(Game.HOST, g.scn.slots[3]) \
+			or not g.allied(g.scn.slots[2], g.scn.slots[3]) or not g.has_tech("roads") or not g.explored.has(c):
+		errs.append("tools: the preview doesn't have the setup")
+	# erase takes it all back from that province; removing a computer takes its things too
+	use.call("erase", f)
+	if ed.sc.preset.settlements.size() != 0 or ed.sc.preset.units.size() != 1:
+		errs.append("tools: erase left %s" % [ed.sc.preset])
+	ed._remove_computer(0)
+	if ed.sc.computers.size() != 1 or ed.sc.preset.alliances.size() != 0 or ed.sc.preset.wars != [[1, 2]]:
+		errs.append("tools: removing Player 2 left %s %s" % [ed.sc.preset.wars, ed.sc.preset.alliances])
+	# every change undoes
+	var before: int = ed.undo.size()
+	for i in before:
+		ed._undo()
+	if ed.sc.computers.size() != 0 and ed.undo.size() != 0:
+		errs.append("tools: undo didn't go all the way back")

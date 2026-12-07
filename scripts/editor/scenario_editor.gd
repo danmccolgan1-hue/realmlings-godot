@@ -1,18 +1,32 @@
 extends Node2D
-## 0.23.0: the scenario editor (developers only: left out of the game's exports, export_presets.cfg exclude_filter).
+## The scenario editor (developers only: left out of the game's exports, export_presets.cfg exclude_filter).
 ## Open it with `godot --path . -- --editor`, or open scenes/editor.tscn in Godot and press F6.
 ##
-## Step 3 of the scenario plan (the project's scenario-editor-plan): make an island (seed, provinces, shape,
-## peninsulas, coves, trees, lakes), name the scenario, open and save res://scenarios/<id>.json, undo and redo, and
-## Test Play (the game plays it; Return to main menu comes back here). The map is a paused preview game of the
-## scenario, everything revealed: what a player will see at the start. Painting and setup tools come in step 4.
-##
-## Mouse: wheel zooms, right or middle drag pans (arrows and WASD too). Ctrl+Z / Ctrl+Y: undo / redo. Ctrl+S: save.
+## Steps 3 and 4 of the scenario plan (the project's scenario-editor-plan). Tabs:
+##   Scenario  the island (seed, provinces, shape, peninsulas, coves, trees, lakes), id, title, kind, blurb, the
+##             problems, Test Play (the game plays it; Return to main menu comes back here)
+##   Map       tools: terrain (drag to paint), variant, border, name (and lock), unique places and their guards
+##   Players   Player 1 (race, the leaders allowed, nation, start) and the computer nations (race, leader,
+##             difficulty, nation, start)
+##   Setup     for a chosen player: settlements, buildings, armies, workers, exploring, erasing; stock, research;
+##             wars and alliances
+##   Switches  quests, stars, relics, bandit waves, monsters, the boss, ruins, computer diplomacy
+## The map is a paused preview game of the scenario, everything revealed: what a player sees at the start.
+## Mouse: left click uses the tool (Select: just picks the province); wheel zooms; right or middle drag pans (arrows
+## and WASD too). Ctrl+Z / Ctrl+Y: undo / redo. Ctrl+S: save. Esc: back to Select.
 
 const UNDO_MAX := 40
 const SCENE := "res://scenes/editor.tscn"
 const TEST_PATH := "user://editor_test_play.json"
 const KINDS := ["challenge", "campaign"]
+const TERRAINS := ["grassland", "forest", "swamp", "desert"]
+const BORDERS := [["open", "Open"], ["trees", "Trees"], ["mountains", "Mountains"], ["ruins", "Ruins"], ["palms", "Palms"]]
+const UNIQUES := [["death", "Death Mountain"], ["oasis", "Desert Oasis"], ["heart", "Heart of the Forest"]]
+const UQ_RING := {"death": ["", "mountains"], "oasis": ["desert", "palms"], "heart": ["forest", "trees"]}
+const SWITCH_TEXT := {"quests": "Quests (the Reliquary, quest items)", "stars": "Falling stars", "relics": "Relics to dig up (Lost Armaments)",
+	"bandit_waves": "Bandit waves", "monsters": "Monsters and Bandit Gangs at the start", "boss": "The boss",
+	"ruins": "Ruins, set pieces and travelers", "ai_diplomacy": "Computer offers, requests and demands"}
+const STAGE_TEXT := [[0, "Outpost"], [1, "Fort"]]
 
 ## (kept while Test Play runs the game scene, so the editor comes back as it was)
 static var kept := {}
@@ -24,17 +38,39 @@ var sc := {}
 var undo := []
 var redo := []
 var dirty := false
-var map_rev := 0       # (the map changed: the preview is made again)
-var shown_rev := -1
 var preview: Game
+var fitted := ""       # (the island the camera was fitted to: seed and size)
+
+# the tool and its settings
+var tool := "select"
+var selected := -1
+var painting := {}     # (provinces dragged over with the terrain brush, painted on release)
+var t_terrain := "grassland"
+var t_variant := "on"
+var t_border := "trees"
+var t_unique := "death"
+var start_for := 1
+var for_player := 1
+var t_stage := 0
+var t_building := "farm"
+var t_design := "d-sword"
+var t_count := 5
+var t_civ := "mason"
 
 var map: MapView
+var overlay: Node2D
 var cam: Camera2D
 var ui: CanvasLayer
 var panel: VBoxContainer
+var tabs: TabContainer
+var tab_players: VBoxContainer
+var tab_setup: VBoxContainer
+var tab_switches: VBoxContainer
+var tab_map: VBoxContainer
 var status: Label
 var hover: Label
 var problems: Label
+var sel_info: Label
 var f_seed: LineEdit
 var f_provs: SpinBox
 var f_shape: OptionButton
@@ -44,7 +80,12 @@ var f_title: LineEdit
 var f_kind: OptionButton
 var f_blurb: TextEdit
 var f_open: OptionButton
+var f_name: LineEdit
+var tool_btns := {}      # tool -> Button (toggles in one group)
+var group := ButtonGroup.new()
 var dragging := false
+var lefting := false
+var rebuild_queued := false
 
 
 func _ready() -> void:
@@ -56,6 +97,10 @@ func _ready() -> void:
 	map = MapView.new()
 	map.no_clouds = true
 	add_child(map)
+	overlay = Node2D.new()
+	overlay.z_index = 50
+	overlay.draw.connect(_draw_overlay)
+	add_child(overlay)
 	cam = Camera2D.new()
 	add_child(cam)
 	cam.make_current()
@@ -70,11 +115,12 @@ func _ready() -> void:
 		_say("Back from Test Play.")
 	else:
 		_new_scenario(false)
-	for a in OS.get_cmdline_user_args():   # pictures: --editor --shot=<png> (--provs=N: that size of island)
+	for a in OS.get_cmdline_user_args():   # pictures: --editor --shot=<png> (--provs=N: that size of island; --tab=N)
 		if a.begins_with("--provs="):
 			f_provs.value = int(a.substr(8))
-			f_seed.text = "harbor7"
-			make_island(f_seed.text)
+			make_island("harbor7")
+		if a.begins_with("--tab="):
+			tabs.current_tab = int(a.substr(6))
 		if a.begins_with("--shot="):
 			_shot.call_deferred(a.substr(7))
 
@@ -94,23 +140,18 @@ func _build_ui() -> void:
 	add_child(ui)
 	var bg := PanelContainer.new()
 	bg.position = Vector2(8, 8)
-	bg.custom_minimum_size = Vector2(340, 0)
+	bg.custom_minimum_size = Vector2(380, get_viewport_rect().size.y - 16)
 	ui.add_child(bg)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(340, get_viewport_rect().size.y - 16)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	bg.add_child(scroll)
 	panel = VBoxContainer.new()
 	panel.add_theme_constant_override("separation", 6)
-	panel.custom_minimum_size = Vector2(320, 0)
-	scroll.add_child(panel)
-	_head("Scenario Editor", 24)
-
+	bg.add_child(panel)
+	_head(panel, "Scenario Editor", 24)
 	var files := HBoxContainer.new()
 	files.add_child(_button("New", func(): _new_scenario(true), "A new scenario (Undo brings this one back)"))
 	files.add_child(_button("Save", _save, "Save to res://scenarios/<id>.json (Ctrl+S)"))
 	files.add_child(_button("Undo", _undo, "Ctrl+Z"))
 	files.add_child(_button("Redo", _redo, "Ctrl+Y"))
+	files.add_child(_button("Test Play", _test_play, "Play this scenario in the game; Return to main menu comes back here"))
 	panel.add_child(files)
 	var op := HBoxContainer.new()
 	f_open = OptionButton.new()
@@ -119,67 +160,170 @@ func _build_ui() -> void:
 	op.add_child(_button("Open", _open, "Open the scenario chosen (Undo brings this one back)"))
 	panel.add_child(op)
 	_fill_open()
+	tabs = TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.custom_minimum_size = Vector2(364, 0)
+	panel.add_child(tabs)
+	_build_scenario_tab(_tab("Scenario"))
+	tab_map = _tab("Map")
+	_build_map_tab(tab_map)
+	tab_players = _tab("Players")
+	tab_setup = _tab("Setup")
+	tab_switches = _tab("Switches")
+	status = _label("", 15)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size = Vector2(360, 0)
+	panel.add_child(status)
+	hover = _label("", 18)
+	hover.add_theme_color_override("font_outline_color", Color.BLACK)
+	hover.add_theme_constant_override("outline_size", 5)
+	hover.position = Vector2(400, 12)
+	ui.add_child(hover)
 
-	_head("Island", 19)
+
+## A tab: a page that scrolls, with a box to fill.
+func _tab(title: String) -> VBoxContainer:
+	var s := ScrollContainer.new()
+	s.name = title
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(s)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size = Vector2(340, 0)
+	s.add_child(v)
+	return v
+
+
+func _build_scenario_tab(v: VBoxContainer) -> void:
+	_head(v, "Island", 19)
 	var sr := HBoxContainer.new()
 	f_seed = LineEdit.new()
 	f_seed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	f_seed.placeholder_text = "seed"
 	sr.add_child(f_seed)
 	sr.add_child(_button("🎲", func(): f_seed.text = _random_seed(), "A random seed"))
-	_row("Seed", sr)
+	_row(v, "Seed", sr)
 	f_provs = _spin(RealmGen.MIN_PROVS, RealmGen.MAX_PROVS, 199)
-	_row("Provinces", f_provs)
+	_row(v, "Provinces", f_provs)
 	f_shape = OptionButton.new()
 	for s in StartScreen.SHAPES:
 		f_shape.add_item(s[1])
 		f_shape.set_item_tooltip(f_shape.item_count - 1, s[2])
-	_row("Shape", f_shape)
+	_row(v, "Shape", f_shape)
 	for k in [["pens", "Peninsulas", 0, 5, 2], ["coves", "Coves", 0, 5, 2], ["trees", "Trees", 0, 5, 0], ["lakes", "Lakes (−1: auto)", -1, 5, -1]]:
 		f_opt[k[0]] = _spin(k[2], k[3], k[4])
-		_row(k[1], f_opt[k[0]])
-	panel.add_child(_button("Make this island", _generate, "A new island from these settings; the scenario's setup on the old one goes (Undo brings it back)"))
-
-	_head("Scenario", 19)
+		_row(v, k[1], f_opt[k[0]])
+	v.add_child(_button("Make this island", _generate, "A new island from these settings; the scenario's setup on the old one goes (Undo brings it back)"))
+	_head(v, "Scenario", 19)
 	f_id = _edit("id: the file's name", func(t): _set_meta("id", t.strip_edges()))
-	_row("Id", f_id)
+	_row(v, "Id", f_id)
 	f_title = _edit("what players see", func(t): _set_meta("title", t))
-	_row("Title", f_title)
+	_row(v, "Title", f_title)
 	f_kind = OptionButton.new()
 	for k in KINDS:
 		f_kind.add_item(k.capitalize())
 	f_kind.item_selected.connect(func(i): _set_meta("kind", KINDS[i]))
-	_row("Kind", f_kind)
+	_row(v, "Kind", f_kind)
 	f_blurb = TextEdit.new()
 	f_blurb.custom_minimum_size = Vector2(0, 80)
 	f_blurb.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	f_blurb.placeholder_text = "A line or two for the scenario list"
 	f_blurb.focus_exited.connect(func(): _set_meta("blurb", f_blurb.text))
-	panel.add_child(_label("Blurb", 15))
-	panel.add_child(f_blurb)
-
-	_head("Problems", 19)
+	v.add_child(_label("Blurb", 15))
+	v.add_child(f_blurb)
+	_head(v, "Problems", 19)
 	problems = _label("", 14)
 	problems.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	problems.custom_minimum_size = Vector2(320, 0)
-	panel.add_child(problems)
-	panel.add_child(_button("Test Play", _test_play, "Play this scenario in the game (saved to a test file first); Return to main menu comes back here"))
-	status = _label("", 15)
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.custom_minimum_size = Vector2(320, 0)
-	panel.add_child(status)
-
-	hover = _label("", 18)
-	hover.add_theme_color_override("font_outline_color", Color.BLACK)
-	hover.add_theme_constant_override("outline_size", 5)
-	hover.position = Vector2(360, 12)
-	ui.add_child(hover)
+	problems.custom_minimum_size = Vector2(330, 0)
+	v.add_child(problems)
 
 
-func _head(t: String, size: int) -> void:
+func _build_map_tab(v: VBoxContainer) -> void:
+	_head(v, "Tools", 19)
+	v.add_child(_label("Pick a tool, then click provinces on the map. Esc: back to Select.", 14))
+	_tool_row(v, "select", "Select", "Click a province to see it and name it")
+	var tr := _tool_row(v, "terrain", "Terrain", "Click, or drag over provinces, to paint this terrain")
+	tr.add_child(_options(TERRAINS.map(func(t): return [t, t.capitalize()]), t_terrain, func(k): t_terrain = k))
+	var vr := _tool_row(v, "variant", "Variant", "The terrain's variant (Meadow, Fae Forest, Bog, Drylands) on, off, or as the island rolled it")
+	vr.add_child(_options([["on", "On"], ["off", "Off"], ["rolled", "As rolled"]], t_variant, func(k): t_variant = k))
+	var br := _tool_row(v, "border", "Border", "Click near a border to open it or close it with this barrier (rivers stay)")
+	br.add_child(_options(BORDERS, t_border, func(k): t_border = k))
+	var ur := _tool_row(v, "unique", "Unique place", "Put this place on the province clicked (its borders close round it); its guard is the province next to it that the one way in leads to")
+	ur.add_child(_options(UNIQUES + [["guard", "Its guard (click a neighbour)"], ["remove", "Remove (click it)"]], t_unique, func(k): t_unique = k))
+	_head(v, "Province", 19)
+	sel_info = _label("None picked.", 15)
+	sel_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sel_info.custom_minimum_size = Vector2(330, 0)
+	v.add_child(sel_info)
+	f_name = LineEdit.new()
+	f_name.placeholder_text = "a name for it"
+	f_name.text_submitted.connect(func(_t): _lock_name())
+	_row(v, "Name", f_name)
+	var nb := HBoxContainer.new()
+	nb.add_child(_button("Lock this name", _lock_name, "The province always has this name (players can still rename it; Reset comes back to this)"))
+	nb.add_child(_button("Unlock", _unlock_name, "Back to the name the island gave it"))
+	v.add_child(nb)
+
+
+func _tool_row(v: VBoxContainer, id: String, text: String, tip: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.button_group = group
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(120, 0)
+	b.button_pressed = tool == id
+	b.pressed.connect(func(): _set_tool(id))
+	tool_btns[id] = b
+	h.add_child(b)
+	v.add_child(h)
+	return h
+
+
+func _set_tool(id: String, n := 0) -> void:
+	tool = id
+	if id == "start":
+		start_for = n
+	if tool_btns.has(id) and is_instance_valid(tool_btns[id]):
+		tool_btns[id].button_pressed = true
+	_say({"select": "Select: click a province.", "terrain": "Terrain: click or drag over provinces.", "variant": "Variant: click provinces.",
+		"border": "Border: click near a border.", "unique": "Unique place: click a province.", "start": "Click Player %d's start." % start_for,
+		"settle": "Settlement: click a province (again to remove).", "building": "Building: click one of the player's provinces.",
+		"army": "Army: click a province.", "civ": "Worker: click a province.", "explore": "Explore: click provinces (again to unexplore).",
+		"erase": "Erase: click a province to take away everything set up there."}.get(id, ""))
+	overlay.queue_redraw()
+
+
+func _options(items: Array, cur, f: Callable) -> OptionButton:
+	var o := OptionButton.new()
+	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.fit_to_longest_item = false
+	o.clip_text = true
+	for it in items:
+		o.add_item(str(it[1]))
+		o.set_item_metadata(o.item_count - 1, it[0])
+		if str(it[0]) == str(cur):
+			o.select(o.item_count - 1)
+	o.item_selected.connect(func(i): f.call(o.get_item_metadata(i)))
+	return o
+
+
+## A check box with light text (the game's theme draws it in ink, for paper).
+func _check(t: String, size: int) -> CheckBox:
+	var cb := CheckBox.new()
+	cb.text = t
+	cb.add_theme_font_size_override("font_size", size)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		cb.add_theme_color_override(k, Color("#faf1dc"))
+	return cb
+
+
+func _head(v: Control, t: String, size: int) -> void:
 	var l := _label(t, size)
 	l.add_theme_color_override("font_color", Color("#f6d97b"))
-	panel.add_child(l)
+	v.add_child(l)
 
 
 func _label(t: String, size := 16) -> Label:
@@ -198,14 +342,15 @@ func _button(t: String, f: Callable, tip := "") -> Button:
 	return b
 
 
-func _row(t: String, c: Control) -> void:
+func _row(v: Control, t: String, c: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	var l := _label(t, 15)
-	l.custom_minimum_size = Vector2(120, 0)
+	l.custom_minimum_size = Vector2(110, 0)
 	h.add_child(l)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(c)
-	panel.add_child(h)
+	v.add_child(h)
+	return h
 
 
 func _spin(lo: int, hi: int, v: int) -> SpinBox:
@@ -217,9 +362,10 @@ func _spin(lo: int, hi: int, v: int) -> SpinBox:
 	return s
 
 
-func _edit(ph: String, f: Callable) -> LineEdit:
+func _edit(ph: String, f: Callable, text := "") -> LineEdit:
 	var e := LineEdit.new()
 	e.placeholder_text = ph
+	e.text = text
 	e.text_submitted.connect(func(t): f.call(t))
 	e.focus_exited.connect(func(): f.call(e.text))
 	return e
@@ -238,21 +384,266 @@ func _fill_open() -> void:
 
 
 func _say(t: String) -> void:
-	status.text = t
+	if status:
+		status.text = t
+
+
+# --- Players tab ---
+
+func _fill_players() -> void:
+	UiKit.clear(tab_players)
+	var v := tab_players
+	_head(v, "Player 1 (you)", 19)
+	var P: Dictionary = sc.player
+	_row(v, "Race", _options(Scenario.RACES.map(func(r): return [r, Races.NAME.get(r, r.capitalize())]), P.race, func(r):
+		_change(func():
+			sc.player.race = r
+			sc.player.leaders = []
+			sc.player.nation.erase("emblem"))))
+	_nation_rows(v, P.nation, P.race, func(f): _change(func(): f.call(sc.player.nation)))
+	v.add_child(_label("Leaders the player may choose (none ticked: any):", 14))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	for L in Scenario.leaders_of(P.race):
+		var cb := _check(L[1], 13)
+		cb.button_pressed = P.leaders.has(L[0])
+		cb.toggled.connect(func(on):
+			_change(func():
+				if on and not sc.player.leaders.has(L[0]):
+					sc.player.leaders.append(L[0])
+				elif not on:
+					sc.player.leaders.erase(L[0])))
+		grid.add_child(cb)
+	v.add_child(grid)
+	v.add_child(_start_row(1, P.start))
+	for i in sc.computers.size():
+		var C: Dictionary = sc.computers[i]
+		var n: int = i + 2
+		_head(v, "Player %d (computer)" % n, 19)
+		_row(v, "Race", _options(Scenario.RACES.map(func(r): return [r, Races.NAME.get(r, r.capitalize())]), C.race, func(r):
+			_change(func():
+				sc.computers[i].race = r
+				sc.computers[i].leader = ""
+				sc.computers[i].nation.erase("emblem"))))
+		_row(v, "Leader", _options([["", "Random"]] + Scenario.leaders_of(C.race), C.leader, func(k): _change(func(): sc.computers[i].leader = k)))
+		_row(v, "Computer", _options(GameData.c("DIFF_NAME").keys().map(func(k): return [k, str(GameData.c("DIFF_NAME")[k])]), C.ai, func(k): _change(func(): sc.computers[i].ai = k)))
+		_nation_rows(v, C.nation, C.race, func(f): _change(func(): f.call(sc.computers[i].nation)))
+		var sr := _start_row(n, C.start)
+		sr.add_child(_button("Remove", func(): _remove_computer(i), "Take this computer nation out (everything set up for it goes too)"))
+		v.add_child(sr)
+	if sc.computers.size() < GameData.c("AI_IDS").size():
+		v.add_child(_button("Add a computer nation", func():
+			_change(func(): sc.computers.append({"race": "realm", "start": -1, "leader": "", "ai": "moderate", "nation": {}})), "Another nation for the computer to play"))
+
+
+func _nation_rows(v: VBoxContainer, N: Dictionary, rc: String, set: Callable) -> void:
+	_row(v, "Nation", _edit("its name (empty: made up)", func(t):
+		if str(N.get("name", "")) != t.strip_edges():
+			set.call(func(n):
+				if t.strip_edges() == "":
+					n.erase("name")
+				else:
+					n.name = t.strip_edges()), str(N.get("name", ""))))
+	var cols := OptionButton.new()
+	var NC: Array = GameData.c("NATION_COLORS")
+	cols.add_item("Any")
+	for k in NC.size():
+		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		img.fill(Color(NC[k][0]))
+		cols.add_icon_item(ImageTexture.create_from_image(img), "Colour %d" % (k + 1))
+	cols.select(int(N.get("color", -1)) + 1)
+	cols.item_selected.connect(func(i): set.call(func(n):
+		if i == 0:
+			n.erase("color")
+		else:
+			n.color = i - 1))
+	_row(v, "Colour", cols)
+	_row(v, "Flag", _options([["", "Any"]] + Races.EMBLEMS[rc].map(func(e): return [e, e.capitalize()]), str(N.get("emblem", "")), func(e): set.call(func(n):
+		if e == "":
+			n.erase("emblem")
+		else:
+			n.emblem = e)))
+	_row(v, "Capital", _edit("its capital's name (empty: the province's)", func(t):
+		if str(N.get("capital", "")) != t.strip_edges():
+			set.call(func(n):
+				if t.strip_edges() == "":
+					n.erase("capital")
+				else:
+					n.capital = t.strip_edges()), str(N.get("capital", ""))))
+
+
+func _start_row(n: int, at: int) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_child(_label("Start: " + (_pname(at) if at >= 0 else "not set"), 15))
+	var b := _button("Set start…", func(): _set_tool("start", n), "Then click the province Player %d starts in" % n)
+	h.add_child(b)
+	return h
+
+
+func _remove_computer(i: int) -> void:
+	var n := i + 2
+	_change(func():
+		sc.computers.remove_at(i)
+		var R: Dictionary = sc.preset
+		var keep := func(o: int) -> bool: return o != n
+		var shift := func(o: int) -> int: return o - 1 if o > n else o
+		for k in ["settlements", "buildings", "units"]:
+			R[k] = R[k].filter(func(x): return keep.call(x.owner))
+			for x in R[k]:
+				x.owner = shift.call(x.owner)
+		for k in ["stock", "techs", "explored"]:
+			var out := {}
+			for o in R[k]:
+				if keep.call(o):
+					out[shift.call(o)] = R[k][o]
+			R[k] = out
+		for k in ["wars", "alliances"]:
+			R[k] = R[k].filter(func(w): return keep.call(w[0]) and keep.call(w[1])).map(func(w): return [shift.call(w[0]), shift.call(w[1])])
+		for_player = mini(for_player, 1 + sc.computers.size()))
+
+
+# --- Setup tab ---
+
+func _fill_setup() -> void:
+	UiKit.clear(tab_setup)
+	var v := tab_setup
+	var players: int = 1 + sc.computers.size()
+	for_player = clampi(for_player, 1, players)
+	var rc := _race(for_player)
+	_row(v, "For player", _options(range(1, players + 1).map(func(n): return [n, _player_name(n)]), for_player, func(n):
+		for_player = n
+		_queue_fill()))
+	_head(v, "Tools", 19)
+	var st := _tool_row(v, "settle", "Settlement", "Click a province to give it to this player as an outpost or a fort (click again to take it away)")
+	st.add_child(_options(STAGE_TEXT, t_stage, func(k): t_stage = k))
+	var T := Scenario.tables_of(rc)
+	var bl := _tool_row(v, "building", "Building", "Click one of this player's provinces to put this building on a plot")
+	if not T.BUILD_DEFS.has(t_building):
+		t_building = "farm"
+	bl.add_child(_options(T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name]), t_building, func(k): t_building = k))
+	var designs := Scenario.designs_of(rc)
+	if not designs.any(func(d): return d[0] == t_design):
+		t_design = designs[1][0]
+	var ar := _tool_row(v, "army", "Army", "Click a province to put these soldiers there (they join the player's army already there)")
+	ar.add_child(_options(designs, t_design, func(k): t_design = k))
+	var cnt := _spin(1, 99, t_count)
+	cnt.custom_minimum_size = Vector2(70, 0)
+	cnt.value_changed.connect(func(x): t_count = int(x))
+	ar.add_child(cnt)
+	var cr := _tool_row(v, "civ", "Worker", "Click a province to put a worker there")
+	cr.add_child(_options([["mason", T.unit_defs["mason:A"].name], ["wayfinder", T.unit_defs[str(GameData.c("WAYFINDER"))].name]], t_civ, func(k): t_civ = k))
+	_tool_row(v, "explore", "Explore", "Click provinces Player 1 knows from the start (again to forget them; only for Player 1)")
+	_tool_row(v, "erase", "Erase", "Click a province to take away everything set up there, for every player")
+	_head(v, "Stock", 19)
+	var S: Dictionary = sc.preset.stock.get(for_player, {})
+	var sr := HBoxContainer.new()
+	for res in ["gold", "wood", "food"]:
+		sr.add_child(_label(res.capitalize(), 14))
+		var sp := _spin(-1, 99999, int(S.get(res, -1)))
+		sp.tooltip_text = "-1: what a nation usually starts with"
+		sp.custom_minimum_size = Vector2(70, 0)
+		sp.value_changed.connect(func(x): _set_stock(res, int(x)))
+		sr.add_child(sp)
+	v.add_child(sr)
+	_head(v, "Research done at the start", 19)
+	var il := ItemList.new()
+	il.select_mode = ItemList.SELECT_MULTI
+	il.custom_minimum_size = Vector2(330, 220)
+	var have: Array = sc.preset.techs.get(for_player, [])
+	for t in Scenario.techs_of(rc):
+		il.add_item("%s  (%s)" % [t[1], t[2]])
+		il.set_item_metadata(il.item_count - 1, t[0])
+		if have.has(t[0]):
+			il.select(il.item_count - 1, false)
+	il.multi_selected.connect(func(_i, _on): _set_techs(il))
+	v.add_child(il)
+	_head(v, "Wars and alliances at the start", 19)
+	for a in range(1, players + 1):
+		for b in range(a + 1, players + 1):
+			var cur := "peace"
+			if sc.preset.wars.any(func(w): return (w[0] == a and w[1] == b) or (w[0] == b and w[1] == a)):
+				cur = "war"
+			elif sc.preset.alliances.any(func(w): return (w[0] == a and w[1] == b) or (w[0] == b and w[1] == a)):
+				cur = "alliance"
+			_row(v, "%d and %d" % [a, b], _options([["peace", "At peace"], ["war", "At war"], ["alliance", "Allies"]], cur, func(k): _set_diplo(a, b, k)))
+
+
+func _set_stock(res: String, x: int) -> void:
+	_change(func():
+		var S: Dictionary = sc.preset.stock.get(for_player, {})
+		if x < 0:
+			S.erase(res)
+		else:
+			S[res] = x
+		if S.is_empty():
+			sc.preset.stock.erase(for_player)
+		else:
+			sc.preset.stock[for_player] = S, false)
+
+
+func _set_techs(il: ItemList) -> void:
+	var ids := []
+	for i in il.get_selected_items():
+		ids.append(il.get_item_metadata(i))
+	_change(func():
+		if ids.is_empty():
+			sc.preset.techs.erase(for_player)
+		else:
+			sc.preset.techs[for_player] = ids, true)
+
+
+func _set_diplo(a: int, b: int, k: String) -> void:
+	_change(func():
+		var other := func(w): return not ((w[0] == a and w[1] == b) or (w[0] == b and w[1] == a))
+		sc.preset.wars = sc.preset.wars.filter(other)
+		sc.preset.alliances = sc.preset.alliances.filter(other)
+		if k == "war":
+			sc.preset.wars.append([a, b])
+		elif k == "alliance":
+			sc.preset.alliances.append([a, b]))
+
+
+# --- Switches tab ---
+
+func _fill_switches() -> void:
+	UiKit.clear(tab_switches)
+	_head(tab_switches, "On in this scenario", 19)
+	for k in Scenario.SWITCHES:
+		var cb := _check(SWITCH_TEXT.get(k, k), 15)
+		cb.button_pressed = sc.switches.get(k, true)
+		cb.toggled.connect(func(on): _change(func(): sc.switches[k] = on))
+		tab_switches.add_child(cb)
+
+
+func _queue_fill() -> void:
+	if not rebuild_queued:
+		rebuild_queued = true
+		_fill_tabs.call_deferred()
+
+
+func _fill_tabs() -> void:
+	rebuild_queued = false
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit and (tab_players.is_ancestor_of(focus) or tab_setup.is_ancestor_of(focus)):
+		focus.release_focus()
+	_fill_players()
+	_fill_setup()
+	_fill_switches()
 
 
 # =================================================================================================================
 # the scenario
 
-## Every change goes through here: the scenario as it was goes on the undo stack.
-func _change(f: Callable, map_changed := false) -> void:
+## Every change goes through here: the scenario as it was goes on the undo stack; the preview is made again unless
+## the change can't show on the map.
+func _change(f: Callable, show := true) -> void:
 	undo.append(sc.duplicate(true))
 	if undo.size() > UNDO_MAX:
 		undo.pop_front()
 	redo.clear()
 	f.call()
 	dirty = true
-	_refresh(map_changed)
+	_refresh(show)
 
 
 func _undo() -> void:
@@ -282,7 +673,7 @@ func _new_scenario(keep_old: bool) -> void:
 		sc = Scenario.make("new_scenario", seed, int(f_provs.value), _opts())
 		sc.title = "New scenario"
 	if keep_old:
-		_change(make, true)
+		_change(make)
 	else:
 		make.call()
 		_refresh(true)
@@ -300,8 +691,8 @@ func _generate() -> void:
 	make_island(seed)
 
 
-## A new island from the panel's settings in place of the scenario's (its name and switches stay). Returns whether
-## one came out.
+## A new island from the panel's settings in place of the scenario's (its name and switches stay; the players keep
+## their races and nations but not their starts). Returns whether one came out.
 func make_island(seed: String) -> bool:
 	var t0 := Time.get_ticks_msec()
 	var fresh := Scenario.make(sc.id, seed, int(f_provs.value), _opts())
@@ -310,8 +701,17 @@ func make_island(seed: String) -> bool:
 		return false
 	_change(func():
 		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches}
+		var P: Dictionary = sc.player
+		var C: Array = sc.computers
 		sc = fresh
-		sc.merge(keep, true), true)
+		sc.merge(keep, true)
+		sc.player.race = P.race
+		sc.player.leaders = P.leaders
+		sc.player.nation = P.nation
+		for c in C:
+			c.start = -1
+		sc.computers = C)
+	selected = -1
 	_say("Island \"%s\": %d provinces (%.1f s). The setup on the old island is gone (Undo brings it back)." % [seed, sc.map.provinces.size(), (Time.get_ticks_msec() - t0) / 1000.0])
 	return true
 
@@ -326,17 +726,15 @@ func _opts() -> Dictionary:
 func _set_meta(k: String, v) -> void:
 	if sc.get(k) == v:
 		return
-	_change(func(): sc[k] = v)
+	_change(func(): sc[k] = v, false)
 
 
 func _random_seed() -> String:
 	return ["ember", "oak", "river", "banner", "moss", "crown", "lantern", "stone", "harbor", "thistle", "kettle", "saffron"].pick_random() + str(randi_range(1, 999))
 
 
-## The panel and the map show sc again (the preview is made again when the map may have changed).
-func _refresh(map_changed: bool) -> void:
-	if map_changed:
-		map_rev += 1
+## The panel and the map show sc again (the preview is made again when show).
+func _refresh(show: bool) -> void:
 	f_id.text = sc.id
 	f_title.text = sc.title
 	f_kind.selected = maxi(0, KINDS.find(sc.kind))
@@ -346,19 +744,20 @@ func _refresh(map_changed: bool) -> void:
 	var why := Scenario.check(sc)
 	problems.text = "None: it can be played." if why.is_empty() else "• " + "\n• ".join(why)
 	problems.add_theme_color_override("font_color", Color("#9be29b") if why.is_empty() else Color("#ffb4a8"))
-	if shown_rev != map_rev:
-		shown_rev = map_rev
+	if show or preview == null:
 		_show_preview()
-	get_window().title = "Realmlings Scenario Editor: %s%s" % [sc.id, " *" if dirty else ""]
+	_queue_fill()
+	_show_selected()
+	overlay.queue_redraw()
+	if is_inside_tree():
+		get_window().title = "Realmlings Scenario Editor: %s%s" % [sc.id, " *" if dirty else ""]
 
 
-## The paused, fully revealed game the scenario starts as (with no start for Player 1 the game picks one, and the
-## status says so).
+## The paused, fully revealed game the scenario starts as (with no start for a player the game picks one).
 func _show_preview() -> void:
-	var s2: Dictionary = sc.duplicate(true)
 	var quests := Game.QUESTS
 	Game.QUESTS = false
-	preview = Scenario.start(s2)
+	preview = Scenario.start(sc.duplicate(true))
 	Game.QUESTS = quests
 	preview.paused = true
 	preview.reveal_all = true
@@ -366,12 +765,301 @@ func _show_preview() -> void:
 	Game.LOCAL = preview.view_seat
 	Art.player_race = preview.race()
 	map.set_game(preview)
-	var b := map.bounds()
-	cam.position = b.get_center()
-	var vp := get_viewport_rect().size
-	var z := minf((vp.x - 360) / b.size.x, vp.y / b.size.y) * 0.9
-	cam.zoom = Vector2(z, z)
-	cam.offset = Vector2(-180 / z, 0)
+	var key := "%s:%d" % [sc.map.get("seed", ""), sc.map.provinces.size()]
+	if key != fitted:
+		fitted = key
+		var b := map.bounds()
+		cam.position = b.get_center()
+		var vp := get_viewport_rect().size
+		var z := minf((vp.x - 400) / b.size.x, vp.y / b.size.y) * 0.9
+		cam.zoom = Vector2(z, z)
+		cam.offset = Vector2(-200 / z, 0)
+
+
+# =================================================================================================================
+# the tools
+
+func _pname(p: int) -> String:
+	if p < 0 or p >= sc.map.provinces.size():
+		return "-"
+	return "#%d %s" % [p, preview.prov_name(p) if preview != null else ""]
+
+
+func _race(n: int) -> String:
+	return sc.player.race if n <= 1 else sc.computers[n - 2].race
+
+
+func _player_name(n: int) -> String:
+	var N: Dictionary = sc.player.nation if n <= 1 else sc.computers[n - 2].nation
+	return "Player %d%s (%s)" % [n, ": " + N.name if N.has("name") else "", Races.NAME.get(_race(n), _race(n))]
+
+
+## Who holds province p at the start: the player whose start or preset settlement it is (0: no one).
+func _holder(p: int) -> int:
+	if sc.player.start == p:
+		return 1
+	for i in sc.computers.size():
+		if sc.computers[i].start == p:
+			return i + 2
+	for st in sc.preset.settlements:
+		if st.prov == p:
+			return st.owner
+	return 0
+
+
+func _use_tool(p: int, at: Vector2) -> void:
+	var P: Dictionary = sc.map.provinces[p]
+	match tool:
+		"select":
+			pass
+		"terrain":
+			painting[p] = true
+			overlay.queue_redraw()
+		"variant":
+			var v: String = Game.VARIANT_OF.get(P.terrain, "") if t_variant == "on" else ""
+			_change(func():
+				if t_variant == "rolled":
+					sc.map.variants.erase(p)
+				else:
+					sc.map.variants[p] = v)
+		"border":
+			var e := _edge_near(p, at)
+			if e < 0:
+				_say("No border near there.")
+				return
+			var E: Dictionary = sc.map.edges[e]
+			if E.style == "river":
+				_say("Rivers stay as they are (shape editing comes later).")
+				return
+			_change(func():
+				sc.map.edges[e].open = t_border == "open"
+				sc.map.edges[e].style = null if t_border == "open" else t_border)
+		"unique":
+			_unique(p)
+		"start":
+			if P.get("lake", false):
+				_say("Not in a lake.")
+				return
+			_change(func():
+				if start_for == 1:
+					sc.player.start = p
+				elif start_for - 2 < sc.computers.size():
+					sc.computers[start_for - 2].start = p)
+			_set_tool("select")
+		"settle":
+			if sc.player.start == p or sc.computers.any(func(c): return c.start == p):
+				_say("That's a player's start: their capital.")
+				return
+			_change(func():
+				var had: Array = sc.preset.settlements.filter(func(s): return s.prov == p)
+				if not had.is_empty():
+					sc.preset.settlements = sc.preset.settlements.filter(func(s): return s.prov != p)
+					sc.preset.buildings = sc.preset.buildings.filter(func(b): return b.prov != p)
+				else:
+					sc.preset.settlements.append({"prov": p, "owner": for_player, "stage": t_stage}))
+		"building":
+			var h := _holder(p)
+			if h != for_player:
+				_say("That isn't %s's province (give it a settlement first, or pick the player)." % _player_name(for_player))
+				return
+			var stage := 2 if _holder_is_start(p) else int(sc.preset.settlements.filter(func(s): return s.prov == p)[0].stage)
+			var plots: int = GameData.c("PLOTS_BY_STAGE")[stage]
+			if sc.preset.buildings.filter(func(b): return b.prov == p).size() >= plots:
+				_say("No plot left there (%d for a %s)." % [plots, ["outpost", "fort", "capital"][stage]])
+				return
+			_change(func(): sc.preset.buildings.append({"prov": p, "owner": for_player, "type": t_building}))
+		"army":
+			_change(func():
+				for u in sc.preset.units:
+					if u.prov == p and u.owner == for_player and u.has("troops"):
+						u.troops[t_design] = int(u.troops.get(t_design, 0)) + t_count
+						return
+				sc.preset.units.append({"prov": p, "owner": for_player, "troops": {t_design: t_count}}))
+		"civ":
+			_change(func(): sc.preset.units.append({"prov": p, "owner": for_player, "kind": t_civ}))
+		"explore":
+			if for_player != 1:
+				_say("Only Player 1's exploring is used.")
+				return
+			_change(func():
+				var E: Array = sc.preset.explored.get(1, [])
+				if E.has(p):
+					E.erase(p)
+				else:
+					E.append(p)
+				sc.preset.explored[1] = E)
+		"erase":
+			_change(func():
+				var R: Dictionary = sc.preset
+				R.settlements = R.settlements.filter(func(s): return s.prov != p)
+				R.buildings = R.buildings.filter(func(b): return b.prov != p)
+				R.units = R.units.filter(func(u): return u.prov != p)
+				for o in R.explored:
+					R.explored[o].erase(p))
+
+
+func _holder_is_start(p: int) -> bool:
+	return sc.player.start == p or sc.computers.any(func(c): return c.start == p)
+
+
+## The terrain brush: what was dragged over is painted (one change, so one Undo).
+func _paint_done() -> void:
+	if painting.is_empty():
+		return
+	var ps := painting.keys()
+	painting = {}
+	var land := ps.filter(func(p): return not sc.map.provinces[p].get("lake", false))
+	if land.is_empty():
+		overlay.queue_redraw()
+		return
+	_change(func():
+		for p in land:
+			sc.map.provinces[p].terrain = t_terrain
+			sc.map.variants.erase(p))
+	_say("Painted %d province%s %s." % [land.size(), "" if land.size() == 1 else "s", t_terrain])
+
+
+## The border of province p nearest the point (-1: none near): a border between two provinces.
+func _edge_near(p: int, at: Vector2) -> int:
+	var V: Array = sc.map.vertices
+	var best := -1
+	var bd := INF
+	for id in sc.map.provinces[p].edges:
+		var E: Dictionary = sc.map.edges[id]
+		if int(E.get("b", -1)) < 0 or int(E.get("a", -1)) < 0:
+			continue
+		var a := Vector2(V[E.v[0]][0], V[E.v[0]][1]) if V[E.v[0]] is Array else Vector2(V[E.v[0]].x, V[E.v[0]].y)
+		var b := Vector2(V[E.v[1]][0], V[E.v[1]][1]) if V[E.v[1]] is Array else Vector2(V[E.v[1]].x, V[E.v[1]].y)
+		var d := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+## The Unique tool on province p.
+func _unique(p: int) -> void:
+	var U: Dictionary = sc.map.unique
+	var P: Dictionary = sc.map.provinces[p]
+	if t_unique == "remove":
+		var k0 := ""
+		for k in UQ_RING:
+			if int(U.get(k, -1)) == p:
+				k0 = k
+		if k0 == "":
+			_say("No unique place there.")
+			return
+		_change(func():
+			sc.map.unique[k0] = -1
+			sc.map.unique[k0 + "Guard"] = -1)
+		_say("%s taken away (its borders stay as they are)." % Game.UQ_NAME[k0])
+		return
+	if t_unique == "guard":
+		var k1 := ""
+		for k in UQ_RING:
+			if int(U.get(k, -1)) >= 0 and sc.map.provinces[U[k]].nbr.has(p):
+				k1 = k
+		if k1 == "":
+			_say("Click a province next to a unique place.")
+			return
+		_change(func(): _ring(k1, int(sc.map.unique[k1]), p))
+		_say("%s's guard is %s." % [Game.UQ_NAME[k1], _pname(p)])
+		return
+	if P.get("lake", false) or _holder_is_start(p):
+		_say("Not on a lake or a player's start.")
+		return
+	var nbrs: Array = P.nbr.filter(func(q): return not sc.map.provinces[q].get("lake", false))
+	if nbrs.is_empty():
+		_say("It needs a neighbour for its guard.")
+		return
+	_change(func():
+		sc.map.unique[t_unique] = p
+		var g: int = nbrs[0]
+		for q in nbrs:   # (a neighbour it already opens onto, if there is one)
+			for id in P.edges:
+				var E: Dictionary = sc.map.edges[id]
+				if (E.a == q or E.b == q) and E.open:
+					g = q
+		_ring(t_unique, p, g))
+	_say("%s on %s; its guard is %s (Unique place: Its guard, to change it)." % [Game.UQ_NAME[t_unique], _pname(p), _pname(sc.map.unique[t_unique + "Guard"])])
+
+
+## Close province p's borders round unique place k, but the way in from guard g (Death Mountain: no way in), and give
+## it its terrain.
+func _ring(k: String, p: int, g: int) -> void:
+	sc.map.unique[k + "Guard"] = g
+	var ter: String = UQ_RING[k][0]
+	if ter != "":
+		sc.map.provinces[p].terrain = ter
+		sc.map.variants.erase(p)
+	for id in sc.map.provinces[p].edges:
+		var E: Dictionary = sc.map.edges[id]
+		if int(E.get("b", -1)) < 0 or E.style == "river":
+			continue
+		var way_in: bool = k != "death" and (E.a == g or E.b == g)
+		E.open = way_in
+		E.style = null if way_in else UQ_RING[k][1]
+
+
+func _show_selected() -> void:
+	if sel_info == null:
+		return
+	if selected < 0 or selected >= sc.map.provinces.size():
+		sel_info.text = "None picked."
+		f_name.text = ""
+		return
+	var P: Dictionary = sc.map.provinces[selected]
+	var v := preview.variant_of(selected) if preview != null else ""
+	var h := _holder(selected)
+	sel_info.text = "%s\n%s%s%s%s" % [_pname(selected), P.terrain.capitalize(), (", " + Game.VARIANT_NAME[v]) if v != "" else "",
+		"  (locked name)" if sc.map.names.has(selected) else "", ("\n" + _player_name(h)) if h > 0 else ""]
+	f_name.text = sc.map.names.get(selected, "")
+
+
+func _lock_name() -> void:
+	if selected < 0:
+		_say("Pick a province first (Select, then click it).")
+		return
+	var t := f_name.text.strip_edges()
+	if t == "":
+		_unlock_name()
+		return
+	_change(func(): sc.map.names[selected] = t)
+
+
+func _unlock_name() -> void:
+	if selected < 0 or not sc.map.names.has(selected):
+		return
+	_change(func(): sc.map.names.erase(selected))
+
+
+# --- what the map shows on top: the selected province, the brush, starts, the explored ---
+
+func _draw_overlay() -> void:
+	if preview == null:
+		return
+	var G: Dictionary = preview.G
+	var font := ThemeDB.fallback_font
+	for p in painting:
+		overlay.draw_colored_polygon(PackedVector2Array(G.provs[p].pts), Color(1, 1, 1, 0.35))
+	if tool == "explore":
+		for p in sc.preset.explored.get(1, []):
+			overlay.draw_colored_polygon(PackedVector2Array(G.provs[p].pts), Color(1, 0.9, 0.3, 0.3))
+	if selected >= 0 and selected < G.provs.size():
+		var pts := PackedVector2Array(G.provs[selected].pts)
+		pts.append(pts[0])
+		overlay.draw_polyline(pts, Color("#ffe066"), 6.0 / cam.zoom.x)
+	var starts := [[1, sc.player.start]]
+	for i in sc.computers.size():
+		starts.append([i + 2, sc.computers[i].start])
+	for s in starts:
+		if s[1] < 0 or s[1] >= G.provs.size():
+			continue
+		var c: Vector2 = Vector2(G.provs[s[1]].c[0], G.provs[s[1]].c[1]) if G.provs[s[1]].c is Array else G.provs[s[1]].c
+		var r := 28.0 / cam.zoom.x
+		overlay.draw_circle(c + Vector2(0, -60), r, Color("#1d3557"))
+		overlay.draw_arc(c + Vector2(0, -60), r, 0, TAU, 24, Color.WHITE, 3.0 / cam.zoom.x)
+		overlay.draw_string(font, c + Vector2(-r * 0.6, -60 + r * 0.4), "P%d" % s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, int(26 / cam.zoom.x), Color.WHITE)
 
 
 # =================================================================================================================
@@ -400,8 +1088,9 @@ func _open() -> void:
 	if got.is_empty():
 		_say("Couldn't read %s." % path)
 		return
-	_change(func(): sc = got, true)
+	_change(func(): sc = got)
 	dirty = false
+	selected = -1
 	_refresh(false)
 	_say("Opened %s." % path)
 
@@ -409,7 +1098,7 @@ func _open() -> void:
 func _test_play() -> void:
 	var why := Scenario.check(sc)
 	if not why.is_empty():
-		_say("Fix the problems first.")
+		_say("Fix the problems first (the Scenario tab lists them).")
 		return
 	Scenario.write(TEST_PATH, sc)
 	kept = {"sc": sc, "undo": undo, "redo": redo, "dirty": dirty}
@@ -424,45 +1113,72 @@ func _test_play() -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
-			_zoom(1.15, ev.position)
+			_zoom(1.15)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
-			_zoom(1.0 / 1.15, ev.position)
+			_zoom(1.0 / 1.15)
 		elif ev.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 			dragging = ev.pressed
+		elif ev.button_index == MOUSE_BUTTON_LEFT:
+			lefting = ev.pressed
+			if ev.pressed:
+				click(get_global_mouse_position())
+			else:
+				_paint_done()
 	elif ev is InputEventMouseMotion:
 		if dragging:
 			cam.position -= ev.relative / cam.zoom.x
-		var p := map.province_at(get_global_mouse_position())
+		var at := get_global_mouse_position()
+		var p := map.province_at(at)
+		if lefting and tool == "terrain" and p >= 0 and not painting.has(p):
+			painting[p] = true
+			overlay.queue_redraw()
 		if p >= 0 and preview != null:
 			var P: Dictionary = sc.map.provinces[p]
-			hover.text = "#%d %s · %s%s" % [p, preview.prov_name(p), P.get("terrain", "?"), "  (locked name)" if sc.map.names.has(p) else ""]
+			hover.text = "%s · %s%s" % [_pname(p), P.get("terrain", "?"), "  (locked name)" if sc.map.names.has(p) else ""]
 		else:
 			hover.text = ""
-	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.ctrl_pressed:
-		if ev.keycode == KEY_Z:
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.keycode == KEY_ESCAPE:
+			_set_tool("select")
+		elif ev.ctrl_pressed and ev.keycode == KEY_Z:
 			_undo()
-		elif ev.keycode == KEY_Y:
+		elif ev.ctrl_pressed and ev.keycode == KEY_Y:
 			_redo()
-		elif ev.keycode == KEY_S:
+		elif ev.ctrl_pressed and ev.keycode == KEY_S:
 			_save()
 
 
-func _zoom(by: float, at: Vector2) -> void:
+## A left click on the map at world point at: picks the province and uses the tool on it.
+func click(at: Vector2) -> void:
+	var p := map.province_at(at)
+	if p < 0:
+		return
+	selected = p
+	_use_tool(p, at)
+	_show_selected()
+	overlay.queue_redraw()
+
+
+func _zoom(by: float) -> void:
 	var before := get_global_mouse_position()
 	cam.zoom = (cam.zoom * by).clamp(Vector2(0.03, 0.03), Vector2(3, 3))
 	cam.force_update_scroll()
 	cam.position += before - get_global_mouse_position()
+	overlay.queue_redraw()
 
 
 func _process(dt: float) -> void:
 	var pan := Vector2.ZERO
-	if not (get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit or get_viewport().gui_get_focus_owner() is SpinBox):
+	var fo := get_viewport().gui_get_focus_owner()
+	if not (fo is LineEdit or fo is TextEdit or fo is SpinBox):
 		if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 			pan.x -= 1
 		if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
 			pan.x += 1
 		if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W):
 			pan.y -= 1
-		if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S) and not Input.is_key_pressed(KEY_CTRL):
+		if (Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)) and not Input.is_key_pressed(KEY_CTRL):
 			pan.y += 1
-	cam.position += pan * 900.0 * dt / cam.zoom.x
+	if pan != Vector2.ZERO:
+		cam.position += pan * 900.0 * dt / cam.zoom.x
+		overlay.queue_redraw()

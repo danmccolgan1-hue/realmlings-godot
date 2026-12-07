@@ -753,6 +753,9 @@ const VARIANT_NAME := {"drylands": "Drylands", "meadow": "Meadow", "fae": "Fae F
 const VARIANT_YIELD := {"drylands": {"gold": 1, "food": 1, "wood": 1}, "meadow": {"gold": 2, "food": 3, "wood": 3},
 	"fae": {"gold": 1, "food": 3, "wood": 5}, "bog": {"gold": 2, "food": 2, "wood": 2}}
 const VARIANT_LUCK := {"meadow": 0.25, "fae": 0.25}   # a chance of +1 in a random resource
+## each terrain's yields with no bonus (roll_yields; 0.24.0: a scenario's province made plain again)
+const BASE_YIELD := {"grassland": {"gold": 1, "wood": 2, "food": 3}, "forest": {"gold": 1, "wood": 3, "food": 2},
+	"desert": {"gold": 1, "wood": 0, "food": 0}, "swamp": {"gold": 0, "wood": 2, "food": 1}}
 const VARIANT_TEXT := {"drylands": "Golden grass over dry ground: a little of everything.",
 	"meadow": "Flowering meadow: Farms here give +3 food each.",
 	"fae": "An old, enchanted wood: Lumber Mills here harvest +3 wood each.",
@@ -797,6 +800,19 @@ func roll_variants() -> void:
 	# 0.20.0: the Heart of the Forest is always a Fae Forest (its own yields stay; after the roll, so the others don't change)
 	if U != null and int(U.get("heart", -1)) >= 0 and G.provs[U.heart].terrain == "forest":
 		variant[U.heart] = "fae"
+	# 0.24.0: a scenario's own variants (world.variants: province -> its terrain's variant, or "" for none)
+	var vo: Dictionary = world.get("variants", {})
+	for q in vo:
+		var p := int(q)
+		var v := str(vo[q])
+		if p < 0 or p >= variant.size() or variant[p] == v or (v != "" and VARIANT_OF.get(G.provs[p].terrain) != v):
+			continue
+		variant[p] = v
+		var y: Dictionary = yields[p]
+		var base: Dictionary = VARIANT_YIELD[v] if v != "" else BASE_YIELD.get(G.provs[p].terrain, {"gold": 0, "wood": 0, "food": 0})
+		for res in base:
+			y[res] = base[res]
+		y.bonus = {"gold": 0, "wood": 0, "food": 0}
 
 
 ## Drylands never border a forest or a mountain range.

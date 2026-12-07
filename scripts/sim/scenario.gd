@@ -124,6 +124,10 @@ static func normalize(d: Dictionary) -> Dictionary:
 	for k in d.map.get("names", {}):
 		names[int(k)] = str(d.map.names[k])
 	d.map.names = names
+	var vars := {}
+	for k in d.map.get("variants", {}):
+		vars[int(k)] = str(d.map.variants[k])
+	d.map.variants = vars
 	return d
 
 
@@ -147,6 +151,41 @@ static func _by_player(d, f: Callable) -> Dictionary:
 	return out
 
 
+# --- what a race has (for the editor's lists) ---
+
+## [id, name] of race rc's four starting soldier designs.
+static func designs_of(rc: String) -> Array:
+	if rc == "realm":
+		return [["d-spear", "Spearman"], ["d-sword", "Footman"], ["d-club", "Clubman"], ["d-rider", "Rider"]]
+	return Races.BUILTIN.get(rc, []).map(func(d): return [d[0], d[1]])
+
+
+## [id, name] of race rc's leaders.
+static func leaders_of(rc: String) -> Array:
+	var out := []
+	var LD: Dictionary = GameData.c("LEADERS")
+	for k in LD:
+		if LD[k].race == rc:
+			out.append([k, "%s the %s" % [LD[k].name, LD[k].title]])
+	return out
+
+
+static var _race_tables := {}
+
+## A bare game with race rc's tables (names of buildings, units and research as that race has them).
+static func tables_of(rc: String) -> Game:
+	if not _race_tables.has(rc):
+		var g := Game.new()
+		g.pick_race(rc, "")
+		_race_tables[rc] = g
+	return _race_tables[rc]
+
+
+## [id, name, tree] of the research race rc can have.
+static func techs_of(rc: String) -> Array:
+	return tables_of(rc).TECHS.filter(func(t): return Races.race_is(t.get("race"), rc)).map(func(t): return [t.id, t.name, t.tree])
+
+
 # --- making one ---
 
 ## A new, empty scenario: an island of provs provinces from seed (opts: the Map Settings' shape, pens, coves,
@@ -159,6 +198,7 @@ static func make(id: String, seed: String, provs := 199, opts := {}) -> Dictiona
 		return {}
 	w.unique = {"death": -1, "deathGuard": -1, "oasis": -1, "oasisGuard": -1, "heart": -1, "heartGuard": -1}
 	w.names = {}
+	w.variants = {}
 	return normalize({"format": FORMAT, "id": id, "version": 1, "title": id, "map": w})
 
 
@@ -209,6 +249,20 @@ static func check(sc: Dictionary) -> Array:
 		var L: String = sc.computers[i].leader
 		if L != "" and (not LD.has(L) or LD[L].race != sc.computers[i].race):
 			errs.append("Player %d's leader %s isn't one of its race" % [i + 2, L])
+	var U: Dictionary = w.get("unique", {})
+	var at := {}
+	for k in ["death", "oasis", "heart"]:
+		var p := int(U.get(k, -1))
+		var gp := int(U.get(k + "Guard", -1))
+		if p < 0:
+			continue
+		if p >= n or at.has(p):
+			errs.append("%s is on province %d, which is taken or not on the map" % [Game.UQ_NAME[k], p])
+		elif gp < 0 or not w.provinces[p].nbr.has(gp):
+			errs.append("%s has no guard next to it" % Game.UQ_NAME[k])
+		elif starts.has(p):
+			errs.append("Player %d starts on %s" % [starts[p], Game.UQ_NAME[k]])
+		at[p] = true
 	var R: Dictionary = sc.preset
 	var held := {}
 	for s in starts:
@@ -275,11 +329,17 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 		if C.leader != "" and g.LEADERS.has(C.leader):
 			N.leader = C.leader
 	var R: Dictionary = sc.preset
+	var ok := func(o: int, p: int) -> bool:   # (the editor's preview starts scenarios that still have problems)
+		return ids.has(o) and (ids[o] == Game.HOST or g.nations.has(ids[o])) and p >= 0 and p < g.G.provs.size()
 	for st in R.settlements:
+		if not ok.call(st.owner, st.prov) or g.capital_of(ids[st.owner]) == st.prov or g.buildings.has(st.prov) and int(g.buildings[st.prov].get("stage", 0)) >= 2:
+			continue
 		g.buildings[st.prov] = {"stage": st.stage, "born": -10, "owner": ids[st.owner]}
 		if ids[st.owner] == Game.HOST:
 			g.surveyed[st.prov] = -10
 	for b in R.buildings:
+		if not ok.call(b.owner, b.prov) or g.nation_of(b.prov) != ids[b.owner] or not g.BUILD_DEFS.has(b.type):
+			continue
 		var used := {}
 		for x in g.extras.get(b.prov, []):
 			used[int(x.slot)] = true
@@ -290,6 +350,8 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			g.extras[b.prov] = []
 		g.extras[b.prov].append({"type": b.type, "slot": k, "born": -10})
 	for u in R.units:
+		if not ok.call(u.owner, u.prov):
+			continue
 		var o: int = ids[u.owner]
 		if u.has("troops"):
 			if o == Game.HOST:
@@ -307,10 +369,14 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			c.y = xy[1]
 			g.units.append(c)
 	for pl in R.stock:
+		if not ok.call(pl, 0):
+			continue
 		var st: Dictionary = g.stock if ids[pl] == Game.HOST else g.nations[ids[pl]].stock
 		for k in R.stock[pl]:
 			st[k] = float(R.stock[pl][k])
 	for pl in R.techs:
+		if not ok.call(pl, 0):
+			continue
 		for id in R.techs[pl]:
 			g.add_start_tech(id, ids[pl])
 	for pl in R.explored:
@@ -318,6 +384,8 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			for p in R.explored[pl]:
 				g.known[p] = true   # (explored is made from known and the Wayfinders' visits: compute_fog)
 	for pr in R.alliances:
-		g.form_alliance(ids[pr[0]], ids[pr[1]], 0)
+		if ok.call(pr[0], 0) and ok.call(pr[1], 0) and pr[0] != pr[1]:
+			g.form_alliance(ids[pr[0]], ids[pr[1]], 0)
 	for pr in R.wars:
-		g.new_war(ids[pr[0]], ids[pr[1]], null)
+		if ok.call(pr[0], 0) and ok.call(pr[1], 0) and pr[0] != pr[1]:
+			g.new_war(ids[pr[0]], ids[pr[1]], null)

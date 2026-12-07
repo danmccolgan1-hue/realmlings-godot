@@ -1,13 +1,32 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.23.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.24.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.23.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.24.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.24.0 (step 4 of the scenario plan: painting and setup tools)
+
+- The editor has tabs: Scenario, Map, Players, Setup, Switches. A tool (`tool`, set by the toggle buttons;
+  `_set_tool`) is used by a left click on the map (`click` -> `_use_tool`); every change goes through `_change`
+  (one Undo each; the preview is made again, ~0.8 s on 199 provinces). Esc: back to Select.
+- Map: Terrain (drag paints, applied on release: `painting`, `_paint_done`), Variant (on / off / as rolled:
+  `world.variants`, honoured at the end of `Game.roll_variants`; off = `Game.BASE_YIELD`), Border (nearest border
+  to the click, `_edge_near`; rivers stay), Unique place (`_unique`, `_ring`: the place's terrain, its borders closed
+  with mountains / palms / trees but the way in from its guard; Its guard; Remove), Select + Name/Lock/Unlock.
+- Players: Player 1's race, nation (name, colour, flag, capital), the leaders allowed, start; computer nations
+  (add, remove: their presets go and the numbers after them shift, `_remove_computer`), race, leader, difficulty,
+  nation, start. Setup: for a player: Settlement (outpost/fort; again removes it), Building (a plot of the player's
+  province: PLOTS_BY_STAGE), Army (design x count; joins the player's preset army there), Worker, Explore (Player 1),
+  Erase; stock (-1: the usual), research (Scenario.techs_of: Races.race_is), wars and alliances.
+- `Scenario`: designs_of, leaders_of, tables_of (a bare game per race), techs_of; `check` covers unique places;
+  `_set_up` skips presets that don't fit (the preview starts scenarios that still have problems).
+- NB: a Node script can't have a member called `owner` (Node.owner): the editor's is `for_player`.
+- tests/test_editor.gd `_tools`: a scripted session with every tool.
 
 ## 2026-12-07: 0.23.0 (step 3 of the scenario plan: the editor shell)
 
