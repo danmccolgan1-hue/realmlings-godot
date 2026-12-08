@@ -66,7 +66,8 @@ func _process(_dt: float) -> void:
 	var L = game.leader_of(o)
 	var tx: Array = game.req_text(r)
 	title.text = "[b]%s[/b] — %s%s" % [game.player_info(o).name, (L.full + " · ") if L != null else "", Game.REQ_NAME[r.kind]]
-	text.text = "%s\n[i]Declined if you don’t answer within %d seconds.[/i]" % [tx[0], int(Game.DIPL.reqTime)]
+	var body: String = _barter_text(r) if r.kind == "barter" else str(tx[0]).replace("[", "[lb]")
+	text.text = "%s\n[i]Declined if you don’t answer within %d seconds.[/i]" % [body, int(Game.DIPL.reqTime)]
 	UiKit.clear(btns)
 	btns.add_child(UiKit.button(tx[1], 18, func(): game.do("answer_request", [r, true])))
 	btns.add_child(UiKit.button(tx[2], 18, func(): game.do("answer_request", [r, false])))
@@ -75,3 +76,24 @@ func _process(_dt: float) -> void:
 		shown_id = -1))
 	if hud and hud.has_method("focus_nation"):
 		btns.add_child(UiKit.button("Show me", 18, func(): hud.focus_nation(o)))
+
+
+## 0.30.0: a barter offer with its relics as icons (their names when the pointer rests on them) and the
+## resources as icons.
+func _barter_text(r: Dictionary) -> String:
+	var bx: Dictionary = r.data.get("x", {})
+	return "They offer %s\nfor %s." % [_side_text(r.data.give, bx, true), _side_text(r.data.want, bx, false)]
+
+
+func _side_text(res: Dictionary, bx: Dictionary, giving: bool) -> String:
+	var parts := []
+	var rt: String = game.res_text(res)
+	if rt != "" and rt != "nothing":
+		parts.append(UiKit.res_icons(rt, true, 20))
+	for id in bx.get("gi" if giving else "wi", []):
+		parts.append("[hint=\"%s\"][img=32x32]res://assets/art/icons/common/item_%s.png[/img][/hint]" % [Quests.item_name(str(id)).replace("\"", "'").replace("[", "("), Quests.icon_of(str(id))])
+	var px: Dictionary = {"gi": [], "wi": [], "gp": bx.get("gp", []), "wp": bx.get("wp", [])}
+	var pt := Quests.trade_text(game, {}, px, giving)
+	if pt != "nothing":
+		parts.append(pt)
+	return " ".join(parts) if not parts.is_empty() else "nothing"

@@ -312,7 +312,11 @@ func _start() -> void:
 
 
 func _gen(seed: String, leader_id: String, slots := [], start := "center", opts := {}, nation := {}, practice := false, race := "realm", races := []) -> void:
-	var g := Game.new_practice(seed, leader_id, {}, nation, race) if practice else Game.new_world(seed, leader_id, slots, start, {}, opts, nation, race, races)
+	var hums := {}   # (pictures: a "human" slot in --world is a second player)
+	for i in slots.size():
+		if str(slots[i]) == "human":
+			hums[i] = {"race": "wood", "nation": {"name": "Leafholt"}}
+	var g := Game.new_practice(seed, leader_id, {}, nation, race) if practice else Game.new_world(seed, leader_id, slots, start, {}, opts, nation, race, races, hums)
 	if Settings.record_games and not slots.is_empty():
 		Recorder.start(g, "new game")
 	call_deferred("_on_ready", g)
@@ -737,6 +741,34 @@ func _maybe_screenshot() -> void:
 					hud.select_unit(null)
 					map.selected_unit = null
 					hud.select_province(game.capital, "%s@%d" % [e.type, e.slot])).call_deferred()
+	if OS.get_cmdline_user_args().has("--barter") and game.seat_ids().size() > 1:   # pictures (0.30.0): the Barter screen
+		var other: int = game.seat_ids()[1]
+		game.seats[Game.HOST].met[other] = true
+		game.seats[other].met[Game.HOST] = true
+		var keep_dialog: Callable = game.on_dialog   # (no quest pop-ups for the picture's relics)
+		game.on_dialog = Callable()
+		if Quests.reliquaries(game, Game.HOST).is_empty():
+			Scenario.place_building(game, Game.HOST, game.capital, Quests.RELIQUARY)
+		for id in ["jmap", "cutlass", "coin", "peacock", "signet"]:
+			if Quests.item(id) is Dictionary:
+				Quests.deposit(game, Game.HOST, id)
+		for id in ["rshard", "fskull", "torb"]:
+			if Quests.item(id) is Dictionary:
+				game.in_seat(other, func():
+					if Quests.reliquaries(game, other).is_empty():
+						Scenario.place_building(game, other, game.capital_of(other), Quests.RELIQUARY)
+					Quests.deposit(game, other, id))
+		game.on_dialog = keep_dialog
+		if OS.get_cmdline_user_args().has("--barterin"):   # (an offer from them instead)
+			game.seats[other].stock.gold = 500
+			game.in_seat(other, func(): game.offer_barter(Game.HOST, {"gold": 300}, {"wood": 40}, {"gi": [Quests.items_of(game, other)[0]], "wi": [Quests.items_of(game, Game.HOST)[1]]}))
+		else:
+			hud.barter.open(other)
+			hud.barter.draft.gi = [1]
+			hud.barter.draft.wi = [0]
+			hud.barter.draft.give.gold = 200
+			hud.barter.draft.want.wood = 150
+			hud.barter.key = ""
 	var ve := ""
 	for a in OS.get_cmdline_user_args():
 		if a == "--vicend" or a.begins_with("--vicend="):

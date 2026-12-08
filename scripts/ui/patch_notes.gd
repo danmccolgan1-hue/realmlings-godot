@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.30.0", "date": "December 7, 2026", "items": [
+		["Barter", "Diplomacy's Barter button opens its own screen: Offer on the left with your leader, the relics in your Reliquary as cards and your gold, wood and food; Request on the right with theirs. Press cards to put relics in the deal, type the amounts, then Send Offer (or Exit). It says why an offer can't go yet. Offers you receive show their relics as icons."]]},
 	{"v": "Godot 0.29.1", "date": "December 7, 2026", "items": [
 		["Treasure Hunt", "A war won at 100 warscore lets you Raid Reliquary for every Treasure Map Piece they hold (computers raid too, and go to war for pieces), so the hunt can't stall with the pieces spread out."]]},
 	{"v": "Godot 0.29.0", "date": "December 7, 2026", "items": [

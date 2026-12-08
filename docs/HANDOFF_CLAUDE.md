@@ -1,13 +1,25 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.29.1)
+# Handoff for a new Claude conversation (2026-12-07, version 0.30.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.29.1, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.30.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.30.0 (Dan: a new Barter screen)
+
+- `scripts/ui/barter_window.gd` (`BarterWindow`, `hud.barter`): opened by Diplomacy's Barter… button in a
+  player's section (the old inline boxes and relic word buttons, `_trade_rows` / `_trade_extra`, are gone). Offer
+  (left) / Request (right): leader portrait and name, 12 relic cards each (`Quests.items_of`, icons through
+  `QuestLogWindow.item_tex`, a check when picked), prisoners as toggles when there are any, gold / wood / food
+  SpinBoxes; the footer shows `barter_why` (in the player's seat) and Exit / Send Offer (`offer_barter` order).
+- RequestBox: a barter offer's relics as icons with their names on hover (`_barter_text`); other requests'
+  text is escaped for BBCode now.
+- Pictures: a "human" slot in `--world` is a second player; `--barter` (the screen), `--barterin` (an offer).
+- Tests: tests/test_barter.gd.
 
 ## 2026-12-07: 0.29.1 (Dan: Treasure Hunt raids)
 

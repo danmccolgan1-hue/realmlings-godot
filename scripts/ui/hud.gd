@@ -54,6 +54,7 @@ var diplomacy: DiplomacyWindow
 var school: SchoolPopup
 var country: CountryWindow
 var quests: QuestLogWindow    # the Quest Log (L)
+var barter: BarterWindow      # 0.30.0: the Barter screen (from Diplomacy)
 var dialog_queue := []         # pop-ups waiting for the open one to close: [title, text, choices, f, pics]
 var scn_ui: ScenarioHud
 var requests: RequestBox
@@ -192,6 +193,8 @@ func _ready() -> void:
 	add_child(country)
 	quests = QuestLogWindow.new()
 	add_child(quests)
+	barter = BarterWindow.new()
+	add_child(barter)
 	scn_ui = ScenarioHud.new()   # (0.25.0: a scenario's objectives, messages and ending)
 	add_child(scn_ui)
 	requests = RequestBox.new()
@@ -245,6 +248,7 @@ func set_game(g: Game) -> void:
 	school.setup(g, self)
 	country.setup(g, self)
 	quests.setup(g, self)
+	barter.setup(g, self)
 	requests.setup(g, self)
 	flags.setup(g, self)
 	g.on_game_over = func(w):   # web: war.js gameOver
