@@ -259,6 +259,38 @@ static func pieces_of(g: Game, o: int) -> int:
 	return 0
 
 
+static func treasure_on(g: Game) -> bool:
+	return not g.vic.is_empty() and g.vic.mode == "treasure" and not g.vic.over
+
+
+## The map pieces player o holds that a raid can take (in its Reliquaries, or a computer's kept ones).
+static func raid_pieces_of(g: Game, o: int) -> int:
+	if not treasure_on(g):
+		return 0
+	if g.nations.has(o):
+		return int(g.vic.treasure.kept.get(o, 0))
+	return Quests.count(g, o, "trmap")
+
+
+## A raid at 100 warscore (Dungeons' "raid" peace in a Treasure Hunt): winner takes every map piece loser holds.
+static func raid_pieces(g: Game, winner: int, loser: int) -> int:
+	var n := raid_pieces_of(g, loser)
+	if n <= 0:
+		return 0
+	if g.nations.has(loser):
+		g.vic.treasure.kept[loser] = int(g.vic.treasure.kept[loser]) - n
+	else:
+		Quests.take(g, loser, "trmap", n)
+	if g.nations.has(winner):
+		for i in n:
+			ai_found(g, winner, "trmap")
+	else:
+		for i in n:
+			Quests.give(g, winner, "trmap", null, g.capital_of(winner))
+		Quests.check(g, winner)
+	return n
+
+
 # --- Boss Rush ---
 
 ## Boss id fell to player o (Game.boss_slain): when the last one falls, everyone who slew one wins.

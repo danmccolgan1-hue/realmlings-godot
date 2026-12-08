@@ -187,3 +187,29 @@ func _treasure(errs: Array) -> void:
 	var h := Game.load_text(g2.save_text())
 	if h.vic.winners != [Game.HOST] or h.checksum() != g2.checksum():
 		errs.append("treasure: a save doesn't keep the result")
+	_raid(errs)
+
+
+## 0.29.1: a Treasure Hunt raid needs 100 warscore and takes every map piece the loser holds.
+func _raid(errs: Array) -> void:
+	var g := _game("treasure")
+	var ai: int = g.ai_ids()[0]
+	for i in 5:
+		Victory.ai_found(g, ai, "trmap")
+	for i in 3:
+		Quests.deposit(g, Game.HOST, "trmap")
+	var w = g.new_war(Game.HOST, ai, null)   # (a war between neighbours or not: the raid is what's tested)
+	if not g.peace_check(w, "raid").contains("100"):
+		errs.append("raid: allowed below 100 warscore (%s)" % g.peace_check(w, "raid"))
+	g.add_score(w, Game.HOST, 100.0)
+	if g.peace_check(w, "raid") != "":
+		errs.append("raid: refused at 100 warscore (%s)" % g.peace_check(w, "raid"))
+	g.make_peace(w, Game.HOST, {"kind": "raid"})
+	if Victory.raid_pieces_of(g, ai) != 0 or Quests.count(g, Game.HOST, "trmap") != 8:
+		errs.append("raid: Player 1 has %d pieces, the computer %d" % [Quests.count(g, Game.HOST, "trmap"), Victory.raid_pieces_of(g, ai)])
+	# a computer raiding Player 1 gets them all, and nine pieces give it its treasure site
+	var b: int = g.ai_ids()[1]
+	Victory.ai_found(g, b, "trmap")
+	Victory.raid_pieces(g, b, Game.HOST)
+	if Victory.raid_pieces_of(g, b) != 9 or not g.vic.treasure.site.has(b) or Quests.count(g, Game.HOST, "trmap") != 0:
+		errs.append("raid: the computer has %d pieces, site %s" % [Victory.raid_pieces_of(g, b), g.vic.treasure.site])

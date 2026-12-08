@@ -403,9 +403,13 @@ static func peace_why(g, w: Dictionary, o: int, k: String) -> String:
 	if not PEACE.has(k):
 		return "" if r == null else "This war ends only at %d%% warscore: free the prisoner, or demand concession" % PEACE_SCORE
 	var s: int = g.warscore(w, o)
+	var foe: int = Game.foe_of(w, o)
+	if k == "raid" and Victory.treasure_on(g):   # (0.29.1: a Treasure Hunt's raid: at 100 warscore, every map piece)
+		if s < g.W("total"):
+			return "Needs +%d warscore" % g.W("total")
+		return "" if Victory.raid_pieces_of(g, foe) > 0 else "They hold no map pieces"
 	if s < PEACE_SCORE:
 		return "Needs +%d warscore" % PEACE_SCORE
-	var foe: int = Game.foe_of(w, o)
 	match k:
 		"freeprisoner":
 			return "" if r != null and o == int(r.y) else "Not this war"
@@ -446,6 +450,13 @@ static func special_peace(g, w: Dictionary, winner: int, terms: Dictionary) -> v
 			if r != null:
 				Quests.popup(g, winner, "Victory", "Their overconfidence was their undoing. We shall keep the woman as a trophy." if r.kind == "lady" else "Their towers collapsed quicker than their armies.", "Splendid")
 				finish(g, r)
+		"raid" when Victory.treasure_on(g):   # (0.29.1: a Treasure Hunt: every map piece they hold)
+			var n := Victory.raid_pieces(g, winner, loser)
+			var what := "%d Treasure Map Piece%s" % [n, "" if n == 1 else "s"]
+			if g.seats.has(winner):
+				Quests.tell(g, winner, "You raid their Reliquary: " + what + ".")
+			if g.seats.has(loser):
+				Quests.tell(g, loser, "The %s raided your Reliquary: %s." % [g.player_info(winner).name, what], true)
 		"raid":
 			var loot: Array = Quests.items_of(g, loser)
 			var rr := Mulberry32.from_string("%s:raid:%d" % [str(g.world.seed), int(w.id)])

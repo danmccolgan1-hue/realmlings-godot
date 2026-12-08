@@ -2577,7 +2577,7 @@ static func step_surge(g: Game) -> void:
 static func consider_war(g: Game, N: Dictionary, P: Dictionary) -> void:
 	if N.diff == "easy":
 		return
-	if Victory.crowns_on(g) and not g.vic.over:   # (0.29.0: Capture All Crowns: wars for crowns)
+	if (Victory.crowns_on(g) or Victory.treasure_on(g)) and not g.vic.over:   # (0.29.0: wars for crowns; 0.29.1: for map pieces)
 		crown_war(g, N)
 		return
 	if N.get("stance", "normal") == "threatened":
@@ -2696,10 +2696,15 @@ static func crown_war(g: Game, N: Dictionary) -> void:
 	for o in Victory.players(g):
 		if o == N.id or not g.alive_nation(o) or g.declare_why(N.id, o) != "":
 			continue
-		var held := Victory.crowns_held(g, o)
-		if held.is_empty() or my_pow < def_power(g, o) * 1.2:
+		var worth := 0.0   # (crowns: how many it holds, its own back counting double; Treasure Hunt: its map pieces)
+		if Victory.crowns_on(g):
+			var held := Victory.crowns_held(g, o)
+			worth = float(held.size() + (1 if held.has(N.id) else 0))
+		else:
+			worth = float(Victory.raid_pieces_of(g, o))
+		if worth <= 0.0 or my_pow < def_power(g, o) * 1.2:
 			continue
-		var sc := float(held.size() + (1 if held.has(N.id) else 0)) * (2.0 if g.nations_border(N.id, o) else 1.0)
+		var sc := worth * (2.0 if g.nations_border(N.id, o) else 1.0)
 		if sc > bs:
 			bs = sc
 			best = o

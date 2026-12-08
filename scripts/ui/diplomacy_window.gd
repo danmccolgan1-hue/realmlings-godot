@@ -1073,6 +1073,8 @@ func _terms_tip(kind: String, provs: Array) -> String:
 			return "You give in: they take what their warscore allows."
 		"crowns":
 			return "You take every crown they hold (theirs and any they took), and a truce."
+		"raid" when Victory.treasure_on(game):
+			return "At 100 warscore: take every Treasure Map Piece in their Reliquary, and peace."
 	return Dungeons.peace_tip(kind)
 
 

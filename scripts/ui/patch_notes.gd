@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.29.1", "date": "December 7, 2026", "items": [
+		["Treasure Hunt", "A war won at 100 warscore lets you Raid Reliquary for every Treasure Map Piece they hold (computers raid too, and go to war for pieces), so the hunt can't stall with the pieces spread out."]]},
 	{"v": "Godot 0.29.0", "date": "December 7, 2026", "items": [
 		["Victory conditions", "Map Settings (Custom Game and multiplayer) has a Victory choice. Classic: no victory, as before. Timed Game: 1 hour, 90 minutes, then every 30 minutes up to 5 hours; when time runs out every player is ranked by provinces. Capture All Crowns: everyone starts with a Reliquary holding their own crown, anyone may declare war on anyone, and a war won at 100 warscore takes every crown the loser holds; hold most of your rivals' crowns to win (both with 3 players, your one rival with 2). Boss Rush: the game ends when all three bosses are slain; slay one and you win. Treasure Hunt: the only quest; 17 map pieces lie buried, 9 in your Reliquary show where the treasure is, and the first to dig it up wins."],
 		["The ending", "Each ends with the campaign's Victory or Defeat card (a Timed Game shows your place and the ranking) and your stats. A box under the buttons on the left shows how the race stands."],

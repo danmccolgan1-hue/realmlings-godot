@@ -1,13 +1,20 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.29.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.29.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.29.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.29.1, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.29.1 (Dan: Treasure Hunt raids)
+
+- In a Treasure Hunt, Dungeons' "raid" peace needs 100 warscore and takes every map piece the loser holds
+  (`Victory.raid_pieces_of` / `raid_pieces`: Reliquaries, or a computer's `vic.treasure.kept`; a computer winner's
+  pieces go through `ai_found`). Computers take it first at 100 (`ai_peace`, `ai_demand`) and go to war for pieces
+  (`Ai.crown_war` serves both modes).
 
 ## 2026-12-07: 0.29.0 (Dan: victory conditions for Custom and Multiplayer games)
 

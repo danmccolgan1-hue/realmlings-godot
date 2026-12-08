@@ -10624,6 +10624,9 @@ func ai_peace(w: Dictionary, now: float) -> void:
 		if sc >= W("total") and not Victory.crowns_held(self, loser).is_empty():   # (0.29.0: Capture All Crowns: the crowns first)
 			make_peace(w, lead, {"kind": "crowns"})
 			return
+		if sc >= W("total") and Victory.raid_pieces_of(self, loser) > 0:   # (0.29.1: Treasure Hunt: the map pieces first)
+			make_peace(w, lead, {"kind": "raid"})
+			return
 		var provs: Array = provs_of(loser) if sc >= W("total") and annexable(lead, loser) and provs_of(loser).size() <= demand_max(sc, lead) else connected_pick(lead, loser, demand_max(sc, lead))
 		make_peace(w, lead, {"kind": "provs", "provs": provs} if not provs.is_empty() else {"kind": "gold"})
 
@@ -11044,8 +11047,11 @@ func ai_demand(w: Dictionary) -> void:
 	var crowns_too: bool = sc >= W("total") and not Victory.crowns_held(self, ME).is_empty()   # (0.29.0: Capture All Crowns: your crowns)
 	if crowns_too:
 		terms = {"kind": "crowns"}
+	var pieces_too: bool = sc >= W("total") and not crowns_too and Victory.raid_pieces_of(self, ME) > 0   # (0.29.1: Treasure Hunt: your map pieces)
+	if pieces_too:
+		terms = {"kind": "raid"}
 	if sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
-		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
+		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else ("your %d Treasure Map Pieces" % Victory.raid_pieces_of(self, ME)) if pieces_too else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
 		toast("The %s is at 100 warscore and takes %s. You have no say." % [player_info(foe).name, took], true)
 		if on_dialog.is_valid() and ME == view_seat:
 			on_dialog.call("The %s imposes peace" % player_info(foe).name, "They hold 100 warscore and need no answer: they take %s." % took,
