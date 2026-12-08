@@ -10717,6 +10717,8 @@ func ai_peace(w: Dictionary, now: float) -> void:
 const WAR_TIMER := 1200.0
 
 func step_war_timers() -> void:
+	if Victory.crowns_on(self):   # (0.32.0: Capture All Crowns: wars run until someone wins or makes peace)
+		return
 	for w in wars.duplicate():
 		if not wars.has(w) or WAR_TIMER - (t - w.since) > 0:
 			continue

@@ -1,13 +1,24 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.31.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.32.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.31.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.32.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.32.0 (Dan: the Codex; no war timer in Capture All Crowns)
+
+- `scripts/ui/codex_window.gd` (`CodexWindow`, `hud.codex`; the in-game menu's Codex button): `build(g, hud)`
+  makes the entries from the live tables (g.TECHS, g.BUILD_DEFS, g.unit_defs, MONSTERS, BOSSES, ARTIFACTS,
+  Quests' ITEMS, SCHOOLS, LEADERS, TERRAIN_MOD, UQ_NAME, explored provinces, resources, races), each
+  {name, kind, text (`one_sentence`), tex}. Pictures: race icons (tech_, build_, unit portraits), the first frame of
+  monster / boss sheets, landmark and ground art, a tree's banner glyph for a technology with no icon. Search:
+  names that start with it, then hold it, then texts; kind chips. `--codex=<word>` for pictures.
+- Capture All Crowns: `step_war_timers` does nothing and FlagBar shows no white-peace countdown.
+- Tests: tests/test_codex.gd.
 
 ## 2026-12-07: 0.31.0 (Dan: joining a war in progress)
 

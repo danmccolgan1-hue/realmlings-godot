@@ -778,6 +778,11 @@ func _maybe_screenshot() -> void:
 		game.new_war(ja, jb, null)
 		if OS.get_cmdline_user_args().has("--dipl"):
 			hud.diplomacy.open(ja)
+	for a in OS.get_cmdline_user_args():   # pictures (0.32.0): the Codex, searching for a word (--codex=dragon)
+		if a == "--codex" or a.begins_with("--codex="):
+			hud.codex.open()
+			hud.codex.search.text = a.substr(8) if a.begins_with("--codex=") else ""
+			hud.codex._fill()
 	var ve := ""
 	for a in OS.get_cmdline_user_args():
 		if a == "--vicend" or a.begins_with("--vicend="):

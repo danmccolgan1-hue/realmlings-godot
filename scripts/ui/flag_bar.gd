@@ -65,7 +65,7 @@ func flag_list() -> Array:
 		var left: float = Game.WAR_TIMER - (g.t - w.since)
 		if absi(s) >= g.W("total"):
 			out.append({"id": "peace100:%d" % w.id, "img": "peace", "label": "Call for peace", "tip": ("Warscore +100 against the %s: call for peace and take what you want. Left-click to open Diplomacy" if s > 0 else "Warscore −100 against the %s: call for peace (surrender) before they take more. Left-click to open Diplomacy") % g.player_info(o).name})
-		if left <= WAR_TIMER_SHOW and left > 0 and w.get("parent") == null:
+		if left <= WAR_TIMER_SHOW and left > 0 and w.get("parent") == null and not Victory.crowns_on(g):   # (0.32.0: none in Capture All Crowns)
 			out.append({"id": "wpt:%d" % w.id, "img": "wptimer", "warn": true, "n": ceili(left), "label": "White peace", "tip": "The war with the %s ends in white peace in %d s unless a peace deal is made. Left-click to open Diplomacy" % [g.player_info(o).name, ceili(left)]})
 	# v98: economic spells ready (v102 #27: not while there is no room for what they bring in)
 	var sc = g.current_school()

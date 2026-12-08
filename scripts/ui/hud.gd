@@ -55,6 +55,7 @@ var school: SchoolPopup
 var country: CountryWindow
 var quests: QuestLogWindow    # the Quest Log (L)
 var barter: BarterWindow      # 0.30.0: the Barter screen (from Diplomacy)
+var codex: CodexWindow        # 0.32.0: the Codex (the in-game menu)
 var dialog_queue := []         # pop-ups waiting for the open one to close: [title, text, choices, f, pics]
 var scn_ui: ScenarioHud
 var requests: RequestBox
@@ -195,6 +196,8 @@ func _ready() -> void:
 	add_child(quests)
 	barter = BarterWindow.new()
 	add_child(barter)
+	codex = CodexWindow.new()
+	add_child(codex)
 	scn_ui = ScenarioHud.new()   # (0.25.0: a scenario's objectives, messages and ending)
 	add_child(scn_ui)
 	requests = RequestBox.new()
@@ -249,6 +252,7 @@ func set_game(g: Game) -> void:
 	country.setup(g, self)
 	quests.setup(g, self)
 	barter.setup(g, self)
+	codex.setup(g, self)
 	requests.setup(g, self)
 	flags.setup(g, self)
 	g.on_game_over = func(w):   # web: war.js gameOver
@@ -1295,6 +1299,9 @@ func _build_menu() -> void:
 			main.import_save())
 	b.add_child(menu_btns.import)
 	b.add_child(UiKit.button("Settings", 20, func(): settings.open(game)))
+	b.add_child(UiKit.button("Codex", 20, func():   # (0.32.0)
+		toggle_menu()
+		codex.open()))
 	b.add_child(UiKit.button("How to Play", 20, func():
 		if main:
 			main.how_to.open()))

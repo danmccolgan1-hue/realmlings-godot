@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.32.0", "date": "December 7, 2026", "items": [
+		["Codex", "The in-game menu has a Codex: search any technology, building, unit, monster, boss, relic, artifact, school of magic, leader, terrain, unique place, resource or race, or a province you have explored, and see its picture and what it is in a sentence. Chips narrow it to one kind."],
+		["Capture All Crowns", "Wars no longer end in white peace after 20 minutes: they go on until someone makes peace."]]},
 	{"v": "Godot 0.31.0", "date": "December 7, 2026", "items": [
 		["Join a war", "When your ally is at war, or your proclaimed enemy is at war, a banner tells you, and Diplomacy shows Join the war on that nation (your ally, or any nation fighting your enemy that hasn't proclaimed you its enemy). You fight the foe on their side, as an ally drawn in, until their war ends."]]},
 	{"v": "Godot 0.30.0", "date": "December 7, 2026", "items": [

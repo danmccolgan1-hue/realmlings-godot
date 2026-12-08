@@ -12,7 +12,7 @@ extends RefCounted
 
 const MODES := [["classic", "Classic", "No victory: play as long as you like. You lose only if you lose every province."],
 	["timed", "Timed Game", "The game ends when the time runs out: every player is ranked by the provinces they hold."],
-	["crowns", "Capture All Crowns", "Everyone starts with a Reliquary and their own crown. Anyone may declare war on anyone; win a war at 100 warscore to take the loser's crowns. Hold the crowns of most of your rivals to win."],
+	["crowns", "Capture All Crowns", "Everyone starts with a Reliquary and their own crown. Anyone may declare war on anyone; win a war at 100 warscore to take the loser's crowns. Wars don't end by themselves after 20 minutes. Hold the crowns of most of your rivals to win."],
 	["boss", "Boss Rush", "The game ends when all three bosses are slain. Slay one and you win; slay none and you lose."],
 	["treasure", "Treasure Hunt", "17 pieces of a treasure map are buried around the island. Bring 9 to your Reliquary to learn where the treasure lies, then dig it up before anyone else."]]
 const TIMES := [60, 90, 120, 150, 180, 210, 240, 270, 300]   # Timed Game: minutes (1 hour, 90 minutes, then every 30 to 5 hours)
