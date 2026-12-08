@@ -10319,6 +10319,88 @@ func declare_why(att: int, def: int) -> String:
 	return "Need " + ", ".join(short) if not short.is_empty() else ""
 
 
+# --- 0.31.0: joining a war in progress -----------------------------------------------------------------------------
+# A player may join a war its ally is fighting (on the ally's side), or a war its proclaimed enemy is fighting (on
+# the side of any nation in it that hasn't proclaimed the player its enemy). Joining is a war with the foe linked to
+# the main war, as an ally drawn in by an alliance (a Proxy War that ends with the main war).
+
+## The wars player o could join: [{side: the nation joined, foe: the one fought, why: "ally" | "enemy"}].
+func joinable_wars(o: int) -> Array:
+	var out := []
+	var seen := {}
+	var add := func(side: int, foe: int, why: String):
+		var k := "%d>%d" % [side, foe]
+		if not seen.has(k) and war_join_why(o, side, foe) == "":
+			seen[k] = true
+			out.append({"side": side, "foe": foe, "why": why})
+	for x in allies_of(o):
+		for w in wars_of(x):
+			add.call(x, foe_of(w, x), "ally")
+	var e: int = in_seat(o, func(): return enemy_of(o)) if seats.has(o) else 0
+	if e > 0:
+		for w in wars_of(e):
+			add.call(foe_of(w, e), e, "enemy")
+	return out
+
+
+## Whether nation z has proclaimed o its enemy (a player's proclamation is in its own diplomacy state).
+func _proclaimed(z: int, o: int) -> bool:
+	if seats.has(z):
+		return in_seat(z, func(): return enemy_of(z) == o)
+	return enemy_of(z) == o
+
+
+## Why player o can't join side's war against foe ("" when it can).
+func war_join_why(o: int, side: int, foe: int) -> String:
+	if side == o or foe == o or not alive_nation(side) or not alive_nation(foe) or not alive_nation(o):
+		return "There is no such war"
+	var w = war_between(side, foe)
+	if w == null:
+		return "They aren't at war"
+	if at_war(o, foe):
+		return "You are at war with them already"
+	if at_war(o, side):
+		return "You are at war with that side"
+	if allied(o, foe):
+		return "You are allied with the other side"
+	var wl := war_lock_left(o)
+	if wl > 0:
+		return "You surrendered: no wars for %s" % fmt_time(wl)
+	var tl := truce_left(o, foe)
+	if tl > 0:
+		return "Truce with them: %s left" % fmt_time(tl)
+	if not allied(o, side) and _proclaimed(side, o):
+		return "They have proclaimed you their enemy"
+	var why := "ally" if allied(o, side) else ""
+	if why == "" and _proclaimed(o, foe) and not _proclaimed(side, o):
+		why = "enemy"
+	if why == "":
+		return "Only an ally's war, or a war against your proclaimed enemy"
+	return ""
+
+
+## The player joins side's war against foe (an order).
+func join_war(side: int, foe: int) -> bool:
+	var why := war_join_why(ME, side, foe)
+	if why != "":
+		toast("Can’t join that war: %s." % (why[0].to_lower() + why.substr(1)), true)
+		return false
+	var main = war_between(side, foe)
+	var root = parent_war(main) if main.get("parent") != null else main
+	var w := new_war(foe, ME, root.id if root != null else main.id)
+	w.by = ME
+	w.joined = side
+	met[foe] = true
+	sfx("war_declare")
+	toast("You join the war of the %s against the %s!" % [player_info(side).name, player_info(foe).name], true)
+	notify(side, "war", ME, "The %s joined your war against the %s." % [player_info(ME).name, player_info(foe).name])
+	notify(foe, "war", ME, "The %s joined the war against you on the side of the %s!" % [player_info(ME).name, player_info(side).name], true)
+	for x in seat_ids():
+		if x != ME and x != side and x != foe and in_seat(x, func(): return knows(ME) or knows(foe)):
+			notify(x, "war", ME, "The %s joined the war of the %s against the %s." % [player_info(ME).name, player_info(side).name, player_info(foe).name])
+	return true
+
+
 func new_war(att: int, def: int, parent) -> Dictionary:
 	war_seq += 1
 	if not scn_run.is_empty() and (att == HOST or def == HOST):
@@ -12503,7 +12585,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"save_design", "delete_design", "retrofit_armies", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest",
 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
-	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
+	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
 	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov"]
 

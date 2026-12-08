@@ -408,6 +408,36 @@ func _banner_button(text: String) -> Button:
 	return b
 
 
+# --- 0.31.0: a banner when a war can be joined (your ally's, or one against your proclaimed enemy). Once per
+# war and side while it stays joinable; clicking it opens Diplomacy at the nation you would join. The view only.
+var join_seen := {}     # "side>foe" -> true while that war is joinable (its banner was shown)
+var join_next := 0.0    # (checked once a second of play)
+
+
+func _join_tick() -> void:
+	if banners == null or observer or game.t < join_next:
+		return
+	join_next = game.t + 1.0
+	var now := {}
+	for J in game.joinable_wars(Game.LOCAL):
+		var k := "%d>%d" % [J.side, J.foe]
+		now[k] = true
+		if join_seen.has(k):
+			continue
+		var side: int = J.side
+		var msg: String = ("Your ally, the %s, is at war with the %s. You can join them as an ally." if J.why == "ally" else "The %s is at war with your proclaimed enemy, the %s. You can join them.") % [game.player_info(side).name, game.player_info(J.foe).name]
+		add_toast(msg)
+		var b := _banner_button(msg + "\n▸ Diplomacy")
+		b.tooltip_text = "Open Diplomacy at the %s" % game.player_info(side).name
+		b.pressed.connect(func():
+			diplomacy.open(side)
+			b.queue_free())
+		banners.add_child(b)
+		get_tree().create_timer(15.0).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
+		_trim_banners()
+	join_seen = now
+
+
 # --- 0.20.0: a falling star's banner. 10 s before a star falls it counts down; when the star lands it says where,
 # and clicking it looks at that province (if you have explored it). The view only: it reads star_next and
 # stars_fallen and changes nothing. prov meta: -1 while counting down, the province once landed, -3 beyond the maps.
@@ -1100,6 +1130,7 @@ func _process(_delta: float) -> void:
 	UiSkin.map_cursor("" if over_ui or observer else "cast" if aim != null else "move" if not selection.is_empty() else "")
 	paused_label.visible = game.paused
 	_star_tick()
+	_join_tick()
 	if observer:   # (the map, the minimap, the tooltip and the toasts; nothing of a nation's)
 		paused_label.text = "Paused by %s" % game.seat_names.get(game.paused_by, "a player") if game.paused and game.paused_by != 0 else "Paused"
 		_hover_tip()

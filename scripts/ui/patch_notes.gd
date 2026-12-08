@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.31.0", "date": "December 7, 2026", "items": [
+		["Join a war", "When your ally is at war, or your proclaimed enemy is at war, a banner tells you, and Diplomacy shows Join the war on that nation (your ally, or any nation fighting your enemy that hasn't proclaimed you its enemy). You fight the foe on their side, as an ally drawn in, until their war ends."]]},
 	{"v": "Godot 0.30.0", "date": "December 7, 2026", "items": [
 		["Barter", "Diplomacy's Barter button opens its own screen: Offer on the left with your leader, the relics in your Reliquary as cards and your gold, wood and food; Request on the right with theirs. Press cards to put relics in the deal, type the amounts, then Send Offer (or Exit). It says why an offer can't go yet. Offers you receive show their relics as icons."]]},
 	{"v": "Godot 0.29.1", "date": "December 7, 2026", "items": [

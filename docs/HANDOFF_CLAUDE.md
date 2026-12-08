@@ -1,13 +1,24 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.30.0)
+# Handoff for a new Claude conversation (2026-12-07, version 0.31.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.30.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.31.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-07: 0.31.0 (Dan: joining a war in progress)
+
+- `Game.joinable_wars(o)` ([{side, foe, why: ally | enemy}]), `war_join_why(o, side, foe)` (alive, they're at war,
+  not at war with the foe or that side, not allied with the foe, no surrender lock, no truce; the side is your
+  ally, or the foe is your proclaimed enemy and the side hasn't proclaimed you: `_proclaimed`), and the order
+  `join_war(side, foe)`: `new_war(foe, ME, root war id)` (a Proxy War like an ally drawn in: it ends with the main
+  war), `by` = the player, `joined` = side; everyone concerned is told. No cost (allies drawn in pay none).
+- Diplomacy: `_join_rows` in the nation's section (computer or player): a "Join the war" box per joinable war.
+  HUD: `_join_tick` (once a second) shows a banner per newly joinable war (▸ Diplomacy opens that nation).
+- Pictures: `--joinwar` (a player ally at war; `--dipl` opens Diplomacy). Tests: tests/test_join_war.gd.
 
 ## 2026-12-07: 0.30.0 (Dan: a new Barter screen)
 

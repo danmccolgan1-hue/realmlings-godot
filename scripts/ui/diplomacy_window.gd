@@ -125,6 +125,7 @@ func _state_key() -> String:
 		D.spies.size(), D.mods.size(), int(game.stock.gold) / 100, D.intel.size(), open_set.keys(), bribe_o, game.enemy_of(Game.LOCAL), pick_war, picked]
 	for w in game.wars:
 		parts.append([w.id, game.warscore(w, Game.LOCAL), game.exhaustion_of(w), int(game.t - w.since) / 30])
+	parts.append(game.joinable_wars(Game.LOCAL))   # (0.31.0)
 	for sp in D.spies.values():
 		parts.append(int(sp.until - game.t) / 5)
 	for o in game.seat_ids():
@@ -333,8 +334,35 @@ func _section(o: int) -> PanelContainer:
 	var w = game.war_between(Game.LOCAL, o)
 	if w != null:
 		right.add_child(_war_block(o, w))
+	_join_rows(right, o)
 	right.add_child(_actions(o))
 	return pc
+
+
+## 0.31.0: the wars you could join on nation o's side (your ally's, or against your proclaimed enemy).
+func _join_rows(v: VBoxContainer, o: int) -> void:
+	for J in game.joinable_wars(Game.LOCAL):
+		if int(J.side) != o:
+			continue
+		var foe: int = J.foe
+		var box := PanelContainer.new()
+		var st := UiKit.box(Color("#fff2c9"), 6, 2, Color("#c98a12"))
+		st.set_content_margin_all(8)
+		box.add_theme_stylebox_override("panel", st)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		box.add_child(hb)
+		var tx := _ink(("Your ally is at war with the %s." if J.why == "ally" else "They are at war with your proclaimed enemy, the %s.") % game.player_info(foe).name, 15)
+		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tx.custom_minimum_size = Vector2(240, 0)
+		tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hb.add_child(tx)
+		var b := _plain_btn("Join the war", func():
+			game.do("join_war", [o, foe])
+			key = "")
+		b.tooltip_text = "Go to war with the %s on the side of the %s. It ends when their war ends." % [game.player_info(foe).name, game.player_info(o).name]
+		hb.add_child(b)
+		v.add_child(box)
 
 
 # ------------------------------------------------------------------ multiplayer: another player's nation (step 11)
@@ -459,6 +487,7 @@ func _player_section(o: int) -> PanelContainer:
 	var w = game.war_between(Game.LOCAL, o)
 	if w != null:
 		v.add_child(_war_block(o, w))
+	_join_rows(v, o)
 	# the actions: no opinion between players, so each is your choice, or theirs to accept
 	v.add_child(_sec("Actions"))
 	var gd := GridContainer.new()

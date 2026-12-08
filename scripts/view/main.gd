@@ -769,6 +769,15 @@ func _maybe_screenshot() -> void:
 			hud.barter.draft.give.gold = 200
 			hud.barter.draft.want.wood = 150
 			hud.barter.key = ""
+	if OS.get_cmdline_user_args().has("--joinwar") and game.ai_ids().size() >= 2:   # pictures (0.31.0): a war to join
+		var ja: int = game.seat_ids()[1] if game.seat_ids().size() > 1 else game.ai_ids()[0]   # (a player ally keeps the alliance)
+		var jb: int = game.ai_ids()[1]
+		game.met[ja] = true
+		game.met[jb] = true
+		game.form_alliance(Game.HOST, ja, 0)
+		game.new_war(ja, jb, null)
+		if OS.get_cmdline_user_args().has("--dipl"):
+			hud.diplomacy.open(ja)
 	var ve := ""
 	for a in OS.get_cmdline_user_args():
 		if a == "--vicend" or a.begins_with("--vicend="):
