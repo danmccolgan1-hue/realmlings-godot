@@ -10,6 +10,9 @@ const INK := Color("#1d1a22")
 const MUTED := Color("#5a6475")
 const CARD := Color("#f3e4c4")
 const GOLD := Color("#d9a63a")   # 0.33.0: the card's border
+const TEXT_GOLD := Color("#f2c04a")   # 0.33.2: the main page's profile and version lines, over the picture
+var card_sb := _sb(CARD, 4, 6, 22, GOLD)   # (0.33.1: a plain gold border, not the parchment frame's black ridges)
+var bare_sb := StyleBoxEmpty.new()          # 0.33.2: the main page has no card behind it, only its buttons
 const CHIP_HI := Color("#faf1dc")
 const LEFT := 48.0   # 0.28.3: the card's distance from the left edge
 const BLUE := Color("#4a9be8")
@@ -36,8 +39,9 @@ var intro := -1.0           # 0.33.0: at start-up, seconds until "Press any key"
 var press: Label            # "Press any key to continue"
 var logo: TextureRect       # 0.33.0: the Realmlings logo, above the card on the main page
 var page := ""              # the page showing
+var profile_line: HBoxContainer   # 0.33.2: the main page's profile line, placed by _process
 var foot: Label             # the main page's version line: the card is as wide as it, with a margin
-const FOOT_MARGIN := 36.0
+const MAIN_W := 358.0   # 0.33.2: the main page's buttons' width
 const LOGO_GAP := 14.0
 const INTRO_WAIT := 3.0
 
@@ -51,7 +55,7 @@ func _ready() -> void:
 	opts = _load_opts()
 	add_child(MenuBackdrop.new())   # 0.33.0: the campfire picture behind the card
 	card = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _sb(CARD, 4, 6, 22, GOLD))   # (0.33.0: a plain gold border, not the parchment frame's black ridges)
+	card.add_theme_stylebox_override("panel", card_sb)
 	add_child(card)
 	logo = TextureRect.new()
 	logo.texture = load(MenuBackdrop.DIR + "menu_logo.png") if ResourceLoader.exists(MenuBackdrop.DIR + "menu_logo.png") else null
@@ -147,8 +151,6 @@ func _process(_dt: float) -> void:
 		var pt: float = press.get_meta("t")
 		press.modulate.a = minf(pt / 0.6, 1.0) * (0.75 + 0.25 * cos(pt * 2.5))
 	# the card fits the screen (scrolling when its page is taller), on the left, in the middle from top to bottom (0.28.3)
-	if page == "main" and foot:
-		screens.main.custom_minimum_size.x = foot.get_minimum_size().x + FOOT_MARGIN
 	if holder.get_child_count():
 		var need: Vector2 = holder.get_child(0).get_combined_minimum_size()
 		var room: float = get_viewport_rect().size.y - 110
@@ -157,19 +159,27 @@ func _process(_dt: float) -> void:
 	var vs := get_viewport_rect().size
 	# 0.33.0: on the main page the logo sits above the card, the two together in the middle from top to bottom
 	logo.visible = page == "main" and card.visible and logo.texture != null
+	if profile_line:
+		profile_line.visible = page == "main" and card.visible
+		profile_line.modulate.a = card.modulate.a
+		profile_line.reset_size()
 	if logo.visible:
 		var ts := logo.texture.get_size()
-		var h := clampf(vs.y - card.size.y - 60.0 - LOGO_GAP, 120.0, ts.y)
+		var ph: float = profile_line.size.y + LOGO_GAP if profile_line else 0.0
+		var h := clampf(vs.y - card.size.y - ph - 60.0 - LOGO_GAP, 120.0, ts.y)
 		logo.size = Vector2(roundf(ts.x * h / ts.y), h)
-		var top := floorf((vs.y - h - LOGO_GAP - card.size.y) / 2)
+		var top := floorf((vs.y - h - LOGO_GAP - ph - card.size.y) / 2)
 		logo.position = Vector2(LEFT + floorf((card.size.x - logo.size.x) / 2), top)
-		card.position = Vector2(LEFT, top + h + LOGO_GAP)
+		if profile_line:
+			profile_line.position = Vector2(LEFT + floorf((card.size.x - profile_line.size.x) / 2), top + h + LOGO_GAP)
+		card.position = Vector2(LEFT, top + h + LOGO_GAP + ph)
 	else:
 		card.position = Vector2(LEFT, floorf((vs.y - card.size.y) / 2))
 
 
 func show_screen(n: String) -> void:
 	page = n
+	card.add_theme_stylebox_override("panel", bare_sb if n == "main" else card_sb)
 	if holder.get_child_count():
 		holder.remove_child(holder.get_child(0))
 	holder.add_child(screens[n])
@@ -285,6 +295,13 @@ static func _skin_btn(b: Button, col: Color, px: int, py: int) -> void:
 
 
 ## An underlined text link (web: .menu-how)
+## 0.33.2: gold text on the picture gets a dark outline, so it reads over the trees.
+static func _gold(c: Control) -> Control:
+	c.add_theme_color_override("font_outline_color", Color("#1d1a22"))
+	c.add_theme_constant_override("outline_size", 6)
+	return c
+
+
 func _link(text: String, f: Callable, tip := "") -> Button:
 	var b := Button.new()
 	b.text = text
@@ -300,7 +317,7 @@ func _link(text: String, f: Callable, tip := "") -> Button:
 	b.draw.connect(func():
 		var w := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
 		var x0 := (b.size.x - w) / 2
-		b.draw_line(Vector2(x0, b.size.y - 7), Vector2(x0 + w, b.size.y - 7), Color("#4a4f5c"), 1.5))
+		b.draw_line(Vector2(x0, b.size.y - 7), Vector2(x0 + w, b.size.y - 7), b.get_theme_color("font_hover_color" if b.is_hovered() else "font_color"), 1.5))
 	return b
 
 
@@ -391,19 +408,31 @@ func _row(label: String, content: Control, parent: Container, top := false) -> v
 
 func _build_main() -> void:
 	var v: VBoxContainer = screens.main
-	v.custom_minimum_size = Vector2(0, 0)   # (0.33.0: as wide as the version line and a margin: _process)
+	v.custom_minimum_size = Vector2(MAIN_W, 0)   # (0.33.2: the buttons' width)
 	# (0.33.0: the title is Dan's logo, above the card: `logo`)
 	var prow := HBoxContainer.new()   # 0.21.0: whose profile this is
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	prow.add_theme_constant_override("separation", 10)
-	var pl := _lbl(("Profile: " + Profiles.current()).to_upper(), 26, INK)   # (0.33.0: as big as the buttons, bold)
+	# (0.33.1: as big as the buttons, bold, in capitals; 0.33.2: gold over the picture, the name two sizes larger)
+	var pl := _gold(_lbl("PROFILE:", 26, TEXT_GOLD))
 	pl.add_theme_font_override("font", Fonts.bold)
 	prow.add_child(pl)
+	var pn := _gold(_lbl(Profiles.current().to_upper(), 32, TEXT_GOLD))
+	pn.add_theme_font_override("font", Fonts.bold)
+	prow.add_child(pn)
 	var pc := _link("CHANGE", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress")
 	pc.add_theme_font_size_override("font_size", 26)
 	pc.add_theme_font_override("font", Fonts.bold)
+	for st in ["font_color", "font_pressed_color"]:
+		pc.add_theme_color_override(st, TEXT_GOLD)
+	pc.add_theme_color_override("font_hover_color", Color("#ffe39a"))
+	_gold(pc)
 	prow.add_child(pc)
-	v.add_child(prow)
+	# (0.33.2: outside the card, between the logo and the buttons, so a line wider than the buttons isn't cut off)
+	if profile_line:
+		profile_line.queue_free()
+	profile_line = prow
+	add_child(prow)
 	cont_btn = _big("CONTINUE", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
 	v.add_child(_big("SINGLE PLAYER", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
@@ -416,7 +445,7 @@ func _build_main() -> void:
 	status = _lbl("", 15, Color("#4a4f5c"))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status)
-	foot = _lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, MUTED)
+	foot = _gold(_lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, TEXT_GOLD))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
 

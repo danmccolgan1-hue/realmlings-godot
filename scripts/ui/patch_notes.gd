@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.33.2", "date": "December 10, 2026", "items": [
+		["Main menu", "The main page's buttons stand straight on the picture, with no card behind them; the profile line and the version line are gold, and your profile's name is larger. The other pages keep their card."]]},
 	{"v": "Godot 0.33.1", "date": "December 10, 2026", "items": [
 		["Main menu", "Bold button text; the profile line is as big as the buttons, in capitals and bold; the card is narrower and has a plain gold border."]]},
 	{"v": "Godot 0.33.0", "date": "December 10, 2026", "items": [
