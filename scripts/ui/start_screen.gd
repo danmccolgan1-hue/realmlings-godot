@@ -420,13 +420,29 @@ func _build_main() -> void:
 	var pn := _gold(_lbl(Profiles.current().to_upper(), 32, TEXT_GOLD))
 	pn.add_theme_font_override("font", Fonts.bold)
 	prow.add_child(pn)
-	var pc := _link("CHANGE", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress")
-	pc.add_theme_font_size_override("font_size", 26)
-	pc.add_theme_font_override("font", Fonts.bold)
-	for st in ["font_color", "font_pressed_color"]:
-		pc.add_theme_color_override(st, TEXT_GOLD)
-	pc.add_theme_color_override("font_hover_color", Color("#ffe39a"))
-	_gold(pc)
+	# (0.33.3: a gold arrow pointing left, in place of the word Change: no square behind it)
+	var pc := Button.new()
+	pc.flat = true
+	pc.focus_mode = Control.FOCUS_NONE
+	pc.custom_minimum_size = Vector2(44, 40)
+	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pc.pressed.connect(func(): show_screen("profiles"))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		pc.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	pc.mouse_entered.connect(pc.queue_redraw)
+	pc.mouse_exited.connect(pc.queue_redraw)
+	pc.draw.connect(func():   # (drawn: the fonts have no arrow of this size)
+		var c := pc.size / 2 + Vector2(0, 1 if pc.button_pressed else 0)
+		var col := Color("#ffe39a") if pc.is_hovered() else TEXT_GOLD
+		var head := PackedVector2Array([c + Vector2(-15, 0), c + Vector2(-2, -11), c + Vector2(-2, 11)])
+		var bar := Rect2(c + Vector2(-4, -4), Vector2(18, 8))
+		var ink := Color("#1d1a22")
+		pc.draw_rect(bar.grow(2), ink)   # (a dark outline, like the gold text's)
+		pc.draw_colored_polygon(PackedVector2Array([c + Vector2(-19, 0), c + Vector2(0, -15), c + Vector2(0, 15)]), ink)
+		pc.draw_rect(bar, col)
+		pc.draw_colored_polygon(head, col))
+	pc.tooltip_text = "Change profile: switch, make, rename or delete profiles (each has its own settings, saves and progress)"
+	pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	prow.add_child(pc)
 	# (0.33.2: outside the card, between the logo and the buttons, so a line wider than the buttons isn't cut off)
 	if profile_line:
