@@ -9,6 +9,7 @@ extends Control
 const INK := Color("#1d1a22")
 const MUTED := Color("#5a6475")
 const CARD := Color("#f3e4c4")
+const GOLD := Color("#d9a63a")   # 0.33.0: the card's border
 const CHIP_HI := Color("#faf1dc")
 const LEFT := 48.0   # 0.28.3: the card's distance from the left edge
 const BLUE := Color("#4a9be8")
@@ -35,6 +36,8 @@ var intro := -1.0           # 0.33.0: at start-up, seconds until "Press any key"
 var press: Label            # "Press any key to continue"
 var logo: TextureRect       # 0.33.0: the Realmlings logo, above the card on the main page
 var page := ""              # the page showing
+var foot: Label             # the main page's version line: the card is as wide as it, with a margin
+const FOOT_MARGIN := 36.0
 const LOGO_GAP := 14.0
 const INTRO_WAIT := 3.0
 
@@ -48,7 +51,7 @@ func _ready() -> void:
 	opts = _load_opts()
 	add_child(MenuBackdrop.new())   # 0.33.0: the campfire picture behind the card
 	card = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", _sb(CARD, 2, 4, 22), 26, 22))
+	card.add_theme_stylebox_override("panel", _sb(CARD, 4, 6, 22, GOLD))   # (0.33.0: a plain gold border, not the parchment frame's black ridges)
 	add_child(card)
 	logo = TextureRect.new()
 	logo.texture = load(MenuBackdrop.DIR + "menu_logo.png") if ResourceLoader.exists(MenuBackdrop.DIR + "menu_logo.png") else null
@@ -144,6 +147,8 @@ func _process(_dt: float) -> void:
 		var pt: float = press.get_meta("t")
 		press.modulate.a = minf(pt / 0.6, 1.0) * (0.75 + 0.25 * cos(pt * 2.5))
 	# the card fits the screen (scrolling when its page is taller), on the left, in the middle from top to bottom (0.28.3)
+	if page == "main" and foot:
+		screens.main.custom_minimum_size.x = foot.get_minimum_size().x + FOOT_MARGIN
 	if holder.get_child_count():
 		var need: Vector2 = holder.get_child(0).get_combined_minimum_size()
 		var room: float = get_viewport_rect().size.y - 110
@@ -252,6 +257,8 @@ func _big(text: String, col: Color, f: Callable, small := "", disabled := false)
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 58 if small == "" else 72)
 	b.add_theme_font_size_override("font_size", 26 if small == "" else 22)
+	Fonts.load_all()
+	b.add_theme_font_override("font", Fonts.bold)   # (0.33.0: bold)
 	var base := col if not disabled else col.lerp(Color("#cfcfd6"), 0.6)
 	b.add_theme_stylebox_override("normal", _sb(base, 2, 2, 6))
 	b.add_theme_stylebox_override("hover", _sb(base.lightened(0.12), 2, 2, 6))
@@ -291,7 +298,7 @@ func _link(text: String, f: Callable, tip := "") -> Button:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(f)
 	b.draw.connect(func():
-		var w := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var w := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
 		var x0 := (b.size.x - w) / 2
 		b.draw_line(Vector2(x0, b.size.y - 7), Vector2(x0 + w, b.size.y - 7), Color("#4a4f5c"), 1.5))
 	return b
@@ -384,13 +391,18 @@ func _row(label: String, content: Control, parent: Container, top := false) -> v
 
 func _build_main() -> void:
 	var v: VBoxContainer = screens.main
-	v.custom_minimum_size = Vector2(500, 0)
+	v.custom_minimum_size = Vector2(0, 0)   # (0.33.0: as wide as the version line and a margin: _process)
 	# (0.33.0: the title is Dan's logo, above the card: `logo`)
 	var prow := HBoxContainer.new()   # 0.21.0: whose profile this is
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	prow.add_theme_constant_override("separation", 10)
-	prow.add_child(_lbl("Profile: " + Profiles.current(), 17, INK))
-	prow.add_child(_link("Change", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress"))
+	var pl := _lbl(("Profile: " + Profiles.current()).to_upper(), 26, INK)   # (0.33.0: as big as the buttons, bold)
+	pl.add_theme_font_override("font", Fonts.bold)
+	prow.add_child(pl)
+	var pc := _link("CHANGE", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress")
+	pc.add_theme_font_size_override("font_size", 26)
+	pc.add_theme_font_override("font", Fonts.bold)
+	prow.add_child(pc)
 	v.add_child(prow)
 	cont_btn = _big("CONTINUE", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
@@ -404,7 +416,7 @@ func _build_main() -> void:
 	status = _lbl("", 15, Color("#4a4f5c"))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status)
-	var foot := _lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, MUTED)
+	foot = _lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, MUTED)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
 

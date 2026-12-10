@@ -1,13 +1,20 @@
-# Handoff for a new Claude conversation (2026-12-10, version 0.33.0)
+# Handoff for a new Claude conversation (2026-12-10, version 0.33.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.33.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.33.1, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-10: 0.33.1 (Dan: the main menu's look)
+
+- `_big` buttons use Fonts.bold (every page). The main page's profile line: 26 px, bold, in capitals ("CHANGE" too;
+  `_link` sizes its underline to its own font size). The main page is as wide as its version line plus
+  `FOOT_MARGIN` (36), set in `_process`. The card: a StyleBoxFlat with a 4 px `GOLD` border, in place of the
+  parchment-frame skin (its black ridges).
 
 ## 2026-12-10: 0.33.0 (Dan: the campfire main menu)
 

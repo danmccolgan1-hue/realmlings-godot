@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.33.1", "date": "December 10, 2026", "items": [
+		["Main menu", "Bold button text; the profile line is as big as the buttons, in capitals and bold; the card is narrower and has a plain gold border."]]},
 	{"v": "Godot 0.33.0", "date": "December 10, 2026", "items": [
 		["Main menu", "The main menu sits over a new picture: the four Realmlings at their campfire under Death Mountain, the fire flickering and its light dancing on them, while eyes blink in the dark woods."],
 		["Logo", "The Realmlings crest and banner stand above the main menu in place of the written title, and the menu's buttons are in capitals."],
