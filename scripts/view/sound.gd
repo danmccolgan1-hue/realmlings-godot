@@ -41,6 +41,10 @@ var music_vol := 0.0      # the music's current level (0..1), faded toward music
 var track := ""
 var swap_t := -1.0         # fading out to change track
 var voice: AudioStreamPlayer
+var campfire: AudioStreamPlayer
+var campfire_vol := 0.0
+const CAMPFIRE := "res://assets/audio/menu_campfire.ogg"   # (a 30-second loop)
+const CAMPFIRE_LEVEL := 0.8
 var enemy_seen := {}
 var check_t := 0.0
 var sel_key := ""
@@ -67,6 +71,13 @@ func _ready() -> void:
 	add_child(loop)
 	music = AudioStreamPlayer.new()
 	add_child(music)
+	campfire = AudioStreamPlayer.new()   # 0.33.0: the main menu's campfire, in place of the music there
+	add_child(campfire)
+	if ResourceLoader.exists(CAMPFIRE):
+		var cf: AudioStream = load(CAMPFIRE)
+		if cf is AudioStreamOggVorbis:
+			cf.loop = true
+		campfire.stream = cf
 	voice = AudioStreamPlayer.new()
 	add_child(voice)
 	# every button gives the paper tick (web: the document click listener)
@@ -309,9 +320,15 @@ func _music_want() -> String:
 	return "swamp" if r == "swamp" else "wood" if r == "wood" else "tavern"
 
 
+## 0.33.0: the main menu (or a page of it) is up, with no game behind it: the campfire, and no music.
+func on_menu() -> bool:
+	return main != null and main.game == null and main.menu != null and main.menu.visible
+
+
 func _music(dt: float) -> void:
 	var g = main.game if main else null
-	var target: float = Settings.music_vol * (0.5 if g != null and g.paused else 1.0) if Settings.music_on else 0.0
+	var target: float = Settings.music_vol * (0.5 if g != null and g.paused else 1.0) if Settings.music_on and not on_menu() else 0.0
+	_campfire(dt)
 	var want := _music_want()
 	if track == "":
 		track = want
@@ -334,6 +351,19 @@ func _music(dt: float) -> void:
 	elif music_vol <= 0.0005 and music.playing and not Settings.music_on:
 		music.stop()
 	music.volume_db = linear_to_db(maxf(0.0001, music_vol))
+
+
+## 0.33.0: the campfire fades in on the main menu (at the sound effects' volume) and out when a game starts.
+func _campfire(dt: float) -> void:
+	if campfire.stream == null:
+		return
+	var want: float = Settings.sfx_vol * CAMPFIRE_LEVEL if Settings.sfx_on and on_menu() else 0.0
+	campfire_vol = move_toward(campfire_vol, want, dt / (1.5 if want > campfire_vol else 0.6))
+	if campfire_vol > 0.0005 and not campfire.playing:
+		campfire.play()
+	elif campfire_vol <= 0.0005 and campfire.playing:
+		campfire.stop()
+	campfire.volume_db = linear_to_db(maxf(0.0001, campfire_vol))
 
 
 func _load_track(k: String) -> void:

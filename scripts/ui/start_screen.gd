@@ -1,6 +1,6 @@
 class_name StartScreen
 extends Control
-## The title card over the island: the main menu (the profile, Continue, Single Player (the Campaign, Custom Game, Challenges, Tutorial),
+## The title card over the campfire picture (MenuBackdrop): the main menu (the profile, Continue, Single Player (the Campaign, Custom Game, Challenges, Tutorial),
 ## Tutorial, Multiplayer, Patch Notes, Load a save file, Recorded games, Settings, How to play), the Tutorial and
 ## Multiplayer screens, and the New Game page (seed, nation name, race, leader, start position, color, flag, island
 ## shape and sliders, the 7 opponent slots). Choices are remembered between games.
@@ -31,6 +31,12 @@ var leader_info: RichTextLabel
 var cont_btn: Button
 var status: Label
 var start_btn: Button
+var intro := -1.0           # 0.33.0: at start-up, seconds until "Press any key"; below 0 once the menu is up
+var press: Label            # "Press any key to continue"
+var logo: TextureRect       # 0.33.0: the Realmlings logo, above the card on the main page
+var page := ""              # the page showing
+const LOGO_GAP := 14.0
+const INTRO_WAIT := 3.0
 
 
 func _init() -> void:
@@ -40,14 +46,65 @@ func _init() -> void:
 
 func _ready() -> void:
 	opts = _load_opts()
+	add_child(MenuBackdrop.new())   # 0.33.0: the campfire picture behind the card
 	card = PanelContainer.new()
 	card.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_parchment", _sb(CARD, 2, 4, 22), 26, 22))
 	add_child(card)
+	logo = TextureRect.new()
+	logo.texture = load(MenuBackdrop.DIR + "menu_logo.png") if ResourceLoader.exists(MenuBackdrop.DIR + "menu_logo.png") else null
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(logo)
 	holder = ScrollContainer.new()   # (a page taller than the screen scrolls inside the card)
 	holder.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card.add_child(holder)
 	_build_all()
 	show_screen("main")
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty() or args.has("--intro"):   # (pictures and developer runs go straight to the menu; --intro: the intro's picture)
+		_start_intro(0.0 if args.has("--intro") else INTRO_WAIT)
+
+
+## 0.33.0: at start-up only the picture, for a few seconds; then "Press any key to continue"; then the menu.
+func _start_intro(wait: float) -> void:
+	intro = wait
+	card.hide()
+	press = _lbl("Press any key to continue", 34, Color("#faf1dc"))
+	Fonts.title(press)
+	press.add_theme_color_override("font_outline_color", Color("#1d1a22"))
+	press.add_theme_constant_override("outline_size", 8)
+	press.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	press.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	press.offset_left = -400
+	press.offset_right = 400
+	press.offset_top = -120
+	press.offset_bottom = -60
+	press.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	press.modulate.a = 0.0
+	if wait <= 0.0:
+		press.set_meta("t", 0.6)   # (the picture: already faded in)
+	add_child(press)
+
+
+func _input(e: InputEvent) -> void:
+	if intro < 0.0 or intro > 0.0:   # (no intro, or still the quiet seconds: keys do nothing yet)
+		return
+	var hit: bool = (e is InputEventKey and e.pressed and not e.echo) or (e is InputEventMouseButton and e.pressed) or (e is InputEventJoypadButton and e.pressed)
+	if hit:
+		get_viewport().set_input_as_handled()
+		end_intro()
+
+
+func end_intro() -> void:
+	intro = -1.0
+	if press:
+		press.queue_free()
+		press = null
+	card.show()
+	for c in [card, logo]:
+		c.modulate.a = 0.0
+		create_tween().tween_property(c, "modulate:a", 1.0, 0.35)
 
 
 func _build_all() -> void:
@@ -80,6 +137,12 @@ func _rebuild_all(then := "main") -> void:
 
 func _process(_dt: float) -> void:
 	_mp_poll(_dt)
+	if intro > 0.0:
+		intro = maxf(intro - _dt, 0.0)
+	elif intro == 0.0 and press:   # (the prompt fades in, then breathes)
+		press.set_meta("t", float(press.get_meta("t", 0.0)) + _dt)
+		var pt: float = press.get_meta("t")
+		press.modulate.a = minf(pt / 0.6, 1.0) * (0.75 + 0.25 * cos(pt * 2.5))
 	# the card fits the screen (scrolling when its page is taller), on the left, in the middle from top to bottom (0.28.3)
 	if holder.get_child_count():
 		var need: Vector2 = holder.get_child(0).get_combined_minimum_size()
@@ -87,10 +150,21 @@ func _process(_dt: float) -> void:
 		holder.custom_minimum_size = Vector2(need.x + (16 if need.y > room else 0), minf(need.y, room))
 	card.reset_size()
 	var vs := get_viewport_rect().size
-	card.position = Vector2(LEFT, floorf((vs.y - card.size.y) / 2))
+	# 0.33.0: on the main page the logo sits above the card, the two together in the middle from top to bottom
+	logo.visible = page == "main" and card.visible and logo.texture != null
+	if logo.visible:
+		var ts := logo.texture.get_size()
+		var h := clampf(vs.y - card.size.y - 60.0 - LOGO_GAP, 120.0, ts.y)
+		logo.size = Vector2(roundf(ts.x * h / ts.y), h)
+		var top := floorf((vs.y - h - LOGO_GAP - card.size.y) / 2)
+		logo.position = Vector2(LEFT + floorf((card.size.x - logo.size.x) / 2), top)
+		card.position = Vector2(LEFT, top + h + LOGO_GAP)
+	else:
+		card.position = Vector2(LEFT, floorf((vs.y - card.size.y) / 2))
 
 
 func show_screen(n: String) -> void:
+	page = n
 	if holder.get_child_count():
 		holder.remove_child(holder.get_child(0))
 	holder.add_child(screens[n])
@@ -311,27 +385,20 @@ func _row(label: String, content: Control, parent: Container, top := false) -> v
 func _build_main() -> void:
 	var v: VBoxContainer = screens.main
 	v.custom_minimum_size = Vector2(500, 0)
-	var title := _lbl("Realmlings", 76, Color("#f2b632"))
-	Fonts.title(title)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_outline_color", Color("#7a4a12"))
-	title.add_theme_constant_override("outline_size", 10)
-	title.add_theme_color_override("font_shadow_color", Color(INK, 0.5))
-	title.add_theme_constant_override("shadow_offset_y", 4)
-	v.add_child(title)
+	# (0.33.0: the title is Dan's logo, above the card: `logo`)
 	var prow := HBoxContainer.new()   # 0.21.0: whose profile this is
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	prow.add_theme_constant_override("separation", 10)
 	prow.add_child(_lbl("Profile: " + Profiles.current(), 17, INK))
 	prow.add_child(_link("Change", func(): show_screen("profiles"), "Switch, make, rename or delete profiles: each has its own settings, saves and progress"))
 	v.add_child(prow)
-	cont_btn = _big("Continue", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
+	cont_btn = _big("CONTINUE", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
-	v.add_child(_big("Single Player", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
-	v.add_child(_big("Multiplayer", PURPLE, func(): show_screen("multi")))
-	v.add_child(_big("Settings", PURPLE, func(): main.menu_settings.toggle(null)))   # (0.28.2: Recorded games are in Settings)
-	v.add_child(_big("Patch Notes", PURPLE, func(): main.patch_notes.open()))
-	v.add_child(_big("Quit", Color("#8a5a44"), func():
+	v.add_child(_big("SINGLE PLAYER", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
+	v.add_child(_big("MULTIPLAYER", PURPLE, func(): show_screen("multi")))
+	v.add_child(_big("SETTINGS", PURPLE, func(): main.menu_settings.toggle(null)))   # (0.28.2: Recorded games are in Settings)
+	v.add_child(_big("PATCH NOTES", PURPLE, func(): main.patch_notes.open()))
+	v.add_child(_big("QUIT", Color("#8a5a44"), func():
 		Settings.save_all()
 		get_tree().quit()))
 	status = _lbl("", 15, Color("#4a4f5c"))

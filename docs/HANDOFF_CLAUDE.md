@@ -1,13 +1,33 @@
-# Handoff for a new Claude conversation (2026-12-07, version 0.32.0)
+# Handoff for a new Claude conversation (2026-12-10, version 0.33.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.32.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.33.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-10: 0.33.0 (Dan: the campfire main menu)
+
+- `scripts/ui/menu_backdrop.gd` (`MenuBackdrop`, the StartScreen's first child): Dan's 1280×720 pixel art
+  (`assets/art/menu/menu_bg.png`) covering the screen, nearest filtering. Over it `menu_fire.png` (12 frames, 4×3,
+  712×540 each, drawn at (520, 180), 12 a second: the fire, its sparks, its light on the four and the lantern) and
+  `menu_eyes_shut.png` (the woods from (20, 160) with the eyes painted out): each pair in `EYES` blinks on its
+  own every 2.5 to 9 s (half, shut, shut, half). The frames came from Dan's Pixelorama art by a script
+  (OpenCV: the flame cut out and re-placed swaying, drawn sparks, the light pulsing); the island backdrop is still
+  generated behind it (hidden).
+- StartScreen: at start-up with no command-line arguments, `_start_intro`: the card hidden for 3 s, then "Press
+  any key to continue" (fades in, breathes); any key, click or pad button: `end_intro` fades the card in.
+  `--menu --intro --shot=` for its picture.
+- The logo: Dan's `Realmlings logo.jpeg` cut out of its black (the dark joined to the edges, not the ribbon's
+  dark-blue folds) and shrunk to 381×360 (`assets/art/menu/menu_logo.png`). StartScreen `logo`, shown only on the
+  main page (`page`), above the card and centred on it; the two together are centred top to bottom, the logo
+  shrinking (down to 120 px) when the card is tall. The written "Realmlings" title is gone; the main page's
+  buttons are in capitals.
+- Sound: `on_menu()` (no game, the menu showing): no music; `assets/audio/menu_campfire.ogg` (a 30 s loop made
+  from noise, crackles and roar, no pops) fades in at the sound effects volume × 0.8 and out when a game starts.
 
 ## 2026-12-07: 0.32.0 (Dan: the Codex; no war timer in Capture All Crowns)
 

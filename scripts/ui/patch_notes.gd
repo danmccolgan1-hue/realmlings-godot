@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.33.0", "date": "December 10, 2026", "items": [
+		["Main menu", "The main menu sits over a new picture: the four Realmlings at their campfire under Death Mountain, the fire flickering and its light dancing on them, while eyes blink in the dark woods."],
+		["Logo", "The Realmlings crest and banner stand above the main menu in place of the written title, and the menu's buttons are in capitals."],
+		["Start-up", "Realmlings opens on the picture alone; after a few seconds, press any key to bring in the menu."],
+		["Menu sound", "The main menu plays a crackling campfire instead of the music (at the sound effects volume); the music comes in when a game starts."]]},
 	{"v": "Godot 0.32.0", "date": "December 7, 2026", "items": [
 		["Codex", "The in-game menu has a Codex: search any technology, building, unit, monster, boss, relic, artifact, school of magic, leader, terrain, unique place, resource or race, or a province you have explored, and see its picture and what it is in a sentence. Chips narrow it to one kind."],
 		["Capture All Crowns", "Wars no longer end in white peace after 20 minutes: they go on until someone makes peace."]]},
