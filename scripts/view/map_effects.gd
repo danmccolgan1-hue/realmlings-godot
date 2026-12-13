@@ -637,6 +637,24 @@ func _arrows(g: Game, _t: float) -> void:
 
 # web: gpc.js drawSpellFx: rings of force roll to the wall, which cracks with a flash (Shockwave); cracks race out
 # from the middle of the province, dust rises, the ground heaves (Earthquake)
+## 0.35.0: the Swamplings' Fireshock (Daniel's strip, fx/common/fireshock.png: six frames of a fireball growing, a
+## burst, three of smoke): the fireball flies from the Warlock in an arc and grows, bursts on the target, and the smoke
+## drifts off. k: 0 to 1 over the spell's time. False when there is no strip (the Shockwave's rings are drawn).
+func _fireshock(from: Vector2, to: Vector2, k: float) -> bool:
+	if Art.fx_info("fireshock") == null:
+		return false
+	var fly := 0.55
+	if k < fly:
+		var f := k / fly
+		var at := from.lerp(to + Vector2(0, -30), f) + Vector2(0, -sin(f * PI) * 70.0)
+		Art.fx(v, "fireshock", at, int(f * 5.99), 70.0 + f * 60.0, Color.WHITE, to.x < from.x)
+	else:
+		var f := (k - fly) / (1.0 - fly)
+		var fr := 6 + mini(3, int(f * 4.0))
+		Art.fx(v, "fireshock", to + Vector2(0, -40 - f * 30), fr, 200.0 if fr == 6 else 160.0, Color(1, 1, 1, 1.0 - maxf(0.0, f - 0.6) / 0.4))
+	return true
+
+
 func _spell_fx(g: Game, _t: float) -> void:
 	for F in g.spell_fx:
 		var T: float = Game.SPELL_FX_TIME.get(F.kind, 2.0)
@@ -651,6 +669,8 @@ func _spell_fx(g: Game, _t: float) -> void:
 			var x1: float = F.at[0]
 			var y1: float = F.at[1]
 			var k := e / T
+			if g.race(int(F.get("o", -1))) == "swamp" and _fireshock(Vector2(x0, y0), Vector2(x1, y1), k):
+				continue
 			for i in 4:
 				var kk := k * 1.6 - i * 0.18
 				if kk < 0 or kk > 1:

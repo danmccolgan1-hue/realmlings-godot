@@ -894,6 +894,9 @@ func _maybe_screenshot() -> void:
 		game.paused = true
 		game.last = 0.0
 		game.update(Time.get_ticks_msec() / 1000.0)
+	if OS.get_cmdline_user_args().has("--deposit"):   # pictures (0.35.0): the capital surveyed, with a hidden gold deposit
+		game.yields[game.capital].deposit = true
+		game.surveyed[game.capital] = game.t - 5.0
 	if OS.get_cmdline_user_args().has("--reveal"):   # see the whole map (for pictures of the other nations)
 		game.reveal_all = true
 		game.compute_fog()
@@ -954,6 +957,11 @@ func _maybe_screenshot() -> void:
 		mg.cast = {"spell": "harvest", "t0": game.t - 2, "dur": INF}
 		game.add_spell_fx("quake", mg, mg.prov)
 		game.spell_fx[-1].t0 = game.t - 1.0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--fireshock="):   # (0.35.0: a Shockwave flying at the capital, this far through: 0 to 1)
+				var cc: Array = game.G.provs[game.capital].ic
+				game.spell_fx.append({"kind": "shock", "t0": game.t - float(a.substr(13)) * float(Game.SPELL_FX_TIME.shock), "prov": mg.prov,
+					"to": game.capital, "from": [mg.x, mg.y - 40], "at": [cc[0] + 120, cc[1] + 60], "seed": 1.0, "o": Game.LOCAL})
 		game.paused = true
 		var c: Array = game.G.provs[game.capital].ic
 		cam.position = Vector2(c[0] + 150, c[1] + 120)

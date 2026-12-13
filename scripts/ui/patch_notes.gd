@@ -5,6 +5,12 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.35.0", "date": "December 13, 2026", "items": [
+		["Woodling outposts", "A new look: a mossy stump watchtower with a lantern, the beginning of the tree fort it grows into."],
+		["Fireshock", "The Swamplings' Warlocks hurl a real fireball: it arcs through the air, grows, bursts on the enemy and drifts off as smoke."],
+		["New pictures", "Hidden Gold Deposits are marked with a pick over a seam of gold, mana with a blue star, and the Coins of the Fallen Masters are golden coins."],
+		["Oasis and Heart of the Forest", "Drawn a little smaller."],
+		["Codex", "Outposts, forts and capitals, mana, Hidden Gold Deposits and the Fireshock have entries, with their pictures."]]},
 	{"v": "Godot 0.34.1", "date": "December 13, 2026", "items": [
 		["Swampling axes", "Swamplings walking toward you now carry the right axe: the war axe is the great double-headed one, the battle axe the single-bladed one."]]},
 	{"v": "Godot 0.34.0", "date": "December 13, 2026", "items": [

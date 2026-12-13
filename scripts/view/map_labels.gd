@@ -188,6 +188,12 @@ func _yield_badge(p: int, age: float) -> void:
 		ci.draw_string(font, Vector2(cx + 11 * k, yy + h / 2 + 5.5 * k), str(int(y[r])), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(col, a))
 	if y.deposit:   # a small pick over a gold nugget marks the hidden deposit
 		var dc := Vector2(x + (10 + ks.size() * 44) * k + 9 * k, yy + h / 2)
+		var gd = Art.get_sprite("icons", "common", "gold_deposit.png")
+		if gd != null:   # (0.35.0: Daniel's picture: a pick over gold in rock)
+			var gt: Texture2D = gd.tex
+			var gs := 24.0 * k
+			ci.draw_texture_rect(gt, Rect2(dc + Vector2(3 * k, 0) - Vector2(gs, gs) / 2, Vector2(gs, gs)), false, Color(1, 1, 1, a))
+			return
 		ci.draw_circle(dc, 10 * k + 1 * k, Color(OL, a))
 		ci.draw_circle(dc, 10 * k - 1 * k, Color("#fff1c2", a))
 		var nug := PackedVector2Array([dc + Vector2(-5, 3) * k, dc + Vector2(-3, -2) * k, dc + Vector2(2, -4) * k, dc + Vector2(5, 1) * k, dc + Vector2(1, 4) * k])

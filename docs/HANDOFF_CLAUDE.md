@@ -1,13 +1,30 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.34.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.35.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.34.1, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.35.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.35.0 (Daniel's new pictures)
+
+- Woodling outpost (`settlements/wood/outpost.png`): from Daniel's `Woodling outpost.png.pxo` (his `.png` had not
+  been re-exported); anchor moved to the new ground tile (187.8, 280.7), same scale.
+- Fireshock (`fx/common/fireshock.png`, 10 frames of 128: 6 fireball growing, a burst, 3 smoke; cut from his JPEG,
+  the painted checkerboard removed). `spell_fx` entries carry `o` (the caster); `MapEffects._fireshock` draws a
+  Swampling's Shockwave as the fireball flying in an arc, the burst and the smoke (others keep the Shockwave rings).
+  `--fx --fireshock=0..1` for pictures.
+- `icons/common/gold_deposit.png` (64 px, its manifest entry) in place of the drawn nugget on a province's plaque;
+  `--deposit` for pictures. `ui/glyph_mana.png`: the blue star (top bar and elsewhere). `icons/common/item_coin.png`:
+  the Coins of the Fallen Masters; the old picture (a red ring) is `item_treasure.png`, the Treasure Hunt's
+  treasure's icon (data/quests.json `treasure.icon`).
+- The Oasis and the Heart keep their pictures (Daniel tried V2 pictures with the outpost's spot drawn in, then chose
+  not to use them) and are drawn smaller: `Game.UQ_SIZE` 0.85 on `uq_rect`'s size.
+- Codex: Outpost, Fort, Capital (your race's pictures), Mana, Hidden Gold Deposit, Fireshock (a frame of the strip:
+  `CodexWindow._fx_frame`).
 
 ## 2026-12-13: 0.34.1 (Daniel: the Swampling war axe was drawn)
 

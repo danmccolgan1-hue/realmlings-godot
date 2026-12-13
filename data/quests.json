@@ -1147,7 +1147,7 @@
    "rarity": "uncommon",
    "sites": 0,
    "quest": "treasure",
-   "icon": "coin",
+   "icon": "treasure",
    "look": {
     "shape": "coin",
     "c": "#f2c14e"

@@ -8246,7 +8246,7 @@ func add_spell_fx(kind: String, c: Dictionary, q: int, edge = null) -> void:
 		var a: Array = world.vertices[edge.v[0]]
 		var b: Array = world.vertices[edge.v[1]]
 		to = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0]
-	spell_fx.append({"kind": kind, "t0": t, "prov": c.prov, "to": q, "from": [c.x, c.y - 40], "at": to, "seed": fx_rand() * 100})
+	spell_fx.append({"kind": kind, "t0": t, "prov": c.prov, "to": q, "from": [c.x, c.y - 40], "at": to, "seed": fx_rand() * 100, "o": c.owner})   # (0.35.0 o: whose: a Swampling's Shockwave is the Fireshock)
 	if kind != "quake" and (c.owner == ME or visible.has(c.prov)):
 		sfx("war_declare" if kind == "fireball" else "mg_arcane", c.prov)
 
@@ -9076,6 +9076,8 @@ func uq_kind(p: int):
 ## (UQ_ART: each picture's width and its height above and below its anchor, world units, from its manifest.)
 const UQ_ART := {"oasis": [295.0, 197.5, 97.5], "heart": [405.0, 298.0, 107.0]}
 const UQ_CLEAR := 40.0
+## 0.35.0: both drawn a little smaller (Daniel: their low pixel count shows less)
+const UQ_SIZE := 0.85
 
 func uq_rect(p: int):
 	var k = uq_kind(p)
@@ -9088,7 +9090,7 @@ func uq_rect(p: int):
 	for q in (P.inner if P.has("inner") and not P.inner.is_empty() else P.pts):
 		top = minf(top, float(q[1]))
 	var room := (float(c[1]) - UQ_CLEAR) - (top + 30.0)
-	var mul := clampf(room / (A[1] + A[2]), 0.45, 1.0)
+	var mul := clampf(room / (A[1] + A[2]), 0.45, 1.0) * UQ_SIZE
 	var h: float = (A[1] + A[2]) * mul
 	var w: float = A[0] * mul
 	return {"mul": mul, "anchor": Vector2(0, -UQ_CLEAR - A[2] * mul), "rect": Rect2(-w / 2, -UQ_CLEAR - h, w, h)}

@@ -189,6 +189,17 @@ static func _sheet_frame(cat: String, race: String, file: String):
 	return at
 
 
+## One frame of an effect strip (Art.fx_info) as a picture, or null.
+static func _fx_frame(name: String, frame: int):
+	var e = Art.fx_info(name)
+	if e == null:
+		return null
+	var at := AtlasTexture.new()
+	at.atlas = e.tex
+	at.region = Rect2(frame * float(e.fw), 0, float(e.fw), float(e.fh))
+	return at
+
+
 static func _sprite_tex(cat: String, race: String, file: String):
 	var sp = Art.race_sprite(cat, race, file)
 	return sp.tex if sp != null else null
@@ -211,6 +222,11 @@ static func build(g: Game, h) -> Array:
 		var d: Dictionary = g.BUILD_DEFS[k]
 		var bt = _sprite_tex("icons", race, "build_%s.png" % k)
 		add.call(str(d.get("name", k)), "Building", str(d.get("blurb", d.get("note", ""))), bt if bt != null else Hud.building_icon(k))
+	# 0.35.0: the settlements, in your race's pictures
+	var st_what := {"outpost": "Claims a province for your nation and can later grow into a fort.",
+		"fort": "A grown outpost; each fort lets your nation hold a few more provinces.", "capital": "Your nation's seat, where it began."}
+	for st in ["outpost", "fort", "capital"]:
+		add.call(st.capitalize(), "Building", st_what[st], _sprite_tex("settlements", race, st + ".png"))
 	var mon_troops := {}
 	for m in GameData.c("MONSTERS"):
 		mon_troops[str(GameData.c("MONSTERS")[m].troop)] = true
@@ -263,6 +279,10 @@ static func build(g: Game, h) -> Array:
 	var rw := {"gold": "Pays for most things: units, buildings and research.", "wood": "Builds buildings, roads and walls.", "food": "Feeds your units; without it they starve."}
 	for r in Game.RES:
 		add.call(r.capitalize(), "Resource", rw[r], Hud.icon("icons/common/res_%s.png" % r))
+	# 0.35.0: mana and the hidden gold, and the Swamplings' Fireshock, with their pictures
+	add.call("Mana", "Resource", "Every Magic User regains mana every 10 seconds, more for each Magic Barracks you hold.", UiSkin.tex("glyph_mana"))
+	add.call("Hidden Gold Deposit", "Resource", "A seam of gold found by surveying a province, where a Gold Mine can be built.", _sprite_tex("icons", "common", "gold_deposit.png"))
+	add.call("Fireshock", "Magic", "The Swamplings' Shockwave: a Warlock hurls a fireball that bursts on the enemy.", _fx_frame("fireshock", 5))
 	var rd := {"realm": "Realmlings build with stone and steel and favour knights.", "swamp": "Swamplings live in the bogs, tame ogres and grow mushrooms.", "wood": "Woodlings live in the trees and call on elementals."}
 	for rc in GameData.c("RACE_NAME"):
 		add.call(str(GameData.c("RACE_NAME")[rc]), "Race", rd.get(rc, "A people of the island."), Hud.leader_icon(_first_leader(rc)))
