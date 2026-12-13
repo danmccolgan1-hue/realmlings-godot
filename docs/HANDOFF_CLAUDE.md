@@ -1,13 +1,21 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.35.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.35.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.35.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.35.1, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.35.1 (the test runner catches tests that stop on a script error)
+
+- A test's `run() -> Array` that stopped on a script error handed back an empty Array, which the runner took for a
+  pass. `tests/run_tests.gd` now adds a `Logger` (`ErrorCount`) and fails any test during which a script error was
+  logged (checked: a test that crashes part way now fails; the whole suite still passes, so none was hiding one).
+- Daniel's `game ready` folder got the corrected Swampling axe sheets and manifest (0.34.1's fix), so a later import
+  from it won't bring the swap back.
 
 ## 2026-12-13: 0.35.0 (Daniel's new pictures)
 
