@@ -44,6 +44,7 @@ var foot: Label             # the main page's version line: the card is as wide 
 const MAIN_W := 358.0   # 0.33.2: the main page's buttons' width
 const LOGO_GAP := 14.0
 const INTRO_WAIT := 3.0
+const FADE_IN := 1.5   # 0.37.0: seconds the start-up fades in from black
 
 
 func _init() -> void:
@@ -92,6 +93,15 @@ func _start_intro(wait: float) -> void:
 	if wait <= 0.0:
 		press.set_meta("t", 0.6)   # (the picture: already faded in)
 	add_child(press)
+	if wait > 0.0:   # 0.37.0: a real start-up comes up out of black over its first 1.5 seconds
+		var black := ColorRect.new()
+		black.color = Color.BLACK
+		black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(black)
+		var tw := create_tween()
+		tw.tween_property(black, "color:a", 0.0, FADE_IN)
+		tw.tween_callback(black.queue_free)
 
 
 func _input(e: InputEvent) -> void:
@@ -469,7 +479,7 @@ func _build_main() -> void:
 	by.add_theme_font_override("font", Fonts.bold)
 	by.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(by)
-	foot = _gold(_lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, TEXT_GOLD))
+	foot = _gold(_lbl("Version %s" % ProjectSettings.get_setting("application/config/version"), 13, TEXT_GOLD))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
 
@@ -833,27 +843,56 @@ func _mp_nation() -> Dictionary:
 		"secondary": opts.nation.get("secondary", "#faf1dc"), "nation": opts.nation.name, "leader": opts.leader, "capital": str(opts.nation.get("capital", ""))}
 
 
-## 0.36.0: the multiplayer name is the profile's name (shown, not typed).
-func _mp_name_box() -> LineEdit:
-	var e := LineEdit.new()
-	e.text = Profiles.current() if Profiles.has() else "Player"
-	e.editable = false
-	e.tooltip_text = "Your profile's name (Profiles, on the main menu)"
-	_style_edit(e)
-	return e
+## 0.37.0: the multiplayer name is the profile's name: on the Multiplayer page a list to pick the profile (and New
+## Profile), in place of the old "Your name" box. Picking another switches profiles, as the Profiles page does.
+func _mp_profile_pick() -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var ob := OptionButton.new()
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.add_theme_font_size_override("font_size", 18)
+	ob.tooltip_text = "The profile you play as: other players see its name"
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		ob.add_theme_stylebox_override(st, _sb(Color("#fff7d9") if st == "hover" else CHIP_HI, 1, 2, 8))
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		ob.add_theme_color_override(c, INK)
+	var names := Profiles.list()
+	for i in names.size():
+		ob.add_item(str(names[i]))
+		if str(names[i]) == Profiles.current():
+			ob.select(i)
+	ob.item_selected.connect(func(i):
+		var n := ob.get_item_text(i)
+		if n == Profiles.current() or Profiles.switch(n) != "":
+			return
+		Settings.apply(get_tree())
+		_rebuild_all("multi"))
+	h.add_child(ob)
+	h.add_child(_btn("New Profile", Color("#3e9b4f"), func(): _new_profile("multi"), "Make another profile and play as it"))
+	return h
+
+
+## 0.37.0: in a lobby the name is shown as text (the profile can't change there).
+func _mp_name_label() -> Label:
+	var l := _lbl(Profiles.current() if Profiles.has() else "Player", 20, INK)
+	Fonts.title(l)
+	l.tooltip_text = "Your profile's name (change profile on the Multiplayer page, before joining)"
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
 
 
 func _mp_menu() -> void:
 	_mp_clear()
-	var name_edit := _mp_name_box()
-	_row("Your name", name_edit, mp_box)
+	_row("Profile", _mp_profile_pick(), mp_box)
+	var my_name := Profiles.current() if Profiles.has() else "Player"
 	var hr := HBoxContainer.new()
 	hr.add_theme_constant_override("separation", 8)
-	var hl := _big("Host locally", BLUE, func(): _mp_host(name_edit.text))
+	var hl := _big("Host locally", BLUE, func(): _mp_host(my_name))
 	hl.tooltip_text = "Your computer runs the game and you play in it (up to 8 players): friends on your network, or over the internet if your router lets them in"
 	hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hr.add_child(hl)
-	var ho := _big("Host online", PURPLE, func(): _mp_host_online(name_edit.text))
+	var ho := _big("Host online", PURPLE, func(): _mp_host_online(my_name))
 	ho.tooltip_text = "Host on the Realmlings server: it finds a game nobody is in yet and you host it. Friends join the address and port it shows"
 	ho.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hr.add_child(ho)
@@ -869,7 +908,7 @@ func _mp_menu() -> void:
 	var go := func(as_watcher: bool):
 		Settings.menu.mp_addr = addr.text
 		Settings.save_all()
-		_mp_join(name_edit.text, addr.text, as_watcher)
+		_mp_join(my_name, addr.text, as_watcher)
 	var jb := _btn("Join", Color("#3e9b4f"), func(): go.call(false), "Join this game and play a nation")
 	jr.add_child(jb)
 	jr.add_child(_btn("Watch", Color("#5a6475"), func(): go.call(true), WATCH_TIP))
@@ -899,7 +938,9 @@ func _mp_menu() -> void:
 	mp_box.add_child(mp_status)
 	mp_in_lobby = false
 	if net == null:
-		net = NetSession.new(name_edit.text, _mp_nation())
+		net = NetSession.new(my_name, _mp_nation())
+	else:
+		net.my_name = my_name   # (0.37.0: the profile may have changed)
 	net.listen_lan()
 	mp_lan_sig = "-"
 
@@ -1036,8 +1077,7 @@ func _mp_lobby() -> void:
 	mp_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mp_note.custom_minimum_size = Vector2(600, 40)
 	mp_box.add_child(mp_note)
-	var name_edit := _mp_name_box()
-	_row("Your name", name_edit, mp_box)
+	_row("Playing as", _mp_name_label(), mp_box)
 	if net != null and not net.is_host and mp_addr_shown != "":   # 0.19.4: where this lobby is, to pass on
 		var ar := HBoxContainer.new()
 		ar.add_theme_constant_override("separation", 10)
@@ -2153,7 +2193,7 @@ static func leader_start_text(L: Dictionary) -> String:
 		"twin": return "Starts with a Barracks and 6 Berserkers wielding two axes (Dual Wielding researched)."
 		"navigator": return "Starts with 3 Striders, and 3 Slingers as its only soldiers."
 		"champion": return "Starts with a Champion as its only soldier, and the Hall of Champions researched."
-		"twohand": return "Starts with a Barracks and 6 Protectors fighting two-handed (Two-Handed Grip researched)."
+		"twohand": return "Starts with a Barracks and an army of 6 Protectors fighting with Crushing Blows (researched)."
 		"ranger": return "Starts with 2 Scouts, and 6 Archers as its only soldiers."
 		"stable": return "Starts with a Stable (technology researched, no upkeep) and 4 Riders as its only soldiers."
 		"shield": return "Starts with a Barracks and 6 Footmen carrying Round Shields (researched)."

@@ -1320,11 +1320,13 @@ static func trade_clean(x: Dictionary) -> Dictionary:
 		out[k] = Array(x.get(k, [])).map(func(v): return str(v))
 	for k in ["gp", "wp"]:
 		out[k] = Array(x.get(k, [])).map(func(v): return int(v))
+	for k in ["gv", "wv"]:   # 0.37.0: a province each way (-1: none)
+		out[k] = int(x.get(k, -1))
 	return out
 
 
 static func trade_any(x: Dictionary) -> bool:
-	return ["gi", "wi", "gp", "wp"].any(func(k): return not Array(x.get(k, [])).is_empty())
+	return ["gi", "wi", "gp", "wp"].any(func(k): return not Array(x.get(k, [])).is_empty()) or int(x.get("gv", -1)) >= 0 or int(x.get("wv", -1)) >= 0
 
 
 ## Whether `from` (offering) and `to` still have what the trade names ("" when they do).
@@ -1340,6 +1342,12 @@ static func trade_why(g, from: int, to: int, x: Dictionary) -> String:
 		for pid in x.get(side[0], []):
 			if Dungeons.holder(g, int(pid)) != side[1]:
 				return "%s don't hold that prisoner" % side[2]
+	for side in [["gv", from, to], ["wv", to, from]]:   # 0.37.0: provinces
+		var p := int(x.get(side[0], -1))
+		if p >= 0:
+			var pw: String = g.barter_prov_why(p, side[1], side[2])
+			if pw != "":
+				return pw
 	return ""
 
 
@@ -1354,6 +1362,17 @@ static func trade_do(g, from: int, to: int, x: Dictionary) -> void:
 			var pr = Dungeons.release(g, side[1], int(pid))
 			if pr != null:
 				Dungeons.jail(g, side[2], pr)
+	var moved := false
+	for side in [["gv", from, to], ["wv", to, from]]:   # 0.37.0: provinces change hands
+		var p := int(x.get(side[0], -1))
+		if p >= 0 and g.barter_prov_why(p, side[1], side[2]) == "":
+			g.transfer_prov(p, side[2])
+			moved = true
+	if moved:
+		g.evict_armies()
+		for o in [from, to]:
+			if g.seats.has(o):
+				g.in_seat(o, g.compute_income)
 	for o in [from, to]:
 		check(g, o)
 		Dungeons.check_jail(g)
@@ -1372,6 +1391,9 @@ static func trade_text(g, res: Dictionary, x: Dictionary, giving: bool) -> Strin
 			if int(pr.id) == int(pid):
 				parts.append("the prisoner " + str(pr.name))
 				break
+	var pv := int(x.get("gv" if giving else "wv", -1))
+	if pv >= 0:
+		parts.append("the province of " + g.prov_name(pv))
 	return ", ".join(parts) if not parts.is_empty() else "nothing"
 
 

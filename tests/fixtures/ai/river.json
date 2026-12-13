@@ -83729,7 +83729,7 @@ false,
 "",
 "forts,magetower,forts2,forts3,forge,effadmin",
 0,
-"roads,walls,stable"
+"magicforts,roads,walls"
 ],
 [
 "a-chain1",
@@ -84299,7 +84299,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 66,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -84874,7 +84874,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 102,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -85445,7 +85445,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 138,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -86021,7 +86021,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 174,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -86597,7 +86597,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 210,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -87168,7 +87168,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 246,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -87744,7 +87744,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 282,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -88324,7 +88324,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 318,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -88908,7 +88908,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 354,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -89487,7 +89487,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 390,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -90071,7 +90071,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 426,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -90660,7 +90660,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 462,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -91249,7 +91249,7 @@ false,
 "walls",
 "forts,magetower,forts2,forts3,forge,effadmin",
 498,
-"roads,stable"
+"magicforts,roads"
 ],
 [
 "a-chain1",
@@ -91838,7 +91838,7 @@ false,
 "",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 0,
-"roads,stable,market"
+"magicforts,roads,stable"
 ],
 [
 "a-chain1",
@@ -92429,7 +92429,7 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"market",
+"magicforts",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 66,
 "roads,stable"
@@ -93018,7 +93018,7 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"market",
+"magicforts",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 102,
 "roads,stable"
@@ -93612,7 +93612,7 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"market",
+"magicforts",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 138,
 "roads,stable"
@@ -94205,7 +94205,7 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"market",
+"magicforts",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 174,
 "roads,stable"
@@ -94803,7 +94803,7 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"market",
+"magicforts",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 211,
 "roads,stable"
@@ -95401,7 +95401,7 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"market",
+"magicforts",
 "forts,magetower,forts2,forts3,forge,effadmin,walls",
 248,
 "roads,stable"
@@ -96009,10 +96009,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-0,
-"roads,stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+285,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -96607,10 +96607,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-61,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+322,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -97210,10 +97210,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-98,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+359,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -97813,10 +97813,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-135,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+396,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -98421,10 +98421,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-172,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+433,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -99025,10 +99025,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-209,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+470,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -99634,10 +99634,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-246,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+507,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -100238,10 +100238,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-283,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+544,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -100856,10 +100856,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-322,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+583,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -101472,10 +101472,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market",
-361,
-"stable,granary"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+622,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -102090,10 +102090,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-0,
-"stable,granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+661,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -102713,10 +102713,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"stable",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-67,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+700,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -103336,10 +103336,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"stable",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-106,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+739,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -103964,10 +103964,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"stable",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-145,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+778,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -104597,10 +104597,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"stable",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-184,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+817,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -105230,10 +105230,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"stable",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-223,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+856,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -105858,10 +105858,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"stable",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads",
-262,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+895,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -106491,10 +106491,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads,stable",
-0,
-"granary,storehouse,bank"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+934,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -107129,10 +107129,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"bank",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads,stable",
-43,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+973,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -107772,10 +107772,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"bank",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads,stable",
-82,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+1012,
+"roads,stable"
 ],
 [
 "battleforge",
@@ -108410,10 +108410,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"bank",
-"forts,magetower,forts2,forts3,forge,effadmin,walls,market,roads,stable",
-121,
-"granary,storehouse"
+"magicforts",
+"forts,magetower,forts2,forts3,forge,effadmin,walls",
+1051,
+"roads,stable"
 ],
 [
 "battleforge",

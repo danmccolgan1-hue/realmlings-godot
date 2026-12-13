@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.36.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.37.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,36 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.37.0 (Daniel's list: Crushing Blows, Diplomacy directory, barter provinces, barriers, fixes)
+
+- Crushing Blows (game.gd `crushing`, `crush_why`, `set_crush`; HUD army cell 11, icon icons/wood/tech_twohand.png):
+  an army flag `a.crush` (Woodling armies). On: Champions always, Protectors with tech `twohand` (renamed Crushing
+  Blows in tech.json / wood.json) use two_mul. Designs' old `two` still counts (computer nations' designs, old saves),
+  so the AI is unchanged. Armory grip rows removed. Paladomis (human): a plain "Protector" design and the start army
+  with crush on; his bleeding uses `crushing`. Split armies keep the flag.
+- Allies: `ally_why` (ME branch) no longer checks the other side's ally count; between two nations the one-ally rule
+  holds only when neither is human; `player_ally_why` has no limit.
+- Diplomacy (diplomacy_window.gd): `sel` (the chosen nation) replaces `open_set`; `_row` (arrow, flag, portrait, name,
+  opinion number, relation icon dx_war / dx_enemy / dx_ally), `_detail_ai` / `_detail_player` in a second window
+  `det` (DET_W 700) right of the directory (DIR_W 560); `_layout` puts the directory at the left when `det` is shown.
+- Barter provinces: extra `gv` / `wv` (-1 none) in Quests.trade_clean / trade_any / trade_why / trade_do / trade_text;
+  rules in game.gd `barter_prov_why` (own, not capital, not occupied, borders the other) and `barter_provs`. The
+  screen has an OptionButton per side; coins icon (res_gold) in its title and on Diplomacy's Barter button.
+- Techs `magicforts` (gov III, 400) and `magictowers` (mag III, 400, school "*"; race names in WD_TEXT / SW_TEXT):
+  `barrier_why(p, by)` in `rift_why`. A capital counts as a fort. Icons tech_magicforts / tech_magictowers in each race
+  folder (a magic dome over the fort / tower art; script in the 0.37.0 conversation).
+- Research: `ALWAYS_OFFER` (["market"]) is made sticky in draw_options; Woodlings get `a-ornate1` in
+  apply_leader_start. Interdimensional Trading: `KEEP_NAME`, `spell_icon_tech`. Champion Weaponsmithing icon:
+  wood/tech_horse_breeding.png = Wrathful Spear under the Ancient Hammer; Ornate Weaponsmithing: the Oblivion Blade.
+- Menu: version line without the seed text; `FADE_IN` 1.5 s black on a real start-up; menu_fire.png rebuilt so the
+  flame body is frame 1's in every frame (the sparks above still move); menu_lava_glow.png added (BLEND_MODE_ADD,
+  pulsing, MenuBackdrop.lava); Multiplayer: `_mp_profile_pick` (OptionButton + New Profile) replaces the name box,
+  the lobby shows "Playing as".
+- Fixes: `wayfinder_no_route` (the real blocker); plot menu and other HUD strings use the race's Mason name
+  (`_mason()`); fully upgraded `_xup_cmd` returns {} (empty cell); prov_panel's key no longer holds the develop
+  seconds (`_dev_tick` moves the bar); "Heavy Infantry" and "New Champion design" in the Armory.
+- Pictures: `--leader=paladomis --selarmy` (the army card), `--joinwar --dipl` (Diplomacy), `--menu --mpmenu`.
 
 ## 2026-12-13: 0.36.1 (Daniel's upscaled loading screens)
 

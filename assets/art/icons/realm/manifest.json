@@ -529,6 +529,18 @@
    "scale": 1,
    "tech": "magicabund"
   },
+  "tech_magicforts.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "magicforts"
+  },
+  "tech_magictowers.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "magictowers"
+  },
   "tech_magicwell.png": {
    "ax": 44,
    "ay": 44,

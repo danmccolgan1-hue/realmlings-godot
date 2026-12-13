@@ -5,6 +5,16 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.37.0", "date": "December 13, 2026", "items": [
+		["Crushing Blows", "The Woodlings' One-Handed and Two-Handed grips are gone from the Armory. Instead every Woodling army has a Crushing Blows switch on its command card: on, it lands heavy blows every other round (125% damage over time). Champions can always fight this way; Protectors once Crushing Blows (the old Two-Handed Grip technology) is researched. Paladomis' bleeding works for Protectors using Crushing Blows."],
+		["Allies", "Alliances with a human player have no limit: you can have as many allies as you like, and a computer nation that already has an ally can still ally with you."],
+		["Diplomacy", "Diplomacy is a directory: each nation's flag, leader, name, its opinion of you (green or red) and an icon when you are allies, proclaimed enemies or at war. Click a nation and its panel opens to the right with everything you know and every action; click another nation to switch."],
+		["Barter", "Barter can trade a province, one each way, picked from a list of the provinces that border the other nation (not a capital). The Barter screen and button show a stack of coins."],
+		["Magical Barriers", "Two new Tier III technologies (400 points each): Magical Fort Barriers (Government) stops other nations' arcane Mages teleporting into your provinces with a Fort or your capital, and Magical Mage Tower Barriers (Magic; Grove or Warlock Tower Barriers for Woodlings and Swamplings) does the same for provinces with a magic tower. An occupied province has no barrier."],
+		["Research", "The Marketplace (Bazaar, Thug Den) is on offer from the start and stays on offer until it is researched. Woodlings start with Ornate I armor; Ornate II and up are researched as before. Champion Weaponsmithing shows the Ancient Hammer and Wrathful Spear, Champion Ornate Weaponsmithing the Oblivion Blade."],
+		["Interdimensional Trading", "The spell keeps its name and picture at every rank: the Stockmarket and the Planar Bazaar are its upgrades."],
+		["Main menu", "The game fades in at start-up; the campfire no longer jumps up and down (its sparks still drift up); the volcano's lava glows; the version line is just the version. The Multiplayer page picks your profile (or makes a new one) where the name box was."],
+		["Fixes", "A Scout's \"explore the land in between first\" message showed when the way in was blocked by bandits, a monster or a closed border: it now says which. The plot menu said \"No free Mason\" for Woodlings (now Architect). A fully upgraded building's upgrade button is simply empty. The province panel no longer jumps every second while the province develops. Champions are Heavy Infantry in the Army Training Order."]]},
 	{"v": "Godot 0.36.1", "date": "December 13, 2026", "items": [
 		["Loading screens", "The Realmling, Swampling and Woodling loading screens are new, sharper pictures."]]},
 	{"v": "Godot 0.36.0", "date": "December 13, 2026", "items": [

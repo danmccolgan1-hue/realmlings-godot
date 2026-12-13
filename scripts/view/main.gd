@@ -1033,6 +1033,12 @@ func _maybe_screenshot() -> void:
 			game.new_army(game.capital, {kn.id: 2, "d-rider": 2, "d-sword": 3})
 		game.extras[game.capital] = game.extras_in(game.capital) + [{"type": "barracks", "slot": 2}]
 		hud.select_province(game.capital, "barracks@2")
+	if OS.get_cmdline_user_args().has("--selarmy"):   # pictures (0.37.0): the player's first army selected (its command card)
+		for v in game.units:
+			if v.kind == "army" and v.owner == Game.LOCAL:
+				map.selected_unit = v
+				hud.select_unit(v)
+				break
 	if OS.get_cmdline_user_args().has("--orders"):
 		hud.armory.open(1)
 	if OS.get_cmdline_user_args().has("--school"):

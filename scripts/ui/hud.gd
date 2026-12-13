@@ -586,6 +586,13 @@ func commands_of(u) -> Array:
 				"desc": "In an enemy province you have occupied: spend %d s tearing down one of their buildings there, and take what it cost to build. The army must stand still and stay out of battle." % int(Game.PILLAGE_TIME), "ok": "Click to pillage"}
 	if army and not spell_page and u.get("monster") == null:   # 2026-12-06: front and back rows (web: v97.js 'rows')
 		out[5] = _rows_cmd(u)
+	if army and not spell_page and u.get("monster") == null and game.crush_why(u) == "":   # 0.37.0: Crushing Blows (cell 11)
+		var con: bool = u.get("crush", false)
+		var res: bool = game.has_tech("twohand")
+		out[11] = {"id": "crush", "label": "Crushing\nBlows %s" % ("ON" if con else "off"), "why": null, "name": "Crushing Blows: " + ("On" if con else "Off"),
+			"icon_path": "icons/wood/tech_twohand.png", "bg": ACTIVE_BG if con else null, "glow": con, "badge": "CRUSHING" if con else null,
+			"desc": "Heavy blows every other round: nothing one round, a blow 2.5 times as hard the next (125%% damage over time). Champions can always fight this way; Protectors %s." % ("too" if res else "only once Crushing Blows is researched"),
+			"ok": "Click to stop Crushing Blows" if con else "Click to use Crushing Blows"}
 	if army and not spell_page and game.has_art(Game.LOCAL, "slippers"):   # v95: Winged Slippers
 		for cell in [9, 10, 11]:
 			if out[cell] == null and not list.any(func(c): return c.get("cell", -1) == cell):
@@ -623,12 +630,12 @@ func commands_of(u) -> Array:
 			if b == null and planning:   # 0.19: a road being picked, or one he is walking off to pave
 				nm = "road"
 			cmd = {"id": id, "label": "Cancel build", "why": null if b != null or planning else "He isn’t building anything", "name": ("Cancel the " + nm) if b != null else "Cancel construction",
-				"desc": ("Stop building and get back everything paid (%s)." % Game.cost_text(b.get("paid", {}))) if b != null else "When the Mason is building, this stops it and refunds what was paid.", "ok": "Click to cancel and get a refund"}
+				"desc": ("Stop building and get back everything paid (%s)." % Game.cost_text(b.get("paid", {}))) if b != null else ("When the Mason is building, this stops it and refunds what was paid.".replace("Mason", _mason())), "ok": "Click to cancel and get a refund"}
 		elif id == "road":   # 0.19: pick where the road starts and where it ends
 			var why = "Research Dirt Roads first" if not game.has_tech("roads") else null
 			var picking: bool = aim != null and aim.spell == "road" and is_same(aim.unit, u)
 			cmd = {"id": id, "label": "Road\n25g 75w", "why": why, "name": "Build a road" + (" (picking…)" if picking else ""), "cost": GameData.c("ROAD_COST"),
-				"desc": "Click the province where the road starts, then the one where it ends: both your own, joined by your own land. The Mason paves every border along the way (%d s and %s each). Units move %d%% faster on roads. Esc, right-click or Cancel stops it before it begins." % [int(Game.ROAD_TIME), Game.cost_text(GameData.c("ROAD_COST")), roundi(game.road_bonus() * 100)]}
+				"desc": ("Click the province where the road starts, then the one where it ends: both your own, joined by your own land. The Mason paves every border along the way (%d s and %s each). Units move %d%% faster on roads. Esc, right-click or Cancel stops it before it begins.".replace("Mason", _mason())) % [int(Game.ROAD_TIME), Game.cost_text(GameData.c("ROAD_COST")), roundi(game.road_bonus() * 100)]}
 		elif id == "stealth":   # 2026-12-06: Sneak (web: game.js extraCmdInfo 'stealth')
 			var on: bool = tab_units().any(func(w): return w.kind == game.WAYFINDER and w.get("stealth", false))
 			var nmw: String = game.unit_defs[game.WAYFINDER].name
@@ -640,7 +647,7 @@ func commands_of(u) -> Array:
 			var bw = "Research Bridge Building first" if not game.has_tech("bridges") else null
 			var picking: bool = aim != null and aim.spell == "bridge" and is_same(aim.unit, u)
 			cmd = {"id": id, "label": "Bridge\n150g 200w", "why": bw, "name": "Build a bridge" + (" (picking…)" if picking else ""), "cost": Game.BRIDGE_COST,
-				"desc": "Click this, then the province across a river from where the Mason stands: he builds a bridge (%s, %d s), and anyone may cross the river there. No building plot; only one side has to be yours." % [Game.cost_text(Game.BRIDGE_COST), int(Game.BRIDGE_TIME)],
+				"desc": ("Click this, then the province across a river from where the Mason stands: he builds a bridge (%s, %d s), and anyone may cross the river there. No building plot; only one side has to be yours.".replace("Mason", _mason())) % [Game.cost_text(Game.BRIDGE_COST), int(Game.BRIDGE_TIME)],
 				"ok": "Click, then pick the province across the river"}
 		elif id == "advanced":
 			var advl: Array = game.CMD.get(Game.MASON + Races.ADV, []).filter(func(x): return str(x.id).begins_with("build:") and game.BUILD_DEFS.has(str(x.id).substr(6)))
@@ -930,7 +937,7 @@ func cmd_tip(c: Dictionary) -> String:
 # web: game.js cmdInfo('build:<type>') desc
 func _build_desc(u: Dictionary, type: String) -> String:
 	if type == "outpost":
-		return "Claims this province. It must be surveyed and border your land. Builds where the Mason stands in %d s." % int(game.build_time(type))
+		return ("Claims this province. It must be surveyed and border your land. Builds where the Mason stands in %d s.".replace("Mason", _mason())) % int(game.build_time(type))
 	var d: Dictionary = game.BUILD_DEFS[type]
 	var desc := ""
 	var gv := game.gives_of(type)
@@ -958,7 +965,7 @@ func _build_desc(u: Dictionary, type: String) -> String:
 	var up: Dictionary = d.get("upkeep", {})
 	if not up.is_empty():
 		desc += " Upkeep every 10 s: " + ", ".join(up.keys().map(func(k): return "%s %s" % [UiKit.num(up[k]), k])) + "."
-	return desc + " Builds where the Mason stands in %d s." % int(game.build_time(type))
+	return desc + (" Builds where the Mason stands in %d s.".replace("Mason", _mason())) % int(game.build_time(type))
 
 
 func press(i: int) -> void:
@@ -1004,6 +1011,9 @@ func press(i: int) -> void:
 			return
 		game.do("cancel_build", [unit])
 		add_toast("Construction cancelled. Resources refunded.")
+	elif id == "crush":
+		var arms: Array = tab_units().filter(func(w): return w.kind == "army" and w.owner == Game.LOCAL)
+		game.do("set_crush", [arms, not arms.any(func(w): return w.get("crush", false))])
 	elif id == "stealth":
 		var ws: Array = tab_units().filter(func(w): return w.kind == game.WAYFINDER)
 		game.do("set_stealth", [ws, not ws.any(func(w): return w.get("stealth", false))])
@@ -1555,7 +1565,7 @@ func _decorate(c: Dictionary) -> void:
 	elif id == "spell:gelem":   # (2026-12-04: the Grand Elemental itself)
 		tex = icon("icons/common/cmd_gelem.png")
 	elif id.begins_with("spell:"):
-		tex = icon("icons/realm/tech_%s.png" % game.line_tech(id.substr(6)))
+		tex = icon("icons/realm/tech_%s.png" % game.spell_icon_tech(id.substr(6)))
 	elif id.begins_with("spell2:"):
 		tex = icon("icons/common/cmd_%s.png" % id.substr(7))
 	elif id == "fly":
@@ -1819,7 +1829,8 @@ func part_commands() -> Array:
 		if Q.size() > 4:
 			out[15] = {"id": "noop", "label": "+%d more" % (Q.size() - 3), "why": "", "name": "%d more in the queue" % (Q.size() - 3)}
 		if src == "magetower":
-			out[3] = _xup_cmd(part_extra())
+			var xc := _xup_cmd(part_extra())
+			out[3] = null if xc.is_empty() else xc
 		if src == "market":   # web: swamp.js extraCmdInfo 'thugout'; 2026-12-06: one slot per place in the den (cells 3-11)
 			var de = part_extra()
 			var nt: int = int(de.get("thugs", 0))
@@ -1845,13 +1856,13 @@ func part_commands() -> Array:
 					"desc": "Ready in %d s. Click to cancel and get the resources back." % left, "ok": "Click to cancel"}
 			else:
 				out[0] = {"id": "upgrade", "label": "Upgrade to Fort\n%s" % _short_cost(FU.cost), "why": game.upgrade_why(prov), "name": "Upgrade to Fort", "cost": FU.cost,
-					"desc": "Rebuild the outpost as a stone fort, opening 4 building plots instead of 2. Takes %d s; no Mason needed. Forts: %d/%d." % [FU.time, game.fort_count(), game.fort_limit()]}
+					"desc": ("Rebuild the outpost as a stone fort, opening 4 building plots instead of 2. Takes %d s; no Mason needed. Forts: %d/%d.".replace("Mason", _mason())) % [FU.time, game.fort_count(), game.fort_limit()]}
 		if b.stage >= 1:
 			var rj = game.rewall_jobs.get(prov)
 			var nw := game.rewalls_at(prov).size()
 			out[0] = {"id": "rewalls", "label": ("Rebuilding walls\n%d s" % ceili(Game.REWALL_TIME - (game.t - rj.t0))) if rj != null else "Rebuild walls\n%dw each" % Game.REWALL_COST.wood,
 				"why": "Already rebuilding" if rj != null else game.rewalls_why(prov), "name": "Rebuild walls" + (" (%d broken)" % nw if nw else ""),
-				"desc": "Put back the walls broken in a siege or torn down on this province’s borders: %d wood each, %d s, no Mason needed. Only at peace with the nation on the other side." % [Game.REWALL_COST.wood, int(Game.REWALL_TIME)]}
+				"desc": ("Put back the walls broken in a siege or torn down on this province’s borders: %d wood each, %d s, no Mason needed. Only at peace with the nation on the other side.".replace("Mason", _mason())) % [Game.REWALL_COST.wood, int(Game.REWALL_TIME)]}
 		if b.stage == 1:
 			out[3] = {"id": "dismantle", "label": "Dismantle\nfort", "why": game.dismantle_why(prov), "name": "Dismantle fort",
 				"desc": "Turn this fort back into an outpost. Every building in the province is destroyed, with no refund, and the fort no longer counts toward your fort limit (or allows more provinces). Click twice to confirm."}
@@ -1874,7 +1885,8 @@ func part_commands() -> Array:
 		if _crop_armed():
 			out[5] = _crop_cmd(e, "cropok")
 	if game.BUILD_DEFS[e.type].has("levels"):   # a Forge: its next upgrade
-		out[0] = _xup_cmd(e)
+		var xc := _xup_cmd(e)
+		out[0] = null if xc.is_empty() else xc
 	if e.type == Dungeons.DUNGEON:   # its 3 cells: each prisoner's silhouette (Godot only)
 		var held: Array = Dungeons.held_in(e)
 		for i in Dungeons.SLOTS:
@@ -1963,13 +1975,14 @@ func _open_crop_menu(e: Dictionary) -> void:
 ## Build on an empty plot: the nearest free Mason walks over. web: game.js openPlotMenu
 func open_plot_menu(p0: int, slot: int, anchor: Control) -> void:
 	var m = game.nearest_mason(p0)
+	var MN: String = game.unit_defs[Game.MASON].name   # (0.37.0: the race's own word: Architect for the Woodlings)
 	var T: String = game.terrain_name(p0).capitalize()
 	var order: Array = game.BUILD_ORDER.filter(func(t): return game.BUILD_DEFS.has(t))
 	order.sort_custom(func(a, b): return int(game.build_check(p0, a) == null) > int(game.build_check(p0, b) == null))
 	var items := []
 	for type in order:
 		var d: Dictionary = game.BUILD_DEFS[type]
-		var why = "No free Mason" if m == null else game.build_check(p0, type)
+		var why = ("No free " + MN) if m == null else game.build_check(p0, type)
 		var cap_note := (" · %d/%d here" % [game.count_of(p0, type), game.build_cap(p0, type)]) if game.build_cap(p0, type) > 1 else ""
 		var gv := game.gives_of(type)
 		var extra := (" · " + ", ".join(gv.keys().map(func(k): return "+%d %s" % [gv[k], k]))) if not gv.is_empty() else (" · " + str(d.note)) if d.get("note") else ""
@@ -1979,12 +1992,12 @@ func open_plot_menu(p0: int, slot: int, anchor: Control) -> void:
 			"name": d.name, "small": small, "cost": d.cost, "why": why, "do": func():
 				var mm = game.nearest_mason(p0)
 				if mm == null:
-					add_toast("Every Mason is busy.", true)
+					add_toast("Every %s is busy." % MN, true)
 					return
 				game.do("order_build", [mm, p0, tt, slot])})
 	var at := Vector2(panel.global_position.x + panel.size.x + 10, anchor.global_position.y - 40)
-	pick.open("Build on plot %d" % (slot + 1), "%s · %s" % [T, ((m.name + " is here") if m.prov == p0 else (m.name + " will walk over")) if m != null else "every Mason is busy"], items, at,
-		"" if m != null else "Train a Mason at your capital, or wait for one to finish.")
+	pick.open("Build on plot %d" % (slot + 1), "%s · %s" % [T, ((m.name + " is here") if m.prov == p0 else (m.name + " will walk over")) if m != null else "every %s is busy" % MN], items, at,
+		"" if m != null else "Train %s at your capital, or wait for one to finish." % (("an " if "AEIOU".contains(MN.left(1)) else "a ") + MN))
 
 
 ## The survey / build menu (Ctrl+right-click a province with a Wayfinder, Mason or caster selected; a plain
@@ -2067,7 +2080,7 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 			items.append({"sec": "Border with " + game.prov_name(m.prov)})
 			items.append_array(rows)
 		elif not game.all_nbr[m.prov].has(p):
-			items.append({"note": "Stand the Mason in a neighboring province to build a road or wall on this border."})
+			items.append({"note": ("Stand the Mason in a neighboring province to build a road or wall on this border.".replace("Mason", _mason()))})
 	# 2026-12-06: a bridge across the river between where the Mason stands and the clicked province (web: v99.js linkRows)
 	if m != null and game.has_tech("bridges") and m.prov != p and game.all_nbr[m.prov].has(p) and game.river_edge(m.prov, p) >= 0:
 		var bwhy = game.bridge_why(m, p)
@@ -2102,7 +2115,7 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 	var n := game.extras_in(p).size()
 	var head_sub := ("%d/%d buildings" % [n, game.plot_cap(p)]) if game.owned(p) and m != null else ""
 	if m != null and m.prov != p and not types.is_empty():
-		head_sub += " · Mason will walk there"
+		head_sub += (" · Mason will walk there".replace("Mason", _mason()))
 	pick.open(game.terrain_name(p).capitalize() if game.explored.has(p) else "Unexplored", head_sub, items, at,
 		"Build an outpost first to unlock farms, mills, mines and more." if m != null and not types.is_empty() and not game.owned(p) else "")
 
@@ -2132,9 +2145,9 @@ func _xup_cmd(e) -> Dictionary:
 			"icon_path": "icons/realm/build_%s_l%d.png" % [e.type, lv + 1],
 			"desc": "Ready in %d s. Click to cancel and get the resources back." % left, "ok": "Click to cancel"}
 	if lv >= d.levels.size():
-		return {"id": "xup", "label": "Fully\nupgraded", "why": "Fully upgraded", "name": str(d.levels[lv - 1])}
+		return {}   # 0.37.0: fully upgraded: the cell stays empty
 	return {"id": "xup", "label": "Upgrade\n%s" % _short_cost(d.ups[lv].cost), "why": game.xup_why(prov, e), "icon_path": "icons/realm/build_%s_l%d.png" % [e.type, lv + 1], "name": "Upgrade to " + str(d.levels[lv]), "cost": d.ups[lv].cost,
-		"desc": "Raises %s research to Tier %s and to %d points every 10 s. Takes %d s; no Mason needed." % ["Military" if e.type == "forge" else "Magic", ["", "I", "II", "III"][mini(lv + 1, 3)], [0, 2, 4, 6][mini(lv + 1, 3)], d.ups[lv].time]}
+		"desc": ("Raises %s research to Tier %s and to %d points every 10 s. Takes %d s; no Mason needed.".replace("Mason", _mason())) % ["Military" if e.type == "forge" else "Magic", ["", "I", "II", "III"][mini(lv + 1, 3)], [0, 2, 4, 6][mini(lv + 1, 3)], d.ups[lv].time]}
 
 
 static func _short_cost(cost: Dictionary) -> String:
@@ -2651,3 +2664,8 @@ func _refresh_tutorial() -> void:
 		tut_panel.show()
 	else:
 		tut_panel.hide()
+
+
+## 0.37.0: the race's own word for a Mason (Architect for the Woodlings).
+func _mason() -> String:
+	return str(game.unit_defs[Game.MASON].name)

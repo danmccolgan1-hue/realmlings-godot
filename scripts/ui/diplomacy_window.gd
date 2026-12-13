@@ -1,13 +1,17 @@
 class_name DiplomacyWindow
 extends Control
-## Diplomacy (Y), laid out as the web game's v105 screen: one large window with a header (your flag, leader and how
-## many wars you may fight) and a collapsible section for every nation you have met. A section's summary shows its
+## Diplomacy (Y). 0.37.0: a directory (your flag, leader and how many wars you may fight, then a row for every nation
+## you have met: flag, leader, name, opinion of you, how you stand); clicking a row opens that nation's panel to the
+## right of it (the directory moves to the left of the screen). Before 0.37.0 (the web game's v105 screen): one large
+## window with a collapsible section for every nation you have met. A section's summary shows its
 ## flag, leader, size, the agreements between you (as badges) and how you stand; opened, it shows the leader's card
 ## and what he likes, the facts you know, the war and its peace terms, and the diplomatic actions as picture buttons.
 ## Hover a nation for its opinion of you, part by part. web: v105.js dxPanelHTML / dxActions / dxFacts / dxLeaderCard /
 ## the opinion tooltip, v106.js (Proclaim Enemy, opinion of you), war.js (warscore and peace terms).
 ## Views only: every change goes through the game's own functions (dx_act, make_peace…).
 
+const DIR_W := 560    # 0.37.0: the directory's width
+const DET_W := 700    # and the nation panel's
 const DIFF_NAME := {"easy": "Easy", "moderate": "Moderate", "difficult": "Difficult"}
 const MUTED := Color("#6b6257")
 const LINE := Color("#cdbf9e")
@@ -24,7 +28,10 @@ var scroll: ScrollContainer
 var body: VBoxContainer
 var key := ""
 var tick := 0.0
-var open_set := {}      # the nations whose sections are open (web: dxUI.open)
+var sel := 0            # 0.37.0: the nation whose panel is open to the right of the directory (0: none)
+var det: Dictionary     # that panel (a UiKit.window)
+var det_scroll: ScrollContainer
+var det_body: VBoxContainer
 var bribe_o := 0        # the nation whose bribe targets are shown (web: dxUI.bribe)
 var drafts := {}        # multiplayer: what you are writing or offering, kept while the window redraws
 var pick_war := -1      # 2026-12-06: the war whose provinces you are choosing (web: v96.js dipTerm 'provs', S.dipPick)
@@ -44,12 +51,12 @@ class OpinionButton extends Button:
 func setup(g: Game, h) -> void:
 	game = g
 	hud = h
-	open_set = {}
+	sel = 0
 	bribe_o = 0
 	if win.is_empty():
 		set_anchors_preset(Control.PRESET_FULL_RECT)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		win = UiKit.window("Diplomacy", 1000, func(): close())
+		win = UiKit.window("Diplomacy", DIR_W, func(): close())
 		add_child(win.panel)
 		UiKit.draggable(win.panel, win.title, "diplomacy")   # 0.19
 		var head: HBoxContainer = win.title.get_parent()
@@ -65,17 +72,36 @@ func setup(g: Game, h) -> void:
 		head_sub.add_theme_color_override("font_color", MUTED)
 		head_sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		head.add_child(head_sub)
-		head.move_child(head_sub, 3)
+		head_sub.custom_minimum_size = Vector2(DIR_W - 40, 0)
+		win.body.add_child(head_sub)   # (0.37.0: its own line under the title, in the narrower directory)
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(gap)
+		head.move_child(gap, 3)
 		scroll = ScrollContainer.new()
-		scroll.custom_minimum_size = Vector2(960, 600)
+		scroll.custom_minimum_size = Vector2(DIR_W - 40, 600)
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		win.body.add_child(scroll)
 		body = VBoxContainer.new()
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		body.add_theme_constant_override("separation", 6)
 		scroll.add_child(body)
+		# 0.37.0: the chosen nation's panel, to the right of the directory
+		det = UiKit.window("", DET_W, func():
+			sel = 0
+			key = ""
+			_refresh()
+			_layout())
+		add_child(det.panel)
+		det_scroll = ScrollContainer.new()
+		det_scroll.custom_minimum_size = Vector2(DET_W - 40, 600)
+		det_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		det.body.add_child(det_scroll)
+		det_body = VBoxContainer.new()
+		det_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		det_scroll.add_child(det_body)
 	win.panel.hide()
+	det.panel.hide()
 	key = ""
 
 
@@ -93,18 +119,19 @@ func open(o := 0) -> void:
 			hud.add_toast("There are no other nations on the Practice island.", true)
 		return
 	if o:
-		open_set[o] = true
+		sel = o
 	key = ""
-	_refresh()
 	if is_inside_tree():
 		scroll.custom_minimum_size.y = minf(620, get_viewport_rect().size.y - 220)
+		det_scroll.custom_minimum_size.y = minf(700, get_viewport_rect().size.y - 200)
 	win.panel.show()
-	UiKit.center.call_deferred(win.panel)
-	_fit.call_deferred()
+	_refresh()
+	_layout.call_deferred()
 
 
 func close() -> void:
 	win.panel.hide()
+	det.panel.hide()
 	if pick_war >= 0 and not pick_min:
 		_stop_pick()
 
@@ -122,7 +149,7 @@ func _process(dt: float) -> void:
 func _state_key() -> String:
 	var D := game.dipl_state()
 	var parts := [game.fallen, game.wars.size(), game.allies.size(), D.news.size(), D.access.size(), D.trade.size(), D.crime.size(),
-		D.spies.size(), D.mods.size(), int(game.stock.gold) / 100, D.intel.size(), open_set.keys(), bribe_o, game.enemy_of(Game.LOCAL), pick_war, picked]
+		D.spies.size(), D.mods.size(), int(game.stock.gold) / 100, D.intel.size(), sel, bribe_o, game.enemy_of(Game.LOCAL), pick_war, picked]
 	for w in game.wars:
 		parts.append([w.id, game.warscore(w, Game.LOCAL), game.exhaustion_of(w), int(game.t - w.since) / 30])
 	parts.append(game.joinable_wars(Game.LOCAL))   # (0.31.0)
@@ -141,7 +168,7 @@ func _state_key() -> String:
 
 func _refresh() -> void:
 	var fo := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	if fo != null and (fo is LineEdit or fo is SpinBox or fo.get_parent() is SpinBox) and body.is_ancestor_of(fo):
+	if fo != null and (fo is LineEdit or fo is SpinBox or fo.get_parent() is SpinBox) and (body.is_ancestor_of(fo) or det_body.is_ancestor_of(fo)):
 		return   # (not while you are typing)
 	var k := _state_key()
 	if k == key:
@@ -154,29 +181,60 @@ func _refresh() -> void:
 	if game.seats.size() > 1:
 		body.add_child(_proclamation())
 	for o in players:
-		body.add_child(_player_section(o))
+		body.add_child(_row(o, true))
 	var met := game.ai_ids().filter(func(o): return game.knows(o))
 	var unmet := game.ai_ids().filter(func(o): return game.alive_nation(o) and not game.knows(o)).size() + game.seat_ids().filter(func(o): return o != Game.LOCAL and game.alive_nation(o) and not game.knows(o)).size()
 	if met.is_empty() and players.is_empty():
 		body.add_child(_note("You haven't met anyone yet. Explore with your %ss to find the other nations." % game.unit_defs[game.WAYFINDER].name, 15))
 	for o in met:
-		body.add_child(_section(o))
+		body.add_child(_row(o, false))
 	for i in unmet:   # (0.19.7: a shadowy row for each nation still out there)
 		body.add_child(_unknown_row())
 	_between()
 	_news()
 	scroll.set_deferred("scroll_vertical", sv)
+	# 0.37.0: the chosen nation's panel
+	if sel and not (game.alive_nation(sel) and game.knows(sel) and (players.has(sel) or met.has(sel))):
+		sel = 0
+	var dsv := det_scroll.scroll_vertical
+	UiKit.clear(det_body)
+	if sel:
+		det_body.add_child(_detail_player(sel) if game.seats.has(sel) else _detail_ai(sel))
+		det_scroll.set_deferred("scroll_vertical", dsv)
+	var show_det: bool = sel != 0 and win.panel.visible
+	if det.panel.visible != show_det:
+		det.panel.visible = show_det
+		_layout.call_deferred()
 	if win.panel.visible:   # (a window that grew while its sections were laid out shrinks back to fit)
 		_fit.call_deferred()
 
 
 func _fit() -> void:
 	var h0: float = win.panel.size.y
+	var d0: float = det.panel.size.y
 	win.panel.reset_size()
-	if absf(win.panel.size.y - h0) > 1:
-		UiKit.center(win.panel)
+	det.panel.reset_size()
+	if absf(win.panel.size.y - h0) > 1 or absf(det.panel.size.y - d0) > 1:
+		_layout()
 	if win.panel.size.y > get_viewport_rect().size.y:   # (once more after the labels have their widths)
 		get_tree().process_frame.connect(_fit, CONNECT_ONE_SHOT)
+
+
+## 0.37.0: alone, the directory sits in the middle; with a nation's panel open, the directory goes to the left of the
+## screen, wholly in view, and the panel beside it on the right.
+func _layout() -> void:
+	if not is_inside_tree() or win.is_empty():
+		return
+	win.panel.reset_size()
+	if not det.panel.visible:
+		UiKit.center(win.panel)
+		return
+	det.panel.reset_size()
+	var vs := get_viewport_rect().size
+	var top := 90.0
+	win.panel.position = Vector2(16, clampf((vs.y - win.panel.size.y) / 2, top, maxf(top, vs.y - win.panel.size.y - 8)))
+	var x: float = win.panel.position.x + win.panel.size.x + 12
+	det.panel.position = Vector2(minf(x, maxf(16, vs.x - det.panel.size.x - 16)), clampf((vs.y - det.panel.size.y) / 2, top, maxf(top, vs.y - det.panel.size.y - 8)))
 
 
 # web: v105.js dxPanelHTML's header (+ v106.js your proclaimed enemy)
@@ -239,104 +297,152 @@ func _unknown_row() -> PanelContainer:
 	return pc
 
 
-func _section(o: int) -> PanelContainer:
-	var N: Dictionary = game.nations[o]
+## 0.37.0: a nation's row in the directory: arrow, flag, leader, name, its opinion of you (a green or red number) and
+## how you stand (an icon: allies, a proclaimed enemy, at war). Click it: its own panel opens to the right.
+func _row(o: int, player: bool) -> PanelContainer:
 	var alive: bool = game.alive_nation(o)
-	var is_open: bool = open_set.has(o) and alive
+	var on: bool = sel == o and alive
 	var rel := _relation(o)
 	var bg: Color = {"war": Color("#f6ddd6"), "ally": Color("#e2f1da"), "truce": Color("#f3ecd6")}.get(rel.cls, Color("#fbf6e8"))
+	if on:
+		bg = Color("#fff1b8")
 	var pc := PanelContainer.new()
-	var bx := UiKit.box(bg, 6, 2 if is_open else 1, UiKit.INK if is_open else LINE)
+	var bx := UiKit.box(bg, 6, 2 if on else 1, UiKit.INK if on else LINE)
 	bx.set_content_margin_all(0)
 	pc.add_theme_stylebox_override("panel", bx)
 	if not alive:
 		pc.modulate.a = 0.6
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 0)
-	pc.add_child(col)
-	# the summary
 	var sum := OpinionButton.new()
-	sum.tip = _opinion_tip.bind(o)
-	sum.tooltip_text = "opinion" if alive else ""
-	sum.custom_minimum_size = Vector2(0, 54)
+	if not player:
+		sum.tip = _opinion_tip.bind(o)
+		sum.tooltip_text = "opinion" if alive else ""
+	sum.custom_minimum_size = Vector2(0, 50)
 	sum.flat = true
 	sum.focus_mode = Control.FOCUS_NONE
 	sum.pressed.connect(func():
-		if open_set.has(o):
-			open_set.erase(o)
-		else:
-			open_set[o] = true
+		if not game.alive_nation(o):
+			return
+		sel = 0 if sel == o else o
 		key = ""
-		_refresh())
-	col.add_child(sum)
+		_refresh()
+		_layout())
+	pc.add_child(sum)
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 10
-	h.offset_right = -10
+	h.offset_right = -12
 	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sum.add_child(h)
-	var chev := UiKit.ink(16)
-	chev.text = "▾" if is_open else "▸"
+	var chev := UiKit.ink(18)
+	chev.text = "◂" if on else "▸"
+	chev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(chev)
 	var fl := _texrect(36, 24)
 	fl.texture = Art.nation_flag(game, o)
 	h.add_child(fl)
 	var L = game.leader_of(o)
-	if L != null:
-		h.add_child(_portrait(L, 34))
-	var nv := VBoxContainer.new()
-	nv.add_theme_constant_override("separation", -2)
-	nv.alignment = BoxContainer.ALIGNMENT_CENTER
-	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(nv)
+	var pt := _portrait(L, 34)
+	if L == null:
+		pt.modulate.a = 0.0   # (keeps the column lined up)
+	h.add_child(pt)
 	var nm := UiKit.ink(17)
-	nm.text = game.player_info(o).name
-	nv.add_child(nm)
-	var sm := UiKit.ink(13)
-	sm.add_theme_color_override("font_color", MUTED)
-	var np := game.provs_of(o).size()
-	sm.text = ("%s%ss · %d province%s · %s%s" % [(L.full + " · ") if L != null else "", CountryWindow.RACE_WORD.get(N.get("race", "realm"), "Realmling"),
-		np, "" if np == 1 else "s", DIFF_NAME.get(N.diff, str(N.diff)), _opinion_word(o)]) if alive else "Fallen"
-	nv.add_child(sm)
+	nm.text = game.player_info(o).name + ("" if alive else " (fallen)")
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nm.clip_text = true
+	h.add_child(nm)
+	var opl := UiKit.ink(17)   # the opinion: no label, green above 0, red below
+	opl.custom_minimum_size = Vector2(46, 0)
+	opl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	opl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not player and alive:
+		var op := game.opinion(o, Game.LOCAL)
+		opl.text = _sgn(op)
+		opl.add_theme_color_override("font_color", UP if op > 0 else (DOWN if op < 0 else MUTED))
+	h.add_child(opl)
+	var ri := _texrect(28, 28)   # the relation: at war, a proclaimed enemy, allies (nothing at peace)
 	if alive:
-		for b in _badges(o):
-			var ic := _texrect(26, 26)
-			ic.texture = Hud.icon("icons/common/dx_%s.png" % b[0])
-			ic.tooltip_text = b[1]
-			ic.mouse_filter = Control.MOUSE_FILTER_PASS
-			h.add_child(ic)
-		h.add_child(_chip(rel))
+		var e_me = game.enemy_of(Game.LOCAL)
+		var e_them = game.enemy_of(o)
+		if rel.cls == "war":
+			ri.texture = Hud.icon("icons/common/dx_war.png")
+			ri.tooltip_text = rel.text
+		elif (e_me != null and int(e_me) == o) or (e_them != null and int(e_them) == Game.LOCAL):
+			ri.texture = Hud.icon("icons/common/dx_enemy.png")
+			ri.tooltip_text = "You proclaimed them your enemy" if e_me != null and int(e_me) == o else "They proclaimed you their enemy"
+		elif rel.cls == "ally":
+			ri.texture = Hud.icon("icons/common/dx_ally.png")
+			ri.tooltip_text = "Allies"
+		ri.mouse_filter = Control.MOUSE_FILTER_PASS
+	h.add_child(ri)
 	for c in h.get_children():
 		if c.mouse_filter != Control.MOUSE_FILTER_PASS:
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not is_open:
-		return pc
-	# the details
+	return pc
+
+
+## 0.37.0: the panel to the right of the directory: the chosen nation's head (flag, leader, name, what you have
+## agreed, how you stand), then everything the old open section held.
+func _detail_head(o: int, line: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var fl := _texrect(48, 32)
+	fl.texture = Art.nation_flag(game, o)
+	h.add_child(fl)
+	var nv := VBoxContainer.new()
+	nv.add_theme_constant_override("separation", -2)
+	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(nv)
+	var nm := UiKit.ink(20)
+	nm.text = game.player_info(o).name
+	Fonts.title(nm)
+	nv.add_child(nm)
+	var sm := UiKit.ink(13)
+	sm.add_theme_color_override("font_color", MUTED)
+	sm.text = line
+	sm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nv.add_child(sm)
+	for b in _badges(o):
+		var ic := _texrect(26, 26)
+		ic.texture = Hud.icon("icons/common/dx_%s.png" % b[0])
+		ic.tooltip_text = b[1]
+		ic.mouse_filter = Control.MOUSE_FILTER_PASS
+		h.add_child(ic)
+	h.add_child(_chip(_relation(o)))
+	return h
+
+
+func _detail_ai(o: int) -> VBoxContainer:
+	var N: Dictionary = game.nations[o]
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	var L = game.leader_of(o)
+	var np := game.provs_of(o).size()
+	v.add_child(_detail_head(o, "%s%ss · %d province%s · %s" % [(L.full + " · ") if L != null else "", CountryWindow.RACE_WORD.get(N.get("race", "realm"), "Realmling"),
+		np, "" if np == 1 else "s", DIFF_NAME.get(N.diff, str(N.diff))]))
+	v.add_child(HSeparator.new())
 	var det := HBoxContainer.new()
 	det.add_theme_constant_override("separation", 14)
-	var m := MarginContainer.new()
-	for side in ["left", "right", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 10)
-	m.add_child(det)
-	col.add_child(m)
+	v.add_child(det)
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(300, 0)
 	left.add_theme_constant_override("separation", 6)
 	det.add_child(left)
 	if L != null:
 		left.add_child(_leader_card(L))
-	left.add_child(_facts(o))
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
 	det.add_child(right)
+	right.add_child(_sec("What you know"))
+	right.add_child(_facts(o))
 	var w = game.war_between(Game.LOCAL, o)
 	if w != null:
-		right.add_child(_war_block(o, w))
-	_join_rows(right, o)
-	right.add_child(_actions(o))
-	return pc
+		v.add_child(_war_block(o, w))
+	_join_rows(v, o)
+	v.add_child(_actions(o))
+	return v
 
 
 ## 0.31.0: the wars you could join on nation o's side (your ally's, or against your proclaimed enemy).
@@ -401,79 +507,16 @@ func _line(k: String, hint: String) -> LineEdit:
 	return e
 
 
-func _player_section(o: int) -> PanelContainer:
-	var alive: bool = game.alive_nation(o)
-	var is_open: bool = open_set.has(o) and alive
-	var rel := _relation(o)
-	var bg: Color = {"war": Color("#f6ddd6"), "ally": Color("#e2f1da"), "truce": Color("#f3ecd6")}.get(rel.cls, Color("#fbf6e8"))
-	var pc := PanelContainer.new()
-	var bx := UiKit.box(bg, 6, 2 if is_open else 1, UiKit.INK if is_open else LINE)
-	bx.set_content_margin_all(0)
-	pc.add_theme_stylebox_override("panel", bx)
-	var col := VBoxContainer.new()
-	pc.add_child(col)
-	var sum := Button.new()
-	sum.flat = true
-	sum.focus_mode = Control.FOCUS_NONE
-	sum.custom_minimum_size = Vector2(0, 54)
-	sum.pressed.connect(func():
-		if open_set.has(o):
-			open_set.erase(o)
-		else:
-			open_set[o] = true
-		key = ""
-		_refresh())
-	col.add_child(sum)
-	var h := HBoxContainer.new()
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_right = -10
-	h.add_theme_constant_override("separation", 8)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sum.add_child(h)
-	var chev := UiKit.ink(16)
-	chev.text = "▾" if is_open else "▸"
-	h.add_child(chev)
-	var fl := _texrect(36, 24)
-	fl.texture = Art.nation_flag(game, o)
-	h.add_child(fl)
-	var L = game.leader_of(o)
-	if L != null:
-		h.add_child(_portrait(L, 34))
-	var nv := VBoxContainer.new()
-	nv.add_theme_constant_override("separation", -2)
-	nv.alignment = BoxContainer.ALIGNMENT_CENTER
-	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(nv)
-	var nm := UiKit.ink(17)
-	nm.text = game.player_info(o).name
-	nv.add_child(nm)
-	var sm := UiKit.ink(13)
-	sm.add_theme_color_override("font_color", MUTED)
-	var np := game.provs_of(o).size()
-	sm.text = ("Player: %s · %s%ss · %d province%s" % [game.seat_names.get(o, "?"), (L.full + " · ") if L != null else "", CountryWindow.RACE_WORD.get(game.race(o), "Realmling"),
-		np, "" if np == 1 else "s"]) if alive else "Fallen"
-	nv.add_child(sm)
-	if alive:
-		for b in _badges(o):
-			var ic := _texrect(26, 26)
-			ic.texture = Hud.icon("icons/common/dx_%s.png" % b[0])
-			ic.tooltip_text = b[1]
-			ic.mouse_filter = Control.MOUSE_FILTER_PASS
-			h.add_child(ic)
-		h.add_child(_chip(rel))
-	for c in h.get_children():
-		if c.mouse_filter != Control.MOUSE_FILTER_PASS:
-			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not is_open:
-		return pc
-	var m := MarginContainer.new()
-	for side in ["left", "right", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 10)
-	col.add_child(m)
+func _detail_player(o: int) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	m.add_child(v)
+	var L = game.leader_of(o)
+	var np := game.provs_of(o).size()
+	v.add_child(_detail_head(o, "Player: %s · %s%ss · %d province%s" % [game.seat_names.get(o, "?"), (L.full + " · ") if L != null else "", CountryWindow.RACE_WORD.get(game.race(o), "Realmling"),
+		np, "" if np == 1 else "s"]))
+	v.add_child(HSeparator.new())
+	if L != null:
+		v.add_child(_leader_card(L))
 	var e = game.enemy_of(o)
 	var facts := []
 	facts.append("Proclaimed enemy: %s" % (("you" if e == Game.LOCAL else "the " + game.player_info(e).name) if e != null and int(e) > 0 else "none"))
@@ -549,10 +592,13 @@ func _player_section(o: int) -> PanelContainer:
 	# Barter (0.30.0: its own screen)
 	v.add_child(_sec("Barter: they have 30 s to accept"))
 	var bb := _plain_btn("Barter…", func(): hud.barter.open(o))
-	bb.tooltip_text = "Offer gold, wood, food and relics for theirs"
+	bb.icon = Hud.icon("icons/common/res_gold.png")   # 0.37.0: coins
+	bb.expand_icon = true
+	bb.add_theme_constant_override("icon_max_width", 24)
+	bb.tooltip_text = "Offer gold, wood, food, relics or a bordering province for theirs"
 	bb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	v.add_child(bb)
-	return pc
+	return v
 
 
 # web: war.js relation + v105.js dxRelation
@@ -747,6 +793,7 @@ func _start_pick(w: Dictionary, start: Array) -> void:
 func _minimize() -> void:
 	pick_min = true
 	win.panel.hide()
+	det.panel.hide()
 	_bar_refresh()
 
 

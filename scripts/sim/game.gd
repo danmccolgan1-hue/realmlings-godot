@@ -34,7 +34,8 @@ const LEADER_DESIGNS := {
 		"blurb": "Short Sword and Round Shield, Leather I armor. Parry: take 10% less damage.",
 		"spec": {"type": "inf", "weapon": "shortsword", "shield": "round", "armor": "leather1", "race": "realm"}},
 	"Twin-Axe Berserker": {"name": "Twin-Axe Berserker", "spec": {"type": "inf", "weapon": "handaxe", "off": "handaxe", "armor": "stag1", "race": "swamp"}},
-	"Two-Handed Protector": {"name": "Two-Handed Protector", "spec": {"type": "inf", "weapon": "dirk", "armor": "spirit1", "race": "wood", "two": true}},
+	"Protector": {"name": "Protector", "spec": {"type": "inf", "weapon": "dirk", "armor": "spirit1", "race": "wood"}},
+	"Two-Handed Protector": {"name": "Protector", "spec": {"type": "inf", "weapon": "dirk", "armor": "spirit1", "race": "wood", "two": true}},
 }
 
 # --- world ---
@@ -992,6 +993,8 @@ func apply_leader_start(o := ME) -> void:
 	if o != ME and seats.has(o):   # another human nation: the same, with its own fields
 		in_seat(o, func(): apply_leader_start(o))
 		return
+	if is_wd(o):   # 0.37.0: Woodlings start with Ornate I armor for their Champions (Ornate II and up are researched)
+		add_start_tech("a-ornate1", o)
 	apply_leader_start0(o)
 	if o != ME and nations.has(o):
 		nations[o].income = Ai.income(self, nations[o])
@@ -1044,7 +1047,14 @@ func apply_leader_start0(o := ME) -> void:
 		"twohand":
 			add_start_extra(cap, "barracks")
 			add_start_tech("twohand", o)
-			set_start_army({leader_design_for(o, LEADER_DESIGNS["Two-Handed Protector"]): 6}, o)
+			if o == ME or seats.has(o):   # 0.37.0: a player's Protectors start as one army with Crushing Blows on
+				var LD: Dictionary = LEADER_DESIGNS["Protector"]
+				set_start_army({leader_design_for(o, LD): 6}, o)
+				for v in units:
+					if v.kind == "army" and v.owner == o and v.prov == cap_of(o):
+						v.crush = true
+			else:
+				set_start_army({leader_design_for(o, LEADER_DESIGNS["Two-Handed Protector"]): 6}, o)
 		"farms":
 			add_start_extra(cap, "farm")
 			add_start_extra(cap, "farm")
@@ -1175,7 +1185,7 @@ func design_stats(d: Dictionary) -> Dictionary:
 			"hp": CHAMP.hp + W.get("hp", 0) + armor_hp(A), "armor": armor, "shieldArmor": 0, "red": armor / (armor + ak),
 			"parry": 0.1 if W.fam == "thrust" or W.fam == "sword" else 0.0, "crit": 0.1 if W.fam == "axe" else 0.0,
 			"speed": float(JS.to_fixed(CHAMP.speed * A.speed * W.get("spd", 1.0), 2)), "cost": cost, "upkeep": CHAMP.upkeep.duplicate(), "two": d.get("two", false)}
-		st.blurb = "%s, %s armor. %s.%s" % [W.name, A.name, FAM[W.fam].note, " Two-handed swings: heavy blows every other round (125% damage over time)." if d.get("two", false) else ""]
+		st.blurb = "%s, %s armor. %s.%s" % [W.name, A.name, FAM[W.fam].note, " Crushing Blows: heavy blows every other round (125% damage over time)." if d.get("two", false) else ""]
 		return st
 	var sw := rc == "swamp"
 	var B: Dictionary = UNIT_BASE[d.type] if UNIT_BASE else GameData.c("UNIT_BASE")[d.type]
@@ -1204,7 +1214,7 @@ func design_stats(d: Dictionary) -> Dictionary:
 		st.sham = true
 	if rc == "wood" and d.get("two", false) and d.get("shield") != "sham":
 		st.two = true
-		st.blurb += " Two-handed grip: heavy blows every other round (125% damage over time)."
+		st.blurb += " Crushing Blows: heavy blows every other round (125% damage over time)."
 	return st
 
 
@@ -2193,6 +2203,35 @@ func nation_ok(u: Dictionary, q: int) -> bool:
 	return n == 0 or n == u.owner or hostile(u.owner, n) or truce_left(u.owner, n) > 0 or has_access(u.owner, n)
 
 
+## 0.37.0: why a Wayfinder finds no way to target (it used to blame unexplored land even when the land next to the
+## province was explored and the way was shut by bandits, a monster or a closed border).
+func wayfinder_no_route(u: Dictionary, target: int) -> String:
+	var known: bool = explored.has(target)
+	if not known and not all_nbr[target].any(func(n): return explored.has(n)):
+		return "He can only explore a province next to land you know. Explore the land in between first."
+	var why_at := func(q: int) -> String:
+		if bandits_seen_in(q):
+			return "bandits were seen in %s" % prov_name(q)
+		if boss_block(u, q, target):
+			return "a monster guards %s" % prov_name(q)
+		if explored.has(q) and not nation_ok(u, q):   # (an unexplored owner isn't told)
+			return "%s belongs to the %s (he needs a war, a truce or military access to cross)" % [prov_name(q), player_info(nation_of(q)).name]
+		return ""
+	var w: String = why_at.call(target)
+	if w == "":
+		var ws := []
+		for n in all_nbr[target]:
+			if explored.has(n) and n != u.prov:
+				var x: String = why_at.call(n)
+				if x != "":
+					ws.append(x)
+		if not ws.is_empty() and ws.size() == all_nbr[target].filter(func(n): return explored.has(n) and n != u.prov).size():
+			w = " and ".join(ws.slice(0, 2))
+	if w != "":
+		return "No way in: %s." % w
+	return "No open route there. Trees, mountains, rivers, ruins, bandits or closed borders block the way."
+
+
 # web: game.js findPath: an army that finds no open way tries again through hostile walls it can batter
 func find_path(u: Dictionary, target: int):
 	var p = find_path_via(u, target, false)
@@ -2448,7 +2487,7 @@ func order0(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
 	if hops == null:
 		if not quiet:
 			if u.kind == WAYFINDER:
-				toast("No open route there. Trees, mountains, rivers and ruins block the way." if explored.has(target) else "He can only explore a province next to land you know. Explore the land in between first.", true)
+				toast(wayfinder_no_route(u, target), true)
 			else:
 				toast("The %s can only enter explored provinces, and needs an open route." % u.name, true)
 		return false
@@ -4173,6 +4212,7 @@ func rally_arrivals() -> void:
 
 const TREE_KEYS := ["gov", "mil", "mag"]
 const UPGRADE_TECHS := ["battleforge", "warforge", "sanctum", "arcanum"]
+const ALWAYS_OFFER := ["market"]   # 0.37.0: Building: Marketplace / Bazaar / Thug Den
 const REP_LEFT := 5
 
 
@@ -4398,6 +4438,9 @@ func draw_options(tree: String) -> void:
 	var shuffled := keyed.map(func(o): return o[1])
 	var top := shuffled.filter(func(x): return x.tier == T and not x.get("rep", false))
 	var opts := []
+	for x in shuffled:   # 0.37.0: the Marketplace (Bazaar, Thug Den) is on offer from the start until researched
+		if ALWAYS_OFFER.has(x.id) and not st.sticky.has(x.id):
+			st.sticky.append(x.id)
 	for x in shuffled:
 		if st.sticky.has(x.id) and opts.size() < N:
 			opts.append(x)
@@ -5661,6 +5704,8 @@ func split_army(a: Dictionary):
 			keep.erase(k)
 	a.troops = keep
 	var b := new_army(a.prov, give, a)
+	if a.get("crush", false):   # (0.37.0: the new army keeps Crushing Blows)
+		b.crush = true
 	compute_income()
 	toast("%s split." % a.name)
 	return b
@@ -5695,6 +5740,8 @@ func split_kind(a: Dictionary, k: String):
 		return null
 	a.troops.erase(k)
 	var b := new_army(a.prov, {k: n}, a)
+	if a.get("crush", false):   # (0.37.0: the new army keeps Crushing Blows)
+		b.crush = true
 	compute_income()
 	var nm: String = str(unit_defs[k].name) if unit_defs.has(k) else k
 	toast("%s formed from %s: %d %s." % [b.name, a.name, n, nm])
@@ -6026,9 +6073,17 @@ func line_tech(line: String) -> String:
 	return LINES[line][maxi(0, lvl(line) - 1)]
 
 
-## A spell's name. Grave Robbing keeps its name: Death Taxes and Charon's Riches are its upgrades.
+## A spell's name. Grave Robbing keeps its name: Death Taxes and Charon's Riches are its upgrades. (0.37.0: so does
+## Interdimensional Trading: the Stockmarket and the Planar Bazaar are its upgrades; its icon stays too.)
+const KEEP_NAME := ["graverob", "trading"]
+
 func spell_name(line: String) -> String:
-	return str(TECH_BY_ID[LINES[line][0]].name) if line == "graverob" else str(TECH_BY_ID[line_tech(line)].name)
+	return str(TECH_BY_ID[LINES[line][0]].name) if KEEP_NAME.has(line) else str(TECH_BY_ID[line_tech(line)].name)
+
+
+## The tech whose icon a spell's button shows.
+func spell_icon_tech(line: String) -> String:
+	return LINES[line][0] if line == "trading" else line_tech(line)
 
 
 func mages_in(u: Dictionary) -> int:
@@ -6170,7 +6225,26 @@ func rift_why(c: Dictionary, p: int):
 		return "Already here"
 	if not explored.has(p):
 		return "Explore that province first"
+	var bw := barrier_why(p, ME)
+	if bw != "":
+		return bw
 	return null
+
+
+## 0.37.0 Magical Fort Barriers (Government III) and Magical Mage Tower / Grove / Warlock Tower Barriers (Magic III): a
+## nation's provinces with a Fort (or its capital), or with a magic tower, can't be teleported into by another
+## nation's arcane Mages unless the province is occupied. "" when the way is open.
+func barrier_why(p: int, by: int) -> String:
+	if not buildings.has(p) or occ.has(p):
+		return ""
+	var o: int = buildings[p].owner
+	if o == by or not is_nation(o) or allied(o, by):
+		return ""
+	if int(buildings[p].stage) >= 1 and tech_of(o, "magicforts"):
+		return "A magical barrier guards the %s there" % ("capital" if int(buildings[p].stage) == 2 else "fort")
+	if count_of(p, "magetower") > 0 and tech_of(o, "magictowers"):
+		return "A magical barrier guards the %s there" % ("Grove" if is_wd(o) else "Warlock Tower" if is_sw(o) else "Mage Tower")
+	return ""
 
 
 func _spell_why(c: Dictionary, k: String):
@@ -7342,8 +7416,36 @@ func side_strength0(armies: Array, prov: int, defender: bool, foe: Dictionary) -
 				blows += c
 			s += blows * st.atk * terrain_mod(ter, st.get("cav", false) and not st.get("rough", false) and not home, defender) * (1.2 if home else 1.0) * crit \
 				* ((1 + 0.5 * foe.cavFrac) if st.get("fam") == "pole" else 1.0) * ((1 + 0.5 * foe.plateFrac) if st.get("fam") == "blunt" else 1.0) \
-				* (1 + a.get("curse", 0.0)) * (two_mul(a) if st.get("two", false) else 1.0) * bog
+				* (1 + a.get("curse", 0.0)) * (two_mul(a) if crushing(a, st) else 1.0) * bog
 	return s
+
+
+## 0.37.0 Crushing Blows (was the Armory's two-handed grip): a Woodling army switched to it (a.crush, the
+## set_crush order) has its Champions, and its Protectors once Crushing Blows is researched, land heavy blows every
+## other round. Designs that still carry the old grip (computer nations' designs, older saves) keep it.
+func crushing(a: Dictionary, st: Dictionary) -> bool:
+	if st.get("two", false):
+		return true
+	if not a.get("crush", false) or st.get("race") != "wood" or st.get("ranged", false) or st.get("fam") == "magic" or st.get("sham", false):
+		return false
+	return st.get("champ", false) or tech_of(int(a.owner), "twohand")
+
+
+## Who may switch an army to Crushing Blows: "" or why not.
+func crush_why(a: Dictionary) -> String:
+	if a.get("kind") != "army" or not is_nation(int(a.owner)) or not is_wd(int(a.owner)):
+		return "Woodling armies only"
+	return ""
+
+
+func set_crush(list: Array, on: bool) -> void:
+	var arms: Array = list.filter(func(w): return w is Dictionary and w.get("kind") == "army" and w.owner == ME and crush_why(w) == "")
+	if arms.is_empty():
+		return
+	for a in arms:
+		a.crush = on
+	toast(("%s fights with Crushing Blows: heavy blows every other round (125%% damage over time)." % ("Your armies" if arms.size() > 1 else arms[0].name)) if on
+		else ("%s stops using Crushing Blows." % ("Your armies" if arms.size() > 1 else arms[0].name)))
 
 
 # web: wood.js twoMul: a two-handed grip lands heavy blows every other round (150%, then 100%: 125% over time)
@@ -7477,7 +7579,7 @@ func _bleed(b: Dictionary, sides: Dictionary, owners: Array, now: float) -> void
 			for a in sides[o]:
 				for k in a.troops:
 					var st := stats_of(k, o)
-					if not st.get("two", false) or st.get("cav", false) or st.get("ranged", false):
+					if not crushing(a, st) or st.get("cav", false) or st.get("ranged", false):
 						continue
 					var n := 0
 					for i in int(a.troops[k]):
@@ -11232,8 +11334,7 @@ func ally_why(a: int, b: int) -> String:
 		var o := b if a == ME else a
 		if allied(a, b):
 			return "Already allies"
-		if treaty_count(o) >= 1:
-			return "They already have an ally"
+		# (0.37.0: an alliance with a human player has no limit on allies, on either side)
 		if at_war(a, b):
 			return "You are at war"
 		if truce_left(a, b) > 0:
@@ -11251,7 +11352,7 @@ func ally_why(a: int, b: int) -> String:
 		return "Not possible"
 	if allied(a, b):
 		return "Already allies"
-	if treaty_count(a) >= 1 or treaty_count(b) >= 1:
+	if not is_human(a) and not is_human(b) and (treaty_count(a) >= 1 or treaty_count(b) >= 1):   # (0.37.0: only between computers)
 		return "They already have an ally"
 	if at_war(a, b):
 		return "You are at war"
@@ -12983,6 +13084,26 @@ func barter_why(o: int, give: Dictionary, want: Dictionary, extra: Dictionary = 
 	return ""
 
 
+## 0.37.0 Barter: a province `from` may hand to `to`: its own, not its capital, not occupied, bordering `to`'s land.
+func barter_prov_why(p: int, from: int, to: int) -> String:
+	if not buildings.has(p) or buildings[p].owner != from:
+		return "%s isn’t %s any more" % [prov_name(p), "yours" if from == ME else "theirs"]
+	if int(buildings[p].stage) == 2:
+		return "A capital can’t be bartered"
+	if occ.has(p):
+		return "%s is occupied" % prov_name(p)
+	if not all_nbr[p].any(func(q): return nation_of(q) == to):
+		return "%s doesn’t border %s" % [prov_name(p), "you" if to == ME else "them"]
+	return ""
+
+
+## The provinces `from` could hand to `to` in a barter (for the Barter screen's list), by name.
+func barter_provs(from: int, to: int) -> Array:
+	var out := provs_of(from).filter(func(p): return barter_prov_why(p, from, to) == "")
+	out.sort_custom(func(a, b): return prov_name(a) < prov_name(b))
+	return out
+
+
 ## Barter: any amounts of gold, wood and food for any amounts in return. The other player has 30 s to accept.
 ## extra (quests, Godot only): relics and prisoners in the trade: {gi, wi: relic ids given / asked; gp, wp: prisoner ids}
 func offer_barter(o: int, give: Dictionary, want: Dictionary, extra: Dictionary = {}) -> bool:
@@ -13092,12 +13213,11 @@ func _answer_player(r: Dictionary, yes: bool, quiet: bool) -> void:
 	notify(o, "answer", ME, "The %s accepted your %s!" % [player_info(ME).name, what])
 
 
-## Alliances between players: no opinion and no race rule; one ally at a time, no war, truce or proclaimed enmity.
+## Alliances between players: no opinion and no race rule; no war, truce or proclaimed enmity. (0.37.0: any number
+## of allies; it was one at a time.)
 func player_ally_why(o: int) -> String:
 	if allied(ME, o):
 		return "Already allies"
-	if treaty_count(o) >= 1 or treaty_count(ME) >= 1:
-		return "One of you already has an ally"
 	if at_war(ME, o):
 		return "You are at war"
 	if truce_left(ME, o) > 0:

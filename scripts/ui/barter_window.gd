@@ -30,6 +30,15 @@ func setup(g: Game, h) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	win = UiKit.window("Barter", 920, func(): hide())
+	var coins := TextureRect.new()   # 0.37.0: the Barter screen's coins
+	coins.texture = Hud.icon("icons/common/res_gold.png")
+	coins.custom_minimum_size = Vector2(40, 40)
+	coins.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coins.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Hud.pixel_rect(coins)
+	win.title.get_parent().add_child(coins)
+	win.title.get_parent().move_child(coins, 0)
 	add_child(win.panel)
 	hide()
 
@@ -38,7 +47,7 @@ func setup(g: Game, h) -> void:
 func open(p: int) -> void:
 	if p != o or draft.is_empty():
 		o = p
-		draft = {"give": {"gold": 0, "wood": 0, "food": 0}, "want": {"gold": 0, "wood": 0, "food": 0}, "gi": [], "wi": [], "gp": [], "wp": []}
+		draft = {"give": {"gold": 0, "wood": 0, "food": 0}, "want": {"gold": 0, "wood": 0, "food": 0}, "gi": [], "wi": [], "gp": [], "wp": [], "gv": -1, "wv": -1}
 	key = ""
 	show()
 	_refresh()
@@ -59,7 +68,8 @@ func _process(_dt: float) -> void:
 
 func _state_key() -> String:
 	return str([o, Quests.items_of(game, Game.LOCAL), Quests.items_of(game, o), Dungeons.prisoners_of(game, Game.LOCAL).map(func(x): return x.id),
-		Dungeons.prisoners_of(game, o).map(func(x): return x.id), draft.gi, draft.wi, draft.gp, draft.wp])
+		Dungeons.prisoners_of(game, o).map(func(x): return x.id), draft.gi, draft.wi, draft.gp, draft.wp,
+		game.barter_provs(Game.LOCAL, o), game.barter_provs(o, Game.LOCAL)])
 
 
 func _refresh() -> void:
@@ -154,6 +164,31 @@ func _side(who: int, s: String) -> VBoxContainer:
 			UiKit.style_button(b)
 			pr.add_child(b)
 		v.add_child(pr)
+	# 0.37.0: a province (one each way): the giver's provinces that border the other nation
+	var pv := HBoxContainer.new()
+	pv.add_theme_constant_override("separation", 8)
+	var pl := _note("Province:")
+	pl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pv.add_child(pl)
+	var ob := OptionButton.new()
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.add_theme_font_size_override("font_size", 15)
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var vk := "gv" if s == "give" else "wv"
+	var cands: Array = game.barter_provs(Game.LOCAL, o) if s == "give" else game.barter_provs(o, Game.LOCAL)
+	if not cands.has(int(draft[vk])):
+		draft[vk] = -1
+	ob.add_item("None", 0)
+	for i in cands.size():
+		ob.add_item(game.prov_name(int(cands[i])), i + 1)
+		if int(cands[i]) == int(draft[vk]):
+			ob.select(i + 1)
+	ob.disabled = cands.is_empty()
+	ob.tooltip_text = ("None of %s provinces borders %s (a capital or an occupied province can't be bartered)" % ["your" if s == "give" else "their", "them" if s == "give" else "you"]) if cands.is_empty() \
+		else "One province %s: only one that borders %s, not a capital" % ["to give" if s == "give" else "to ask for", "their land" if s == "give" else "yours"]
+	ob.item_selected.connect(func(i): draft[vk] = -1 if i <= 0 else int(cands[i - 1]))
+	pv.add_child(ob)
+	v.add_child(pv)
 	# gold, wood and food
 	var rr := HBoxContainer.new()
 	rr.add_theme_constant_override("separation", 8)
@@ -237,12 +272,12 @@ func _note(t: String) -> Label:
 ## The deal's relics and prisoners as ids (Game.offer_barter's extra).
 func _extra() -> Dictionary:
 	if not game.quests_on:
-		return {}
+		return {"gv": int(draft.get("gv", -1)), "wv": int(draft.get("wv", -1))}
 	var mine: Array = Quests.items_of(game, Game.LOCAL)
 	var theirs: Array = Quests.items_of(game, o)
 	return {"gi": draft.gi.filter(func(i): return i < mine.size()).map(func(i): return mine[i]),
 		"wi": draft.wi.filter(func(i): return i < theirs.size()).map(func(i): return theirs[i]),
-		"gp": draft.gp.duplicate(), "wp": draft.wp.duplicate()}
+		"gp": draft.gp.duplicate(), "wp": draft.wp.duplicate(), "gv": int(draft.get("gv", -1)), "wv": int(draft.get("wv", -1))}
 
 
 func _why() -> String:

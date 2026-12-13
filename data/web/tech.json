@@ -2038,7 +2038,7 @@
    "cost": 100,
    "req": "a-mithril1",
    "name": "Ornate I Armor",
-   "blurb": "Ornate I armor for the Armory: 8 armor, −15% speed.",
+   "blurb": "Ornate I armor for the Armory: 8 armor, −15% speed. Woodlings start with it.",
    "race": "wood"
   },
   {
@@ -2107,8 +2107,8 @@
    "tier": 1,
    "cost": 40,
    "race": "wood",
-   "name": "Two-Handed Grip",
-   "blurb": "Protectors can be designed to fight two-handed (set the grip in the Armory): every other round they deal nothing, and the next a blow 2.5 times as hard, 125% of their damage over time. Champions fight this way without it."
+   "name": "Crushing Blows",
+   "blurb": "Woodling armies can fight with Crushing Blows (switch it on for an army): every other round they deal nothing, and the next a blow 2.5 times as hard, 125% of their damage over time. Champions fight this way without it; this lets Protectors do it too."
   },
   {
    "id": "school-life",
@@ -3576,6 +3576,27 @@
    "ranged": true,
    "name": "Long Bows",
    "blurb": "Your Archers trade the Composite Bow for the Long Bow: attack 12 (from 9). Every Archer you have is re-armed at once, in the field too."
+  },
+  {
+   "id": "magicforts",
+   "tree": "gov",
+   "tier": 3,
+   "cost": 400,
+   "req": null,
+   "race": null,
+   "name": "Magical Fort Barriers",
+   "blurb": "Arcane Mages can’t teleport into a province of yours with a Fort (or your capital), unless an enemy occupies it."
+  },
+  {
+   "id": "magictowers",
+   "tree": "mag",
+   "tier": 3,
+   "cost": 400,
+   "req": null,
+   "school": "*",
+   "race": null,
+   "name": "Magical Mage Tower Barriers",
+   "blurb": "Arcane Mages can’t teleport into a province of yours with a Mage Tower, unless an enemy occupies it."
   }
  ],
  "TECH_BY_ID": {
@@ -4413,7 +4434,7 @@
    "cost": 100,
    "req": "a-mithril1",
    "name": "Ornate I Armor",
-   "blurb": "Ornate I armor for the Armory: 8 armor, −15% speed.",
+   "blurb": "Ornate I armor for the Armory: 8 armor, −15% speed. Woodlings start with it.",
    "race": "wood"
   },
   "a-ornate2": {
@@ -4482,8 +4503,8 @@
    "tier": 1,
    "cost": 40,
    "race": "wood",
-   "name": "Two-Handed Grip",
-   "blurb": "Protectors can be designed to fight two-handed (set the grip in the Armory): every other round they deal nothing, and the next a blow 2.5 times as hard, 125% of their damage over time. Champions fight this way without it."
+   "name": "Crushing Blows",
+   "blurb": "Woodling armies can fight with Crushing Blows (switch it on for an army): every other round they deal nothing, and the next a blow 2.5 times as hard, 125% of their damage over time. Champions fight this way without it; this lets Protectors do it too."
   },
   "school-life": {
    "id": "school-life",
@@ -5951,6 +5972,27 @@
    "ranged": true,
    "name": "Long Bows",
    "blurb": "Your Archers trade the Composite Bow for the Long Bow: attack 12 (from 9). Every Archer you have is re-armed at once, in the field too."
+  },
+  "magicforts": {
+   "id": "magicforts",
+   "tree": "gov",
+   "tier": 3,
+   "cost": 400,
+   "req": null,
+   "race": null,
+   "name": "Magical Fort Barriers",
+   "blurb": "Arcane Mages can’t teleport into a province of yours with a Fort (or your capital), unless an enemy occupies it."
+  },
+  "magictowers": {
+   "id": "magictowers",
+   "tree": "mag",
+   "tier": 3,
+   "cost": 400,
+   "req": null,
+   "school": "*",
+   "race": null,
+   "name": "Magical Mage Tower Barriers",
+   "blurb": "Arcane Mages can’t teleport into a province of yours with a Mage Tower, unless an enemy occupies it."
   }
  },
  "TECH_COST": [

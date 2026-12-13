@@ -353,7 +353,7 @@
    "start": "twohand",
    "like": "nocav",
    "emb": "spear",
-   "bonus": "Protectors fighting two-handed have a 20% chance per blow to cause bleeding: the blow’s damage again over the next 4 rounds (it stops when the battle ends).",
+   "bonus": "Protectors fighting with Crushing Blows have a 20% chance per blow to cause bleeding: the blow’s damage again over the next 4 rounds (it stops when the battle ends).",
    "id": "paladomis",
    "full": "Protector Paladomis"
   },

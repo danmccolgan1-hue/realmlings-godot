@@ -243,7 +243,7 @@ func _design_list() -> Control:
 				continue
 			var s: Dictionary = game.DSTATS[d.id]
 			col.add_child(_card(hud.unit_icon(d.id), d.name, s, sel == d.id, edit.bind(d.id)))
-		var nb := UiKit.button("＋ New %s design" % ("cavalry" if type == "cav" else "infantry"), 14, new_design.bind(type))
+		var nb := UiKit.button("＋ New %s design" % (("Champion" if game.race() == "wood" else "cavalry") if type == "cav" else "infantry"), 14, new_design.bind(type))
 		_style(nb, Color(1, 1, 1, 0.25), 2, UiKit.INK)
 		nb.add_theme_color_override("font_color", UiKit.INK)
 		nb.add_theme_color_override("font_hover_color", UiKit.INK)
@@ -464,7 +464,6 @@ func _design_editor(ed: VBoxContainer) -> void:
 	ed.add_child(grid)
 	if gear_tab == "Weapons" and rc == "wood" and draft.type == "cav":   # web: equip.js renderChampEditor
 		grid.add_child(_gear_row("Champion weapons", "Each trades toughness, speed and cost", GameData.c("CHAMP_WEAPONS").map(func(w): return _eq("weapon", w, GameData.c("WEAPONS")[w], draft.weapon == w, game.gear_why("weapon", w)))))
-		grid.add_child(_gear_row("Grip", "Champions may always fight two-handed", [_eq_flag("two", "Two-handed", draft.get("two", false), null), _eq_flag("two", "One-handed", not draft.get("two", false), null, false)]))
 	elif gear_tab == "Weapons":
 		for f in GameData.c("FAMILY"):
 			var F: Dictionary = GameData.c("FAMILY")[f]
@@ -475,7 +474,7 @@ func _design_editor(ed: VBoxContainer) -> void:
 				fw.append(_eq("weapon", w, GameData.c("WEAPONS")[w], draft.weapon == w, game.gear_why("weapon", w)))
 			grid.add_child(_gear_row(F.name, F.note, fw))
 		if rc != "realm" and _unlocked(GameData.c("SHIELD_DEFS").sham):   # (the Shield of Sham: a row of its own)
-			var why2 = "Two-handed weapon" if W.twoH else ("Not with two weapons" if draft.get("off") != null else ("Not with a two-handed grip" if draft.get("two", false) else null))
+			var why2 = "Two-handed weapon" if W.twoH else ("Not with two weapons" if draft.get("off") != null else null)
 			grid.add_child(_gear_row("Shield", "The Shield of Sham: the first blow against a front line all carrying it comes to nothing",
 				[_eq_none(draft.get("shield") == null or W.twoH), _eq("shield", "sham", GameData.c("SHIELD_DEFS").sham, draft.get("shield") == "sham" and not W.twoH, why2)]))
 		if rc == "realm":
@@ -493,9 +492,6 @@ func _design_editor(ed: VBoxContainer) -> void:
 					if not GameData.c("WEAPONS")[w].twoH:
 						off.append(_eq("off", w, GameData.c("WEAPONS")[w], draft.get("off") == w and not W.twoH, "Two-handed weapon" if W.twoH else game.gear_why("off", w)))
 			grid.add_child(_gear_row("Off hand", "A second one-handed weapon hits for half its attack (Dual Wielding)", off))
-		else:   # Woodlings: two-handing (Two-Handed Grip)
-			var why = null if game.has_tech("twohand") else "Research " + game.TECH_BY_ID.twohand.name
-			grid.add_child(_gear_row("Grip", "Two-handed: heavy blows every other round (125% damage over time)", [_eq_flag("two", "Two-handed", draft.get("two", false), why), _eq_flag("two", "One-handed", not draft.get("two", false), null, false)]))
 	elif gear_tab == "Armor":
 		var AT: Dictionary = GameData.c("ARMOR_TYPES")
 		for t in AT:
@@ -854,7 +850,7 @@ func _order_unit(k: String) -> PanelContainer:
 	var sr := HBoxContainer.new()
 	var tl := UiKit.ink(13)
 	tl.add_theme_color_override("font_color", MUTED)
-	tl.text = ("Ranged" if st.get("ranged", false) else ("Cavalry" if st.get("cav", false) else "Infantry")) + " ·" if not st.is_empty() else "·"
+	tl.text = ("Ranged" if st.get("ranged", false) else ("Heavy Infantry" if st.get("champ", false) else ("Cavalry" if st.get("cav", false) else "Infantry"))) + " ·" if not st.is_empty() else "·"   # (0.37.0: Champions are Heavy Infantry)
 	sr.add_child(tl)
 	sr.add_child(CostRow.make(game.unit_defs[k].cost, 13))
 	v.add_child(sr)

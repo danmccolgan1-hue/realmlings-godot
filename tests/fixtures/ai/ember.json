@@ -94325,7 +94325,7 @@ false,
 "",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 0,
-"mindread,stasis,rift"
+"magictowers,mindread,stasis"
 ]
 ],
 "rep": {},
@@ -94906,10 +94906,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 9,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -95490,10 +95490,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 16,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -96074,10 +96074,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 23,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -96658,10 +96658,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 30,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -97246,10 +97246,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 37,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -97834,10 +97834,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 44,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -98422,10 +98422,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 51,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -99010,10 +99010,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 58,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -99602,10 +99602,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 65,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -100194,10 +100194,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 72,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -100786,10 +100786,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 79,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -101378,10 +101378,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 86,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -101970,10 +101970,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"mindread",
+"magictowers",
 "school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
 93,
-"stasis,rift"
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -102562,10 +102562,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread",
-0,
-"stasis,rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+100,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -103154,10 +103154,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"stasis",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread",
-7,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+107,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -103746,10 +103746,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"stasis",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread",
-14,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+114,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -104345,10 +104345,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"stasis",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread",
-21,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+121,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -104942,10 +104942,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"stasis",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread",
-28,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+128,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -105541,10 +105541,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"stasis",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread",
-35,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+135,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -106138,10 +106138,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-0,
-"prison,rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+142,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -106735,10 +106735,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-9,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+149,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -107332,10 +107332,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-16,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+156,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -107939,10 +107939,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-23,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+163,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -108551,10 +108551,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-30,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+170,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -109168,10 +109168,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-37,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+177,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -109207,7 +109207,7 @@ false,
 "",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin",
 0,
-"roads,stable,granary"
+"magicforts,roads,stable"
 ],
 [
 "battleforge",
@@ -109789,10 +109789,10 @@ false,
 "w-mace,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-44,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+184,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -109823,7 +109823,7 @@ false,
 "stable",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin",
 24,
-"roads,granary"
+"magicforts,roads"
 ],
 [
 "battleforge",
@@ -110406,10 +110406,10 @@ false,
 "w-mace,s-round,a-chain1"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-51,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+191,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -110440,7 +110440,7 @@ false,
 "stable",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin",
 39,
-"roads,granary"
+"magicforts,roads"
 ],
 [
 "battleforge",
@@ -111023,10 +111023,10 @@ false,
 "w-mace,s-round"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-58,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+198,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -111057,7 +111057,7 @@ false,
 "stable",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin",
 54,
-"roads,granary"
+"magicforts,roads"
 ],
 [
 "battleforge",
@@ -111640,10 +111640,10 @@ false,
 "w-mace,s-round"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-65,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+205,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -111674,7 +111674,7 @@ false,
 "",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin,stable",
 0,
-"roads,granary,storehouse"
+"magicforts,roads,granary"
 ],
 [
 "battleforge",
@@ -112257,10 +112257,10 @@ false,
 "w-mace,s-round"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-72,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+212,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -112288,10 +112288,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
+"magicforts",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin,stable",
 15,
-"granary,storehouse"
+"roads,granary"
 ],
 [
 "battleforge",
@@ -112874,10 +112874,10 @@ false,
 "w-mace,s-round"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-79,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+219,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -112905,10 +112905,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
+"magicforts",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin,stable",
 30,
-"granary,storehouse"
+"roads,granary"
 ],
 [
 "battleforge",
@@ -113491,10 +113491,10 @@ false,
 "w-mace,s-round"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-86,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+226,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -113522,10 +113522,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
+"magicforts",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin,stable",
 45,
-"granary,storehouse"
+"roads,granary"
 ],
 [
 "battleforge",
@@ -114108,10 +114108,10 @@ false,
 "w-mace,s-round"
 ],
 [
-"prison",
-"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake,mindread,stasis",
-93,
-"rift,grandstave"
+"magictowers",
+"school-arcane,trading,sanctum,apprentice,arcscouts,clearthoughts,stockmarket,arcanum,arcvision,planar,earthquake",
+233,
+"mindread,stasis"
 ]
 ],
 "rep": {},
@@ -114139,10 +114139,10 @@ false,
 "exhaust": 0,
 "tech": [
 [
-"roads",
+"magicforts",
 "forts,market,magetower,forts2,forge,walls,forts3,effadmin,stable",
 60,
-"granary,storehouse"
+"roads,granary"
 ],
 [
 "battleforge",

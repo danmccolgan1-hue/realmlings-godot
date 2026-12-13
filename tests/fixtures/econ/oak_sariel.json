@@ -288,7 +288,9 @@
   ],
   "techDone": {
    "gov": [],
-   "mil": [],
+   "mil": [
+    "a-ornate1"
+   ],
    "mag": []
   },
   "caps": [

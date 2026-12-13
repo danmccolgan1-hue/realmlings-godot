@@ -290,7 +290,9 @@
    "gov": [
     "forge"
    ],
-   "mil": [],
+   "mil": [
+    "a-ornate1"
+   ],
    "mag": []
   },
   "caps": [

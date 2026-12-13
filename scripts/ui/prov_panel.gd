@@ -45,8 +45,10 @@ func refresh(h, g: Game, prov: int) -> void:
 		return
 	var k := _key()
 	if k == key:
+		_dev_tick()
 		return
 	key = k
+	dev_bar = null
 	UiKit.clear(body)
 	_build()
 	reset_size()
@@ -65,7 +67,9 @@ func _key() -> String:
 			out.append(v.pending.type + str(v.pending.get("slot")))
 	out.append(game.buildings[p].owner if game.explored.has(p) and game.buildings.has(p) else 0)   # (0.19.7: the owner's flag row)
 	var dr = game.dev_rec(p)
-	out.append([dr.lv, int(dr.job.done) if dr.job != null else -1] if dr != null else null)
+	# (0.37.0: not the seconds done: that rebuilt and resized the panel every second while developing; _dev_tick
+	# moves the bar and the time left in place)
+	out.append([dr.lv, dr.job != null, dr.job.get("stall", false) if dr.job != null else false] if dr != null else null)
 	out.append(game.dev_why(p) if b != null and b.owner == Game.LOCAL else game.outpost_btn_why(p))
 	out.append(game.prov_research(p) if game.owned(p) else null)
 	out.append([game.sp_known(p), game.setpiece_why(p)])
@@ -277,7 +281,7 @@ func _build() -> void:
 		body.add_child(hl)
 	elif b == null:
 		var nl := _lbl("No settlement", 14, MUTED)
-		nl.tooltip_text = "A Mason can build an outpost here once it is surveyed and borders your land"
+		nl.tooltip_text = ("Masons can build an outpost here once it is surveyed and borders your land".replace("Mason", _mason()))
 		nl.mouse_filter = Control.MOUSE_FILTER_PASS
 		body.add_child(nl)
 	else:
@@ -515,10 +519,28 @@ func _dev_section(b, vis: bool) -> void:
 		bar.value = r.job.done / game.dev_time(lv) * 100
 		c.get_child(0).get_child(1).add_child(bar)
 		body.add_child(c)
+		dev_bar = bar
+		dev_left = c.get_child(0).get_child(1).get_child(1)
 	elif lv < DV.max:
 		var why = game.dev_why(p)
 		body.add_child(_dev_btn(hud.icon("icons/common/ui_dev.png"), "Develop Province", str(why) if why != null else "To level %d: +1 of each resource · %s" % [lv + 1, game.dur_text(game.dev_time(lv))],
 			game.dev_cost(lv), "" if why == null else str(why), func(): game.do("start_develop", [p]), hud._dev_desc(lv)))   # (0.19.7: an order, so every copy develops)
+
+
+var dev_bar: ProgressBar   # 0.37.0: the developing bar and its "s left" line, moved each refresh without a rebuild
+var dev_left: Label
+
+
+func _dev_tick() -> void:
+	if dev_bar == null or not is_instance_valid(dev_bar) or not is_instance_valid(dev_left):
+		return
+	var r = game.dev_rec(p)
+	if r == null or r.job == null:
+		return
+	var lv: int = r.lv
+	dev_bar.value = r.job.done / game.dev_time(lv) * 100
+	if not r.job.get("stall", false):
+		dev_left.text = "%d s left" % ceili(game.dev_time(lv) - r.job.done)
 
 
 func _dev_btn(tex: Texture2D, title: String, small: String, cost: Dictionary, why: String, f: Callable, tip := "") -> Control:
@@ -558,3 +580,8 @@ func _dev_btn(tex: Texture2D, title: String, small: String, cost: Dictionary, wh
 			else:
 				f.call(), UiKit.wrap(why if off else tip))
 	return c
+
+
+## 0.37.0: the race's own word for a Mason (Architect for the Woodlings).
+func _mason() -> String:
+	return str(game.unit_defs[Game.MASON].name)

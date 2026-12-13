@@ -503,7 +503,7 @@
    ],
    "a-ornate1": [
     "Ornate I Armor",
-    "Ornate I armor for the Armory: 8 armor, −15% speed."
+    "Ornate I armor for the Armory: 8 armor, −15% speed. Woodlings start with it."
    ],
    "a-ornate2": [
     "Ornate II Armor",
@@ -530,8 +530,8 @@
     "Ornate IV armor for the Armory: 26 armor, −15% speed."
    ],
    "twohand": [
-    "Two-Handed Grip",
-    "Protectors can be designed to fight two-handed (set the grip in the Armory): every other round they deal nothing, and the next a blow 2.5 times as hard, 125% of their damage over time. Champions fight this way without it."
+    "Crushing Blows",
+    "Woodling armies can fight with Crushing Blows (switch it on for an army): every other round they deal nothing, and the next a blow 2.5 times as hard, 125% of their damage over time. Champions fight this way without it; this lets Protectors do it too."
    ],
    "school-life": [
     "School of Herbomancy",
@@ -966,6 +966,10 @@
    "stable": [
     "Building: Hall of Champions",
     "Unlocks the Hall of Champions, which lets a Barracks train Champions."
+   ],
+   "magictowers": [
+    "Magical Grove Barriers",
+    "Arcane Mages can’t teleport into a province of yours with a Grove, unless an enemy occupies it."
    ]
   },
   "reps": {

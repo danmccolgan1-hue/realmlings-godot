@@ -470,6 +470,10 @@
    "mushroom": [
     null,
     "Swamplings know this from the start: mushroom beds in swamps."
+   ],
+   "magictowers": [
+    "Magical Warlock Tower Barriers",
+    "Arcane Mages can’t teleport into a province of yours with a Warlock Tower, unless an enemy occupies it."
    ]
   },
   "reps": {
