@@ -1,13 +1,24 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.34.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.34.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.34.0, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.34.1, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.34.1 (Daniel: the Swampling war axe was drawn)
+
+- Swampling walking toward: Daniel's `body - walk toward_battleaxe.png.pxo` is the war axe (double head, as the
+  walking-away war axe and `assets/art/weapons/waraxe.png`) and `body - walk toward_battle.png.pxo` the battle axe
+  (single blade); the converter had used the first for the battle axe and skipped the second. `w_waraxe`,
+  `w_waraxe_off`, `w_waraxe_off_back` got the converter's toward rows from the battle axe's sheets; the battle axe's
+  toward rows were made from `toward_battle` the way the converter places frames (each 184 px frame 18 px left and
+  1 px down in its 210 × 180 cell; checked by remaking the converter's three sheets pixel for pixel). Layers:
+  `mainhand` main, `offhand head` off front, `offhand handle` off back. The manifest says so (`_note_0.34.1`).
+  `WalkArt.STAND_IN` is empty again. The Ogre's axes were right (their own files).
 
 ## 2026-12-13: 0.34.0 (Daniel's hand-drawn walks with armor and weapons)
 
@@ -23,8 +34,8 @@ pictures for social media. Details by topic below.
   only walking toward, none when the main weapon's manifest entry has `hand_right: false` (spear, pike); the left
   hand is `w_<off>_hand_left_<skin>` if drawn, else `hand_<skin>_left_grip` with an off-hand, else `_left_open`.
   Game rules repeated: no off-hand or shield with a two-handed weapon, no off-hand with the Shield of Sham, a
-  Champion with a non-champion weapon carries the Champion's Sword. `STAND_IN`: the Swampling's war axe walking toward
-  is not drawn yet, the battle axe stands in. `SCALE`: Realm, Rider (enlarged on purpose), Swamp, Ogre at the older
+  Champion with a non-champion weapon carries the Champion's Sword. `STAND_IN`: (0.34.0) the Swampling's war axe walking toward
+  stood in with the battle axe; empty since 0.34.1. `SCALE`: Realm, Rider (enlarged on purpose), Swamp, Ogre at the older
   sheets' px per unit; Wood and Champion at half (their sheets are half the older ones' size). `MIRROR_ROWS`: the
   Champion's away row is drawn facing left, as his older sheet was (checked: the new sheet matches the old pixel
   for pixel, unmirrored).

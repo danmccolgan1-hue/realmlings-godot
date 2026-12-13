@@ -45,8 +45,21 @@ func run() -> Array:
 	L = _rows({"race": "swamp", "cav": false, "main": "battleaxe", "off": "mace", "look": 0})
 	_order(errs, "Swampling walking away with two weapons", L[1], ["w_battleaxe_back", "w_mace_off_back", "body_staghide", "w_mace_off", "w_battleaxe"])
 	L = _rows({"race": "swamp", "cav": false, "main": "waraxe", "look": 2})
-	if not L[0].has("w_battleaxe") or not L[1].has("w_waraxe"):
-		errs.append("the Swampling's war axe: the battle axe should stand in walking toward only: %s" % [L])
+	if not L[0].has("w_waraxe") or not L[1].has("w_waraxe"):
+		errs.append("the Swampling's war axe should be drawn both ways: %s" % [L])
+	# 0.34.1: walking toward, the war axe is the double-headed one and the battle axe the single-bladed one (the
+	# converter had taken the war axe's file for the battle axe): the war axe's head is the bigger
+	var heads := []
+	for w in ["w_battleaxe", "w_waraxe"]:
+		var im: Image = WalkArt.tex("swamp_soldier", w).get_image()
+		var n := 0
+		for y in int(WalkArt.manifest().swamp_soldier.fh):
+			for x in int(WalkArt.manifest().swamp_soldier.fw):
+				if im.get_pixel(x, y).a > 0.0:
+					n += 1
+		heads.append(n)
+	if heads[1] <= heads[0] * 1.3:
+		errs.append("the Swampling's war axe walking toward should be the bigger, double-headed axe: %s px vs %s" % [heads[1], heads[0]])
 	L = _rows({"race": "swamp", "cav": true, "main": "club", "off": "club", "horse": "friesian", "look": 1})
 	_order(errs, "Bloodknuckle with two clubs", L[0], ["body_bloodknuckle_wyvern", "w_club_off", "w_club_hand_left_bloodknuckle", "w_club", "hand_bloodknuckle_right"])
 	if L[1].any(func(n): return str(n).begins_with("hand_") or str(n).contains("_hand_")):

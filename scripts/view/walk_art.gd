@@ -25,9 +25,9 @@ const SKIN := {"friesian": "bloodknuckle", "percheron": "leviathan"}
 const BODY := {"realm_soldier": ["leather", "chain", "plate"], "rider": ["leather", "chain", "plate"],
 	"swamp_soldier": ["staghide", "wyvern", "dragonbone"], "ogre": ["staghide", "wyvern", "dragonbone"],
 	"wood_soldier": ["spiritweave", "mithril", "mithril"], "champion": ["ornate", "ornate", "ornate"]}
-## A weapon drawn with another's sheet on a row its own is missing (the Swampling's war axe walking toward: not
-## drawn yet, the battle axe stands in).
-const STAND_IN := {"swamp_soldier": {"waraxe": {0: "battleaxe"}}}
+## A weapon drawn with another's sheet on a row its own is missing, by unit: {weapon: {row: stand-in}}. (0.34.1:
+## empty again: the Swampling's war axe walking toward was drawn all along, in the file named for the battle axe.)
+const STAND_IN := {}
 
 static var _man = null
 static var _tex := {}

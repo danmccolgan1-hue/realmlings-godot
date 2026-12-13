@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.34.1", "date": "December 13, 2026", "items": [
+		["Swampling axes", "Swamplings walking toward you now carry the right axe: the war axe is the great double-headed one, the battle axe the single-bladed one."]]},
 	{"v": "Godot 0.34.0", "date": "December 13, 2026", "items": [
 		["Hand-drawn soldiers", "Every soldier now walks in hand-drawn art: Realmlings, Riders, Swamplings, Ogres, Woodlings and Champions, in each armor, with every weapon and shield drawn into the walk instead of pasted on."],
 		["Armor and mounts", "Chain and plate (and the other races' armors) are drawn suits, not recoloured vests; each horse has its own look, and Bloodknuckle and Leviathan Ogres their red and blue skins."],

@@ -1218,12 +1218,15 @@
     "away"
    ],
    "w_waraxe_off_back": [
+    "toward",
     "away"
    ],
    "w_waraxe_off": [
+    "toward",
     "away"
    ],
    "w_waraxe": [
+    "toward",
     "away"
    ],
    "w_warhammer_off_back": [
@@ -1248,7 +1251,7 @@
    "battleaxe": {
     "file": {
      "away": "swamp_soldier/body - walk away_battleaxe.png.pxo",
-     "toward": "swamp_soldier/body - walk toward_battleaxe.png.pxo"
+     "toward": "swamp_soldier/body - walk toward_battle.png.pxo"
     },
     "shield": false,
     "has_off": true,
@@ -1269,13 +1272,13 @@
      },
      "toward": {
       "off/back": [
-       "off hand handle"
+       "offhand handle"
       ],
       "off/front": [
-       "off hand"
+       "offhand head"
       ],
       "main/front": [
-       "main hand"
+       "mainhand"
       ]
      }
     }
@@ -1637,7 +1640,8 @@
    },
    "waraxe": {
     "file": {
-     "away": "swamp_soldier/body - walk away_waraxe.png.pxo"
+     "away": "swamp_soldier/body - walk away_waraxe.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_battleaxe.png.pxo"
     },
     "shield": false,
     "has_off": true,
@@ -1654,6 +1658,17 @@
       ],
       "main/front": [
        "mh handle"
+      ]
+     },
+     "toward": {
+      "off/back": [
+       "off hand handle"
+      ],
+      "off/front": [
+       "off hand"
+      ],
+      "main/front": [
+       "main hand"
       ]
      }
     }
@@ -2870,5 +2885,6 @@
     }
    }
   }
- }
+ },
+ "_note_0.34.1": "swamp_soldier: walking toward, 'toward_battleaxe.pxo' is the war axe (double head) and 'toward_battle.pxo' the battle axe; fixed in the game (0.34.1)"
 }
