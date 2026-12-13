@@ -311,7 +311,7 @@ func _build() -> void:
 			elif s2 != null:
 				grid.add_child(_busy(s2.build.type, "building…"))
 			elif pd != null:
-				grid.add_child(_busy(pd.pending.type, "%s on the way" % game.unit_defs[Game.MASON].name))
+				grid.add_child(_busy(pd.pending.type, "%s on the way" % game.mason_word()))
 			elif b.owner == Game.LOCAL:
 				grid.add_child(_empty(i, true))
 			else:
@@ -582,6 +582,6 @@ func _dev_btn(tex: Texture2D, title: String, small: String, cost: Dictionary, wh
 	return c
 
 
-## 0.37.0: the race's own word for a Mason (Architect for the Woodlings).
+## 0.37.0: the race's own word for a Mason (0.37.1: Wright for the Swamplings, Architect for the Woodlings).
 func _mason() -> String:
-	return str(game.unit_defs[Game.MASON].name)
+	return game.mason_word()

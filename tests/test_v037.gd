@@ -94,5 +94,12 @@ func run() -> Array:
 	var x := Quests.trade_clean({"gv": 5})
 	if int(x.gv) != 5 or int(x.wv) != -1 or not Quests.trade_any(x):
 		errs.append("trade_clean / trade_any with a province: %s" % [x])
+	# 0.37.1: the builder's word by race
+	for pair in [[g, "Architect"], [g2, "Mason"]]:
+		if pair[0].mason_word() != pair[1]:
+			errs.append("mason_word: %s, want %s" % [pair[0].mason_word(), pair[1]])
+	var g3 := Game.new_world("mw37", "aarg", ["moderate"], "coast", {}, {})
+	if g3.mason_word() != "Wright":
+		errs.append("mason_word (Swamplings): %s" % g3.mason_word())
 	Game.QUESTS = keep
 	return errs

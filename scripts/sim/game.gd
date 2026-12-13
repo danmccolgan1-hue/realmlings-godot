@@ -4810,7 +4810,7 @@ func road_plan_why(m: Dictionary, path: Array) -> String:
 	if not has_tech("roads"):
 		return "Research Dirt Roads first"
 	if m.kind != MASON or m.owner != ME:
-		return "Only your Mason builds roads"
+		return "Only your %s builds roads" % mason_word()
 	if path.size() < 2:
 		return "No way for a road through your own provinces"
 	var todo := 0
@@ -5364,7 +5364,7 @@ func bridge_why(m: Dictionary, q: int):
 	if not has_tech("bridges"):
 		return "Research Bridge Building first"
 	if p == q or not all_nbr[p].has(q):
-		return "The Mason must stand next door"
+		return "The %s must stand next door" % mason_word()
 	if river_edge(p, q) < 0:
 		return "There is no river between them"
 	if not explored.has(q):
@@ -5392,7 +5392,7 @@ func link_why(type: String, m: Dictionary, q: int):
 		if not has_tech("roads"):
 			return "Research Dirt Roads first"
 		if not all_nbr[p].has(q):
-			return "The Mason must stand next door"
+			return "The %s must stand next door" % mason_word()
 		if m.moving:
 			return "He is walking"
 		if m.build != null:
@@ -5409,7 +5409,7 @@ func link_why(type: String, m: Dictionary, q: int):
 	if p == q:
 		return "Pick a neighboring province"
 	if not all_nbr[p].has(q):
-		return "The Mason must stand next door"
+		return "The %s must stand next door" % mason_word()
 	if not open_between(p, q):
 		return "That border is already closed"
 	if not explored.has(q):
@@ -12328,14 +12328,19 @@ func outpost_btn_why(p: int) -> String:
 	if over_limit() > 0 or provs_of(ME).size() >= prov_limit():
 		return "Province limit reached (%d/%d)" % [provs_of(ME).size(), prov_limit()]
 	if units.any(func(u): return u.owner == ME and ((u.build != null and u.build.type == "outpost" and u.build.prov == p) or (u.get("pending") != null and u.pending.type == "outpost" and u.pending.prov == p))):
-		return "A Mason is already on it"
+		return "A %s is already on it" % mason_word()
 	if nearest_mason(p) == null:
-		return "No free %s" % unit_defs[MASON].name
+		return "No free %s" % mason_word()
 	var why = build_check(p, "outpost")
 	return "" if why == null else str(why)
 
 
 # web: flags.js freeMasons(): a Mason with nothing to do
+## 0.37.1: the race's word for a Mason in messages: Wright (Swamplings), Architect (Woodlings), Mason.
+func mason_word(o := ME) -> String:
+	return str(Races.words("Mason", race(o)))
+
+
 func free_masons() -> Array:
 	return units.filter(func(u): return u.kind == MASON and u.owner == ME and not u.get("exiting", false) and unit_status(u) == "idle")
 

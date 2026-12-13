@@ -47,7 +47,7 @@ func flag_list() -> Array:
 	if g.exhaust > 0:
 		out.append({"id": "exh", "img": "army_exhaustion", "warn": true, "n": g.exhaust, "tip": "Army Exhaustion %d/%d: you can’t feed your soldiers" % [g.exhaust, GameData.c("EXHAUST_MAX")]})
 	if not _inst("plots").is_empty():
-		out.append({"id": "plots", "img": "empty_plots", "tip": "A Mason is free and a building plot is open: left-click to go there, right-click to dismiss"})
+		out.append({"id": "plots", "img": "empty_plots", "tip": "A %s is free and a building plot is open: left-click to go there, right-click to dismiss" % g.mason_word()})
 	var ups := _inst("upg")
 	if not ups.is_empty():
 		out.append({"id": "upg", "img": "upgrade", "tip": "You can afford to upgrade %s in %s: left-click to go there, right-click to dismiss" % [_upg_what(ups[0]), g.prov_name(ups[0].p)]})

@@ -1975,7 +1975,7 @@ func _open_crop_menu(e: Dictionary) -> void:
 ## Build on an empty plot: the nearest free Mason walks over. web: game.js openPlotMenu
 func open_plot_menu(p0: int, slot: int, anchor: Control) -> void:
 	var m = game.nearest_mason(p0)
-	var MN: String = game.unit_defs[Game.MASON].name   # (0.37.0: the race's own word: Architect for the Woodlings)
+	var MN: String = game.mason_word()   # (0.37.1: the race's word: Wright, Architect or Mason)
 	var T: String = game.terrain_name(p0).capitalize()
 	var order: Array = game.BUILD_ORDER.filter(func(t): return game.BUILD_DEFS.has(t))
 	order.sort_custom(func(a, b): return int(game.build_check(p0, a) == null) > int(game.build_check(p0, b) == null))
@@ -2666,6 +2666,6 @@ func _refresh_tutorial() -> void:
 		tut_panel.hide()
 
 
-## 0.37.0: the race's own word for a Mason (Architect for the Woodlings).
+## 0.37.0: the race's own word for a Mason (0.37.1: Wright for the Swamplings, Architect for the Woodlings).
 func _mason() -> String:
-	return str(game.unit_defs[Game.MASON].name)
+	return game.mason_word()

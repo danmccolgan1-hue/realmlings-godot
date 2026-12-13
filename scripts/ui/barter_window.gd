@@ -246,10 +246,14 @@ func _card(id: String, pick: Array, i: int) -> Button:
 	if on:
 		var ck := TextureRect.new()
 		ck.texture = UiSkin.tex("glyph_check")
-		ck.custom_minimum_size = Vector2(20, 20)
-		ck.size = Vector2(20, 20)
-		ck.position = Vector2(CELL - 22, 2)
 		ck.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ck.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ck.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)   # (0.37.1: inside the card's top right corner,
+		ck.offset_left = -26                                            # drawn over the cards beside it)
+		ck.offset_right = -4
+		ck.offset_top = 4
+		ck.offset_bottom = 26
+		ck.z_index = 1
 		ck.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ck)
 	b.tooltip_text = Quests.item_name(id) + ("\n(in the deal: press to take it out)" if on else "\n(press to put it in the deal)")

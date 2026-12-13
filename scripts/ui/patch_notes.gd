@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.37.1", "date": "December 13, 2026", "items": [
+		["Builders' names", "The province panel, the plot menu and the building messages call a Swampling builder a Wright and a Woodling builder an Architect: \"No free Wright\", \"Wright on the way\", \"The Architect must stand next door\" and so on."],
+		["Barter", "A picked relic's check mark sits inside its card again, no longer hidden under the card beside it."]]},
 	{"v": "Godot 0.37.0", "date": "December 13, 2026", "items": [
 		["Crushing Blows", "The Woodlings' One-Handed and Two-Handed grips are gone from the Armory. Instead every Woodling army has a Crushing Blows switch on its command card: on, it lands heavy blows every other round (125% damage over time). Champions can always fight this way; Protectors once Crushing Blows (the old Two-Handed Grip technology) is researched. Paladomis' bleeding works for Protectors using Crushing Blows."],
 		["Allies", "Alliances with a human player have no limit: you can have as many allies as you like, and a computer nation that already has an ally can still ally with you."],

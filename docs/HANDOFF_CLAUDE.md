@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.37.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.37.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,15 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.37.1 (Daniel: the builder's word by race)
+
+- `Game.mason_word(o)`: `Races.words("Mason", race)`: Wright (Swamplings), Architect (Woodlings), Mason. Used by
+  `outpost_btn_why` (No free …, A … is already on it), the road / wall / bridge "must stand next door" checks, the
+  plot menu, prov_panel ("… on the way", `_mason()`), hud `_mason()` and the free-plot flag's tip. (0.37.0 had used
+  the unit's name, which for Swamplings is "Swampwright".)
+- Barter: a picked card's check mark is anchored inside the card's top right (z_index 1); it was at x = CELL − 22 and the
+  next card drew over it.
 
 ## 2026-12-13: 0.37.0 (Daniel's list: Crushing Blows, Diplomacy directory, barter provinces, barriers, fixes)
 
