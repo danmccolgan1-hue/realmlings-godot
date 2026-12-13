@@ -4,7 +4,7 @@ extends Control
 ## up to (shaping, sculpting mountains, growing trees, adding secrets, populating with enemies, one for each fifth),
 ## with the percentage under it. The rules report how far they are (Game.build_pct, from the building thread); the
 ## number creeps on between those reports so it never sits still, and never runs past the next one. Views only.
-## 0.19.7: behind it, the pixel art of the player's race (assets/art/loading/<race>.png, 480×270 shown at 4×),
+## 0.19.7: behind it, the pixel art of the player's race (assets/art/loading/<race>.png; 0.36.1: Daniel's upscaled 1792×1008 pictures),
 ## the line and the bar on a dark band along the bottom.
 
 const LINES := ["...shaping your world...", "...sculpting mountains...", "...growing trees...", "...adding secrets...", "...populating with enemies..."]
@@ -32,7 +32,7 @@ func _init() -> void:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # (0.36.1: Daniel's upscaled art, 1792×1008: smooth at any window size)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(art)
 	var band := ColorRect.new()   # (the text's dark band along the bottom)

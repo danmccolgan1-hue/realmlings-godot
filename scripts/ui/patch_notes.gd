@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.36.1", "date": "December 13, 2026", "items": [
+		["Loading screens", "The Realmling, Swampling and Woodling loading screens are new, sharper pictures."]]},
 	{"v": "Godot 0.36.0", "date": "December 13, 2026", "items": [
 		["Profiles", "No more Default profile: Single Player and Multiplayer ask you to make one first, and it keeps whatever you set on the main menu. The Profiles page is a list to pick from with Select and Delete (which asks first), and New Profile opens a window of its own."],
 		["Multiplayer name", "Your multiplayer name is your profile's name."],
