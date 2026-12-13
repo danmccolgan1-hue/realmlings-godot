@@ -244,15 +244,18 @@ func _card(id: String, pick: Array, i: int) -> Button:
 	Hud.pixel_rect(t)
 	b.add_child(t)
 	if on:
-		var ck := TextureRect.new()
-		ck.texture = UiSkin.tex("glyph_check")
+		var ck := TextureRect.new()   # 0.37.2: the check glyph recolored green (glyph_check_green), to stand out from the card
+		ck.texture = UiSkin.tex("glyph_check_green")
+		if ck.texture == null:
+			ck.texture = UiSkin.tex("glyph_check")
 		ck.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ck.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ck.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)   # (0.37.1: inside the card's top right corner,
-		ck.offset_left = -26                                            # drawn over the cards beside it)
+		Hud.pixel_rect(ck)
+		ck.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)   # (inside the card's top right corner,
+		ck.offset_left = -28                                            # drawn over the cards beside it)
 		ck.offset_right = -4
 		ck.offset_top = 4
-		ck.offset_bottom = 26
+		ck.offset_bottom = 28
 		ck.z_index = 1
 		ck.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ck)

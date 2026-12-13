@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.37.2", "date": "December 13, 2026", "items": [
+		["Barter", "A picked relic's check mark is green with a dark outline, so it stands out from the card."]]},
 	{"v": "Godot 0.37.1", "date": "December 13, 2026", "items": [
 		["Builders' names", "The province panel, the plot menu and the building messages call a Swampling builder a Wright and a Woodling builder an Architect: \"No free Wright\", \"Wright on the way\", \"The Architect must stand next door\" and so on."],
 		["Barter", "A picked relic's check mark sits inside its card again, no longer hidden under the card beside it."]]},
