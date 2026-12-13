@@ -1,13 +1,34 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.35.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.36.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.35.2, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.36.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
-animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
+animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.36.0 (Daniel's list after a play test)
+
+- Profiles (`scripts/core/profiles.gd`): no Default. With no profile, `current()` is "" and `has()` false;
+  `path()` points into `STAGING` (user://profile_new/), where the main menu's settings (and, on a first launch, the
+  files from before profiles) wait. `create(name, adopt=true)` moves them into the first profile. `delete` takes the
+  one in use too (then another, or none: settings reload). Existing profiles (a "Default" made by older versions)
+  stay as ordinary profiles. tests/test_v021.gd rewritten to these rules (it expected Default).
+- StartScreen: Single Player / Multiplayer go through `_need_profile` (the New Profile window first when there is
+  none); the Profiles page is an ItemList with Select, Delete (red, asked in a window: `_prof_delete_ask`) and New
+  Profile (`_new_profile`: a window with a box, Cancel, Create; made, it is used and the menu goes back to the main
+  page, or on to the page that asked). `_open_modal` / `_close_modal`: a UiKit.window over the dimmed menu.
+  Multiplayer's name is the profile's (`_mp_name_box`, not editable; joining a listed game too). Renaming a profile
+  is no longer offered (Profiles.rename still exists). The main page: "A game by Daniel McColgan" over the version
+  line, lower down. Pictures: `--menu --newprofile`, `--menu --delprofile`.
+- Train buttons (and the queue and the Codex: `Hud.unit_icon`): a design's picture from its hand-drawn walk
+  (`WalkArt.portrait`: the standing pose walking toward you, every layer, cut square, at most 128 px, made once per
+  set of layers). `--armorlooks --barracks` for a picture (a Barracks, and for Realmlings a Knight design and an army
+  of Riders and footmen).
+- Riders: armies drew every cavalry figure at 0.85; `MapView._army_mul` keeps Realmling cavalry (the Riders) at 1.0.
+- Colour/Armour -> Color/Armor in scripts, data and docs (the web reference code and the art tools keep theirs).
 
 ## 2026-12-13: 0.35.2 (Daniel: an error on Start Game)
 
@@ -179,7 +200,7 @@ pictures for social media. Details by topic below.
   `Victory.treasure_found`; computers dig in their land and unowned land (`Quests._ai_dig_ok`), their finds are
   counted in `vic.treasure.kept` (`ai_found`), nine place their treasure site (`Quests.place_prize`).
 - Crowns and Treasure Hunt give each human player a Reliquary at the capital (`after_quests`; needs Game.QUESTS).
-  Crowns show in the first Reliquary's slots (`Art.crown_texture`: the flag's crown in the nation's colour; a
+  Crowns show in the first Reliquary's slots (`Art.crown_texture`: the flag's crown in the nation's color; a
   command cell's `icon_tex`).
 - View: ScenarioHud shows `Victory.status_text` in its box (now placed under TopBar.left_col) and the end card
   (`_show_vic`; `_show_end` takes a title, line, stats and ranking; a multiplayer game isn't paused for it).
@@ -291,7 +312,7 @@ pictures for social media. Details by topic below.
   `world.variants`, honoured at the end of `Game.roll_variants`; off = `Game.BASE_YIELD`), Border (nearest border
   to the click, `_edge_near`; rivers stay), Unique place (`_unique`, `_ring`: the place's terrain, its borders closed
   with mountains / palms / trees but the way in from its guard; Its guard; Remove), Select + Name/Lock/Unlock.
-- Players: Player 1's race, nation (name, colour, flag, capital), the leaders allowed, start; computer nations
+- Players: Player 1's race, nation (name, color, flag, capital), the leaders allowed, start; computer nations
   (add, remove: their presets go and the numbers after them shift, `_remove_computer`), race, leader, difficulty,
   nation, start. Setup: for a player: Settlement (outpost/fort; again removes it), Building (a plot of the player's
   province: PLOTS_BY_STAGE), Army (design x count; joins the player's preset army there), Worker, Explore (Player 1),
@@ -460,10 +481,10 @@ pictures for social media. Details by topic below.
     8 frames. Manifest: `anim, fw, fh, pad, rows, k, scale`, and for armed bodies `hold` (each frame's main and off
     fist in sheet px + swing-back), `wscale`, `dr_angle` (Ogre/Champion -140), default `weapons`.
   - `<name>_hands.png`: the fingers, drawn again over the weapon's handle.
-  - `<name>_anim_a1/_a2.png`: armor colours on the vest (Realm blue chain / grey plate, Swamp green wyvernscale /
+  - `<name>_anim_a1/_a2.png`: armor colors on the vest (Realm blue chain / grey plate, Swamp green wyvernscale /
     white dragonbone, Wood pale green mithril / pale pink ornate) for the Armory soldiers and Rangers (`unitlib.armor`).
   - d0-d7 stills (battles, Armory fallback, portraits) still have the old baked weapon.
-  - Kinds include Thug (dark tunic, no weapon), Rangers (light tunic; Slinger with a sling), Ogre colour kinds
+  - Kinds include Thug (dark tunic, no weapon), Rangers (light tunic; Slinger with a sling), Ogre color kinds
     `d_sw_ogre_friesian` (Bloodknuckle, red) and `_percheron` (Leviathan, blue). Pioneers are sized to their race's Mason.
 - **Fixes made to my sheets:** Woodling soldier and mason up-right walks turned mid-walk (first 4 frames used twice;
   redo for smoothness), Mage up-right staff missing in frames 7-8, Woodling mason hammer splash, mirrored sheets (Rider
@@ -531,7 +552,7 @@ leader in both (`--leader=havva|phlyo|sariel --seed=4 --play=8 --zoom=2`; Death 
 - Monsters have no rotations or walks yet (dragons, Ursa, Ent, zombies, ...).
 - Water layers still coarse; Death Mountain still has small dark smudges where bones were.
 - Six command buttons had no picture before (now done); check the gold boot (it is the move cursor's footprint).
-- Not seen on screen yet: Ogres dual-wielding and their colours, army ring size, idle turning, townsfolk detours.
+- Not seen on screen yet: Ogres dual-wielding and their colors, army ring size, idle turning, townsfolk detours.
 - Release 0.19.8: export Windows + Linux Server and update the server (below).
 
 ## The server (DigitalOcean)

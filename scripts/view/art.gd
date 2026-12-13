@@ -49,8 +49,8 @@ static func draw_xf(ci: CanvasItem, sp: Dictionary, at: Vector2, sc: Vector2, ro
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-# --- armor on the map (0.19; colours 2026-12-04): the soldiers' art is drawn in leather; chain and plate (and the
-# other races' twins) colour the vest: Realmlings blue / grey, Swamplings green / white, Woodlings pale green / pink ---
+# --- armor on the map (0.19; colors 2026-12-04): the soldiers' art is drawn in leather; chain and plate (and the
+# other races' twins) color the vest: Realmlings blue / grey, Swamplings green / white, Woodlings pale green / pink ---
 
 
 ## How heavy a troop kind's armor looks: 0 leather, 1 chain, 2 plate.
@@ -62,7 +62,7 @@ static func armor_look(game, kind: String) -> int:
 
 ## sp in the armor of `look` (1 chain / wyvernscale / mithril, 2 plate / dragonbone / ornate; sp itself for leather).
 ## 2026-12-04: the soldiers' pictures have armor copies made from the art (`<file>_a1.png`, `_a2.png`: the vest in
-## the armor's colour). A picture without one (Riders, Ogres, Champions) stays as it is.
+## the armor's color). A picture without one (Riders, Ogres, Champions) stays as it is.
 static func armored(sp, look: int):
 	if sp == null or look <= 0 or not sp.has("file"):
 		return sp
@@ -362,7 +362,7 @@ static func nation_flag(game, o: int):
 
 
 ## A flag put together: the cloth in the nation's color, the emblem filled with the emblem color
-## (tools/art/make_pixel_flags.py builds each emblem from its pixel art with its colour part black and white:
+## (tools/art/make_pixel_flags.py builds each emblem from its pixel art with its color part black and white:
 ## fill = black + (white - black) * color; the older tools/make_flags.py drew the vector flags the same way).
 static func flag_texture(col: String, em: String, sec: String):
 	var c := col.trim_prefix("#").to_lower()

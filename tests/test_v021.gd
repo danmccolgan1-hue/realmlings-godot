@@ -1,5 +1,5 @@
 extends RefCounted
-## 0.21.0: profiles (each with its own settings and saves, the old files moved into Default), the New Game page's
+## 0.21.0: profiles (each with its own settings and saves; 0.36.0: no Default, the old files wait for the first profile), the New Game page's
 ## per-race memory, the capital's name (a rule: every copy names it, saves keep it), and computer Wayfinders that keep
 ## away from monsters, gangs and where one of theirs was killed.
 
@@ -13,6 +13,7 @@ func run() -> Array:
 
 
 func _profiles(errs: Array) -> void:
+	var keep_staging := Profiles.staging
 	var keep := [Profiles.root, Profiles.current_path, Profiles.legacy, Profiles._cur, Settings.PATH, Settings.MACHINE_PATH, Settings.calm_map, Settings.ui_scale, Settings.menu.duplicate(true)]
 	var base := "user://test_v021/"
 	_rm(base)
@@ -20,58 +21,72 @@ func _profiles(errs: Array) -> void:
 	Profiles.root = base + "profiles/"
 	Profiles.current_path = base + "profile.json"
 	Profiles.legacy = base + "old/"
+	Profiles.staging = base + "new/"
 	Profiles._cur = ""
 	Settings.PATH = ""
 	Settings.MACHINE_PATH = base + "machine.json"
 	_write(base + "old/autosave.json", "{\"save\": 1}")
 	_write(base + "old/settings.json", JSON.stringify({"calm_map": true, "ui_scale": 1.2}))
 	_write(base + "old/recordings/r1.json", "{}")
-	# first use: Default, with the old files in it
-	if Profiles.current() != "Default":
-		errs.append("profiles: the first profile is %s, not Default" % Profiles.current())
+	# first use (0.36.0): no profile; the old files wait for the first profile made, which takes them
+	if Profiles.has() or Profiles.current() != "":
+		errs.append("profiles: there is a profile before one was made (%s)" % Profiles.current())
 	for f in ["autosave.json", "settings.json", "recordings/r1.json"]:
 		if not FileAccess.file_exists(Profiles.path(f)):
-			errs.append("profiles: %s didn't move into Default" % f)
+			errs.append("profiles: %s isn't waiting for the first profile" % f)
 	if FileAccess.file_exists(base + "old/autosave.json"):
 		errs.append("profiles: the old autosave is still where it was")
 	Settings.reload_profile()
 	if not Settings.calm_map:
-		errs.append("profiles: Default doesn't have the old settings")
+		errs.append("profiles: the waiting settings aren't read")
 	# names
-	if Profiles.create("") == "" or Profiles.create("default") == "" or Profiles.create("a/b") == "":
-		errs.append("profiles: an empty, taken or bad name was taken")
+	if Profiles.create("") == "" or Profiles.create("a/b") == "":
+		errs.append("profiles: an empty or bad name was taken")
+	if Profiles.create("Old", true) != "" or Profiles.switch("Old") != "":
+		errs.append("profiles: the first profile couldn't be made")
+	for f in ["autosave.json", "settings.json", "recordings/r1.json"]:
+		if not FileAccess.file_exists(Profiles.dir_of("Old") + f):
+			errs.append("profiles: %s didn't move into the first profile" % f)
+	if DirAccess.dir_exists_absolute(Profiles.staging):
+		errs.append("profiles: the waiting folder is still there")
+	if not Settings.calm_map:
+		errs.append("profiles: the first profile doesn't have the waiting settings")
+	if Profiles.create("old") == "":
+		errs.append("profiles: a taken name was taken")
 	if Profiles.create("Dan") != "":
 		errs.append("profiles: Dan couldn't be made")
-	if Profiles.list() != ["Dan", "Default"]:
+	if Profiles.list() != ["Dan", "Old"]:
 		errs.append("profiles: the list is %s" % [Profiles.list()])
 	# each its own settings; the computer's are shared
 	Settings.ui_scale = 1.4
 	Settings.save_all()
 	Profiles.switch("Dan")
 	if Profiles.current() != "Dan" or Settings.calm_map:
-		errs.append("profiles: Dan has Default's settings (calm %s)" % Settings.calm_map)
+		errs.append("profiles: Dan has Old's settings (calm %s)" % Settings.calm_map)
 	if not is_equal_approx(Settings.ui_scale, 1.4):
 		errs.append("profiles: the UI size isn't the computer's (%s)" % Settings.ui_scale)
 	Settings.menu = {"race": "wood"}
 	Settings.save_all()
-	if Profiles.delete("Dan") == "":
-		errs.append("profiles: the profile in use was deleted")
 	if Profiles.rename("Dan", "Daniel") != "" or Profiles.current() != "Daniel" or not Profiles.exists("Daniel") or Profiles.exists("Dan"):
 		errs.append("profiles: renaming the profile in use failed (%s, %s)" % [Profiles.current(), Profiles.list()])
-	Profiles.switch("Default")
+	Profiles.switch("Old")
 	if Settings.menu.get("race") == "wood" or not Settings.calm_map:
-		errs.append("profiles: switching back didn't bring back Default's settings")
+		errs.append("profiles: switching back didn't bring back Old's settings")
 	Profiles._cur = ""   # (as after a restart: the one in use is remembered)
-	if Profiles.current() != "Default":
+	if Profiles.current() != "Old":
 		errs.append("profiles: the profile in use wasn't remembered (%s)" % Profiles.current())
-	if Profiles.delete("Daniel") != "" or Profiles.exists("Daniel"):
-		errs.append("profiles: Daniel couldn't be deleted")
-	if Profiles.delete("Default") == "":
-		errs.append("profiles: the last profile was deleted")
+	# 0.36.0: the one in use can be deleted: another is used, or none
+	if Profiles.delete("Old") != "" or Profiles.exists("Old") or Profiles.current() != "Daniel":
+		errs.append("profiles: deleting the one in use didn't move to the other (%s)" % Profiles.current())
+	if Profiles.delete("Daniel") != "" or Profiles.has() or not Profiles.list().is_empty():
+		errs.append("profiles: deleting the last one didn't leave none (%s)" % [Profiles.list()])
+	if Settings.menu.get("race") == "wood":
+		errs.append("profiles: with no profile left, a deleted profile's settings stayed")
 	_rm(base)
 	Profiles.root = keep[0]
 	Profiles.current_path = keep[1]
 	Profiles.legacy = keep[2]
+	Profiles.staging = keep_staging
 	Profiles._cur = keep[3]
 	Settings.PATH = keep[4]
 	Settings.MACHINE_PATH = keep[5]

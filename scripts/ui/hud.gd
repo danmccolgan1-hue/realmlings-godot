@@ -1511,6 +1511,9 @@ static func icon(path: String) -> Texture2D:
 
 ## A unit's portrait (web: game.js portrait)
 func unit_icon(kind: String) -> Texture2D:
+	var wp = _walk_portrait(kind)   # 0.36.0: a soldier in his own armor and gear, from the hand-drawn walks
+	if wp != null:
+		return wp
 	var t := icon("icons/realm/unit_%s.png" % kind.replace(":", "_").replace("-", "_").to_lower())
 	if t == null:   # an Armory design: the portrait of the starting design of its weapon family
 		var a := Art.design_art(game, kind)
@@ -1520,6 +1523,16 @@ func unit_icon(kind: String) -> Texture2D:
 	if t == null:   # (0.19.7: your own race's footman, not always the Realmlings')
 		t = icon("icons/realm/unit_mage_a.png") if kind == game.MAGE else icon("icons/realm/unit_%s.png" % str(Races.FOOTMAN.get(Art.player_race, "d-sword")).replace("-", "_"))
 	return t
+
+
+## 0.36.0: a soldier kind's picture from its hand-drawn walk (WalkArt.portrait), or null (mages, workers, monsters,
+## gear without sheets).
+func _walk_portrait(kind: String):
+	if game == null or not game.DSTATS.has(kind):
+		return null
+	var an = Art.unit_anim(game, game.race(), kind)
+	var g := Art.unit_gear(game, kind, an if an != null else {})
+	return WalkArt.portrait(g.walk) if g.has("walk") else null
 
 
 func _decorate(c: Dictionary) -> void:

@@ -4,7 +4,7 @@ extends RefCounted
 ## a converter made game-ready sheets: assets/art/walk/<unit>/, with its manifest.json). Each unit draws a stack of
 ## sheets at the same spot: a body for its armor (and horse, or Ogre skin), then its weapons, shield and hands, in
 ## the order below. Everything without a sheet keeps the older drawing (Art: one still weapon picture per direction
-## in the fist of the unit's sheet, and the vest recoloured for the armor).
+## in the fist of the unit's sheet, and the vest recolored for the armor).
 ##
 ## Sheets: 2 rows (0 walking toward the camera, the game's "dr"; 1 walking away, "ur"), 8 frames (the first is how it
 ## stands), cells fw × fh with 2 px between, the feet at (ax, ay). Left-facing directions mirror the rows (Art.anim_dir).
@@ -179,6 +179,47 @@ static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, fl
 			continue
 		sp.tex = t
 		Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha)
+
+
+## 0.36.0: a planned soldier as a picture for buttons (train, queue, Codex): his standing pose walking toward you,
+## every layer of it, cut to the figure, square, at most 128 px. Made once for each set of layers.
+static var _portraits := {}
+
+static func portrait(p: Dictionary):
+	if p.rows[0] == null:
+		return null
+	var key := str(p.u) + "|" + ",".join(PackedStringArray(p.rows[0]))
+	if _portraits.has(key):
+		return _portraits[key]
+	var d: Dictionary = manifest()[p.u]
+	var fw := int(d.fw)
+	var fh := int(d.fh)
+	var img := Image.create(fw, fh, false, Image.FORMAT_RGBA8)
+	for n in p.rows[0]:
+		var t = tex(p.u, n)
+		if t == null:
+			continue
+		var src: Image = (t as Texture2D).get_image()
+		if src == null:
+			continue
+		if src.is_compressed():
+			src.decompress()
+		src.clear_mipmaps()
+		if src.get_format() != Image.FORMAT_RGBA8:
+			src.convert(Image.FORMAT_RGBA8)
+		img.blend_rect(src, Rect2i(0, 0, fw, fh), Vector2i.ZERO)
+	var r := img.get_used_rect()
+	if r.size.x <= 0 or r.size.y <= 0:
+		_portraits[key] = null
+		return null
+	var side := maxi(r.size.x, r.size.y) + 4
+	var sq := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	sq.blend_rect(img, r, Vector2i((side - r.size.x) / 2, side - r.size.y - 2))   # (standing on the bottom)
+	if side > 128:
+		sq.resize(128, 128, Image.INTERPOLATE_LANCZOS)
+	var out := ImageTexture.create_from_image(sq)
+	_portraits[key] = out
+	return out
 
 
 ## How tall a planned soldier stands above his feet (world units, at size 1).

@@ -201,7 +201,7 @@ func _load_opts() -> Dictionary:
 	var d := {"seed": random_seed(), "nation": {"name": NAT.name, "color": NAT.color, "emblem": NAT.emblem, "secondary": "#faf1dc"}, "leader": "random", "race": "realm", "races": ["random", "random", "random", "random", "random", "random", "random"], "start": "center", "practice": false, "random_race": false,
 		"map": {"shape": "classic", "pens": 2, "coves": 2, "trees": 0}, "slots": ["easy", "easy", "moderate", "closed", "closed", "closed", "closed"]}
 	var m: Dictionary = Settings.menu
-	d.by_race = {}   # 0.21.0: each race's last nation name, leader, colour, flag and capital (_remember_race)
+	d.by_race = {}   # 0.21.0: each race's last nation name, leader, color, flag and capital (_remember_race)
 	for k in ["nation", "leader", "race", "races", "start", "practice", "map", "slots", "random_race", "by_race"]:
 		if m.has(k) and typeof(m[k]) == typeof(d[k]):
 			d[k] = m[k]
@@ -285,7 +285,7 @@ func _big(text: String, col: Color, f: Callable, small := "", disabled := false)
 	return b
 
 
-## 0.19.7: the pixel-art buttons in place of the flat coloured ones: red ones are the red set, the rest gold.
+## 0.19.7: the pixel-art buttons in place of the flat colored ones: red ones are the red set, the rest gold.
 static func _skin_btn(b: Button, col: Color, px: int, py: int) -> void:
 	var set := "ui_btn_danger" if col.r > col.g + 0.25 and col.r > col.b + 0.25 else "ui_btn_main"
 	if UiSkin.button(b, set, px, py):
@@ -417,7 +417,7 @@ func _build_main() -> void:
 	var pl := _gold(_lbl("PROFILE:", 26, TEXT_GOLD))
 	pl.add_theme_font_override("font", Fonts.bold)
 	prow.add_child(pl)
-	var pn := _gold(_lbl(Profiles.current().to_upper(), 32, TEXT_GOLD))
+	var pn := _gold(_lbl(Profiles.current().to_upper() if Profiles.has() else "NONE", 32, TEXT_GOLD))
 	pn.add_theme_font_override("font", Fonts.bold)
 	prow.add_child(pn)
 	# (0.33.3: a gold arrow pointing left, in place of the word Change: no square behind it)
@@ -451,8 +451,8 @@ func _build_main() -> void:
 	add_child(prow)
 	cont_btn = _big("CONTINUE", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
-	v.add_child(_big("SINGLE PLAYER", BLUE, func(): show_screen("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
-	v.add_child(_big("MULTIPLAYER", PURPLE, func(): show_screen("multi")))
+	v.add_child(_big("SINGLE PLAYER", BLUE, func(): _need_profile("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
+	v.add_child(_big("MULTIPLAYER", PURPLE, func(): _need_profile("multi")))
 	v.add_child(_big("SETTINGS", PURPLE, func(): main.menu_settings.toggle(null)))   # (0.28.2: Recorded games are in Settings)
 	v.add_child(_big("PATCH NOTES", PURPLE, func(): main.patch_notes.open()))
 	v.add_child(_big("QUIT", Color("#8a5a44"), func():
@@ -461,6 +461,14 @@ func _build_main() -> void:
 	status = _lbl("", 15, Color("#4a4f5c"))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status)
+	# 0.36.0: the version further down, under a line for its maker
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 26)
+	v.add_child(gap)
+	var by := _gold(_lbl("A game by Daniel McColgan", 18, TEXT_GOLD))
+	by.add_theme_font_override("font", Fonts.bold)
+	by.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(by)
 	foot = _gold(_lbl("Version %s · the same seed always makes the same island" % ProjectSettings.get_setting("application/config/version"), 13, TEXT_GOLD))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
@@ -500,7 +508,8 @@ func _sub_head(v: VBoxContainer, title: String, back_to := Callable()) -> Button
 
 # --- 0.21.0: profiles (Profiles): each has its own settings, saves, recordings and progress ---
 
-var prof_list: VBoxContainer
+var prof_items: ItemList   # 0.36.0: the profiles, to pick from
+var modal: Control          # 0.36.0: a window over the menu (New Profile, Delete Profile)
 var prof_msg: Label
 
 
@@ -508,74 +517,59 @@ func _build_profiles() -> void:
 	var v: VBoxContainer = screens.profiles
 	v.custom_minimum_size = Vector2(540, 0)
 	_sub_head(v, "Profiles")
-	var note := _lbl("Each profile keeps its own settings, saved games, recordings and campaign progress, and remembers each race's nation name, leader, colour and capital.", 15, MUTED)
+	var note := _lbl("Each profile keeps its own settings, saved games, recordings and campaign progress, and remembers each race's nation name, leader, color and capital.", 15, MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(520, 0)
 	v.add_child(note)
-	prof_list = VBoxContainer.new()
-	prof_list.add_theme_constant_override("separation", 8)
-	v.add_child(prof_list)
-	var make := HBoxContainer.new()
-	make.add_theme_constant_override("separation", 8)
-	make.add_child(_lbl("New profile", 17, INK))
-	var ne := LineEdit.new()
-	ne.placeholder_text = "Name"
-	ne.max_length = Profiles.MAX_NAME
-	ne.custom_minimum_size = Vector2(200, 0)
-	make.add_child(ne)
-	ne.text_submitted.connect(func(_t): _prof_make(ne))
-	make.add_child(_btn("Make", Color("#3e9b4f"), func(): _prof_make(ne)))
-	v.add_child(make)
+	# 0.36.0: the profiles as a list to pick from; Select, Delete (asked first) and New Profile (a window)
+	prof_items = ItemList.new()
+	prof_items.custom_minimum_size = Vector2(520, 230)
+	prof_items.select_mode = ItemList.SELECT_SINGLE
+	prof_items.add_theme_font_size_override("font_size", 20)
+	prof_items.add_theme_color_override("font_color", INK)
+	prof_items.add_theme_color_override("font_selected_color", INK)
+	prof_items.add_theme_color_override("font_hovered_color", INK)
+	prof_items.add_theme_stylebox_override("panel", _sb(Color("#fbf3e0"), 2, 6, 8))
+	prof_items.add_theme_stylebox_override("selected", _sb(Color("#f2c04a"), 0, 4, 4))
+	prof_items.add_theme_stylebox_override("selected_focus", _sb(Color("#f2c04a"), 0, 4, 4))
+	prof_items.add_theme_stylebox_override("hovered", _sb(Color("#f3e4c4"), 0, 4, 4))
+	prof_items.add_theme_constant_override("v_separation", 10)
+	prof_items.item_activated.connect(func(i): _prof_use(prof_items.get_item_text(i)))
+	v.add_child(prof_items)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_btn("Select", BLUE, func(): _prof_pick(false), "Use the profile picked in the list"))
+	row.add_child(_btn("Delete", Color("#c0392b"), func(): _prof_pick(true), "Delete the profile picked in the list"))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(sp)
+	row.add_child(_btn("New Profile", Color("#3e9b4f"), func(): _new_profile("main")))
+	v.add_child(row)
 	prof_msg = _lbl("", 15, Color("#b03a2e"))
 	v.add_child(prof_msg)
 	_prof_fill()
 
 
-func _prof_make(ne: LineEdit) -> void:
-	var why := Profiles.create(ne.text)
-	prof_msg.text = why
-	if why == "":
-		ne.text = ""
-		_prof_fill()
-
-
-## The list of profiles: Use, rename (type and press Enter), Delete (asked first). pending: the one being deleted.
-func _prof_fill(pending := "") -> void:
-	UiKit.clear(prof_list)
+## The profiles in the list, the one in use picked.
+func _prof_fill() -> void:
+	prof_items.clear()
 	for p in Profiles.list():
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		var here: bool = p == Profiles.current()
-		var nm := _lbl(p + ("  (in use)" if here else ""), 19, INK if here else Color("#4a4f5c"))
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(nm)
-		if pending == p:
-			row.add_child(_lbl("Delete it and everything in it?", 15, Color("#b03a2e")))
-			row.add_child(_btn("Delete", Color("#a8432f"), func():
-				prof_msg.text = Profiles.delete(p)
-				_prof_fill()))
-			row.add_child(_btn("Keep", PURPLE, func(): _prof_fill()))
-		else:
-			var use := _btn("Use", BLUE, func(): _prof_use(p))
-			row.add_child(use if not here else _gap(use))
-			var ed := LineEdit.new()
-			ed.text = p
-			ed.max_length = Profiles.MAX_NAME
-			ed.custom_minimum_size = Vector2(150, 0)
-			ed.tooltip_text = "Type a new name and press Enter to rename"
-			ed.text_submitted.connect(func(t): _prof_rename(p, t, here))
-			row.add_child(ed)
-			var del := _btn("Delete", Color("#8a5a44"), func(): _prof_fill(p))
-			row.add_child(del if not here else _gap(del))
-		prof_list.add_child(row)
+		var i := prof_items.add_item(p)
+		if p == Profiles.current():
+			prof_items.select(i)
 
 
-## An empty space as big as button b (which is freed), so the rows' boxes line up.
-func _gap(b: Control) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = b.get_combined_minimum_size()
-	b.queue_free()
-	return c
+## Select or Delete the profile picked in the list.
+func _prof_pick(delete: bool) -> void:
+	var sel := prof_items.get_selected_items()
+	if sel.is_empty():
+		prof_msg.text = "Pick a profile in the list first"
+		return
+	var p := prof_items.get_item_text(sel[0])
+	if delete:
+		_prof_delete_ask(p)
+	else:
+		_prof_use(p)
 
 
 func _prof_use(p: String) -> void:
@@ -584,16 +578,93 @@ func _prof_use(p: String) -> void:
 		prof_msg.text = why
 		return
 	Settings.apply(get_tree())
-	_rebuild_all("profiles")
+	_rebuild_all("main")
 
 
-func _prof_rename(p: String, t: String, here: bool) -> void:
-	var why := Profiles.rename(p, t)
-	if why == "" and here:
-		_rebuild_all("profiles")   # (the main page shows its name)
-		return
-	prof_msg.text = why
-	_prof_fill()
+## 0.36.0: "really delete it?" in a window of its own.
+func _prof_delete_ask(p: String) -> void:
+	var W := _open_modal("Delete Profile", 460)
+	var t := _lbl("Delete the profile %s and everything in it: its settings, saved games, recordings and campaign progress? This can't be undone." % p, 17, INK)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(420, 0)
+	W.body.add_child(t)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_btn("Cancel", PURPLE, _close_modal))
+	row.add_child(_btn("Delete", Color("#c0392b"), func():
+		var why := Profiles.delete(p)
+		_close_modal()
+		Settings.apply(get_tree())
+		_rebuild_all("profiles")
+		prof_msg.text = why))
+	W.body.add_child(row)
+
+
+## 0.36.0: a window to name a new profile: Cancel or Create. Created, it is used (the first one takes the settings
+## changed on the main menu) and the menu goes to page `then`. why: a line on top (asked for on Single Player).
+func _new_profile(then := "main", why := "") -> void:
+	var W := _open_modal("New Profile", 460)
+	if why != "":
+		var wl := _lbl(why, 16, INK)
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		wl.custom_minimum_size = Vector2(420, 0)
+		W.body.add_child(wl)
+	var ne := LineEdit.new()
+	ne.placeholder_text = "Profile name"
+	ne.max_length = Profiles.MAX_NAME
+	_style_edit(ne)
+	W.body.add_child(ne)
+	var msg := _lbl("", 15, Color("#b03a2e"))
+	W.body.add_child(msg)
+	var make := func():
+		var n := ne.text.strip_edges()
+		var w := Profiles.create(n, true)
+		if w != "":
+			msg.text = w
+			return
+		Profiles.switch(n)
+		Settings.apply(get_tree())
+		_close_modal()
+		_rebuild_all(then)
+	ne.text_submitted.connect(func(_t): make.call())
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_btn("Cancel", PURPLE, _close_modal))
+	row.add_child(_btn("Create", Color("#3e9b4f"), make))
+	W.body.add_child(row)
+	ne.grab_focus.call_deferred()
+
+
+## 0.36.0: Single Player and Multiplayer need a profile: without one, the New Profile window first.
+func _need_profile(page: String) -> void:
+	if Profiles.has():
+		show_screen(page)
+	else:
+		_new_profile(page, "Make a profile first: it keeps your settings, saved games and progress.")
+
+
+## A window over the menu, the rest dimmed: {panel, body, title} (UiKit.window).
+func _open_modal(title: String, width: int) -> Dictionary:
+	_close_modal()
+	modal = ColorRect.new()
+	modal.color = Color(0, 0, 0, 0.5)
+	modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(modal)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal.add_child(cc)
+	var W := UiKit.window(title, width, _close_modal)
+	cc.add_child(W.panel)
+	return W
+
+
+func _close_modal() -> void:
+	if modal != null and is_instance_valid(modal):
+		modal.queue_free()
+	modal = null
 
 
 # --- 0.28.0: the Campaign and the Challenges (Scenario files in scn_dir; what's won: Progress, per profile) ---
@@ -762,15 +833,19 @@ func _mp_nation() -> Dictionary:
 		"secondary": opts.nation.get("secondary", "#faf1dc"), "nation": opts.nation.name, "leader": opts.leader, "capital": str(opts.nation.get("capital", ""))}
 
 
+## 0.36.0: the multiplayer name is the profile's name (shown, not typed).
+func _mp_name_box() -> LineEdit:
+	var e := LineEdit.new()
+	e.text = Profiles.current() if Profiles.has() else "Player"
+	e.editable = false
+	e.tooltip_text = "Your profile's name (Profiles, on the main menu)"
+	_style_edit(e)
+	return e
+
+
 func _mp_menu() -> void:
 	_mp_clear()
-	var name_edit := LineEdit.new()
-	name_edit.text = str(Settings.menu.get("mp_name", "Player"))
-	name_edit.max_length = 24
-	_style_edit(name_edit)
-	name_edit.text_changed.connect(func(t2):
-		Settings.menu.mp_name = t2
-		Settings.save_all())
+	var name_edit := _mp_name_box()
 	_row("Your name", name_edit, mp_box)
 	var hr := HBoxContainer.new()
 	hr.add_theme_constant_override("separation", 8)
@@ -961,15 +1036,7 @@ func _mp_lobby() -> void:
 	mp_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mp_note.custom_minimum_size = Vector2(600, 40)
 	mp_box.add_child(mp_note)
-	var name_edit := LineEdit.new()
-	name_edit.text = str(Settings.menu.get("mp_name", "Player"))
-	name_edit.max_length = 24
-	_style_edit(name_edit)
-	name_edit.text_changed.connect(func(t2):
-		Settings.menu.mp_name = t2
-		Settings.save_all()
-		if net:
-			net.set_name(t2.strip_edges() if t2.strip_edges() != "" else "Player"))
+	var name_edit := _mp_name_box()
 	_row("Your name", name_edit, mp_box)
 	if net != null and not net.is_host and mp_addr_shown != "":   # 0.19.4: where this lobby is, to pass on
 		var ar := HBoxContainer.new()
@@ -1378,10 +1445,10 @@ func _mp_poll(dt: float) -> void:
 				var lr := HBoxContainer.new()
 				lr.add_theme_constant_override("separation", 8)
 				var jl := _btn("Join %s's game (%d player%s)%s" % [gm.name, gm.players, "" if gm.players == 1 else "s", "" if gm.version == net.version else " · version " + gm.version], Color("#3e9b4f"),
-					func(): _mp_join(str(Settings.menu.get("mp_name", "Player")), addr))
+					func(): _mp_join(Profiles.current() if Profiles.has() else "Player", addr))
 				jl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				lr.add_child(jl)
-				lr.add_child(_btn("Watch", Color("#5a6475"), func(): _mp_join(str(Settings.menu.get("mp_name", "Player")), addr, true), WATCH_TIP))
+				lr.add_child(_btn("Watch", Color("#5a6475"), func(): _mp_join(Profiles.current() if Profiles.has() else "Player", addr, true), WATCH_TIP))
 				mp_lan.add_child(lr)
 
 
@@ -1590,7 +1657,7 @@ func _pick(k: String, val) -> void:
 
 func _pick_race(r: String) -> void:
 	var old := str(opts.get("race", "realm"))
-	if old != r:   # 0.21.0: each race keeps its own name, leader, colour, flag and capital
+	if old != r:   # 0.21.0: each race keeps its own name, leader, color, flag and capital
 		_remember_race(old)
 		_recall_race(r)
 	elif opts.get("random_race", false):

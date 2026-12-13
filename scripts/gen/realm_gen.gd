@@ -1237,7 +1237,7 @@ class _Attempt:
 				edges.append(e)
 				p_edges[i].append(e.id)
 				p_edges[j].append(e.id)
-		# 8. colour + 9. barrier assignment
+		# 8. color + 9. barrier assignment
 		var nbr := []
 		for i in n:
 			var l := []

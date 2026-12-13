@@ -73,7 +73,7 @@ static func button(b: Button, set := "ui_btn", pad_x := 14, pad_y := 6) -> bool:
 	return true
 
 
-## The text colours that read on each button set.
+## The text colors that read on each button set.
 static func button_ink(set: String) -> Color:
 	return Color("#faf1dc") if set in ["ui_btn_dark", "ui_btn_danger"] else UiKit.INK
 

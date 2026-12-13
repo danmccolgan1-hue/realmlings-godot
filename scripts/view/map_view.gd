@@ -254,7 +254,7 @@ func part_at(at: Vector2):
 
 ## A road from one province's center over the border's middle to the other's; `f` < 1 while it is being built.
 ## A road along pts (3 points), drawn to fraction f. tier 1-3: the dirt, gravel or cobbles picture laid along the road
-## (2026-12-06: by the road research of the nations at its ends; 0: the plain colour). The pictures repeat, so the
+## (2026-12-06: by the road research of the nations at its ends; 0: the plain color). The pictures repeat, so the
 ## layer drawing them must have texture_repeat on (the roads' kept layer does).
 const ROAD_TEX := {1: "road.png", 2: "road_gravel.png", 3: "road_paved.png"}
 const ROAD_W := 20.0
@@ -903,6 +903,14 @@ func _is_cav(k: String) -> bool:
 	return game.DSTATS.has(k) and game.DSTATS[k].get("cav", false)
 
 
+## How big a soldier stands in an army: cavalry a little smaller (0.85), so a squad fits, except the Realmlings'
+## Riders since 0.36.0 (Daniel drew them bigger on purpose, to stand out on the map).
+func _army_mul(k: String) -> float:
+	if not _is_cav(k):
+		return 1.0
+	return 1.0 if str(game.DSTATS[k].get("race", "realm")) == "realm" else 0.85
+
+
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color, w: float) -> void:
 	var pts := PackedVector2Array()
 	for k in 41:
@@ -988,7 +996,7 @@ func _army(u: Dictionary) -> void:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
 			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
 			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, str(sp_.k))), Vector2(sp_.x, sp_.y + bob_a), army_th, walking,
-				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, (0.85 if _is_cav(sp_.k) else 1.0) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.unit_gear(game, str(sp_.k), anim))
+				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(str(sp_.k)) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.unit_gear(game, str(sp_.k), anim))
 			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
 		if sp == null and sp_.k == game.MAGE and u.get("cast") != null:
@@ -1002,7 +1010,7 @@ func _army(u: Dictionary) -> void:
 		sp = Art.armored(sp, Art.armor_look(game, str(sp_.k)))   # 0.19: chain and plate look like it
 		if sp:
 			var bob := -sin((tt + u.id + sp_.i * 0.7) * 3.2) * 1.3 * K * 0.5   # each soldier breathes (web: iso.js humanoid bob)
-			Art.draw(self, sp, Vector2(sp_.x, sp_.y + hop + bob), (0.85 if _is_cav(sp_.k) else 1.0) * sc, 0.55 if u.get("exiting", false) else 1.0)
+			Art.draw(self, sp, Vector2(sp_.x, sp_.y + hop + bob), _army_mul(str(sp_.k)) * sc, 0.55 if u.get("exiting", false) else 1.0)
 		else:
 			draw_circle(Vector2(sp_.x, sp_.y), 8.0, OL)
 	var top := base.y - (rows - 1) * gy / 2 + 4 * K - (38.0 if figs.any(func(k): return _is_cav(k)) else 33.0) * K
@@ -1071,7 +1079,7 @@ func _sel_ring(c: Vector2, rx: float, ry: float, t: float) -> void:
 
 
 ## A caster's mana as a thin blue bar. web: v98.js manaBar
-## 2026-12-06: a casting Mage's progress, a bar like his mana bar (just over it) in his school's colour; nothing when
+## 2026-12-06: a casting Mage's progress, a bar like his mana bar (just over it) in his school's color; nothing when
 ## he isn't casting something that finishes (Harvest and the Forest Spirit go on until stopped).
 func _cast_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
 	var f := -1.0

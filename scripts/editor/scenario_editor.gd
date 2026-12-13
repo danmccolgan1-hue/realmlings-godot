@@ -622,14 +622,14 @@ func _nation_rows(v: VBoxContainer, N: Dictionary, rc: String, set: Callable) ->
 	for k in NC.size():
 		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 		img.fill(Color(NC[k][0]))
-		cols.add_icon_item(ImageTexture.create_from_image(img), "Colour %d" % (k + 1))
+		cols.add_icon_item(ImageTexture.create_from_image(img), "Color %d" % (k + 1))
 	cols.select(int(N.get("color", -1)) + 1)
 	cols.item_selected.connect(func(i): set.call(func(n):
 		if i == 0:
 			n.erase("color")
 		else:
 			n.color = i - 1))
-	_row(v, "Colour", cols)
+	_row(v, "Color", cols)
 	_row(v, "Flag", _options([["", "Any"]] + Races.EMBLEMS[rc].map(func(e): return [e, e.capitalize()]), str(N.get("emblem", "")), func(e): set.call(func(n):
 		if e == "":
 			n.erase("emblem")

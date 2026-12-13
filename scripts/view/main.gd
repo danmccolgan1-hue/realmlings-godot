@@ -134,6 +134,10 @@ func _ready() -> void:
 			play_scenario.call_deferred(a.substr(11))
 		elif a == "--profiles":   # pictures (0.21.0): the start screen's Profiles page (with --menu --shot=)
 			menu.show_screen.call_deferred("profiles")
+		elif a == "--newprofile":   # pictures (0.36.0): the New Profile window, as Single Player asks for it
+			menu._new_profile.call_deferred("single", "Make a profile first: it keeps your settings, saved games and progress.")
+		elif a == "--delprofile":   # pictures (0.36.0): the Delete Profile question
+			(func(): menu.show_screen("profiles"); menu._prof_delete_ask(Profiles.current())).call_deferred()
 		elif a == "--settings":   # pictures (0.28.2): the start screen's Settings (with --menu --shot=)
 			menu_settings.open.call_deferred(null)
 		elif a == "--single":   # pictures (0.28.1): the Single Player page (with --menu --shot=)
@@ -1004,7 +1008,7 @@ func _maybe_screenshot() -> void:
 	elif spells or battle:
 		map.selected_unit = army
 		hud.select_unit(army)
-	elif not (OS.get_cmdline_user_args().has("--capital") or OS.get_cmdline_user_args().has("--farm") or OS.get_cmdline_user_args().has("--queue") or OS.get_cmdline_user_args().has("--fx")):
+	elif not (OS.get_cmdline_user_args().has("--capital") or OS.get_cmdline_user_args().has("--barracks") or OS.get_cmdline_user_args().has("--farm") or OS.get_cmdline_user_args().has("--queue") or OS.get_cmdline_user_args().has("--fx")):
 		map.selected_unit = mason
 		hud.select_unit(mason)
 	if OS.get_cmdline_user_args().has("--record"):
@@ -1023,6 +1027,12 @@ func _maybe_screenshot() -> void:
 			var d := game.add_design({"name": "Look %d" % i, "type": "inf", "weapon": wpn, "armor": arms[i], "race": rc, "two": false,
 				"shield": "kite" if rc == "realm" and i > 0 else null, "off": "handaxe" if rc == "swamp" and i == 1 else null})
 			game.new_army(spots[i], {d.id: 4})
+	if OS.get_cmdline_user_args().has("--barracks"):   # pictures (0.36.0): a Barracks selected, its train buttons (with --armorlooks: more designs)
+		if game.race() == "realm":
+			var kn := game.add_design({"name": "Knight", "type": "cav", "weapon": "sword", "armor": "plate1", "race": "realm", "shield": "kite", "horse": "friesian"})
+			game.new_army(game.capital, {kn.id: 2, "d-rider": 2, "d-sword": 3})
+		game.extras[game.capital] = game.extras_in(game.capital) + [{"type": "barracks", "slot": 2}]
+		hud.select_province(game.capital, "barracks@2")
 	if OS.get_cmdline_user_args().has("--orders"):
 		hud.armory.open(1)
 	if OS.get_cmdline_user_args().has("--school"):

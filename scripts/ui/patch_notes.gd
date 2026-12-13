@@ -5,6 +5,13 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.36.0", "date": "December 13, 2026", "items": [
+		["Profiles", "No more Default profile: Single Player and Multiplayer ask you to make one first, and it keeps whatever you set on the main menu. The Profiles page is a list to pick from with Select and Delete (which asks first), and New Profile opens a window of its own."],
+		["Multiplayer name", "Your multiplayer name is your profile's name."],
+		["Train buttons", "A Barracks' and Stable's train buttons show each design in its own armor, weapon and shield."],
+		["Riders", "Riders stand at full size in their armies, as tall as they were drawn."],
+		["Main menu", "The version line sits lower, under a line for the game's maker."],
+		["Spelling", "Color and armor are spelled the American way everywhere."]]},
 	{"v": "Godot 0.35.2", "date": "December 13, 2026", "items": [
 		["Fix", "Starting a game after switching or making a profile raised an error (\"Invalid assignment ... previously freed\")."]]},
 	{"v": "Godot 0.35.0", "date": "December 13, 2026", "items": [
@@ -17,7 +24,7 @@ const PORT_NOTES := [
 		["Swampling axes", "Swamplings walking toward you now carry the right axe: the war axe is the great double-headed one, the battle axe the single-bladed one."]]},
 	{"v": "Godot 0.34.0", "date": "December 13, 2026", "items": [
 		["Hand-drawn soldiers", "Every soldier now walks in hand-drawn art: Realmlings, Riders, Swamplings, Ogres, Woodlings and Champions, in each armor, with every weapon and shield drawn into the walk instead of pasted on."],
-		["Armor and mounts", "Chain and plate (and the other races' armors) are drawn suits, not recoloured vests; each horse has its own look, and Bloodknuckle and Leviathan Ogres their red and blue skins."],
+		["Armor and mounts", "Chain and plate (and the other races' armors) are drawn suits, not recolored vests; each horse has its own look, and Bloodknuckle and Leviathan Ogres their red and blue skins."],
 		["Shields", "Shields stay on the back when soldiers walk away, and weapons are always held in front of them."],
 		["Bigger Riders", "Riders are a little larger, to stand out beside the infantry."]]},
 	{"v": "Godot 0.33.3", "date": "December 10, 2026", "items": [
@@ -67,7 +74,7 @@ const PORT_NOTES := [
 		["Computer nations", "Computer nations in a scenario can be told not to make offers or demands."]]},
 	{"v": "Godot 0.21.0", "date": "December 6, 2026", "items": [
 		["Profiles", "Profile on the start screen, with Change: make, rename, switch and delete profiles. Each keeps its own settings, saved games, recordings and (later) campaign progress; the window's size and full screen belong to the computer. Your files from before move into a profile called Default the first time."],
-		["Each race remembers", "Switching race on New Game: Nation brings back what you called that race's nation last time, its leader, colour, flag and capital, so a Swampling nation never starts with a Realmling name. A race you haven't played gets a name of its own."],
+		["Each race remembers", "Switching race on New Game: Nation brings back what you called that race's nation last time, its leader, color, flag and capital, so a Swampling nation never starts with a Realmling name. A race you haven't played gets a name of its own."],
 		["Name your capital", "A Capital box on New Game: Nation: your capital starts with that name (empty: the province keeps its own). In multiplayer each player names their own."],
 		["Computer scouts", "Computer nations' Wayfinders keep away from monsters, Bandit Gangs and enemy armies, walk round them, run home when danger comes, and stay away for 5 minutes from where one of theirs was killed (they lost dozens an hour). They also look their own land over for buried relics as they go, not only last."],
 		["Rules", "The web game is no longer the reference: every Godot rule change since 0.19 is simply the rule now."]]},
@@ -157,7 +164,7 @@ const PORT_NOTES := [
 		["Monsters chase", "Monsters and Bandit Gangs still never leave their province, but they now chase any army, Wayfinder or Mason inside it until they catch it or it leaves. A boss chases only in its own province."],
 		["Wayfinders and Masons", "A Wayfinder or Mason who comes within reach of an enemy army or a monster is killed (sneaking with Stealth still gets past)."],
 		["Loading screens", "The loading screen shows pixel art of your race while the world is built: the Realmlings' castle, the Swamplings' stockade, the Woodlings' tree town."],
-		["Pixel-art flags", "The flags are redrawn in pixel art: a waving cloth in your nation's colour and 24 new emblems in your emblem colour, shading and details kept."],
+		["Pixel-art flags", "The flags are redrawn in pixel art: a waving cloth in your nation's color and 24 new emblems in your emblem color, shading and details kept."],
 		["Pixel-art interface", "Windows, panels, buttons, tabs, bars, sliders, scroll bars, check boxes, text fields, tooltips, the command card and the small symbols are redrawn in pixel art, with new mouse pointers (a wand while aiming a spell, a boot with units selected)."],
 		["Pixel-art icons", "382 icons are redrawn in pixel art: technologies, commands and build buttons, armory gear, relics, artifacts, diplomacy actions, prisoners, resources and the top-bar buttons. Armor, shield and weapon technologies use the same picture as the armory."],
 		["Pixel-art map", "Trees, mountains, rocks, grass, flowers, puddles, ruins and stepping stones, the landmarks, every building of all three races (rising as they are built), the outposts, forts and capitals, and the village houses (roofs and leaves in their nation's colors) are redrawn in pixel art. Food is now an ear of corn."],
