@@ -1,13 +1,39 @@
-# Handoff for a new Claude conversation (2026-12-10, version 0.33.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.34.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.33.3, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.34.0, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.34.0 (Daniel's hand-drawn walks with armor and weapons)
+
+- `assets/art/walk/<unit>/` (realm_soldier, rider, swamp_soldier, ogre, wood_soldier, champion: 187 sheets) and
+  `manifest.json`, made from Daniel's Pixelorama files by another conversation's converter (not in the repo; ask
+  Daniel before re-deriving anything from the `.pxo` files). Imported with mipmaps, like the other unit sheets.
+  Every sheet: 2 rows (toward = "dr", away = "ur"), 8 frames, cells fw × fh + 2 px, feet at (ax, ay).
+- `scripts/view/walk_art.gd` (`WalkArt`): `plan({race, cav, main, off, shield, horse, look})` -> {u, sc, rows: [toward
+  layers, away layers]} (sheet names, bottom first; a row is null when its body or a held thing has no sheet: that
+  row keeps the old drawing). Body by armor look (`BODY`), the Rider's by horse (`HORSE`, riding = rouncey), the
+  Ogre's by skin (`SKIN`: friesian bloodknuckle, percheron leviathan, the rest plain). Order: shield back, main back,
+  off back, body, off front, shield, [Ogre left hand], main, [Ogre right hand], [Rider `hand_<armor>`]. Ogre hands
+  only walking toward, none when the main weapon's manifest entry has `hand_right: false` (spear, pike); the left
+  hand is `w_<off>_hand_left_<skin>` if drawn, else `hand_<skin>_left_grip` with an off-hand, else `_left_open`.
+  Game rules repeated: no off-hand or shield with a two-handed weapon, no off-hand with the Shield of Sham, a
+  Champion with a non-champion weapon carries the Champion's Sword. `STAND_IN`: the Swampling's war axe walking toward
+  is not drawn yet, the battle axe stands in. `SCALE`: Realm, Rider (enlarged on purpose), Swamp, Ogre at the older
+  sheets' px per unit; Wood and Champion at half (their sheets are half the older ones' size). `MIRROR_ROWS`: the
+  Champion's away row is drawn facing left, as his older sheet was (checked: the new sheet matches the old pixel
+  for pixel, unmirrored).
+- `Art.walk_plan(game, kind, design, sp)` (designs "d…", computer designs "ai…", ranged "rng-…"; not mages, workers,
+  monsters), put in `Art.unit_gear` as `gear.walk`; `Art.draw_unit` draws it (not for work rows) and returns its
+  height. The Armory preview makes its own plan from the draft and sizes from it. The old system (`_held`,
+  `_draw_held`, `Art.armored`) is untouched and draws anything without a plan.
+- `tests/test_walk_art.gd`: every sheet loads; every Armory weapon of each race in every armor (and horse) is drawn
+  both ways; the stacking order; the game's rules; the starting designs and ranged soldiers.
 
 ## 2026-12-10: 0.33.3 (Dan: an arrow for Change)
 

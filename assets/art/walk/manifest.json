@@ -1,0 +1,2874 @@
+{
+ "realm_soldier": {
+  "fw": 221,
+  "fh": 179,
+  "pad": 2,
+  "rows": [
+   "dr",
+   "ur"
+  ],
+  "frames": 8,
+  "ax": 82.7,
+  "ay": 168.6,
+  "sheets": {
+   "body_leather": [
+    "toward",
+    "away"
+   ],
+   "body_chain": [
+    "toward",
+    "away"
+   ],
+   "body_plate": [
+    "toward",
+    "away"
+   ],
+   "w_club": [
+    "toward",
+    "away"
+   ],
+   "w_crossbow": [
+    "toward",
+    "away"
+   ],
+   "w_cutlass": [
+    "toward",
+    "away"
+   ],
+   "w_freakaxe": [
+    "toward",
+    "away"
+   ],
+   "w_greatsword": [
+    "toward",
+    "away"
+   ],
+   "w_greedmaul": [
+    "toward",
+    "away"
+   ],
+   "w_halberd": [
+    "toward",
+    "away"
+   ],
+   "w_kite": [
+    "toward",
+    "away"
+   ],
+   "w_longsword": [
+    "toward",
+    "away"
+   ],
+   "w_mace": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar": [
+    "toward",
+    "away"
+   ],
+   "w_pike": [
+    "toward",
+    "away"
+   ],
+   "w_polearm": [
+    "toward",
+    "away"
+   ],
+   "w_round": [
+    "toward",
+    "away"
+   ],
+   "w_sham_back": [
+    "away"
+   ],
+   "w_shortsword": [
+    "toward",
+    "away"
+   ],
+   "w_spear": [
+    "toward",
+    "away"
+   ],
+   "w_sword": [
+    "toward",
+    "away"
+   ],
+   "w_tower_back": [
+    "away"
+   ],
+   "w_warhammer": [
+    "toward",
+    "away"
+   ],
+   "w_sham": [
+    "toward"
+   ],
+   "w_tower": [
+    "toward"
+   ]
+  },
+  "weapons": {
+   "club": {
+    "file": {
+     "away": "realm_soldier/finished/body - walk away_Club.png.pxo",
+     "toward": "realm_soldier/finished/body - walk toward_club.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2",
+       "club"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "crossbow": {
+    "file": {
+     "away": "realm_soldier/body - walk away_crossbow.png.pxo",
+     "toward": "realm_soldier/body - walk toward_crossbow.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "crossbow"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "cutlass": {
+    "file": {
+     "away": "realm_soldier/quest weapons/body - walk away_jag.png.pxo",
+     "toward": "realm_soldier/body - walk toward_jag.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Jagkara Cutlass"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "freakaxe": {
+    "file": {
+     "away": "realm_soldier/body - walk away_freak.png.pxo",
+     "toward": "realm_soldier/body - walk toward_freak.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Freak Mans Axe - item icon"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "greatsword": {
+    "file": {
+     "away": "realm_soldier/body - walk away_Greatsword.png.pxo",
+     "toward": "realm_soldier/body - walk toward_Greatsword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "greatsword"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "greedmaul": {
+    "file": {
+     "away": "realm_soldier/body - walk away_greed.png.pxo",
+     "toward": "realm_soldier/body - walk toward_greed.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Maul of Greed"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "halberd": {
+    "file": {
+     "away": "realm_soldier/body - walk away_Halberd.png.pxo",
+     "toward": "realm_soldier/body - walk toward_halbard.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "halberd"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "kite": {
+    "file": {
+     "away": "realm_soldier/body - walk away_kiteshield.png.pxo",
+     "toward": "realm_soldier/body - walk toward_kiteshield.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "shield_kite"
+      ]
+     }
+    }
+   },
+   "longsword": {
+    "file": {
+     "away": "realm_soldier/body - walk away_longsword.png.pxo",
+     "toward": "realm_soldier/body - walk toward_Longsword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "longsword"
+      ]
+     }
+    }
+   },
+   "mace": {
+    "file": {
+     "away": "realm_soldier/finished/body - walk away_mace.png.pxo",
+     "toward": "realm_soldier/finished/body - walk toward_mace.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3",
+       "mace"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "morningstar": {
+    "file": {
+     "away": "realm_soldier/finished/body - walk away_morning_star.png.pxo",
+     "toward": "realm_soldier/finished/body - walk toward_morning_star.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "morningstar"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "pike": {
+    "file": {
+     "away": "realm_soldier/body - walk away_pike.png.pxo",
+     "toward": "realm_soldier/body - walk toward_pike.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "pike"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "polearm": {
+    "file": {
+     "away": "realm_soldier/body - walk away_polearm.png.pxo",
+     "toward": "realm_soldier/body - walk toward_polearm.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "polearm"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "round": {
+    "file": {
+     "away": "realm_soldier/body - walk away_smallshield.png.pxo",
+     "toward": "realm_soldier/body - walk toward_smallshield.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "shield_round"
+      ]
+     }
+    }
+   },
+   "sham": {
+    "file": {
+     "away": "realm_soldier/body - walk away_sham.png.pxo",
+     "toward": "realm_soldier/body - walk toward_sham.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Shield of Sham"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "shortsword": {
+    "file": {
+     "away": "realm_soldier/finished/body - walk away_shortsword.png.pxo",
+     "toward": "realm_soldier/finished/body - walk toward_shortsword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "shortsword"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "spear": {
+    "file": {
+     "away": "realm_soldier/weapons/body - walk away_spear.png.pxo",
+     "toward": "realm_soldier/body - walk toward_spear.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "spear"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "sword": {
+    "file": {
+     "away": "realm_soldier/finished/body - walk away_bassword.png.pxo",
+     "toward": "realm_soldier/finished/body - walk toward_bassword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "sword"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "tower": {
+    "file": {
+     "away": "realm_soldier/body - walk away_greatshield.png.pxo",
+     "toward": "realm_soldier/body - walk toward_Towershield.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "shield_tower"
+      ]
+     }
+    }
+   },
+   "warhammer": {
+    "file": {
+     "away": "realm_soldier/finished/body - walk away_warhammer.png.pxo",
+     "toward": "realm_soldier/body - walk toward_warhammer.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "warhammer"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "rider": {
+  "fw": 242,
+  "fh": 300,
+  "pad": 2,
+  "rows": [
+   "dr",
+   "ur"
+  ],
+  "frames": 8,
+  "ax": 102.2,
+  "ay": 256.0,
+  "sheets": {
+   "hand_leather": [
+    "toward",
+    "away"
+   ],
+   "hand_chain": [
+    "toward",
+    "away"
+   ],
+   "hand_plate": [
+    "toward",
+    "away"
+   ],
+   "body_rouncey_leather": [
+    "toward",
+    "away"
+   ],
+   "body_rouncey_chain": [
+    "toward",
+    "away"
+   ],
+   "body_rouncey_plate": [
+    "toward",
+    "away"
+   ],
+   "body_arabian_leather": [
+    "toward",
+    "away"
+   ],
+   "body_arabian_chain": [
+    "toward",
+    "away"
+   ],
+   "body_arabian_plate": [
+    "toward",
+    "away"
+   ],
+   "body_mongolian_leather": [
+    "toward",
+    "away"
+   ],
+   "body_mongolian_chain": [
+    "toward",
+    "away"
+   ],
+   "body_mongolian_plate": [
+    "toward",
+    "away"
+   ],
+   "body_friesian_leather": [
+    "toward",
+    "away"
+   ],
+   "body_friesian_chain": [
+    "toward",
+    "away"
+   ],
+   "body_friesian_plate": [
+    "toward",
+    "away"
+   ],
+   "body_percheron_leather": [
+    "toward",
+    "away"
+   ],
+   "body_percheron_chain": [
+    "toward",
+    "away"
+   ],
+   "body_percheron_plate": [
+    "toward",
+    "away"
+   ],
+   "w_club": [
+    "toward",
+    "away"
+   ],
+   "w_cutlass": [
+    "toward",
+    "away"
+   ],
+   "w_freakaxe": [
+    "toward",
+    "away"
+   ],
+   "w_greatsword": [
+    "toward",
+    "away"
+   ],
+   "w_greedmaul": [
+    "toward",
+    "away"
+   ],
+   "w_halberd": [
+    "toward",
+    "away"
+   ],
+   "w_kite_back": [
+    "away"
+   ],
+   "w_longsword": [
+    "toward",
+    "away"
+   ],
+   "w_mace": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar": [
+    "toward",
+    "away"
+   ],
+   "w_pike": [
+    "toward",
+    "away"
+   ],
+   "w_polearm": [
+    "toward",
+    "away"
+   ],
+   "w_round_back": [
+    "away"
+   ],
+   "w_sham_back": [
+    "toward",
+    "away"
+   ],
+   "w_shortsword": [
+    "toward",
+    "away"
+   ],
+   "w_spear": [
+    "toward",
+    "away"
+   ],
+   "w_sword": [
+    "toward",
+    "away"
+   ],
+   "w_tower_back": [
+    "away"
+   ],
+   "w_warhammer": [
+    "toward",
+    "away"
+   ],
+   "w_kite": [
+    "toward"
+   ],
+   "w_round": [
+    "toward"
+   ],
+   "w_tower": [
+    "toward"
+   ]
+  },
+  "weapons": {
+   "club": {
+    "file": {
+     "away": "rider/body - walk away_club.png.pxo",
+     "toward": "rider/body - walk toward_club.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "cutlass": {
+    "file": {
+     "away": "rider/body - walk away_jag.png.pxo",
+     "toward": "rider/body - walk toward_jag.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "freakaxe": {
+    "file": {
+     "away": "rider/body - walk away_freak.png.pxo",
+     "toward": "rider/body - walk toward_freak.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "greatsword": {
+    "file": {
+     "away": "rider/body - walk away_greatsword.png.pxo",
+     "toward": "rider/body - walk toward_greatsword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "greedmaul": {
+    "file": {
+     "away": "rider/body - walk away_greed.png.pxo",
+     "toward": "rider/body - walk toward_greed.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "halberd": {
+    "file": {
+     "away": "rider/body - walk away_halbred.png.pxo",
+     "toward": "rider/body - walk toward_halbred.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "kite": {
+    "file": {
+     "away": "rider/body - walk away_kite.png.pxo",
+     "toward": "rider/body - walk toward_1_kite.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    }
+   },
+   "longsword": {
+    "file": {
+     "away": "rider/body - walk away_longsword.png.pxo",
+     "toward": "rider/body - walk toward_longsword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "mace": {
+    "file": {
+     "away": "rider/body - walk away_mace.png.pxo",
+     "toward": "rider/body - walk toward_mace.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "morningstar": {
+    "file": {
+     "away": "rider/body - walk away_morningstar.png.pxo",
+     "toward": "rider/body - walk toward_morningstar.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "pike": {
+    "file": {
+     "away": "rider/body - walk away_pike.png.pxo",
+     "toward": "rider/body - walk toward_pike.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "polearm": {
+    "file": {
+     "away": "rider/body - walk away_polearm.png.pxo",
+     "toward": "rider/body - walk toward_polearm.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "round": {
+    "file": {
+     "away": "rider/body - walk away_smallshield.png.pxo",
+     "toward": "rider/body - walk toward_1_smallshield.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    }
+   },
+   "sham": {
+    "file": {
+     "away": "rider/body - walk away_sham.png.pxo",
+     "toward": "rider/body - walk toward_sham.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/back": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "shortsword": {
+    "file": {
+     "away": "rider/body - walk away_shortsword.png.pxo",
+     "toward": "rider/body - walk toward_shortsword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "spear": {
+    "file": {
+     "away": "rider/body - walk away_spear.png.pxo",
+     "toward": "rider/body - walk toward_spear.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "sword": {
+    "file": {
+     "away": "rider/body - walk away_bassword.png.pxo",
+     "toward": "rider/body - walk toward_bassword.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   },
+   "tower": {
+    "file": {
+     "away": "rider/body - walk away_greatshield.png.pxo",
+     "toward": "rider/body - walk toward_1_greatshield.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    }
+   },
+   "warhammer": {
+    "file": {
+     "away": "rider/body - walk away_warhammer.png.pxo",
+     "toward": "rider/body - walk toward_warhammer.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 3"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "swamp_soldier": {
+  "fw": 210,
+  "fh": 180,
+  "pad": 2,
+  "rows": [
+   "dr",
+   "ur"
+  ],
+  "frames": 8,
+  "ax": 62.6,
+  "ay": 156.4,
+  "sheets": {
+   "body_staghide": [
+    "toward",
+    "away"
+   ],
+   "body_wyvern": [
+    "toward",
+    "away"
+   ],
+   "body_dragonbone": [
+    "toward",
+    "away"
+   ],
+   "w_battleaxe_off_back": [
+    "toward",
+    "away"
+   ],
+   "w_battleaxe_back": [
+    "away"
+   ],
+   "w_battleaxe": [
+    "toward",
+    "away"
+   ],
+   "w_battleaxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_beardedaxe_back": [
+    "away"
+   ],
+   "w_beardedaxe_off_back": [
+    "toward",
+    "away"
+   ],
+   "w_beardedaxe": [
+    "toward",
+    "away"
+   ],
+   "w_beardedaxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_club": [
+    "toward",
+    "away"
+   ],
+   "w_club_off": [
+    "toward",
+    "away"
+   ],
+   "w_cutlass_back": [
+    "away"
+   ],
+   "w_cutlass": [
+    "toward",
+    "away"
+   ],
+   "w_freakaxe_back": [
+    "away"
+   ],
+   "w_freakaxe": [
+    "toward",
+    "away"
+   ],
+   "w_greedmaul_back": [
+    "away"
+   ],
+   "w_greedmaul": [
+    "toward",
+    "away"
+   ],
+   "w_halberd": [
+    "toward",
+    "away"
+   ],
+   "w_handaxe_off_back": [
+    "toward",
+    "away"
+   ],
+   "w_handaxe_back": [
+    "away"
+   ],
+   "w_handaxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_handaxe": [
+    "toward",
+    "away"
+   ],
+   "w_mace_back": [
+    "away"
+   ],
+   "w_mace_off_back": [
+    "toward",
+    "away"
+   ],
+   "w_mace": [
+    "toward",
+    "away"
+   ],
+   "w_mace_off": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar_back": [
+    "away"
+   ],
+   "w_morningstar_off_back": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar_off": [
+    "toward",
+    "away"
+   ],
+   "w_pike": [
+    "toward",
+    "away"
+   ],
+   "w_polearm": [
+    "toward",
+    "away"
+   ],
+   "w_sham_back": [
+    "away"
+   ],
+   "w_sling": [
+    "toward",
+    "away"
+   ],
+   "w_spear": [
+    "toward",
+    "away"
+   ],
+   "w_waraxe_back": [
+    "away"
+   ],
+   "w_waraxe_off_back": [
+    "away"
+   ],
+   "w_waraxe_off": [
+    "away"
+   ],
+   "w_waraxe": [
+    "away"
+   ],
+   "w_warhammer_off_back": [
+    "away"
+   ],
+   "w_warhammer_back": [
+    "away"
+   ],
+   "w_warhammer": [
+    "toward",
+    "away"
+   ],
+   "w_warhammer_off": [
+    "toward",
+    "away"
+   ],
+   "w_sham": [
+    "toward"
+   ]
+  },
+  "weapons": {
+   "battleaxe": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_battleaxe.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_battleaxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "off/back": [
+       "oh head"
+      ],
+      "main/back": [
+       "mh head"
+      ],
+      "main/front": [
+       "mh handle"
+      ],
+      "off/front": [
+       "oh handle"
+      ]
+     },
+     "toward": {
+      "off/back": [
+       "off hand handle"
+      ],
+      "off/front": [
+       "off hand"
+      ],
+      "main/front": [
+       "main hand"
+      ]
+     }
+    }
+   },
+   "beardedaxe": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_bearded.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_bearded Axe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/back": [
+       "mh head"
+      ],
+      "off/back": [
+       "oh head"
+      ],
+      "main/front": [
+       "mh handle"
+      ],
+      "off/front": [
+       "oh handle"
+      ]
+     },
+     "toward": {
+      "off/back": [
+       "offhand handle"
+      ],
+      "off/front": [
+       "offhand head"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    }
+   },
+   "club": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_club.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_club.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ],
+      "off/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "Layer 3"
+      ],
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "cutlass": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_jag.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_jag.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "head"
+      ],
+      "main/front": [
+       "handle"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "freakaxe": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_freak.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_freak.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "head"
+      ],
+      "main/front": [
+       "handle"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "greedmaul": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_greed.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_greed.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Head"
+      ],
+      "main/front": [
+       "Handle"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "halberd": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_halberd.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_halberd.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "handaxe": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_handaxe.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_handaxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "off/back": [
+       "oh head"
+      ],
+      "main/back": [
+       "mh head"
+      ],
+      "off/front": [
+       "offhand handle"
+      ],
+      "main/front": [
+       "mh handle"
+      ]
+     },
+     "toward": {
+      "off/back": [
+       "offhand handle"
+      ],
+      "off/front": [
+       "offhand head"
+      ],
+      "main/front": [
+       "handaxe"
+      ]
+     }
+    }
+   },
+   "mace": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_mace.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_mace.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/back": [
+       "mainhand head"
+      ],
+      "off/back": [
+       "offhand head"
+      ],
+      "main/front": [
+       "mainhand handle"
+      ],
+      "off/front": [
+       "offhand handle"
+      ]
+     },
+     "toward": {
+      "off/back": [
+       "offhand handle"
+      ],
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    }
+   },
+   "morningstar": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_morningstar.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_morningstar.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Mainhand head"
+      ],
+      "off/back": [
+       "offhand head"
+      ],
+      "main/front": [
+       "Mainhand handle"
+      ],
+      "off/front": [
+       "offhand handle"
+      ]
+     },
+     "toward": {
+      "off/back": [
+       "offhand handle"
+      ],
+      "off/front": [
+       "offhand head"
+      ],
+      "main/front": [
+       "main hand"
+      ]
+     }
+    }
+   },
+   "pike": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_pike.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_pike.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "polearm": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_polearm.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_polearm.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "sham": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_sham.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_sham.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "sling": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_slinger.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_sling.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "sling"
+      ]
+     }
+    }
+   },
+   "spear": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_spear.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_spear.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "waraxe": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_waraxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/back": [
+       "oh head"
+      ],
+      "off/back": [
+       "mh head"
+      ],
+      "off/front": [
+       "of handle"
+      ],
+      "main/front": [
+       "mh handle"
+      ]
+     }
+    }
+   },
+   "warhammer": {
+    "file": {
+     "away": "swamp_soldier/body - walk away_warhammer.png.pxo",
+     "toward": "swamp_soldier/body - walk toward_warhammer.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "off/back": [
+       "offhand head"
+      ],
+      "main/back": [
+       "mainhand head"
+      ],
+      "main/front": [
+       "mainhand handle"
+      ],
+      "off/front": [
+       "offhand handle"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "ogre": {
+  "fw": 253,
+  "fh": 227,
+  "pad": 2,
+  "rows": [
+   "dr",
+   "ur"
+  ],
+  "frames": 8,
+  "ax": 85.7,
+  "ay": 211.4,
+  "sheets": {
+   "body_ogre_staghide": [
+    "toward",
+    "away"
+   ],
+   "body_ogre_wyvern": [
+    "toward",
+    "away"
+   ],
+   "body_ogre_dragonbone": [
+    "toward",
+    "away"
+   ],
+   "hand_ogre_right": [
+    "toward"
+   ],
+   "hand_ogre_left_grip": [
+    "toward"
+   ],
+   "body_bloodknuckle_staghide": [
+    "toward",
+    "away"
+   ],
+   "body_bloodknuckle_wyvern": [
+    "toward",
+    "away"
+   ],
+   "body_bloodknuckle_dragonbone": [
+    "toward",
+    "away"
+   ],
+   "hand_bloodknuckle_right": [
+    "toward"
+   ],
+   "hand_bloodknuckle_left_grip": [
+    "toward"
+   ],
+   "body_leviathan_staghide": [
+    "toward",
+    "away"
+   ],
+   "body_leviathan_wyvern": [
+    "toward",
+    "away"
+   ],
+   "body_leviathan_dragonbone": [
+    "toward",
+    "away"
+   ],
+   "hand_leviathan_right": [
+    "toward"
+   ],
+   "hand_leviathan_left_grip": [
+    "toward"
+   ],
+   "w_battleaxe": [
+    "toward",
+    "away"
+   ],
+   "w_battleaxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_beardedaxe": [
+    "toward",
+    "away"
+   ],
+   "w_beardedaxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_club": [
+    "toward",
+    "away"
+   ],
+   "w_club_off": [
+    "toward",
+    "away"
+   ],
+   "w_cutlass": [
+    "toward",
+    "away"
+   ],
+   "w_freakaxe": [
+    "toward",
+    "away"
+   ],
+   "w_greedmaul": [
+    "toward",
+    "away"
+   ],
+   "w_halberd": [
+    "toward",
+    "away"
+   ],
+   "w_handaxe": [
+    "toward",
+    "away"
+   ],
+   "w_handaxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_mace": [
+    "toward",
+    "away"
+   ],
+   "w_mace_off": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar_off": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar": [
+    "toward",
+    "away"
+   ],
+   "w_pike": [
+    "toward",
+    "away"
+   ],
+   "w_polearm": [
+    "toward",
+    "away"
+   ],
+   "w_sham_back": [
+    "toward",
+    "away"
+   ],
+   "w_spear_back": [
+    "away"
+   ],
+   "w_spear": [
+    "toward",
+    "away"
+   ],
+   "w_waraxe": [
+    "toward",
+    "away"
+   ],
+   "w_waraxe_off": [
+    "toward",
+    "away"
+   ],
+   "w_warhammer": [
+    "toward",
+    "away"
+   ],
+   "w_warhammer_off": [
+    "toward",
+    "away"
+   ],
+   "w_sham": [
+    "toward"
+   ],
+   "w_club_hand_left_ogre": [
+    "toward"
+   ],
+   "w_club_hand_left_bloodknuckle": [
+    "toward"
+   ],
+   "w_club_hand_left_leviathan": [
+    "toward"
+   ],
+   "hand_ogre_left_open": [
+    "toward"
+   ],
+   "hand_bloodknuckle_left_open": [
+    "toward"
+   ],
+   "hand_leviathan_left_open": [
+    "toward"
+   ],
+   "w_morningstar_hand_left_ogre": [
+    "toward"
+   ],
+   "w_morningstar_hand_left_bloodknuckle": [
+    "toward"
+   ],
+   "w_morningstar_hand_left_leviathan": [
+    "toward"
+   ]
+  },
+  "weapons": {
+   "battleaxe": {
+    "file": {
+     "away": "ogre/body - walk away_battleaxe.png.pxo",
+     "toward": "ogre/body - walk toward_battleaxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "mainhand"
+      ],
+      "off/front": [
+       "offhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "grip"
+   },
+   "beardedaxe": {
+    "file": {
+     "away": "ogre/body - walk away_bearded.png.pxo",
+     "toward": "ogre/body - walk toward_bearded.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "mainhand"
+      ],
+      "off/front": [
+       "offhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "grip"
+   },
+   "club": {
+    "file": {
+     "away": "ogre/body - walk away_club.png.pxo",
+     "toward": "ogre/body - walk toward_club.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "main hand"
+      ],
+      "off/front": [
+       "off hand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "Off Hand"
+      ],
+      "main/front": [
+       "Main Hand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "own"
+   },
+   "cutlass": {
+    "file": {
+     "away": "ogre/body - walk away_jag.png.pxo",
+     "toward": "ogre/body - walk toward_jag.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "open"
+   },
+   "freakaxe": {
+    "file": {
+     "away": "ogre/body - walk away_freak.png.pxo",
+     "toward": "ogre/body - walk toward_freak.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "open"
+   },
+   "greedmaul": {
+    "file": {
+     "away": "ogre/body - walk away_greed.png.pxo",
+     "toward": "ogre/body - walk toward_greed.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "open"
+   },
+   "halberd": {
+    "file": {
+     "away": "ogre/body - walk away_1_halberd.png.pxo",
+     "toward": "ogre/body - walk toward_halberd.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 4"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "weapon"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "open"
+   },
+   "handaxe": {
+    "file": {
+     "away": "ogre/body - walk away_handaxe.png.pxo",
+     "toward": "ogre/body - walk toward_handaxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "mainhand"
+      ],
+      "off/front": [
+       "offhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "grip"
+   },
+   "mace": {
+    "file": {
+     "away": "ogre/body - walk away_mace.png.pxo",
+     "toward": "ogre/body - walk toward_mace.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "mainhand"
+      ],
+      "off/front": [
+       "offhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "grip"
+   },
+   "morningstar": {
+    "file": {
+     "away": "ogre/body - walk away_morningstar.png.pxo",
+     "toward": "ogre/body - walk toward_morningstar.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "own"
+   },
+   "pike": {
+    "file": {
+     "away": "ogre/body - walk away_pike.png.pxo",
+     "toward": "ogre/body - walk toward_pike.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "pike"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    },
+    "hand_right": false,
+    "hand_left": null
+   },
+   "polearm": {
+    "file": {
+     "away": "ogre/body - walk away_polearm.png.pxo",
+     "toward": "ogre/body - walk toward_polearm.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "weapon"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "weapon"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "open"
+   },
+   "sham": {
+    "file": {
+     "away": "ogre/body - walk away_sham.png.pxo",
+     "toward": "ogre/body - walk toward_sham.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 3"
+      ]
+     },
+     "toward": {
+      "main/back": [
+       "Layer 5"
+      ],
+      "main/front": [
+       "Layer 4"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "open"
+   },
+   "spear": {
+    "file": {
+     "away": "ogre/body - walk away_spear.png.pxo",
+     "toward": "ogre/body - walk toward_spear.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "tip"
+      ],
+      "main/front": [
+       "handle"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "main hand"
+      ]
+     }
+    },
+    "hand_right": false,
+    "hand_left": null
+   },
+   "waraxe": {
+    "file": {
+     "away": "ogre/body - walk away_waraxe.png.pxo",
+     "toward": "ogre/body - walk toward_waraxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "mainhand"
+      ],
+      "off/front": [
+       "offhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "grip"
+   },
+   "warhammer": {
+    "file": {
+     "away": "ogre/body - walk away_warhammer.png.pxo",
+     "toward": "ogre/body - walk toward_warhammer.png.pxo"
+    },
+    "shield": false,
+    "has_off": true,
+    "layers": {
+     "away": {
+      "main/front": [
+       "mainhand"
+      ],
+      "off/front": [
+       "offhand"
+      ]
+     },
+     "toward": {
+      "off/front": [
+       "offhand"
+      ],
+      "main/front": [
+       "mainhand"
+      ]
+     }
+    },
+    "hand_right": true,
+    "hand_left": "grip"
+   }
+  }
+ },
+ "wood_soldier": {
+  "fw": 162,
+  "fh": 184,
+  "pad": 2,
+  "rows": [
+   "dr",
+   "ur"
+  ],
+  "frames": 8,
+  "ax": 68.6,
+  "ay": 158.9,
+  "sheets": {
+   "body_spiritweave": [
+    "toward",
+    "away"
+   ],
+   "body_mithril": [
+    "toward",
+    "away"
+   ],
+   "w_bow": [
+    "toward",
+    "away"
+   ],
+   "w_club": [
+    "toward",
+    "away"
+   ],
+   "w_cutlass": [
+    "toward",
+    "away"
+   ],
+   "w_dirk": [
+    "toward",
+    "away"
+   ],
+   "w_estoc": [
+    "toward",
+    "away"
+   ],
+   "w_freakaxe": [
+    "toward",
+    "away"
+   ],
+   "w_gladius": [
+    "toward",
+    "away"
+   ],
+   "w_greedmaul": [
+    "toward",
+    "away"
+   ],
+   "w_halberd": [
+    "toward",
+    "away"
+   ],
+   "w_mace": [
+    "toward",
+    "away"
+   ],
+   "w_morningstar": [
+    "toward",
+    "away"
+   ],
+   "w_pike": [
+    "toward",
+    "away"
+   ],
+   "w_polearm": [
+    "toward",
+    "away"
+   ],
+   "w_rapier": [
+    "toward",
+    "away"
+   ],
+   "w_sham_back": [
+    "away"
+   ],
+   "w_spear": [
+    "toward",
+    "away"
+   ],
+   "w_warhammer": [
+    "toward",
+    "away"
+   ],
+   "w_sham": [
+    "toward"
+   ]
+  },
+  "weapons": {
+   "bow": {
+    "file": {
+     "away": "wood_soldier/body - walk away_archer.png.pxo",
+     "toward": "wood_soldier/weapons/body - walk toward_1_archer.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "bow"
+      ]
+     }
+    }
+   },
+   "club": {
+    "file": {
+     "away": "wood_soldier/body - walk away_club.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_club.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "cutlass": {
+    "file": {
+     "away": "wood_soldier/body - walk away_jag.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_jag.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "dirk": {
+    "file": {
+     "away": "wood_soldier/body - walk away_dirk.png.pxo",
+     "toward": "wood_soldier/weapons/body - walk toward_1_dirk.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "dirk"
+      ]
+     }
+    }
+   },
+   "estoc": {
+    "file": {
+     "away": "wood_soldier/body - walk away_estoc.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_estoc.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "estoc"
+      ]
+     }
+    }
+   },
+   "freakaxe": {
+    "file": {
+     "away": "wood_soldier/body - walk away_freak.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_freak.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "gladius": {
+    "file": {
+     "away": "wood_soldier/body - walk away_gladius.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_gladius.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "gladius"
+      ]
+     }
+    }
+   },
+   "greedmaul": {
+    "file": {
+     "away": "wood_soldier/body - walk away_greed.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_greed.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "halberd": {
+    "file": {
+     "away": "wood_soldier/body - walk away_halbred.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_halbred.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "mace": {
+    "file": {
+     "away": "wood_soldier/body - walk away_Mace.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_mace.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "morningstar": {
+    "file": {
+     "away": "wood_soldier/body - walk away_morningstar.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_morningstar.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "pike": {
+    "file": {
+     "away": "wood_soldier/body - walk away_pike.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_pike.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "polearm": {
+    "file": {
+     "away": "wood_soldier/body - walk away_polearm.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_polearm.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "rapier": {
+    "file": {
+     "away": "wood_soldier/body - walk away_rapier.png.pxo",
+     "toward": "wood_soldier/weapons/body - walk toward_1_rapier.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "rapier"
+      ]
+     }
+    }
+   },
+   "sham": {
+    "file": {
+     "away": "wood_soldier/body - walk away_sham.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_sham.png.pxo"
+    },
+    "shield": true,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/back": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "spear": {
+    "file": {
+     "away": "wood_soldier/body - walk away_spear.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_spear.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   },
+   "warhammer": {
+    "file": {
+     "away": "wood_soldier/body - walk away_warhammer.png.pxo",
+     "toward": "wood_soldier/body - walk toward_1_warhammer.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "Layer 2"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "champion": {
+  "fw": 277,
+  "fh": 238,
+  "pad": 2,
+  "rows": [
+   "dr",
+   "ur"
+  ],
+  "frames": 8,
+  "ax": 163.1,
+  "ay": 227.2,
+  "sheets": {
+   "body_ornate": [
+    "toward",
+    "away"
+   ],
+   "w_ancienthammer": [
+    "toward",
+    "away"
+   ],
+   "w_champsword": [
+    "toward",
+    "away"
+   ],
+   "w_oblivion": [
+    "toward",
+    "away"
+   ],
+   "w_worldaxe": [
+    "toward",
+    "away"
+   ],
+   "w_wrathspear": [
+    "toward",
+    "away"
+   ]
+  },
+  "weapons": {
+   "ancienthammer": {
+    "file": {
+     "away": "champion/body - walk away_ancient_hammer.png.pxo",
+     "toward": "champion/body - walk toward_ancienthammer.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "ancienthammer"
+      ]
+     }
+    }
+   },
+   "champsword": {
+    "file": {
+     "away": "champion/body - walk away_champ.png.pxo",
+     "toward": "champion/weapons/body - walk toward_champ.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "champsword"
+      ]
+     }
+    }
+   },
+   "oblivion": {
+    "file": {
+     "away": "champion/body - walk away_oblivion.png.pxo",
+     "toward": "champion/weapons/body - walk toward_oblivion.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "oblivion"
+      ]
+     }
+    }
+   },
+   "worldaxe": {
+    "file": {
+     "away": "champion/body - walk away_worldaxe.png.pxo",
+     "toward": "champion/weapons/body - walk toward_worldaxe.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "worldaxe"
+      ]
+     }
+    }
+   },
+   "wrathspear": {
+    "file": {
+     "away": "champion/body - walk away_wrathspear.png.pxo",
+     "toward": "champion/weapons/body - walk toward_wrathspear.png.pxo"
+    },
+    "shield": false,
+    "has_off": false,
+    "layers": {
+     "away": {
+      "main/front": [
+       "Layer 2"
+      ]
+     },
+     "toward": {
+      "main/front": [
+       "wrathspear"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.34.0", "date": "December 13, 2026", "items": [
+		["Hand-drawn soldiers", "Every soldier now walks in hand-drawn art: Realmlings, Riders, Swamplings, Ogres, Woodlings and Champions, in each armor, with every weapon and shield drawn into the walk instead of pasted on."],
+		["Armor and mounts", "Chain and plate (and the other races' armors) are drawn suits, not recoloured vests; each horse has its own look, and Bloodknuckle and Leviathan Ogres their red and blue skins."],
+		["Shields", "Shields stay on the back when soldiers walk away, and weapons are always held in front of them."],
+		["Bigger Riders", "Riders are a little larger, to stand out beside the infantry."]]},
 	{"v": "Godot 0.33.3", "date": "December 10, 2026", "items": [
 		["Main menu", "A gold arrow beside your profile's name changes profiles, in place of the word Change."]]},
 	{"v": "Godot 0.33.2", "date": "December 10, 2026", "items": [

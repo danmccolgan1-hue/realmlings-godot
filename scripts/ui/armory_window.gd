@@ -56,6 +56,8 @@ class Preview extends Control:
 		if an != null:   # (2026-12-04: the animated figure, turning, with the draft's own weapons and shield)
 			an = Art.armored(an, look)
 			var tall: float = an.fh / an.scale
+			if gear.get("walk") != null:   # (0.34.0: the hand-drawn walk's own height: the Rider is bigger now)
+				tall = float(WalkArt.manifest()[gear.walk.u].fh) / float(gear.walk.sc)
 			var m: float = size.y * (0.78 if game.DSTATS.get(kind, {}).get("cav", false) or kind.contains("ogre") or kind.contains("champ") else 0.66) / tall
 			var th: float = [PI / 4, -PI / 4, 3 * PI / 4, -3 * PI / 4][int(Time.get_ticks_msec() / 1000.0 * 0.6) % 4]
 			Art.draw_unit(self, an, ctr, th, true, "", Time.get_ticks_msec() / 1000.0, 0.0, m, 1.0, gear)
@@ -330,6 +332,12 @@ func _top(ed: VBoxContainer, st: Dictionary, kind_text: String, named: bool) -> 
 	if draft.type != "mage":   # 0.19: the preview wears the chosen armor
 		var A = GameData.c("ARMORS").get(str(draft.get("armor", "")))
 		pv.look = {"chain": 1, "wyvern": 1, "mithril": 1, "plate": 2, "dragon": 2, "ornate": 2}.get(str(A.type), 0) if A is Dictionary else 0
+		if draft.get("weapon") != null:   # 0.34.0: the hand-drawn walk, when there are sheets for this gear
+			var walk = WalkArt.plan({"race": str(draft.get("race")) if draft.get("race") != null else game.race(), "cav": draft.type == "cav",
+				"main": str(draft.weapon), "off": str(draft.off) if draft.get("off") != null else "",
+				"shield": str(draft.shield) if draft.get("shield") != null else "", "horse": str(draft.horse) if draft.get("horse") != null else "", "look": pv.look})
+			if walk != null:
+				pv.gear.walk = walk
 	pv.custom_minimum_size = Vector2(176, 176)
 	frame.add_child(pv)
 	var sm := VBoxContainer.new()

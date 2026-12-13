@@ -126,6 +126,13 @@ static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, fr
 ## neighbours out of step. Returns the sheet's top above the feet (world units), for bars drawn over the head.
 static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, moving: bool, work: String, t: float, seed: float, size_mul := 1.0, alpha := 1.0, gear := {}) -> float:
 	var rf := anim_dir(th)
+	var walk = gear.get("walk")
+	if walk != null and work == "":   # 0.34.0: Daniel's hand-drawn walk with its armor and weapons (WalkArt)
+		var r := 0 if rf[0] == "dr" else 1
+		if walk.rows[r] != null:
+			var wf := int(t * WALK_FPS + seed) % 8 if moving or sp.get("glide", false) else 0
+			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha)
+			return WalkArt.top(walk) * size_mul
 	if sp.get("mirror_rows", []).has(rf[0]):   # (2026-12-06: a row drawn facing the other way: the Champion walking
 		rf = [rf[0], not rf[1]]                  # away, the Architect walking toward you)
 	var rows: Array = sp.rows
@@ -178,10 +185,14 @@ static func _wpic(id: String):
 	return _wtex[id]
 
 
-## What a unit kind holds: {main, off, shield} weapon ids (its Armory design's gear, else the sheet's own).
+## What a unit kind holds: {main, off, shield} weapon ids (its Armory design's gear, else the sheet's own), and
+## 0.34.0 `walk`: its hand-drawn walk (WalkArt.plan), when there are sheets for it.
 static func unit_gear(game, kind: String, sp: Dictionary) -> Dictionary:
 	var d = _design(game, kind)
 	var out := {}
+	var walk = walk_plan(game, kind, d, sp)
+	if walk != null:
+		out.walk = walk
 	if d != null and d.get("weapon") != null:
 		out.main = str(d.weapon)
 		if d.get("off") != null:
@@ -193,6 +204,29 @@ static func unit_gear(game, kind: String, sp: Dictionary) -> Dictionary:
 		if sp.weapons.size() > 1:
 			out.off = str(sp.weapons[1])
 	return out
+
+
+## 0.34.0: a soldier's hand-drawn walk (WalkArt): Armory designs (yours "d…", a computer's "ai…") and the
+## ranged soldiers ("rng-…"); mages, workers and monsters keep their sheets.
+static func walk_plan(game, kind: String, d, sp: Dictionary):
+	if game == null or not (kind.begins_with("d") or kind.begins_with("ai") or kind.begins_with("rng-")) or not game.DSTATS.has(kind):
+		return null
+	var st: Dictionary = game.DSTATS[kind]
+	if st.get("fam") == "magic":
+		return null
+	var g := {"race": str(st.get("race", "realm")), "cav": bool(st.get("cav", false)), "main": "", "off": "", "shield": "", "horse": "",
+		"look": armor_look(game, kind)}
+	if d != null:
+		g.race = str(d.get("race", g.race)) if d.get("race") != null else g.race
+		g.main = str(d.weapon) if d.get("weapon") != null else ""
+		g.off = str(d.off) if d.get("off") != null else ""
+		g.shield = str(d.shield) if d.get("shield") != null else ""
+		g.horse = str(d.horse) if d.get("horse") != null else ""
+	if g.main == "" and sp.has("weapons") and not sp.weapons.is_empty():   # (no design: the sheet's own weapons)
+		g.main = str(sp.weapons[0])
+		if sp.weapons.size() > 1:
+			g.off = str(sp.weapons[1])
+	return WalkArt.plan(g)
 
 
 static func _design(game, kind: String):
