@@ -1,13 +1,23 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.35.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.35.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
 
-**Where things stand:** the pixel-art game (0.35.1, not released yet) is on GitHub `server` (`548082e` + this
+**Where things stand:** the pixel-art game (0.35.2, not released yet) is on GitHub `server` (`548082e` + this
 handoff commit). Since the pixel-art conversion (2026-12-02/03) the last conversation (2026-12-03 to 12-06) did:
 animated units with weapons drawn in their fists, armor colours, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-13: 0.35.2 (Daniel: an error on Start Game)
+
+- `main.status` was the menu's status line taken once at start-up; the menu's pages are made again when the profile
+  changes (StartScreen._rebuild_all, since 0.21.0), so Start Game wrote into a freed Label ("Invalid assignment of
+  property or key 'text' ... previously freed", main.gd start_from_menu). `status` is now a property that reads
+  `menu.status` each time.
+- Checks: `--soakmenu=S` presses Start Game on the menu's custom game and plays unpaused S real seconds, then quits
+  (`--rebuild` first makes the menu's pages again, as a profile change does: it showed the error before the fix);
+  `--soak=S --shot=...` plays a started game S seconds.
 
 ## 2026-12-13: 0.35.1 (the test runner catches tests that stop on a script error)
 

@@ -16,7 +16,11 @@ var cam: Camera2D
 var hud: Hud
 var menu: StartScreen        # the title card and the New Game page
 var shot_slots := []        # (pictures: --world=moderate,easy… sets the opponent slots)
-var status: Label
+## the menu's status line (0.35.2: read from the menu each time: its pages are made again when the profile
+## changes, and a line kept from before was freed: "Invalid assignment ... previously freed" on Start Game)
+var status: Label:
+	get:
+		return menu.status if menu != null else null
 var thread: Thread
 var game: Game
 var dragging := false
@@ -34,6 +38,24 @@ var lock: Lockstep              # a multiplayer game's lockstep (null in a singl
 var mp_panel: MpPanel
 var server: MpServer            # --server: this copy is the dedicated server (no window, no player)
 var loading: LoadingScreen      # 0.19.3: the screen while a game is being built
+
+
+func _soak_menu(secs: float) -> void:
+	for i in 5:
+		await get_tree().process_frame
+	if OS.get_cmdline_user_args().has("--rebuild"):   # (as after switching profile: the menu's pages made again)
+		menu._rebuild_all()
+		for i in 3:
+			await get_tree().process_frame
+	menu.start_game()
+	while game == null or not game.started or (loading != null and loading.visible):
+		await get_tree().process_frame
+	game.paused = false
+	var until := Time.get_ticks_msec() + int(secs * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	print("SOAK done at game time %.0f s" % game.t)
+	get_tree().quit()
 
 
 func _ready() -> void:
@@ -98,6 +120,8 @@ func _ready() -> void:
 			menu.show_screen("multi")
 		elif a == "--fps":   # measuring: start a game at once and log the frame rate (see _process)
 			_start.call_deferred()
+		elif a.begins_with("--soakmenu="):   # (0.35.2) checks: Start Game on the menu's custom game, then play unpaused this many real seconds
+			_soak_menu.call_deferred(float(a.substr(11)))
 		elif a == "--newgame":   # pictures: the New Game pages (--newgame --mapsettings: the second one)
 			menu.open_setup(false, "setup_map" if OS.get_cmdline_user_args().has("--mapsettings") else "setup")
 			for r in OS.get_cmdline_user_args():   # (--loadart=swamp: the loading screen with that race's art)
@@ -137,7 +161,6 @@ func _build_menu() -> void:
 	menu = StartScreen.new()
 	menu.main = self
 	ui.add_child(menu)
-	status = menu.status
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_title("Realmlings %s" % ProjectSettings.get_setting("application/config/version"))
 	menu_settings = SettingsWindow.new()
@@ -1088,6 +1111,15 @@ func _maybe_screenshot() -> void:
 			hud.minimap._search_changed(a.substr(9))
 	for i in 3:
 		await get_tree().process_frame
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--soak="):   # (0.35.2) checks: play unpaused for this many real seconds, then quit (errors show in the log)
+			game.paused = false
+			var until := Time.get_ticks_msec() + int(float(a.substr(7)) * 1000.0)
+			while Time.get_ticks_msec() < until:
+				await get_tree().process_frame
+			print("SOAK done at game time %.0f s" % game.t)
+			get_tree().quit()
+			return
 	if OS.get_cmdline_user_args().has("--fps"):   # how long frames take, playing at full speed, the whole map in view
 		game.paused = false
 		cam.zoom = Vector2(map.fit_zoom(), map.fit_zoom())

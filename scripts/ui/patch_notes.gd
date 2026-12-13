@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.35.2", "date": "December 13, 2026", "items": [
+		["Fix", "Starting a game after switching or making a profile raised an error (\"Invalid assignment ... previously freed\")."]]},
 	{"v": "Godot 0.35.0", "date": "December 13, 2026", "items": [
 		["Woodling outposts", "A new look: a mossy stump watchtower with a lantern, the beginning of the tree fort it grows into."],
 		["Fireshock", "The Swamplings' Warlocks hurl a real fireball: it arcs through the air, grows, bursts on the enemy and drifts off as smoke."],
