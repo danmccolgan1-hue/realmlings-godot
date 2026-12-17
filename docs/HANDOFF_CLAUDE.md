@@ -31,6 +31,8 @@ pictures for social media. Details by topic below.
   (walk home) and dismantle_fort, removed in kill_nation / game_over. `unit_total` counts them. Icons
   cmd_shelter (the Fort Upgrades picture) and cmd_allclear (the gate).
 - `fully_developed(o)` taken off the province count in tech_cost (Game and Ai).
+- Sieges: step_war's `close` (standing armies within `SIEGE_NEAR` 150 of the province's `ic`); progress × 0.5
+  without one. Army slots are 68-125 from `ic`, so only an army placed farther off is slowed.
 - tests/test_v042.gd.
 
 ## 2026-12-17: 0.41.2

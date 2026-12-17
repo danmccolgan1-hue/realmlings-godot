@@ -10641,6 +10641,7 @@ func soldiers_in(o: int, p: int) -> int:
 	return n
 
 
+const SIEGE_NEAR := 150.0   # 0.42.0: within this of the outpost, fort or capital: the siege runs at its full pace
 const OCC_FORT_MUL := 1.3
 const OCC_CAP_MUL := 1.5
 
@@ -11175,11 +11176,15 @@ func step_war(now: float) -> void:
 	if wars.is_empty() and occ.is_empty():
 		return
 	var stand := {}
+	var close := {}   # 0.42.0: a standing army within SIEGE_NEAR of the province's outpost, fort or capital
 	for v in units:
 		if v.kind == "army" and not v.get("retreating", false) and not v.moving and v.get("battle") == null:
 			var n := troop_count(v)
 			if n > 0:
 				stand[v.prov * 16 + v.owner] = stand.get(v.prov * 16 + v.owner, 0) + n
+				var ic: Array = G.provs[v.prov].ic
+				if JS.hypot(float(v.x) - float(ic[0]), float(v.y) - float(ic[1])) <= SIEGE_NEAR:
+					close[v.prov * 16 + v.owner] = true
 	var has := func(o: int, p: int) -> int: return stand.get(p * 16 + o, 0)
 	var near := {}
 	for v in units:
@@ -11224,7 +11229,8 @@ func step_war(now: float) -> void:
 			occ_prog.erase(p)
 			continue
 		var cur: Dictionary = pr if pr != null and pr.by == goal else {"by": goal, "f": 0.0}
-		cur.f += dt / (occ_time_for(has.call(goal, p), b.stage) + moat_delay(b, goal))
+		# (0.42.0: an army standing off, more than SIEGE_NEAR from the settlement, takes twice as long)
+		cur.f += dt / (occ_time_for(has.call(goal, p), b.stage) + moat_delay(b, goal)) * (1.0 if close.has(p * 16 + int(goal)) else 0.5)
 		occ_prog[p] = cur
 		if cur.f < 1:
 			continue

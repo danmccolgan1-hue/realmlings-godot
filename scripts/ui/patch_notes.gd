@@ -15,7 +15,8 @@ const PORT_NOTES := [
 		["Marketplace", "Purchase Wood Surplus and Purchase Food Surplus (Government Tier II, 60 each, need the Marketplace): 300 gold for 100 wood or food, once a minute between them. Swamplings: Wood Raid and Food Raid at a Thug Den: 100 gold for each Thug inside, 50 back for each."],
 		["Grand Elemental", "A bar over it drains through its 2 minutes (over a caster's mana in an army). On its own it can Riptide: crash into the wall toward a neighboring enemy province, breaking it whatever its health, and be gone."],
 		["Take Shelter!", "Wayfinders and Masons standing in your own fort or capital can go inside: hidden and safe until All Clear! on its card lets everyone out. If the province is occupied they are killed; if it changes hands in a peace, they walk home."],
-		["Research", "Each fully developed province takes one province off the count that makes research dearer (never below the base cost)."]]},
+		["Research", "Each fully developed province takes one province off the count that makes research dearer (never below the base cost)."],
+		["Sieges", "An army besieges at its full pace within 150 of the outpost, fort or capital; standing off farther away in the same province, it takes twice as long."]]},
 	{"v": "Godot 0.41.2", "date": "December 17, 2026", "items": [
 		["Barracks", "Pages of designs: Previous on I, Next on O, 10 designs a page. The unit in training is on U, with +1, +2... in its corner for each unit queued behind it. Ogre Caves, Mage Towers and Thug Dens show their queue the same way."]]},
 	{"v": "Godot 0.41.1", "date": "December 17, 2026", "items": [

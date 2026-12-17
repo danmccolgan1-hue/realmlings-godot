@@ -148,6 +148,7 @@ func run() -> Array:
 		errs.append("gangs' races: %s" % [seen.keys()])
 	Game.QUESTS = keep
 	errs.append_array(_orders())
+	errs.append_array(_standoff())
 	return errs
 
 
@@ -192,4 +193,35 @@ func _orders() -> Array:
 	g.step_recur()
 	if g.train_orders.size() < 2 or not g.train_orders[-1].get("recur", false):
 		errs.append("orders: the recurring order wasn't placed again (%d orders)" % g.train_orders.size())
+	return errs
+
+
+## A siege from more than 150 from the outpost, fort or capital takes twice as long.
+func _standoff() -> Array:
+	var errs := []
+	var got := []
+	for dist in [60.0, 260.0]:
+		var g := Game.new_world("siege42", "havva", ["moderate"], "center", {}, {})
+		var foe: int = g.nations.keys()[0]
+		var p: int = g.provs_of(foe)[0]
+		g.truces.clear()
+		g.tech.mil.done.append("advwar")
+		g.stock = {"gold": 5000, "wood": 5000, "food": 5000}
+		g.declare_war(Game.HOST, foe)
+		if not g.at_war(Game.HOST, foe):
+			return ["standoff: no war (%s)" % g.declare_why(Game.HOST, foe)]
+		for v in g.units:   # (only our army there)
+			if v.prov == p and v.owner == foe:
+				v.prov = g.nations[foe].capital if g.nations[foe].capital != p else -1
+		var a := g.new_army(p, {"d-sword": 5})
+		var ic: Array = g.G.provs[p].ic
+		a.x = float(ic[0]) + dist
+		a.y = float(ic[1])
+		a.moving = false
+		g.war_last_t = g.t
+		for i in 10:
+			g.step_war(g.t + 0.5 * (i + 1))
+		got.append(float(g.occ_prog.get(p, {}).get("f", 0.0)))
+	if got[0] <= 0 or absf(got[1] * 2.0 - got[0]) > got[0] * 0.05:
+		errs.append("standoff siege: near %.4f, far %.4f (want half)" % got)
 	return errs
