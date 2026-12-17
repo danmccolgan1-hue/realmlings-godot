@@ -59,12 +59,18 @@ func _layout() -> void:
 		return
 	win.panel.reset_size()
 	var vs := get_viewport_rect().size
+	# 0.41.1: right under the Quest Log button, at the left; the quest's page beside it at the same height
 	var top := 90.0
-	win.panel.position = Vector2(16, clampf((vs.y - win.panel.size.y) / 2, top, maxf(top, vs.y - win.panel.size.y - 8)))
+	var qb = hud.topbar.quest_btn if hud != null and hud.get("topbar") != null and is_instance_valid(hud.topbar.quest_btn) and hud.topbar.quest_btn.is_visible_in_tree() else null
+	if qb != null:
+		var r: Rect2 = qb.get_global_rect()
+		win.panel.position = Vector2(r.position.x, minf(r.end.y + 8, maxf(top, vs.y - win.panel.size.y - 8)))
+	else:
+		win.panel.position = Vector2(16, clampf((vs.y - win.panel.size.y) / 2, top, maxf(top, vs.y - win.panel.size.y - 8)))
 	if det.panel.visible:
 		det.panel.reset_size()
 		var x: float = win.panel.position.x + win.panel.size.x + 12
-		det.panel.position = Vector2(minf(x, maxf(16, vs.x - det.panel.size.x - 16)), clampf((vs.y - det.panel.size.y) / 2, top, maxf(top, vs.y - det.panel.size.y - 8)))
+		det.panel.position = Vector2(minf(x, maxf(16, vs.x - det.panel.size.x - 16)), minf(win.panel.position.y, maxf(top, vs.y - det.panel.size.y - 8)))
 
 
 func _process(_dt: float) -> void:

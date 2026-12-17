@@ -293,15 +293,16 @@ func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> v
 	else:
 		draw_string(font, rr.position + Vector2(CELL - 16, 13), str(c.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 12, 11, MUTED)
 	if c.get("mana") != null:   # 0.41.0: a spell's mana cost, blue with a black outline, by a small mana glyph
-		var mt := str(c.mana)
-		var tw: float = font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var base := rr.position + Vector2(CELL - 4 - tw, CELL - 5)
+		var mt := str(c.mana)   # (0.41.1: twice the size: 20 px text, a 20 px glyph)
+		var fs := 20 if mt.length() <= 3 else 15
+		var tw: float = font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var base := rr.position + Vector2(CELL - 3 - tw, CELL - 4)
 		if _mana_glyph == null:
 			_mana_glyph = load("res://assets/art/ui/glyph_mana.png")
 		if _mana_glyph != null:
-			draw_texture_rect(_mana_glyph, Rect2(base + Vector2(-13, -10), Vector2(11, 11)), false, Color(1, 1, 1, 0.5) if off else Color.WHITE)
-		draw_string_outline(font, base, mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
-		draw_string(font, base, mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#4aa3ff") if not off else Color("#7d9cc0"))
+			draw_texture_rect(_mana_glyph, Rect2(base + Vector2(-19, -17), Vector2(18, 18)), false, Color(1, 1, 1, 0.5) if off else Color.WHITE)
+		draw_string_outline(font, base, mt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color.BLACK)
+		draw_string(font, base, mt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4aa3ff") if not off else Color("#7d9cc0"))
 	if c.get("prog") != null:
 		var pr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
 		draw_style_box(_sb(CHIP_HI, 1.5, 4), pr)
