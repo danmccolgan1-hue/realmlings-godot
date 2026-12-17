@@ -11103,13 +11103,13 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 		_ask_player(foe_of(w, ME), "h_peace", {"war": w.id})
 		toast("You offered the %s a white peace." % player_info(foe_of(w, ME)).name)
 		return
-	# 0.19.7: a demand for provinces from another player is asked below 100 warscore (refusing it starts War
-	# Exhaustion for them); at 100 they are taken without asking
+	# 0.19.7: a demand for provinces from another player is asked below 100 warscore; at 100 they are taken without
+	# asking. (0.38.0: refusing it no longer starts War Exhaustion: only a computer's demand does.)
 	if _from_order and winner == ME and terms.get("kind") == "provs" and seats.has(foe_of(w, ME)) \
 			and not terms.get("agreed", false) and warscore(w, ME) < W("total"):
 		var asked := terms.duplicate(true)
 		_ask_player(foe_of(w, ME), "h_demand", {"war": w.id, "terms": asked})
-		toast("You sent the %s your demand. If they refuse, War Exhaustion starts wearing them down." % player_info(foe_of(w, ME)).name)
+		toast("You sent the %s your demand." % player_info(foe_of(w, ME)).name)
 		return
 	Recorder.peace(self, w, winner, terms)   # web: v102.js makePeace wrapper
 	var loser := foe_of(w, winner)
@@ -11275,14 +11275,16 @@ func answer_demand(yes: bool) -> void:
 			toast("You refused. The war goes on.")
 
 
-# --- 0.19.7 War Exhaustion: a human nation that refuses to give provinces to a nation above 50 warscore pays for
-# fighting on: +1 every payday up to 30, each point costing 5 gold, 5 wood and 5 food a payday, until peace. ---
-const WEX_MAX := 30
-const WEX_COST := 5
+# --- War Exhaustion (0.19.7; 0.38.0 rules): a human nation that refuses a computer nation's demand for provinces pays
+# for fighting on. Its level rises by 1 every payday up to WEX_MAX (10). Each payday it costs level × (the value of its
+# provinces that enemy occupies: an outpost 1, a fort 5, the capital 10) ÷ 3 of each of gold, wood and food. It ends
+# when that enemy's warscore falls to 0 (or at peace). ---
+const WEX_MAX := 10
+const WEX_VAL := [1, 5, 10]   # outpost, fort, capital
 
 ## Start (or keep) War Exhaustion for nation o in war w, after it refused `from`'s demand for provinces.
 func start_war_exh(w: Dictionary, o: int, from: int) -> void:
-	if not seats.has(o):
+	if not seats.has(o) or seats.has(from):   # (0.38.0: only a computer nation's demand)
 		toast("You refused. The war goes on.")
 		return
 	if not w.has("wex"):
@@ -11290,7 +11292,7 @@ func start_war_exh(w: Dictionary, o: int, from: int) -> void:
 	var had: bool = w.wex.has(str(o))
 	if not had:
 		w.wex[str(o)] = 0
-	in_seat(o, func(): toast("You refused the %s’s demand. War Exhaustion%s: it rises by 1 every payday (up to %d), and each point costs %d gold, wood and food a payday until peace." % [player_info(from).name, " goes on" if had else " begins", WEX_MAX, WEX_COST], true))
+	in_seat(o, func(): toast("You refused the %s’s demand. War Exhaustion%s: it rises by 1 every payday (up to %d). Each point costs a third of what they occupy of yours (an outpost 1, a fort 5, your capital 10) in gold, wood and food every payday, until their warscore falls to 0 or peace." % [player_info(from).name, " goes on" if had else " begins", WEX_MAX], true))
 
 
 ## Nation o's War Exhaustion in war w (0 when none).
@@ -11302,30 +11304,53 @@ func has_war_exh(w: Dictionary, o: int) -> bool:
 	return w.get("wex") is Dictionary and w.wex.has(str(o))
 
 
-## Every payday, for the current seat: each war it fights with War Exhaustion grows it by 1 and charges for it.
+## What the enemy in war w occupies of nation o, by value: an outpost 1, a fort 5, the capital 10.
+func wex_occupied(w: Dictionary, o: int) -> int:
+	var foe := foe_of(w, o)
+	var n := 0
+	for p in occ:
+		if int(occ[p]) == foe and buildings.has(p) and buildings[p].owner == o:
+			n += WEX_VAL[clampi(int(buildings[p].stage), 0, 2)]
+	return n
+
+
+## War Exhaustion's cost to nation o in war w this payday, of each of gold, wood and food.
+func wex_cost(w: Dictionary, o: int) -> int:
+	return roundi(war_exh(w, o) * wex_occupied(w, o) / 3.0)
+
+
+## Every payday, for the current seat: each war it fights with War Exhaustion grows it by 1 and charges for it; it
+## ends once the enemy's warscore is down to 0.
 func step_war_exh() -> void:
 	var tot := 0
 	for w in wars_of(ME):
 		if not has_war_exh(w, ME):
 			continue
+		var foe := foe_of(w, ME)
+		if warscore(w, foe) <= 0:
+			w.wex.erase(str(ME))
+			w.wex.erase("told%d" % ME)
+			toast("The %s’s warscore is down to 0: your War Exhaustion against them is gone." % player_info(foe).name)
+			continue
 		var n := mini(WEX_MAX, war_exh(w, ME) + 1)
 		w.wex[str(ME)] = n
-		tot += n
+		var c := wex_cost(w, ME)
+		tot += c
 		if n == WEX_MAX and not w.wex.has("told%d" % ME):
 			w.wex["told%d" % ME] = true
-			toast("War Exhaustion against the %s is at its peak: %d (−%d gold, wood and food a payday)." % [player_info(foe_of(w, ME)).name, WEX_MAX, WEX_MAX * WEX_COST], true)
+			toast("War Exhaustion against the %s is at its peak: %d (−%d gold, wood and food a payday while they occupy what they do now)." % [player_info(foe).name, WEX_MAX, c], true)
 	if tot <= 0:
 		return
 	for k in RES:
-		stock[k] = maxi(0, stock[k] - tot * WEX_COST)
+		stock[k] = maxi(0, stock[k] - tot)
 
 
 ## What War Exhaustion costs the current seat each payday, over every war (for the views).
 func war_exh_cost() -> int:
 	var tot := 0
 	for w in wars_of(ME):
-		tot += war_exh(w, ME)
-	return tot * WEX_COST
+		tot += wex_cost(w, ME)
+	return tot
 
 
 # --- alliances (v105 rules, v106 for the player) ---
@@ -12020,7 +12045,7 @@ func req_text(r: Dictionary) -> Array:
 			return ["They offer a white peace: the war ends, no one gains anything, and a truce follows.", "Make peace", "Fight on"]
 		"h_demand":
 			var T: Dictionary = r.data.terms
-			return ["They are winning the war and demand peace: they want %s. Refuse, and War Exhaustion starts: it grows every payday and costs you gold, wood and food until peace." % ", ".join(T.provs.map(func(p): return prov_name(int(p)))), "Accept", "Fight on"]
+			return ["They are winning the war and demand peace: they want %s." % ", ".join(T.provs.map(func(p): return prov_name(int(p)))), "Accept", "Fight on"]
 		"barter":
 			var bx: Dictionary = r.data.get("x", {})
 			return ["They offer %s for %s." % [Quests.trade_text(self, r.data.give, bx, true), Quests.trade_text(self, r.data.want, bx, false)], "Accept", "Decline"]
@@ -13144,10 +13169,6 @@ func _answer_player(r: Dictionary, yes: bool, quiet: bool) -> void:
 	if not yes:
 		toast(("No answer to the %s’s %s: declined." if quiet else "You declined the %s’s %s.") % [nm, what])
 		notify(o, "answer", ME, ("The %s didn’t answer your %s." if quiet else "The %s declined your %s.") % [player_info(ME).name, what], true)
-		if r.kind == "h_demand" and r.data.terms.get("kind") == "provs":
-			for w in wars:
-				if w.id == r.data.war:
-					start_war_exh(w, ME, o)
 		return
 	var why := ""
 	match r.kind:

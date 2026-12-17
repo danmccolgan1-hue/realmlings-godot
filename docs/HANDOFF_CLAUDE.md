@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.37.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.38.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,16 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-16: 0.38.0 (Daniel: War Exhaustion by occupied land; gold tiles for the legendary armors)
+
+- War Exhaustion (game.gd): `WEX_MAX` 10, `WEX_VAL` [1, 5, 10] (outpost, fort, capital); `wex_occupied(w, o)` sums o's
+  provinces occupied by the war's foe; `wex_cost(w, o)` = round(level × occupied ÷ 3) of each resource a payday;
+  `step_war_exh` drops it when the foe's warscore is ≤ 0. `start_war_exh` refuses when the demander is a player, and
+  `_answer_player` no longer starts it (the h_demand text no longer mentions it). `WEX_COST` is gone. Top-bar chip
+  and tooltip show the new cost. test_v197b updated for the new numbers (Claude wrote it in 0.19.7).
+- Armory: `_legendary(k)` (Tier V "<family>5" quest armors) → 82 × 80 tile, gold frame `LEGEND`, pale gold, two-line
+  name in `LEGEND_INK` (`_two_lines`: after "'s ", else the last space), icon 36. Picture: `--legendgear --armory`.
 
 ## 2026-12-13: 0.37.2 (Daniel: a green check mark in Barter)
 

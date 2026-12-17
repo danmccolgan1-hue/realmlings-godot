@@ -597,10 +597,17 @@ func _eq(kind: String, k: String, item: Dictionary, on: bool, why) -> Button:
 	var b := _eq_frame(on, item.name + ("" if why == null else " · " + why))
 	var v: VBoxContainer = b.get_child(0)
 	var gk := "weapon" if kind == "off" else ("ogre" if kind == "horse" and game.is_sw() else kind)
-	var ic := _tex(Hud.icon("icons/realm/tech_%s.png" % str(item.get("tech", "")).replace("-", "_")) if kind == "skull" else Hud.icon("icons/common/gear_%s_%s.png" % [gk, k]), 40)
+	var legend := kind == "armor" and _legendary(k)   # 0.38.0: the quests' Tier V armors: gold, their names on two lines
+	var ic := _tex(Hud.icon("icons/realm/tech_%s.png" % str(item.get("tech", "")).replace("-", "_")) if kind == "skull" else Hud.icon("icons/common/gear_%s_%s.png" % [gk, k]), 36 if legend else 40)
 	v.add_child(ic)
-	var l := _eq_label(item.name)
+	var l := _eq_label(_two_lines(item.name) if legend else item.name)
 	v.add_child(l)
+	if legend:
+		b.custom_minimum_size.y = 80
+		_style(b, Color("#fff6d6") if on else Color("#fbefc4"), 3 if on else 2, LEGEND)
+		l.clip_text = false
+		l.add_theme_color_override("font_color", LEGEND_INK)
+		l.add_theme_constant_override("line_spacing", -3)
 	if why != null:
 		ic.modulate.a = 0.4
 		l.add_theme_color_override("font_color", MUTED)
@@ -663,6 +670,27 @@ func _quest_weapons(f: String) -> Array:
 		if x != null and x.get("rows") != null and x.rows.has(f) and _unlocked(x):
 			out.append(w)
 	return out
+
+
+const LEGEND := Color("#c99a2e")       # 0.38.0: the legendary armors' frame
+const LEGEND_INK := Color("#7a4f08")   # and their names (a dark gold that reads on the pale gold)
+
+
+## The quests' Tier V armors (Yenny's Beastleather, Freak Man's Bone Regalia, Siegebreaker Runeplate), under any
+## family's key ("leather5", "chain5", ...).
+static func _legendary(k: String) -> bool:
+	return k.ends_with("5") and Quests.GEAR_FAMILY.has(k.left(-1))
+
+
+## A name on two lines: after "'s " (Yenny's / Beastleather), else at its last space.
+static func _two_lines(t: String) -> String:
+	var i := t.find("'s ")
+	if i < 0:
+		i = t.find("’s ")
+	if i >= 0:
+		return t.substr(0, i + 2) + "\n" + t.substr(i + 3)
+	var j := t.rfind(" ")
+	return t if j < 0 else t.substr(0, j) + "\n" + t.substr(j + 1)
 
 
 func _eq_frame(on: bool, tip: String) -> Button:

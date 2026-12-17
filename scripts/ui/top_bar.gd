@@ -425,10 +425,11 @@ func _refresh_wars(g: Game) -> void:
 		if g.has_war_exh(w, Game.LOCAL):   # 0.19.7: War Exhaustion after refusing their demand
 			var n := g.war_exh(w, Game.LOCAL)
 			var xl := ink_label(12, RED)
-			xl.text = "War Exhaustion %d/%d · −%d each" % [n, Game.WEX_MAX, n * Game.WEX_COST]
+			var cst := g.wex_cost(w, Game.LOCAL)
+			xl.text = "War Exhaustion %d/%d · −%d each" % [n, Game.WEX_MAX, cst]
 			xl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(xl)
-			b.tooltip_text += "\nWar Exhaustion %d/%d: −%d gold, wood and food every payday, +1 each payday until peace." % [n, Game.WEX_MAX, n * Game.WEX_COST]
+			b.tooltip_text += "\nWar Exhaustion %d/%d: −%d gold, wood and food every payday (%d × a third of the %d they occupy: an outpost 1, a fort 5, your capital 10). +1 each payday up to %d; it ends when their warscore is back to 0." % [n, Game.WEX_MAX, cst, n, g.wex_occupied(w, Game.LOCAL), Game.WEX_MAX]
 			b.custom_minimum_size.y = 66
 		b.add_child(v)
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)

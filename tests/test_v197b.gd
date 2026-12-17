@@ -150,23 +150,38 @@ func _war_exh_ai(errs: Array) -> void:
 	if not g.has_war_exh(w, Game.HOST):
 		errs.append("war exhaustion: refusing the demand didn't start it")
 		return
+	# 0.38.0: each point costs a third of what the enemy occupies (an outpost 1, a fort 5, the capital 10) of each
+	# resource; nothing occupied, nothing to pay
 	g.income = {"gold": 0, "wood": 0, "food": 0}
 	g.stock = {"gold": 1000, "wood": 1000, "food": 1000}
 	g.step_war_exh()
-	if g.war_exh(w, Game.HOST) != 1 or g.stock.gold != 995 or g.stock.wood != 995 or g.stock.food != 995:
-		errs.append("war exhaustion: after one payday %d and %s (expected 1, 995 each)" % [g.war_exh(w, Game.HOST), str(g.stock)])
-	for i in 40:
+	if g.war_exh(w, Game.HOST) != 1 or g.stock.gold != 1000:
+		errs.append("war exhaustion: with nothing occupied, %d and %s (expected 1, nothing paid)" % [g.war_exh(w, Game.HOST), str(g.stock)])
+	g.buildings[q].stage = 1   # a fort (5) and the capital (10) occupied: 15, so 5 of each a point
+	g.occ[q] = foe
+	g.occ[g.capital_of(Game.HOST)] = foe
+	g.step_war_exh()
+	if g.war_exh(w, Game.HOST) != 2 or g.stock.gold != 990 or g.stock.wood != 990 or g.stock.food != 990:
+		errs.append("war exhaustion: after the second payday %d and %s (expected 2, 990 each)" % [g.war_exh(w, Game.HOST), str(g.stock)])
+	for i in 20:
 		g.step_war_exh()
 	g.stock = {"gold": 1000, "wood": 1000, "food": 1000}
 	g.step_war_exh()
-	if g.war_exh(w, Game.HOST) != 30 or g.stock.gold != 850:
-		errs.append("war exhaustion: not capped at 30 costing 150 each (%d, %s)" % [g.war_exh(w, Game.HOST), str(g.stock)])
-	if g.has_war_exh(w, foe) or g.war_exh_cost() != 150:
+	if g.war_exh(w, Game.HOST) != 10 or g.stock.gold != 950:
+		errs.append("war exhaustion: not capped at 10 costing 50 each (%d, %s)" % [g.war_exh(w, Game.HOST), str(g.stock)])
+	if g.has_war_exh(w, foe) or g.war_exh_cost() != 50:
 		errs.append("war exhaustion: the cost shown is %d, or the computer nation has it too" % g.war_exh_cost())
 	# saved and loaded
 	var c := Game.load_text(g.save_text(), g.world)
-	if c == null or c.war_exh(c.wars[0], Game.HOST) != 30:
+	if c == null or c.war_exh(c.wars[0], Game.HOST) != 10:
 		errs.append("war exhaustion: not kept in a save")
+	# fought back to 0 warscore: it ends
+	var w3: Dictionary = c.wars[0]
+	c.occ.clear()
+	w3.base = 0.0
+	c.step_war_exh()
+	if c.has_war_exh(w3, Game.HOST):
+		errs.append("war exhaustion: still there at 0 warscore")
 	# at 100 warscore the computer imposes its terms without asking
 	w.base = 100.0 if w.a == foe else -100.0
 	w.demandAt = 0.0
@@ -186,7 +201,7 @@ func _spare_prov(g: Game, o: int) -> int:
 	return -1
 
 
-## Two players: a demand for provinces is asked, refusing starts War Exhaustion, in two copies that stay alike.
+## Two players: a demand for provinces is asked; refusing it doesn't start War Exhaustion (0.38.0); two copies stay alike.
 func _war_exh_players(errs: Array) -> void:
 	var humans := {0: {"nation": {"name": "Bog Kings"}, "race": "swamp"}}
 	var a := Game.new_world("ember", "cormac", ["human", "moderate"], "center", {}, {}, {"name": "Hosts"}, "realm", [], humans)
@@ -224,12 +239,12 @@ func _war_exh_players(errs: Array) -> void:
 		return
 	for g in copies:
 		g.apply({"player": S, "type": "answer_request", "args": [{"_r": r.id}, false]})
-	if not a.has_war_exh(w, S) or a.has_war_exh(w, H):
-		errs.append("players: refusing didn't start War Exhaustion for the one who refused")
+	if a.has_war_exh(w, S) or a.has_war_exh(w, H):   # (0.38.0: only a computer nation's demand starts it)
+		errs.append("players: refusing another player's demand started War Exhaustion")
 	for g in copies:
 		g.in_seat(S, g.step_war_exh)
-	if a.war_exh(w, S) != 1 or a.checksum() != b.checksum():
-		errs.append("players: War Exhaustion didn't grow alike in both copies")
+	if a.checksum() != b.checksum():
+		errs.append("players: the two copies differ after a payday")
 	# at 100 the winner takes them
 	var n0 := a.provs_of(S).size()
 	for g in copies:

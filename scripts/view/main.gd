@@ -1015,7 +1015,14 @@ func _maybe_screenshot() -> void:
 		save_recording()
 	if OS.get_cmdline_user_args().has("--settings"):
 		hud.settings.open(game)
+	if OS.get_cmdline_user_args().has("--legendgear"):   # pictures (0.38.0): the quests' three armors unlocked
+		for x in GameData.c("ARMORS").values():
+			if x.get("quest") != null:
+				if not game.quest_unlocks.has(str(x.quest)):
+					game.quest_unlocks.append(str(x.quest))
 	if OS.get_cmdline_user_args().has("--armory"):
+		if OS.get_cmdline_user_args().has("--legendgear"):
+			hud.armory.gear_tab = "Armor"
 		hud.armory.open()
 	if OS.get_cmdline_user_args().has("--armorlooks"):   # pictures (2026-12-04): the race's first design in its 3 armors, side by side
 		var rc: String = game.race()

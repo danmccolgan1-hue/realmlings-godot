@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.38.0", "date": "December 16, 2026", "items": [
+		["War Exhaustion", "Only refusing a computer nation's demand for provinces starts it (another player's demand no longer does). It rises by 1 every payday up to 10, and each point costs a third of what that enemy occupies of yours (an outpost 1, a fort 5, your capital 10) in each of gold, wood and food every payday: a small nation with its capital, a fort and 3 outposts occupied pays 6 of each a point, up to 60. Fight their warscore back down to 0 and it is gone."],
+		["Legendary armor", "Yenny's Beastleather, Freak Man's Bone Regalia and Siegebreaker Runeplate have gold tiles in the Armory, with their whole names on two lines."]]},
 	{"v": "Godot 0.37.2", "date": "December 13, 2026", "items": [
 		["Barter", "A picked relic's check mark is green with a dark outline, so it stands out from the card."]]},
 	{"v": "Godot 0.37.1", "date": "December 13, 2026", "items": [
