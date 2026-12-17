@@ -24,10 +24,10 @@ func run() -> Array:
 			errs.append("Paladomis: the start design still carries the old grip")
 		if not g.crushing(a, st):
 			errs.append("Paladomis: his Protectors don't land Crushing Blows")
-		g.set_crush([a], false)
+		g.do("set_crush", [[a], false])   # (0.39.0: through the order door, as the button does)
 		if a.get("crush", false) or g.crushing(a, st):
 			errs.append("Crushing Blows didn't switch off")
-		g.set_crush([a], true)
+		g.do("set_crush", [[a], true])
 		if not a.get("crush", false):
 			errs.append("Crushing Blows didn't switch on")
 		var champ := {"race": "wood", "champ": true, "cav": true}

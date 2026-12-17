@@ -189,7 +189,7 @@ func _rebuild() -> void:
 	UiKit.clear(content)
 	content.custom_minimum_size = Vector2.ZERO
 	if mode == 1:
-		sub.text = "Order a whole army: every Barracks trains its share, and they gather in one province."
+		sub.text = "Order a whole army: every Barracks%s trains its share, and they gather in one province." % ((" and " + game.BUILD_DEFS.stable.name) if game.is_sw() else "")
 		_build_orders()
 	else:
 		sub.text = "Design the soldiers your Barracks train. Better gear costs more."
@@ -777,7 +777,7 @@ func _build_orders() -> void:
 	var kinds := game.to_kinds()
 	if kinds.is_empty():
 		var l := UiKit.ink(14)
-		l.text = "Nothing to train yet." if not game.to_buildings().is_empty() else "Build a Barracks first."
+		l.text = "Nothing to train yet." if not game.to_buildings().is_empty() else ("Build a Barracks or an %s first." % game.BUILD_DEFS.stable.name if game.is_sw() else "Build a Barracks first.")
 		l.add_theme_color_override("font_color", MUTED)
 		left.add_child(l)
 	for k in kinds:

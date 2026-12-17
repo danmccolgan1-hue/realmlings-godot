@@ -135,7 +135,8 @@ func _draw() -> void:
 			else:
 				for e in world.edges:
 					if (e.a == bu.prov and e.b == bu.to) or (e.b == bu.prov and e.a == bu.to):
-						_wall_edge(_v(V, e.v[0]), _v(V, e.v[1]), f, game.wall_kind() == "stone")
+						var wk: String = game.wall_look(int(u.owner))   # (0.39.0: a Swampling's wall grows spiked, not stone)
+						_wall_edge(_v(V, e.v[0]), _v(V, e.v[1]), f, wk != "wood", wk)
 						break
 	if selected_prov >= 0 and selected_part == "":
 		# the selected province: a marching dashed outline (web: game.js drawGame, S.selProv without a part)

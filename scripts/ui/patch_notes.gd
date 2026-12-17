@@ -5,6 +5,15 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.39.0", "date": "December 16, 2026", "items": [
+		["Crushing Blows", "The army button switches it on and off again (the order never reached the game)."],
+		["Wayfinders", "A Wayfinder who walks into a boss's province is killed. One who runs into a monster or a bandit gang turns back and gets away."],
+		["Capitals", "Computer nations (and other players) start on their race's home terrain whenever any is free (they needed 8 free provinces of it). When none is, the capital and the 3 provinces closest to it become home terrain; unique and boss provinces never change."],
+		["Underground Passage", "Opens from a province you occupy or that nobody holds, as well as your own."],
+		["Army Training Orders", "Swamplings' Ogre Caves train Ogres for orders, with or without a Barracks."],
+		["Occupation", "When a province is occupied, everything its buildings were training is cancelled and refunded, and nothing is trained there until it is freed."],
+		["Spiked Walls", "A Swampling wall grows spiked while it is built (it showed stone), and its messages say Spiked wall."],
+		["Art", "Battles show soldiers in their hand-drawn art (standing, lunging with each blow). The Shockwave's rings are whole: each frame held parts of two. The Mason by the campfire no longer flickers at the elbow."]]},
 	{"v": "Godot 0.38.3", "date": "December 16, 2026", "items": [
 		["Leaders", "Every building a leader starts with costs no upkeep while you hold it (so does the Reliquary that Capture All Crowns and Treasure Hunt start you with). Leaders whose start ate more food than it grew get Farms: Paladomis and Cormac two, Marl, Zariel and Alathandrious one. Starting food: Paladomis +3, Cormac +5, Marl +3, Zariel +3, Alathandrious +4."]]},
 	{"v": "Godot 0.38.2", "date": "December 16, 2026", "items": [

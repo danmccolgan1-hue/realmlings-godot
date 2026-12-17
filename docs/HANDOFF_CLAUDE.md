@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.38.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.39.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,30 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-16: 0.39.0 (Daniel's bug list of 2026-12-16)
+
+- `set_crush` added to `COMMANDS` (0.37.0 forgot it: the button did nothing); test_v037 now goes through `do()`.
+- Wayfinders: entering a boss's province (`boss_in`) → `civ_killed` in step_unit; in step_scouts a fleeing Wayfinder
+  isn't killed by a non-boss bandit or monster (`near_foe` killer cleared).
+- Capitals: `spawn_pick` / `pick_ai_capital` take any free home-terrain province (they wanted 8); `home_ground(cap,
+  rc)` for computer and human seats: the capital and its 3 closest provinces (by hops, then distance; never unique
+  or guard provinces, lakes or claimed land) get `set_terrain`, plain variant and `BASE_YIELD`. Before: 16 of 56
+  computer capitals off-terrain over 8 seeds (3 on thistle-hollow-32); after: 0.
+- `path_why`: the caster's province may be owned, occupied (occ == ME) or unclaimed.
+- `to_buildings` adds `stable:<p>` (Ogre Cave) for Swamplings; messages name the Ogre Cave.
+- Occupation: `stop_training_at(p, o)` when occ is set in step_war (a seat's queues there cancelled and refunded
+  through `cancel_training`; a computer's N.queue entries refunded by `Ai.unit_cost`); `train` / `train_why` refuse
+  while occupied. Nothing in the history shows an earlier fix of this (Daniel remembered one).
+- Walls: `wall_look(o)` ("spiky" / "stone" / "wood") and `wall_word(o)` for the wall under construction (map_view)
+  and the messages; `wall_kind()` kept for WALL_HP.
+- Art: shockwave.png repacked into 6 frames of 304 × 128, each ring centered on its dark rim (the old 256-wide grid
+  cut 4 rings in half); MapEffects.SHOCK_K keeps the drawn size. menu_fire.png: the Mason's elbow (x 326–352,
+  y 296–350) frozen to frame 1, brightness following his torso's. Battle figures draw through `Art.draw_unit` with
+  `Art.unit_gear` (WalkArt) when the kind has a walk; `_battle_old_fig` for the rest; a 5 px lunge per blow.
+- Not reproduced: "10+ Warlocks" (5 × 45-minute all-Swampling games: never over the cap; every soldier kind resolves
+  to its own art). Crop names per race were lost in the port (web v104 CROP_NAMES): suggestions given, not changed.
+- tests/test_v039.gd.
 
 ## 2026-12-16: 0.38.3 (Daniel: no hungry starts; starting buildings free)
 

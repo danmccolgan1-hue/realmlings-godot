@@ -11,6 +11,7 @@ extends RefCounted
 const OL := Color("#1d1a22")
 const UKK := 1.5
 const UK := 1.0
+const SHOCK_K := 304.0 / 256.0   # 0.39.0: the Shockwave strip's frames are 304 wide now (each ring whole and centered), not 256
 const SCHOOL_COL := {"life": Color("#3fa34d"), "death": Color("#6b3fa0"), "arcane": Color("#3a6fd8"), "pyro": Color("#e8552a"), "elemental": Color("#2a9fd6")}
 
 var v: MapView
@@ -210,7 +211,7 @@ func _quake_ring(g: Game, u: Dictionary, t: float) -> void:
 	if u.quake.kind == "shock" and Art.fx_info("shockwave") != null:
 		for k in 2:
 			var w := fposmod(t * 0.8 + k * 0.5, 1.0)
-			Art.fx(v, "shockwave", c, int(w * 6), r * 3.0, Color(1, 1, 1, 1 - w * 0.5))
+			Art.fx(v, "shockwave", c, int(w * 6), r * 3.0 * SHOCK_K, Color(1, 1, 1, 1 - w * 0.5))
 	elif u.quake.kind == "shock":
 		for k in 2:
 			var w := fposmod(t * 0.8 + k * 0.5, 1.0)
@@ -290,14 +291,16 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	for f in all:
 		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(f.o).color)), 0.28))
 		var frc := g.race(int(f.o)) if g.is_nation(int(f.o)) else "realm"   # (0.19.7: each side in its own race's art)
-		var sp = Art.race_sprite("units", frc, Art.unit_file(f.k, "d6" if f.dir < 0 else "d2"))
-		if sp == null:
-			sp = Art.race_sprite("units", frc, Art.unit_file(Art.design_art(g, f.k), "d6" if f.dir < 0 else "d2"))
-		if sp == null and str(f.k).begins_with("m-"):
-			sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + str(f.k), "d6" if f.dir < 0 else "d2"))
-		sp = Art.armored(sp, Art.armor_look(g, str(f.k)))   # 0.19: chain and plate look like it
-		if sp:
-			Art.draw(v, sp, Vector2(f.x, f.y), 0.8 if v._is_cav(f.k) else 1.0)
+		# 0.39.0: soldiers fight in their hand-drawn walk art (standing, with a small lunge on each blow), as armies
+		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
+		var anim = Art.unit_anim(g, frc, str(f.k)) if not str(f.k).begins_with("m-") else null
+		var gear: Dictionary = Art.unit_gear(g, str(f.k), anim) if anim != null else {}
+		if anim != null and gear.get("walk") != null:
+			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
+			Art.draw_unit(v, Art.armored(anim, Art.armor_look(g, str(f.k))), Vector2(f.x - f.dir * lunge, f.y), PI / 2 if f.dir < 0 else -PI / 2,
+				false, "", t, 0.0, v._army_mul(str(f.k)), 1.0, gear)
+		else:
+			_battle_old_fig(g, f, frc)
 		if f.swing > 0.55:   # a slash arc in front of the attacker
 			var s := Vector2(f.x - f.dir * 14, f.y - 16)
 			if Art.fx(v, "slash", s, int((f.swing - 0.55) / 0.45 * 3.99), 26, Color.WHITE, f.dir > 0):
@@ -305,7 +308,23 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			var a0 := -1.2 if f.dir < 0 else PI + 1.2
 			var a1 := 1.2 if f.dir < 0 else PI - 1.2
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
-	# crossed swords over the melee
+	_battle_marks(cx, cy, t)
+
+
+## A battle figure in the old single pictures (before 0.39.0, every figure).
+func _battle_old_fig(g: Game, f: Dictionary, frc: String) -> void:
+	var sp = Art.race_sprite("units", frc, Art.unit_file(f.k, "d6" if f.dir < 0 else "d2"))
+	if sp == null:
+		sp = Art.race_sprite("units", frc, Art.unit_file(Art.design_art(g, f.k), "d6" if f.dir < 0 else "d2"))
+	if sp == null and str(f.k).begins_with("m-"):
+		sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + str(f.k), "d6" if f.dir < 0 else "d2"))
+	sp = Art.armored(sp, Art.armor_look(g, str(f.k)))   # 0.19: chain and plate look like it
+	if sp:
+		Art.draw(v, sp, Vector2(f.x, f.y), 0.8 if v._is_cav(f.k) else 1.0)
+
+
+## The crossed swords over the melee.
+func _battle_marks(cx: float, cy: float, t: float) -> void:
 	var at := Vector2(cx, cy - 70 + sin(t * 3) * 3)
 	var bm = Art.get_sprite("marks", "common", "battle.png")
 	if bm != null:   # 0.19.7: pixel art
@@ -677,7 +696,7 @@ func _spell_fx(g: Game, _t: float) -> void:
 					continue
 				var c := Vector2(x0 + (x1 - x0) * kk, y0 + 30 + (y1 - y0 - 30) * kk)
 				var rr := 55 + kk * 80
-				if Art.fx(v, "shockwave", c, int(kk * 5.99), rr * 2.2, Color(1, 1, 1, 1 - kk * 0.6)):
+				if Art.fx(v, "shockwave", c, int(kk * 5.99), rr * 2.2 * SHOCK_K, Color(1, 1, 1, 1 - kk * 0.6)):
 					continue
 				_oval(c, rr, rr * 0.45, Color(OL, (1 - kk) * 0.9), 11)
 				_oval(c, rr, rr * 0.45, Color(0.62, 0.77, 1, (1 - kk) * 0.9), 6)

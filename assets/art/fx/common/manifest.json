@@ -110,13 +110,13 @@
       "pixel": true
     },
     "shockwave.png": {
-      "w": 1536,
+      "w": 1824,
       "h": 128,
-      "ax": 128.0,
+      "ax": 152.0,
       "ay": 64.0,
-      "scale": 2.1333,
+      "scale": 2.5333,
       "frames": 6,
-      "fw": 256,
+      "fw": 304,
       "fh": 128,
       "fps": 10,
       "pixel": true

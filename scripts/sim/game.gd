@@ -2649,6 +2649,11 @@ func step_unit(u: Dictionary, dt: float) -> void:
 					if u.get("retreating", false) and hostiles_in(u.prov, u.owner).is_empty():
 						u.retreating = false
 					u.scouting = wp.enter if (u.kind == WAYFINDER and u.owner == ME and not explored.has(wp.enter)) else null
+					if u.kind == WAYFINDER and boss_in(u.prov) != null:   # 0.39.0: a Wayfinder who walks into a boss's province dies
+						u.path = []
+						u.moving = false
+						civ_killed(u, boss_in(u.prov), t, u.owner == ME)
+						return
 					if u.kind == WAYFINDER and u.owner == ME and bandit_flee(u):
 						time = 0
 						continue
@@ -4023,6 +4028,8 @@ func limit_why(kind: String):
 func train_why(src: String, prov: int, kind: String):
 	if not trainable(src, prov).has(kind):
 		return "Not trained here"
+	if occ.has(prov):   # 0.39.0
+		return "Occupied: nothing is trained here until it is freed"
 	if src == "magetower" and tower_upgrading(prov):
 		return "Upgrading: it trains again when the upgrade is done"
 	var lw = limit_why(kind)
@@ -4035,6 +4042,9 @@ func train_why(src: String, prov: int, kind: String):
 func train(src: String, prov: int, kind: String) -> bool:
 	var d: Dictionary = unit_defs.get(kind, {})
 	if not trainable(src, prov).has(kind):
+		return false
+	if occ.has(prov):   # 0.39.0
+		toast("%s is occupied: nothing is trained there until it is freed." % prov_name(prov), true)
 		return false
 	if src == "magetower" and tower_upgrading(prov):
 		toast("It is being upgraded: it trains again when the upgrade is done.", true)
@@ -4075,6 +4085,37 @@ func cancel_training(key: String, i: int) -> void:
 		for a in units:
 			if a.id == q.army and is_same(a.get("retro"), q):
 				a.retro = null
+
+
+## 0.39.0: province p has just been occupied: everything its owner o was training there is cancelled and refunded
+## (a human nation's queues, or a computer nation's).
+func stop_training_at(p: int, o: int) -> void:
+	if seats.has(o):
+		in_seat(o, func():
+			var n := 0
+			for key in queues.keys():
+				var parts: PackedStringArray = str(key).split(":")
+				if parts.size() < 2 or int(parts[1]) != p:
+					continue
+				var Q: Array = queues[key]
+				for i in range(Q.size() - 1, -1, -1):
+					if not Q[i].get("retro", false):
+						n += 1
+					cancel_training(key, i)
+			if n:
+				toast("%s is occupied: its training stopped and %d order%s %s refunded." % [prov_name(p), n, "" if n == 1 else "s", "was" if n == 1 else "were"], true)
+				compute_income())
+	elif nations.has(o):
+		var N: Dictionary = nations[o]
+		var keep := []
+		for q in N.queue:
+			if int(q.get("prov", -1)) == p:
+				var c: Dictionary = Ai.unit_cost(self, N, str(q.kind)) if unit_defs.has(str(q.kind)) else {}
+				for k in c:
+					N.stock[k] = int(N.stock.get(k, 0)) + int(c[k])
+			else:
+				keep.append(q)
+		N.queue = keep
 
 
 # web: game.js srcSpot(key)
@@ -4748,6 +4789,17 @@ func road_bonus() -> float:
 
 func wall_kind() -> String:
 	return "stone" if has_tech("walls2") else "wood"
+
+
+## 0.39.0: the wall nation o builds, as it looks: "spiky" (Swamplings' Spiked Walls), "stone" or "wood" (wall_kind
+## keeps "stone" for both, for its health table).
+func wall_look(o := ME) -> String:
+	return ("spiky" if is_sw(o) else "stone") if tech_of(o, "walls2") else "wood"
+
+
+## The wall's name in messages: "Spiked wall", "Stone wall" or "Palisade".
+func wall_word(o := ME) -> String:
+	return {"spiky": "Spiked wall", "stone": "Stone wall"}.get(wall_look(o), "Palisade")
 
 
 func on_road(u: Dictionary, wp: Dictionary) -> bool:
@@ -5534,7 +5586,7 @@ func finish_link(b: Dictionary) -> void:
 	var o: int = b.get("owner", ME)
 	var home := p if (buildings.has(p) and buildings[p].owner == o) else q if (buildings.has(q) and buildings[q].owner == o) else -1
 	if raise_wall(p, q, o, home):
-		toast("%s finished. Its gate lets only your units through." % ("Stone wall" if wall_kind() == "stone" else "Palisade"))
+		toast("%s finished. Its gate lets only your units through." % wall_word())
 
 
 # web: govtech.js raiseWall(p, q, owner, home)
@@ -5672,7 +5724,7 @@ func step_fort_gates() -> void:
 				continue   # forest paths and tunnels stay open
 			fort_walled[key] = true
 			if raise_wall(p, n.q, b.owner, p) and b.owner == ME and explored.has(p):
-				toast("The %s raised a %s with a gate." % ["capital" if b.stage == 2 else "fort", "stone wall" if wall_kind() == "stone" else "palisade"])
+				toast("The %s raised a %s with a gate." % ["capital" if b.stage == 2 else "fort", wall_word().to_lower()])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -6458,8 +6510,8 @@ func path_why(c: Dictionary, q: int, kind: String, close: bool):
 		return "No border of trees there" if kind == "forest" else "No mountain border there"
 	if c.moving:
 		return "Stop moving first"
-	if not owned(c.prov):
-		return "Only from a province you own or occupy"
+	if not (owned(c.prov) or int(occ.get(c.prov, -1)) == ME or not buildings.has(c.prov)):   # (0.39.0: occupied and unclaimed too)
+		return "Only from a province you own, occupy or nobody holds"
 	if mana_of(c) < mc(PATHS_MANA):
 		return "Not enough mana (%d/%d)" % [int(floor(mana_of(c))), mc(PATHS_MANA)]
 	return null
@@ -8386,6 +8438,8 @@ func step_scouts(now: float) -> void:
 			continue
 		# 0.19.7: a Wayfinder or Mason within reach of an enemy army or a monster is killed
 		var killer = near_foe(u, at)
+		if killer != null and u.kind == WAYFINDER and u.get("fleeing", false) and killer.get("bandit", false) and killer.get("boss") == null:
+			killer = null   # 0.39.0: a Wayfinder escaping a monster or a bandit gang gets away (a boss still kills)
 		if killer != null:
 			civ_killed(u, killer, now, mine)
 			continue
@@ -8478,6 +8532,8 @@ func to_buildings() -> Array:
 			continue
 		if extras[p].any(func(e): return e.type == "barracks"):
 			out.append({"key": "barracks:%d" % p, "p": p, "kinds": trainable("barracks", p)})
+		if is_sw() and extras[p].any(func(e): return e.type == "stable"):   # 0.39.0: Ogre Caves train Ogres for orders too
+			out.append({"key": "stable:%d" % p, "p": p, "kinds": trainable("stable", p)})
 	return out
 
 
@@ -8510,7 +8566,7 @@ func to_why(draft: Dictionary, rally_p: int):
 	if not n:
 		return "Add some soldiers to the order"
 	if to_buildings().is_empty():
-		return "You need a Barracks"
+		return "You need a Barracks or an Ogre Cave" if is_sw() else "You need a Barracks"
 	if rally_p < 0 or not owned(rally_p):
 		return "Pick a province to gather in"
 	var kinds := to_kinds()
@@ -9690,8 +9746,40 @@ func spawn_pick(reach: Array, terrain: String, near_host: bool, between: Array =
 		pool.sort_custom(func(a, b): return d[a] < d[b])
 		return pool[0]
 	var home := all.filter(func(i): return G.provs[i].terrain == terrain)
-	var pool2: Array = home if home.size() >= 8 else all
+	var pool2: Array = home if not home.is_empty() else all   # (0.39.0: any home-terrain province before others; it wanted 8)
 	return pool2[int(floor(_spawn_rng().next() * pool2.size()))]
+
+
+## 0.39.0: a capital that had to go on foreign ground: it and the 3 provinces closest to it become the race's home
+## terrain (never a unique province, a boss's province, a lake or anyone's land), with that terrain's plain yields.
+func home_ground(cap: int, rc: String) -> void:
+	var home: String = Races.HOME[rc]
+	if G.provs[cap].terrain == home:
+		return
+	var keep := {}
+	var U = uq()
+	if U != null:
+		for k in ["death", "oasis", "heart"]:
+			if U[k] >= 0:
+				keep[U[k]] = true
+		for gq in uq_guards():
+			keep[gq] = true
+	var hops := hops_list(cap, all_nbr)
+	var c0: Array = G.provs[cap].ic
+	var near := range(G.provs.size()).filter(func(q): return q != cap and hops[q] < INF and not keep.has(q) \
+		and not G.provs[q].get("lake", false) and not buildings.has(q))
+	near.sort_custom(func(a, b): return hops[a] < hops[b] or (hops[a] == hops[b] and \
+		JS.hypot(G.provs[a].ic[0] - c0[0], G.provs[a].ic[1] - c0[1]) < JS.hypot(G.provs[b].ic[0] - c0[0], G.provs[b].ic[1] - c0[1])))
+	for q in [cap] + near.slice(0, 3):
+		if G.provs[q].terrain == home:
+			continue
+		set_terrain(q, home)
+		if q < variant.size():
+			variant[q] = ""
+		if q < yields.size():
+			yields[q].merge(BASE_YIELD[home].duplicate(), true)
+			yields[q].bonus = {"gold": 0, "wood": 0, "food": 0}
+	refresh_tree_borders()
 
 
 func spawn_ai_nations(slots: Array) -> void:
@@ -9733,6 +9821,7 @@ func spawn_ai_nations(slots: Array) -> void:
 				spawn_block(hcap)
 			if hcap < 0:
 				continue
+			home_ground(hcap, hrc)
 			caps.append(hcap)
 			pcaps.append(hcap)
 			race_of[hid] = hrc
@@ -9760,6 +9849,8 @@ func spawn_ai_nations(slots: Array) -> void:
 			spawn_block(cap)
 		if cap < 0:
 			continue
+		if forced < 0:
+			home_ground(cap, rc)   # 0.39.0: no Woodling capital in a desert
 		race_of[id] = rc
 		caps.append(cap)
 		var cl: Array = NC[colors[k % colors.size()]]
@@ -9847,7 +9938,7 @@ func ai_wood_around(i: int) -> float:
 func pick_ai_capital(caps: Array, reach: Array, r: Mulberry32, terrain := "grassland") -> int:
 	var all := range(G.provs.size()).filter(func(i): return not buildings.has(i) and reach[i] < INF and not unique_ban(i))
 	var cands := all.filter(func(i): return G.provs[i].terrain == terrain and open_nbr[i].size() >= 2)
-	if cands.size() < 8:
+	if cands.is_empty():   # (0.39.0: it wanted 8)
 		cands = all.filter(func(i): return open_nbr[i].size() >= 2)
 	if cands.is_empty():
 		return -1
@@ -10748,6 +10839,7 @@ func step_war(now: float) -> void:
 				toast("%s liberated!" % name if goal == ME else "The enemy has retaken %s." % name, goal != ME)
 		else:
 			occ[p] = goal
+			stop_training_at(p, O)   # 0.39.0: an occupied province's buildings stop training (refunded)
 			var w = war_between(goal, O)
 			if mine and b.stage >= 1:
 				sfx("war_fort_win" if goal == ME else "war_fort_lose")
@@ -12742,7 +12834,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable

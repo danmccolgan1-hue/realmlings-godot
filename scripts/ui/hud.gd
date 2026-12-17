@@ -2069,8 +2069,7 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 			if not game.has_tech("roads" if type == "road" else "walls") or not game.open_between(m.prov, p):
 				continue
 			var why = game.link_why(type, m, p)
-			var stone: bool = game.wall_kind() == "stone"
-			var label: String = ("Road to %s" % game.prov_name(p)) if type == "road" else ("%s to %s" % ["Stone wall" if stone else "Palisade", game.prov_name(p)])
+			var label: String = ("Road to %s" % game.prov_name(p)) if type == "road" else ("%s to %s" % [game.wall_word(), game.prov_name(p)])
 			var ok: String = ("From %s · %d s · units move faster on roads" % [game.prov_name(m.prov), int(Game.ROAD_TIME)]) if type == "road" else ("Closes the border with %s; its gate lets your units through · %d s" % [game.prov_name(m.prov), int(Game.WALL_TIME)])
 			var ty2: String = type
 			var mm2 = m

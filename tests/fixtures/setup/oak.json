@@ -93,7 +93,7 @@
 "id": 8,
 "diff": "easy",
 "name": "Grand Duchy of Frostholm",
-"capital": 187,
+"capital": 193,
 "family": "sword",
 "armorLine": "chain",
 "wantSchool": "life",
@@ -238,7 +238,7 @@
 "id": 13,
 "owner": 8,
 "kind": "pioneer:B",
-"prov": 187,
+"prov": 193,
 "slot": 0,
 "troops": null,
 "boss": null,
@@ -249,7 +249,7 @@
 "id": 14,
 "owner": 8,
 "kind": "mason:A",
-"prov": 187,
+"prov": 193,
 "slot": 1,
 "troops": null,
 "boss": null,
@@ -546,6 +546,19 @@
 "id": 38,
 "owner": 3,
 "kind": "army",
+"prov": 187,
+"slot": 0,
+"troops": {
+"m-zombie": 2
+},
+"boss": null,
+"bandit": true,
+"name": "Cormere Mire Dead"
+},
+{
+"id": 39,
+"owner": 3,
+"kind": "army",
 "prov": 50,
 "slot": 0,
 "troops": {
@@ -556,7 +569,7 @@
 "name": "Gold Dragon"
 },
 {
-"id": 39,
+"id": 40,
 "owner": 3,
 "kind": "army",
 "prov": 162,
@@ -569,7 +582,7 @@
 "name": "Walking Inferno"
 },
 {
-"id": 40,
+"id": 41,
 "owner": 3,
 "kind": "army",
 "prov": 119,
@@ -582,7 +595,7 @@
 "name": "Ursa Major"
 },
 {
-"id": 42,
+"id": 43,
 "owner": 1,
 "kind": "army",
 "prov": 68,
@@ -595,7 +608,7 @@
 "name": null
 },
 {
-"id": 43,
+"id": 44,
 "owner": 4,
 "kind": "army",
 "prov": 177,
@@ -608,7 +621,7 @@
 "name": "Saltmarsh Host 2"
 },
 {
-"id": 44,
+"id": 45,
 "owner": 6,
 "kind": "army",
 "prov": 4,
@@ -621,7 +634,7 @@
 "name": "Ashford Host 2"
 },
 {
-"id": 45,
+"id": 46,
 "owner": 7,
 "kind": "army",
 "prov": 105,
@@ -634,10 +647,10 @@
 "name": "Highmoor Host 2"
 },
 {
-"id": 46,
+"id": 47,
 "owner": 8,
 "kind": "army",
-"prov": 187,
+"prov": 193,
 "slot": 2,
 "troops": {
 "ai8lead": 6
@@ -669,7 +682,7 @@
 7
 ],
 [
-187,
+193,
 2,
 8
 ]
@@ -716,7 +729,7 @@
 ]
 ],
 [
-187,
+193,
 [
 [
 "barracks",
@@ -776,21 +789,21 @@
 ],
 "finds": [
 [
-53,
+57,
 "ruins"
 ]
 ],
 "travelers": [
 [
-74,
+73,
 5
 ],
 [
-198,
+199,
 3
 ],
 [
-174,
+173,
 4
 ],
 [
@@ -798,7 +811,7 @@
 4
 ],
 [
-147,
+145,
 3
 ]
 ],
