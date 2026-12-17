@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.38.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.38.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-16: 0.38.2 (Daniel: the Bone Regalia still off)
+
+- gear_armor_mithril5.png moved 5 px more (12 in all; armor now x 12–92, its weight centered at 48.2): the art is
+  asymmetric (the right pauldron wider), so center such icons by the body's centerline / pixel weight, not the bbox.
 
 ## 2026-12-16: 0.38.1 (Daniel: the Bone Regalia picture off-center)
 

@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.38.2", "date": "December 16, 2026", "items": [
+		["Armory", "Freak Man's Bone Regalia (Woodlings) is centered by its chest, not its outline: its right shoulder plate is drawn wider than the left, so 0.38.1 still left the chest off to the left."]]},
 	{"v": "Godot 0.38.1", "date": "December 16, 2026", "items": [
 		["Armory", "The Woodlings' Freak Man's Bone Regalia picture sits in the middle of its tile (it was drawn off to the left)."]]},
 	{"v": "Godot 0.38.0", "date": "December 16, 2026", "items": [
