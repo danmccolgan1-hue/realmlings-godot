@@ -101,5 +101,13 @@ func run() -> Array:
 	var g3 := Game.new_world("mw37", "aarg", ["moderate"], "coast", {}, {})
 	if g3.mason_word() != "Wright":
 		errs.append("mason_word (Swamplings): %s" % g3.mason_word())
+	# 0.38.3: Farms for the leaders whose start went hungry; starting buildings cost no upkeep
+	for pair in [["paladomis", 2], ["cormac", 2], ["marl", 1], ["zariel", 1], ["alathandrious", 1]]:
+		var gl := Game.new_world("farm38", pair[0], ["moderate"], "coast", {}, {})
+		var farms: int = gl.extras_in(gl.capital).filter(func(e): return e.type == "farm").size()
+		if farms != pair[1] or gl.income.food <= 0:
+			errs.append("%s: %d farms, food %+d a payday (want %d farms and more than 0)" % [pair[0], farms, gl.income.food, pair[1]])
+		if gl.extras_in(gl.capital).any(func(e): return not e.has("freeFor")):
+			errs.append("%s: a starting building still costs upkeep" % pair[0])
 	Game.QUESTS = keep
 	return errs

@@ -56,8 +56,11 @@ static func after_quests(g: Game) -> void:
 	for o in g.seat_ids():
 		g.in_seat(o, func():
 			var cap := g.capital_of(o)
-			if cap >= 0 and Quests.reliquaries(g, o).is_empty():
-				Scenario.place_building(g, o, cap, Quests.RELIQUARY))
+			if cap >= 0 and Quests.reliquaries(g, o).is_empty() and Scenario.place_building(g, o, cap, Quests.RELIQUARY):
+				for e in g.extras_in(cap):   # (0.38.3: a Reliquary you start with costs no upkeep)
+					if e.type == Quests.RELIQUARY:
+						e.freeFor = o
+				g.compute_income())
 
 
 static func new_stats() -> Dictionary:

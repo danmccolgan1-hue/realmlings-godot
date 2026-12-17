@@ -996,6 +996,12 @@ func apply_leader_start(o := ME) -> void:
 	if is_wd(o):   # 0.37.0: Woodlings start with Ornate I armor for their Champions (Ornate II and up are researched)
 		add_start_tech("a-ornate1", o)
 	apply_leader_start0(o)
+	var L = leader_of(o)
+	var cap := cap_of(o)
+	if L != null and cap >= 0:
+		for i in START_FARMS.get(str(L.id), 0):   # 0.38.3: the leaders whose start ate more food than it grew
+			add_start_extra(cap, "farm")
+		free_start_buildings(o)
 	if o != ME and nations.has(o):
 		nations[o].income = Ai.income(self, nations[o])
 
@@ -1113,6 +1119,18 @@ func add_start_extra(p: int, type: String):
 		extras[p] = []
 	extras[p].append(e)
 	return e
+
+
+## 0.38.3: Farms added to a leader's start (their armies ate more food than the capital grew).
+const START_FARMS := {"paladomis": 2, "cormac": 2, "marl": 1, "zariel": 1, "alathandrious": 1}
+
+## 0.38.3: the buildings a nation starts with cost it no upkeep while it holds them (`freeFor`, the v106 rule).
+func free_start_buildings(o: int) -> void:
+	var cap := cap_of(o)
+	for e in extras_in(cap):
+		if int(e.get("born", 0)) == -10:
+			e.freeFor = o
+	compute_income()
 
 
 # web: v105.js addStartTech()
@@ -1564,6 +1582,8 @@ func upkeep_split() -> Dictionary:
 		if b.owner != ME:
 			continue
 		for e in extras_in(p):
+			if e.has("freeFor") and b.owner == e.freeFor:   # (0.38.3: a building that costs its nation nothing)
+				continue
 			var up: Dictionary = BUILD_DEFS[e.type].get("upkeep", {})
 			for k in up:
 				bl[k] += up[k]

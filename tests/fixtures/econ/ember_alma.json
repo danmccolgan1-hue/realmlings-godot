@@ -14,7 +14,7 @@
   },
   "income": {
    "gold": 6,
-   "wood": 4,
+   "wood": 7,
    "food": 5
   },
   "gross": {
@@ -24,7 +24,7 @@
   },
   "up": {
    "gold": 0,
-   "wood": 3,
+   "wood": 0,
    "food": 4
   },
   "terrain": [
@@ -274,7 +274,7 @@
      {
       "type": "magetower",
       "slot": 0,
-      "freeFor": null
+      "freeFor": 1
      }
     ]
    ]
@@ -302,12 +302,12 @@
    "t": 10,
    "stock": {
     "gold": 256,
-    "wood": 254,
+    "wood": 257,
     "food": 255
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -317,12 +317,12 @@
    "t": 20,
    "stock": {
     "gold": 262,
-    "wood": 258,
+    "wood": 264,
     "food": 260
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -332,12 +332,12 @@
    "t": 30,
    "stock": {
     "gold": 268,
-    "wood": 262,
+    "wood": 271,
     "food": 265
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -347,12 +347,12 @@
    "t": 40,
    "stock": {
     "gold": 274,
-    "wood": 266,
+    "wood": 278,
     "food": 270
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -362,12 +362,12 @@
    "t": 50,
    "stock": {
     "gold": 280,
-    "wood": 270,
+    "wood": 285,
     "food": 275
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -377,12 +377,12 @@
    "t": 60,
    "stock": {
     "gold": 286,
-    "wood": 274,
+    "wood": 292,
     "food": 280
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -392,12 +392,12 @@
    "t": 70,
    "stock": {
     "gold": 292,
-    "wood": 278,
+    "wood": 299,
     "food": 285
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -407,12 +407,12 @@
    "t": 80,
    "stock": {
     "gold": 298,
-    "wood": 282,
+    "wood": 306,
     "food": 290
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -422,12 +422,12 @@
    "t": 90,
    "stock": {
     "gold": 304,
-    "wood": 286,
+    "wood": 313,
     "food": 295
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -437,12 +437,12 @@
    "t": 100,
    "stock": {
     "gold": 310,
-    "wood": 290,
+    "wood": 320,
     "food": 300
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -452,12 +452,12 @@
    "t": 110,
    "stock": {
     "gold": 316,
-    "wood": 294,
+    "wood": 327,
     "food": 305
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -467,12 +467,12 @@
    "t": 120,
    "stock": {
     "gold": 322,
-    "wood": 298,
+    "wood": 334,
     "food": 310
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -482,12 +482,12 @@
    "t": 130,
    "stock": {
     "gold": 328,
-    "wood": 302,
+    "wood": 341,
     "food": 315
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -497,12 +497,12 @@
    "t": 140,
    "stock": {
     "gold": 334,
-    "wood": 306,
+    "wood": 348,
     "food": 320
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -512,12 +512,12 @@
    "t": 150,
    "stock": {
     "gold": 340,
-    "wood": 310,
+    "wood": 355,
     "food": 325
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -527,12 +527,12 @@
    "t": 160,
    "stock": {
     "gold": 346,
-    "wood": 314,
+    "wood": 362,
     "food": 330
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -542,12 +542,12 @@
    "t": 170,
    "stock": {
     "gold": 352,
-    "wood": 318,
+    "wood": 369,
     "food": 335
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -557,12 +557,12 @@
    "t": 180,
    "stock": {
     "gold": 358,
-    "wood": 322,
+    "wood": 376,
     "food": 340
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,
@@ -572,12 +572,12 @@
    "t": 190,
    "stock": {
     "gold": 364,
-    "wood": 326,
+    "wood": 383,
     "food": 345
    },
    "income": {
     "gold": 6,
-    "wood": 4,
+    "wood": 7,
     "food": 5
    },
    "exhaust": 0,

@@ -21,7 +21,7 @@
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -287,7 +287,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -559,7 +559,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -831,7 +831,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -1103,7 +1103,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -1375,7 +1375,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -1647,7 +1647,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -1941,7 +1941,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -2235,7 +2235,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -2529,7 +2529,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -2823,7 +2823,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -3117,7 +3117,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -3389,7 +3389,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -3661,7 +3661,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -3933,7 +3933,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -4205,7 +4205,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -4477,7 +4477,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -4771,7 +4771,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -5065,7 +5065,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -5359,7 +5359,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -5653,7 +5653,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -5947,7 +5947,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -6241,7 +6241,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -6535,7 +6535,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -6829,7 +6829,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -7123,7 +7123,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -7417,7 +7417,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -7711,7 +7711,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -8005,7 +8005,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -8299,7 +8299,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -8593,7 +8593,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -8887,7 +8887,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -9181,7 +9181,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -9475,7 +9475,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -9769,7 +9769,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -10063,7 +10063,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -10357,7 +10357,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -10651,7 +10651,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -10945,7 +10945,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -11239,7 +11239,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -11533,7 +11533,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -11827,7 +11827,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -12121,7 +12121,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -12415,7 +12415,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -12709,7 +12709,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -13003,7 +13003,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -13297,7 +13297,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -13591,7 +13591,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -13885,7 +13885,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -14179,7 +14179,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -14473,7 +14473,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -14767,7 +14767,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -15061,7 +15061,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -15355,7 +15355,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -15649,7 +15649,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -15943,7 +15943,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -16237,7 +16237,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -16531,7 +16531,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -16825,7 +16825,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -17119,7 +17119,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [
@@ -17413,7 +17413,7 @@ null
 },
 "income": {
 "gold": 7,
-"wood": 5,
+"wood": 8,
 "food": 0
 },
 "units": [

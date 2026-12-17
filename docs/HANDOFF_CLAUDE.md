@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.38.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.38.3)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,15 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-16: 0.38.3 (Daniel: no hungry starts; starting buildings free)
+
+- game.gd `START_FARMS` (paladomis 2, cormac 2, marl 1, zariel 1, alathandrious 1) added in `apply_leader_start`
+  after `apply_leader_start0`, then `free_start_buildings(o)` sets `freeFor` on every capital extra with born −10
+  (the existing v106 no-upkeep rule; the AI's upkeep honors it too). Victory.after_quests marks the Crowns / Treasure
+  Hunt Reliquary `freeFor` (it has no upkeep today anyway). Starting income per payday after: Paladomis +6/+8/+3,
+  Cormac +6/+8/+5, Marl +8/+7/+3, Zariel +6/+8/+3, Alathandrious +6/+8/+4; every Mage Tower / Forge leader +3 wood.
+  Test in test_v037.
 
 ## 2026-12-16: 0.38.2 (Daniel: the Bone Regalia still off)
 

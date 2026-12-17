@@ -274,12 +274,12 @@
      {
       "type": "lumber",
       "slot": 0,
-      "freeFor": null
+      "freeFor": 1
      },
      {
       "type": "lumber",
       "slot": 1,
-      "freeFor": null
+      "freeFor": 1
      }
     ]
    ]

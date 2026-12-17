@@ -31,8 +31,8 @@
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -119,6 +119,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -237,6 +245,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -305,8 +315,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -393,6 +403,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -511,6 +529,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -579,8 +599,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -667,6 +687,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -785,6 +813,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -861,8 +891,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -975,6 +1005,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -1093,6 +1131,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -1176,8 +1216,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -1294,6 +1334,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -1412,6 +1460,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -1499,8 +1549,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -1617,6 +1667,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -1735,6 +1793,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -1822,8 +1882,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -1940,6 +2000,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -2058,6 +2126,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -2145,8 +2215,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -2263,6 +2333,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -2381,6 +2459,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -2468,8 +2548,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -2586,6 +2666,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -2704,6 +2792,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -2791,8 +2881,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -2909,6 +2999,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -3027,6 +3125,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -3114,8 +3214,8 @@ null
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -3232,6 +3332,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -3350,6 +3458,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -3432,13 +3542,13 @@ null
 "t": 11,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -3555,6 +3665,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -3673,6 +3791,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -3755,13 +3875,13 @@ null
 "t": 12,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -3878,6 +3998,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -3996,6 +4124,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -4078,13 +4208,13 @@ null
 "t": 13,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -4201,6 +4331,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -4319,6 +4457,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -4401,13 +4541,13 @@ null
 "t": 14,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -4524,6 +4664,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -4642,6 +4790,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -4724,13 +4874,13 @@ null
 "t": 15,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -4847,6 +4997,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -4965,6 +5123,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -5047,13 +5207,13 @@ null
 "t": 15.9999999999999,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -5170,6 +5330,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -5288,6 +5456,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -5370,13 +5540,13 @@ null
 "t": 16.9999999999999,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -5493,6 +5663,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -5611,6 +5789,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -5693,13 +5873,13 @@ null
 "t": 17.9999999999999,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -5816,6 +5996,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -5934,6 +6122,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -6016,13 +6206,13 @@ null
 "t": 18.9999999999999,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -6139,6 +6329,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -6257,6 +6455,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -6339,13 +6539,13 @@ null
 "t": 19.9999999999999,
 "stock": {
 "gold": 1606,
-"wood": 553,
-"food": 444
+"wood": 557,
+"food": 454
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -6
+"wood": 7,
+"food": 4
 },
 "battles": [],
 "wounds": [
@@ -6462,6 +6662,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -6580,6 +6788,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -6662,13 +6872,13 @@ null
 "t": 20.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -6799,6 +7009,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -6919,6 +7137,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -7003,13 +7223,13 @@ null
 "t": 21.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -7140,6 +7360,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -7260,6 +7488,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -7344,13 +7574,13 @@ null
 "t": 22.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -7481,6 +7711,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -7601,6 +7839,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -7685,13 +7925,13 @@ null
 "t": 23.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -7822,6 +8062,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -7942,6 +8190,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -8026,13 +8276,13 @@ null
 "t": 24.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -8163,6 +8413,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -8283,6 +8541,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -8367,13 +8627,13 @@ null
 "t": 25.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -8504,6 +8764,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -8624,6 +8892,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -8708,13 +8978,13 @@ null
 "t": 26.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -8845,6 +9115,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -8965,6 +9243,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -9049,13 +9329,13 @@ null
 "t": 27.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -9186,6 +9466,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -9306,6 +9594,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -9390,13 +9680,13 @@ null
 "t": 28.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -9527,6 +9817,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -9647,6 +9945,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -9731,13 +10031,13 @@ null
 "t": 29.9999999999999,
 "stock": {
 "gold": 1612,
-"wood": 556,
-"food": 438
+"wood": 564,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -9868,6 +10168,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -9988,6 +10296,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -10072,13 +10382,13 @@ null
 "t": 30.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -10209,6 +10519,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -10329,6 +10647,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -10413,13 +10733,13 @@ null
 "t": 31.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -10550,6 +10870,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -10670,6 +10998,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -10754,13 +11084,13 @@ null
 "t": 32.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -10891,6 +11221,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -11011,6 +11349,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -11095,13 +11435,13 @@ null
 "t": 33.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -11232,6 +11572,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -11352,6 +11700,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -11436,13 +11786,13 @@ null
 "t": 34.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -11573,6 +11923,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -11693,6 +12051,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -11777,13 +12137,13 @@ null
 "t": 35.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -11914,6 +12274,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -12034,6 +12402,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -12118,13 +12488,13 @@ null
 "t": 36.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -12255,6 +12625,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -12375,6 +12753,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -12459,13 +12839,13 @@ null
 "t": 37.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -8
+"wood": 7,
+"food": 2
 },
 "battles": [],
 "wounds": [
@@ -12596,6 +12976,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -12716,6 +13104,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -12800,13 +13190,13 @@ null
 "t": 38.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -12933,6 +13323,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -13053,6 +13451,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -13137,13 +13537,13 @@ null
 "t": 39.9999999999999,
 "stock": {
 "gold": 1618,
-"wood": 559,
-"food": 430
+"wood": 571,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -13270,6 +13670,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -13390,6 +13798,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -13474,13 +13884,13 @@ null
 "t": 40.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -13607,6 +14017,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -13727,6 +14145,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -13811,13 +14231,13 @@ null
 "t": 41.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -13944,6 +14364,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -14064,6 +14492,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -14148,13 +14578,13 @@ null
 "t": 42.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -14281,6 +14711,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -14401,6 +14839,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -14485,13 +14925,13 @@ null
 "t": 43.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -14618,6 +15058,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -14738,6 +15186,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -14822,13 +15272,13 @@ null
 "t": 44.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -14955,6 +15405,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -15075,6 +15533,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -15159,13 +15619,13 @@ null
 "t": 45.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -15292,6 +15752,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -15412,6 +15880,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -15496,13 +15966,13 @@ null
 "t": 46.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -15629,6 +16099,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -15749,6 +16227,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -15833,13 +16313,13 @@ null
 "t": 47.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -15966,6 +16446,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -16086,6 +16574,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -16170,13 +16660,13 @@ null
 "t": 48.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -16303,6 +16793,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -16423,6 +16921,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -16507,13 +17007,13 @@ null
 "t": 49.9999999999999,
 "stock": {
 "gold": 1624,
-"wood": 562,
-"food": 420
+"wood": 578,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -16640,6 +17140,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -16760,6 +17268,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -16844,13 +17354,13 @@ null
 "t": 50.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -16977,6 +17487,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -17097,6 +17615,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -17181,13 +17701,13 @@ null
 "t": 51.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -17314,6 +17834,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -17434,6 +17962,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -17518,13 +18048,13 @@ null
 "t": 52.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -17651,6 +18181,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -17771,6 +18309,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -17855,13 +18395,13 @@ null
 "t": 53.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -17988,6 +18528,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -18108,6 +18656,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -18192,13 +18742,13 @@ null
 "t": 54.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -18325,6 +18875,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -18445,6 +19003,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -18529,13 +19089,13 @@ null
 "t": 55.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -10
+"wood": 7,
+"food": 0
 },
 "battles": [],
 "wounds": [
@@ -18662,6 +19222,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -18782,6 +19350,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -18866,13 +19436,13 @@ null
 "t": 56.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -18996,6 +19566,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -19116,6 +19694,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -19200,13 +19780,13 @@ null
 "t": 57.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -19330,6 +19910,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -19450,6 +20038,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -19534,13 +20124,13 @@ null
 "t": 58.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -19664,6 +20254,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -19784,6 +20382,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -19868,13 +20468,13 @@ null
 "t": 59.9999999999999,
 "stock": {
 "gold": 1630,
-"wood": 565,
-"food": 410
+"wood": 585,
+"food": 460
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -19998,6 +20598,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -20118,6 +20726,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -20202,13 +20812,13 @@ null
 "t": 60.9999999999999,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -20332,6 +20942,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -20452,6 +21070,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -20536,13 +21156,13 @@ null
 "t": 61.9999999999999,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -20666,6 +21286,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -20786,6 +21414,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -20870,13 +21500,13 @@ null
 "t": 62.9999999999999,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -21000,6 +21630,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -21120,6 +21758,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -21204,13 +21844,13 @@ null
 "t": 63.9999999999999,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -21334,6 +21974,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -21454,6 +22102,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -21538,13 +22188,13 @@ null
 "t": 64.9999999999998,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -21668,6 +22318,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -21788,6 +22446,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -21872,13 +22532,13 @@ null
 "t": 65.9999999999998,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -22002,6 +22662,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -22122,6 +22790,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -22206,13 +22876,13 @@ null
 "t": 66.9999999999997,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -22336,6 +23006,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -22456,6 +23134,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -22540,13 +23220,13 @@ null
 "t": 67.9999999999997,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -22670,6 +23350,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -22790,6 +23478,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -22874,13 +23564,13 @@ null
 "t": 68.9999999999996,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -23004,6 +23694,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -23124,6 +23822,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -23208,13 +23908,13 @@ null
 "t": 69.9999999999996,
 "stock": {
 "gold": 1636,
-"wood": 568,
-"food": 398
+"wood": 592,
+"food": 458
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -23338,6 +24038,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -23458,6 +24166,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -23542,13 +24252,13 @@ null
 "t": 70.9999999999995,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -23672,6 +24382,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -23792,6 +24510,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -23876,13 +24596,13 @@ null
 "t": 71.9999999999994,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -24006,6 +24726,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -24126,6 +24854,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -24210,13 +24940,13 @@ null
 "t": 72.9999999999994,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -24340,6 +25070,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -24460,6 +25198,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -24544,13 +25284,13 @@ null
 "t": 73.9999999999993,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -12
+"wood": 7,
+"food": -2
 },
 "battles": [],
 "wounds": [
@@ -24674,6 +25414,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -24794,6 +25542,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -24878,13 +25628,13 @@ null
 "t": 74.9999999999993,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -25005,6 +25755,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -25125,6 +25883,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -25209,13 +25969,13 @@ null
 "t": 75.9999999999992,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -25336,6 +26096,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -25456,6 +26224,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -25540,13 +26310,13 @@ null
 "t": 76.9999999999992,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -25667,6 +26437,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -25787,6 +26565,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -25871,13 +26651,13 @@ null
 "t": 77.9999999999991,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -25998,6 +26778,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -26118,6 +26906,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -26202,13 +26992,13 @@ null
 "t": 78.999999999999,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -26329,6 +27119,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -26449,6 +27247,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -26533,13 +27333,13 @@ null
 "t": 79.999999999999,
 "stock": {
 "gold": 1642,
-"wood": 571,
-"food": 386
+"wood": 599,
+"food": 456
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -26660,6 +27460,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -26780,6 +27588,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -26864,13 +27674,13 @@ null
 "t": 80.9999999999989,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -26991,6 +27801,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -27111,6 +27929,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -27195,13 +28015,13 @@ null
 "t": 81.9999999999989,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -27322,6 +28142,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -27442,6 +28270,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -27526,13 +28356,13 @@ null
 "t": 82.9999999999988,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -27653,6 +28483,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -27773,6 +28611,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -27857,13 +28697,13 @@ null
 "t": 83.9999999999988,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -27984,6 +28824,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -28104,6 +28952,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -28188,13 +29038,13 @@ null
 "t": 84.9999999999987,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -28315,6 +29165,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -28435,6 +29293,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -28519,13 +29379,13 @@ null
 "t": 85.9999999999986,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -28646,6 +29506,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -28766,6 +29634,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -28850,13 +29720,13 @@ null
 "t": 86.9999999999986,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -28977,6 +29847,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -29097,6 +29975,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -29181,13 +30061,13 @@ null
 "t": 87.9999999999985,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -29308,6 +30188,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -29428,6 +30316,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -29512,13 +30402,13 @@ null
 "t": 88.9999999999985,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -29639,6 +30529,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -29759,6 +30657,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -29843,13 +30743,13 @@ null
 "t": 89.9999999999984,
 "stock": {
 "gold": 1648,
-"wood": 574,
-"food": 372
+"wood": 606,
+"food": 452
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -29970,6 +30870,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -30090,6 +30998,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -30174,13 +31084,13 @@ null
 "t": 90.9999999999984,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -30301,6 +31211,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -30421,6 +31339,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -30505,13 +31425,13 @@ null
 "t": 91.9999999999983,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -14
+"wood": 7,
+"food": -4
 },
 "battles": [],
 "wounds": [
@@ -30632,6 +31552,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -30752,6 +31680,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -30836,13 +31766,13 @@ null
 "t": 92.9999999999982,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -30959,6 +31889,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -31079,6 +32017,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -31163,13 +32103,13 @@ null
 "t": 93.9999999999982,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -31286,6 +32226,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -31406,6 +32354,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -31490,13 +32440,13 @@ null
 "t": 94.9999999999981,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -31613,6 +32563,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -31733,6 +32691,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -31817,13 +32777,13 @@ null
 "t": 95.9999999999981,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -31940,6 +32900,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -32060,6 +33028,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -32144,13 +33114,13 @@ null
 "t": 96.999999999998,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -32267,6 +33237,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -32387,6 +33365,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -32471,13 +33451,13 @@ null
 "t": 97.999999999998,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -32594,6 +33574,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -32714,6 +33702,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -32798,13 +33788,13 @@ null
 "t": 98.9999999999979,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -32921,6 +33911,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -33041,6 +34039,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -33125,13 +34125,13 @@ null
 "t": 99.9999999999978,
 "stock": {
 "gold": 1654,
-"wood": 577,
-"food": 358
+"wood": 613,
+"food": 448
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -33248,6 +34248,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -33368,6 +34376,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -33452,13 +34462,13 @@ null
 "t": 100.999999999998,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -33575,6 +34585,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -33695,6 +34713,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -33779,13 +34799,13 @@ null
 "t": 101.999999999998,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -33902,6 +34922,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -34022,6 +35050,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -34106,13 +35136,13 @@ null
 "t": 102.999999999998,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -34229,6 +35259,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -34349,6 +35387,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -34433,13 +35473,13 @@ null
 "t": 103.999999999998,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -34556,6 +35596,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -34676,6 +35724,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -34760,13 +35810,13 @@ null
 "t": 104.999999999998,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -34883,6 +35933,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -35003,6 +36061,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -35087,13 +36147,13 @@ null
 "t": 105.999999999998,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -35205,6 +36265,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -35325,6 +36393,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -35405,13 +36475,13 @@ null
 "t": 106.999999999997,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -35523,6 +36593,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -35643,6 +36721,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -35723,13 +36803,13 @@ null
 "t": 107.999999999997,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -35841,6 +36921,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -35961,6 +37049,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -36041,13 +37131,13 @@ null
 "t": 108.999999999997,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -36159,6 +37249,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -36279,6 +37377,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -36359,13 +37459,13 @@ null
 "t": 109.999999999997,
 "stock": {
 "gold": 1660,
-"wood": 580,
-"food": 342
+"wood": 620,
+"food": 442
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -36477,6 +37577,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -36597,6 +37705,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -36677,13 +37787,13 @@ null
 "t": 110.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -36795,6 +37905,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -36915,6 +38033,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -36995,13 +38115,13 @@ null
 "t": 111.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -37113,6 +38233,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -37233,6 +38361,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -37313,13 +38443,13 @@ null
 "t": 112.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -37431,6 +38561,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -37551,6 +38689,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -37631,13 +38771,13 @@ null
 "t": 113.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -37749,6 +38889,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -37869,6 +39017,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -37949,13 +39099,13 @@ null
 "t": 114.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -38067,6 +39217,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -38187,6 +39345,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -38267,13 +39427,13 @@ null
 "t": 115.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -38385,6 +39545,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -38505,6 +39673,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -38585,13 +39755,13 @@ null
 "t": 116.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -38703,6 +39873,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -38823,6 +40001,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -38903,13 +40083,13 @@ null
 "t": 117.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -39021,6 +40201,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -39141,6 +40329,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -39221,13 +40411,13 @@ null
 "t": 118.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -39339,6 +40529,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -39459,6 +40657,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -39539,13 +40739,13 @@ null
 "t": 119.999999999997,
 "stock": {
 "gold": 1666,
-"wood": 583,
-"food": 326
+"wood": 627,
+"food": 436
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -39657,6 +40857,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -39777,6 +40985,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -39857,13 +41067,13 @@ null
 "t": 120.999999999997,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -39975,6 +41185,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -40095,6 +41313,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -40175,13 +41395,13 @@ null
 "t": 121.999999999997,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -40293,6 +41513,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -40413,6 +41641,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -40493,13 +41723,13 @@ null
 "t": 122.999999999997,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -40611,6 +41841,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -40731,6 +41969,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -40811,13 +42051,13 @@ null
 "t": 123.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -40929,6 +42169,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -41049,6 +42297,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -41129,13 +42379,13 @@ null
 "t": 124.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -41247,6 +42497,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -41367,6 +42625,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -41447,13 +42707,13 @@ null
 "t": 125.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -41565,6 +42825,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -41685,6 +42953,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -41765,13 +43035,13 @@ null
 "t": 126.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -41883,6 +43153,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -42003,6 +43281,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -42083,13 +43363,13 @@ null
 "t": 127.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -42201,6 +43481,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -42321,6 +43609,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -42401,13 +43691,13 @@ null
 "t": 128.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -42519,6 +43809,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -42639,6 +43937,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -42719,13 +44019,13 @@ null
 "t": 129.999999999996,
 "stock": {
 "gold": 1672,
-"wood": 586,
-"food": 310
+"wood": 634,
+"food": 430
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -42837,6 +44137,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -42957,6 +44265,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -43037,13 +44347,13 @@ null
 "t": 130.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -43155,6 +44465,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -43275,6 +44593,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -43355,13 +44675,13 @@ null
 "t": 131.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -43473,6 +44793,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -43593,6 +44921,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -43673,13 +45003,13 @@ null
 "t": 132.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -43791,6 +45121,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -43911,6 +45249,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -43991,13 +45331,13 @@ null
 "t": 133.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -44109,6 +45449,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -44229,6 +45577,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -44309,13 +45659,13 @@ null
 "t": 134.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -44427,6 +45777,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -44547,6 +45905,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -44627,13 +45987,13 @@ null
 "t": 135.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -44745,6 +46105,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -44865,6 +46233,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -44945,13 +46315,13 @@ null
 "t": 136.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -45063,6 +46433,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -45183,6 +46561,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -45263,13 +46643,13 @@ null
 "t": 137.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -45381,6 +46761,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -45501,6 +46889,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -45581,13 +46971,13 @@ null
 "t": 138.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -45699,6 +47089,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -45819,6 +47217,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -45899,13 +47299,13 @@ null
 "t": 139.999999999996,
 "stock": {
 "gold": 1678,
-"wood": 589,
-"food": 294
+"wood": 641,
+"food": 424
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -46017,6 +47417,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -46137,6 +47545,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -46217,13 +47627,13 @@ null
 "t": 140.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -46335,6 +47745,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -46455,6 +47873,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -46535,13 +47955,13 @@ null
 "t": 141.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -46653,6 +48073,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -46773,6 +48201,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -46853,13 +48283,13 @@ null
 "t": 142.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -46971,6 +48401,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -47091,6 +48529,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -47171,13 +48611,13 @@ null
 "t": 143.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -47289,6 +48729,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -47409,6 +48857,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -47489,13 +48939,13 @@ null
 "t": 144.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -47607,6 +49057,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -47727,6 +49185,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -47807,13 +49267,13 @@ null
 "t": 145.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -47925,6 +49385,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -48045,6 +49513,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -48125,13 +49595,13 @@ null
 "t": 146.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -48243,6 +49713,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -48363,6 +49841,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -48443,13 +49923,13 @@ null
 "t": 147.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -48561,6 +50041,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -48681,6 +50169,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -48761,13 +50251,13 @@ null
 "t": 148.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -48879,6 +50369,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -48999,6 +50497,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -49079,13 +50579,13 @@ null
 "t": 149.999999999995,
 "stock": {
 "gold": 1684,
-"wood": 592,
-"food": 278
+"wood": 648,
+"food": 418
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -49197,6 +50697,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -49317,6 +50825,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -49397,13 +50907,13 @@ null
 "t": 150.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -49515,6 +51025,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -49635,6 +51153,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -49718,13 +51238,13 @@ null
 "t": 151.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -49836,6 +51356,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -49956,6 +51484,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -50039,13 +51569,13 @@ null
 "t": 152.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -50157,6 +51687,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -50277,6 +51815,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -50360,13 +51900,13 @@ null
 "t": 153.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -50478,6 +52018,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -50598,6 +52146,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -50681,13 +52231,13 @@ null
 "t": 154.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -50799,6 +52349,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -50919,6 +52477,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -51002,13 +52562,13 @@ null
 "t": 155.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -51120,6 +52680,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -51240,6 +52808,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -51323,13 +52893,13 @@ null
 "t": 156.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -51441,6 +53011,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -51561,6 +53139,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -51644,13 +53224,13 @@ null
 "t": 157.999999999995,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -51762,6 +53342,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -51882,6 +53470,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -51965,13 +53555,13 @@ null
 "t": 158.999999999994,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -52083,6 +53673,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -52203,6 +53801,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -52286,13 +53886,13 @@ null
 "t": 159.999999999994,
 "stock": {
 "gold": 1690,
-"wood": 595,
-"food": 262
+"wood": 655,
+"food": 412
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -52404,6 +54004,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -52524,6 +54132,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -52607,13 +54217,13 @@ null
 "t": 160.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -52725,6 +54335,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -52845,6 +54463,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -52928,13 +54548,13 @@ null
 "t": 161.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -53046,6 +54666,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -53166,6 +54794,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -53249,13 +54879,13 @@ null
 "t": 162.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -53367,6 +54997,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -53487,6 +55125,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -53570,13 +55210,13 @@ null
 "t": 163.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -53688,6 +55328,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -53808,6 +55456,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -53891,13 +55541,13 @@ null
 "t": 164.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -54009,6 +55659,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -54129,6 +55787,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -54212,13 +55872,13 @@ null
 "t": 165.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -54330,6 +55990,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -54450,6 +56118,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -54533,13 +56203,13 @@ null
 "t": 166.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -54651,6 +56321,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -54771,6 +56449,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -54854,13 +56534,13 @@ null
 "t": 167.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -54972,6 +56652,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -55092,6 +56780,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -55175,13 +56865,13 @@ null
 "t": 168.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -55293,6 +56983,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -55413,6 +57111,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -55496,13 +57196,13 @@ null
 "t": 169.999999999994,
 "stock": {
 "gold": 1696,
-"wood": 598,
-"food": 246
+"wood": 662,
+"food": 406
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -55614,6 +57314,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -55734,6 +57442,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -55817,13 +57527,13 @@ null
 "t": 170.999999999994,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -55935,6 +57645,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -56055,6 +57773,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -56138,13 +57858,13 @@ null
 "t": 171.999999999994,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -56256,6 +57976,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -56376,6 +58104,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -56459,13 +58189,13 @@ null
 "t": 172.999999999994,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -56577,6 +58307,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -56697,6 +58435,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -56780,13 +58520,13 @@ null
 "t": 173.999999999994,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -56898,6 +58638,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -57018,6 +58766,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -57101,13 +58851,13 @@ null
 "t": 174.999999999994,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -57219,6 +58969,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -57339,6 +59097,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -57422,13 +59182,13 @@ null
 "t": 175.999999999993,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -57540,6 +59300,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -57660,6 +59428,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -57743,13 +59513,13 @@ null
 "t": 176.999999999993,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -57861,6 +59631,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -57981,6 +59759,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -58064,13 +59844,13 @@ null
 "t": 177.999999999993,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -58182,6 +59962,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -58302,6 +60090,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -58385,13 +60175,13 @@ null
 "t": 178.999999999993,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -58503,6 +60293,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -58623,6 +60421,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -58706,13 +60506,13 @@ null
 "t": 179.999999999993,
 "stock": {
 "gold": 1702,
-"wood": 601,
-"food": 230
+"wood": 669,
+"food": 400
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -58824,6 +60624,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -58944,6 +60752,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -59027,13 +60837,13 @@ null
 "t": 180.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -59145,6 +60955,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -59265,6 +61083,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -59345,13 +61165,13 @@ null
 "t": 181.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -59463,6 +61283,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -59583,6 +61411,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -59663,13 +61493,13 @@ null
 "t": 182.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -59781,6 +61611,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -59901,6 +61739,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -59981,13 +61821,13 @@ null
 "t": 183.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -60099,6 +61939,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -60219,6 +62067,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -60299,13 +62149,13 @@ null
 "t": 184.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -60417,6 +62267,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -60537,6 +62395,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -60617,13 +62477,13 @@ null
 "t": 185.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -60735,6 +62595,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -60855,6 +62723,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -60935,13 +62805,13 @@ null
 "t": 186.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -61053,6 +62923,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -61173,6 +63051,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -61253,13 +63133,13 @@ null
 "t": 187.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -61371,6 +63251,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -61491,6 +63379,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -61571,13 +63461,13 @@ null
 "t": 188.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -61689,6 +63579,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -61809,6 +63707,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -61889,13 +63789,13 @@ null
 "t": 189.999999999993,
 "stock": {
 "gold": 1708,
-"wood": 604,
-"food": 214
+"wood": 676,
+"food": 394
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -62007,6 +63907,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -62127,6 +64035,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -62207,13 +64117,13 @@ null
 "t": 190.999999999993,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -62325,6 +64235,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -62445,6 +64363,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -62525,13 +64445,13 @@ null
 "t": 191.999999999993,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -62643,6 +64563,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -62763,6 +64691,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -62843,13 +64773,13 @@ null
 "t": 192.999999999993,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -62961,6 +64891,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -63081,6 +65019,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -63161,13 +65101,13 @@ null
 "t": 193.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -63279,6 +65219,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -63399,6 +65347,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -63479,13 +65429,13 @@ null
 "t": 194.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -63597,6 +65547,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -63717,6 +65675,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -63797,13 +65757,13 @@ null
 "t": 195.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -63915,6 +65875,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -64035,6 +66003,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -64115,13 +66085,13 @@ null
 "t": 196.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -64233,6 +66203,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -64353,6 +66331,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -64433,13 +66413,13 @@ null
 "t": 197.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -64551,6 +66531,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -64671,6 +66659,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -64751,13 +66741,13 @@ null
 "t": 198.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -64869,6 +66859,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -64989,6 +66987,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -65069,13 +67069,13 @@ null
 "t": 199.999999999992,
 "stock": {
 "gold": 1714,
-"wood": 607,
-"food": 198
+"wood": 683,
+"food": 388
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -65187,6 +67187,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -65307,6 +67315,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -65387,13 +67397,13 @@ null
 "t": 200.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -65505,6 +67515,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -65625,6 +67643,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -65705,13 +67725,13 @@ null
 "t": 201.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -65823,6 +67843,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -65943,6 +67971,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -66023,13 +68053,13 @@ null
 "t": 202.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -66141,6 +68171,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -66261,6 +68299,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -66341,13 +68381,13 @@ null
 "t": 203.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -66459,6 +68499,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -66579,6 +68627,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -66659,13 +68709,13 @@ null
 "t": 204.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -66777,6 +68827,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -66897,6 +68955,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -66977,13 +69037,13 @@ null
 "t": 205.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -67095,6 +69155,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -67215,6 +69283,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -67295,13 +69365,13 @@ null
 "t": 206.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -67413,6 +69483,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -67533,6 +69611,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -67613,13 +69693,13 @@ null
 "t": 207.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -67731,6 +69811,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -67851,6 +69939,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -67931,13 +70021,13 @@ null
 "t": 208.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -68049,6 +70139,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -68169,6 +70267,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -68249,13 +70349,13 @@ null
 "t": 209.999999999992,
 "stock": {
 "gold": 1720,
-"wood": 610,
-"food": 182
+"wood": 690,
+"food": 382
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -68367,6 +70467,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -68487,6 +70595,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -68567,13 +70677,13 @@ null
 "t": 210.999999999992,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -68685,6 +70795,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -68805,6 +70923,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -68885,13 +71005,13 @@ null
 "t": 211.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -69003,6 +71123,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -69123,6 +71251,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -69203,13 +71333,13 @@ null
 "t": 212.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -69321,6 +71451,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -69441,6 +71579,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -69521,13 +71661,13 @@ null
 "t": 213.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -69639,6 +71779,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -69759,6 +71907,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -69839,13 +71989,13 @@ null
 "t": 214.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -69957,6 +72107,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -70077,6 +72235,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -70157,13 +72317,13 @@ null
 "t": 215.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -70275,6 +72435,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -70395,6 +72563,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -70475,13 +72645,13 @@ null
 "t": 216.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -70593,6 +72763,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -70713,6 +72891,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -70793,13 +72973,13 @@ null
 "t": 217.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -70911,6 +73091,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -71031,6 +73219,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -71111,13 +73301,13 @@ null
 "t": 218.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -71229,6 +73419,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -71349,6 +73547,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -71429,13 +73629,13 @@ null
 "t": 219.999999999991,
 "stock": {
 "gold": 1726,
-"wood": 613,
-"food": 166
+"wood": 697,
+"food": 376
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -71547,6 +73747,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -71667,6 +73875,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -71747,13 +73957,13 @@ null
 "t": 220.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -71865,6 +74075,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -71985,6 +74203,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -72065,13 +74285,13 @@ null
 "t": 221.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -72183,6 +74403,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -72303,6 +74531,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -72383,13 +74613,13 @@ null
 "t": 222.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -72501,6 +74731,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -72621,6 +74859,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -72701,13 +74941,13 @@ null
 "t": 223.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -72819,6 +75059,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -72939,6 +75187,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -73019,13 +75269,13 @@ null
 "t": 224.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -73137,6 +75387,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -73257,6 +75515,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -73337,13 +75597,13 @@ null
 "t": 225.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -73455,6 +75715,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -73575,6 +75843,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -73655,13 +75925,13 @@ null
 "t": 226.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -73773,6 +76043,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -73893,6 +76171,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -73973,13 +76253,13 @@ null
 "t": 227.999999999991,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -74091,6 +76371,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -74211,6 +76499,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -74291,13 +76581,13 @@ null
 "t": 228.99999999999,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -74409,6 +76699,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -74529,6 +76827,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -74609,13 +76909,13 @@ null
 "t": 229.99999999999,
 "stock": {
 "gold": 1732,
-"wood": 616,
-"food": 150
+"wood": 704,
+"food": 370
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -74727,6 +77027,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -74847,6 +77155,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -74927,13 +77237,13 @@ null
 "t": 230.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -75045,6 +77355,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -75165,6 +77483,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -75245,13 +77565,13 @@ null
 "t": 231.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -75363,6 +77683,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -75483,6 +77811,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -75563,13 +77893,13 @@ null
 "t": 232.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -75681,6 +78011,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -75801,6 +78139,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -75881,13 +78221,13 @@ null
 "t": 233.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -75999,6 +78339,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -76119,6 +78467,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -76199,13 +78549,13 @@ null
 "t": 234.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -76317,6 +78667,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -76437,6 +78795,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -76517,13 +78877,13 @@ null
 "t": 235.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -76635,6 +78995,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -76755,6 +79123,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -76835,13 +79205,13 @@ null
 "t": 236.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -76953,6 +79323,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -77073,6 +79451,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -77153,13 +79533,13 @@ null
 "t": 237.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -77271,6 +79651,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -77391,6 +79779,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -77471,13 +79861,13 @@ null
 "t": 238.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -77589,6 +79979,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -77709,6 +80107,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]
@@ -77789,13 +80189,13 @@ null
 "t": 239.99999999999,
 "stock": {
 "gold": 1738,
-"wood": 619,
-"food": 134
+"wood": 711,
+"food": 364
 },
 "income": {
 "gold": 6,
-"wood": 3,
-"food": -16
+"wood": 7,
+"food": -6
 },
 "battles": [],
 "wounds": [
@@ -77907,6 +80307,14 @@ null
 [
 "barracks",
 0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
 ]
 ]
 ]
@@ -78027,6 +80435,8 @@ true
 [
 0,
 [
+1,
+1,
 1
 ]
 ]

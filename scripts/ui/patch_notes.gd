@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.38.3", "date": "December 16, 2026", "items": [
+		["Leaders", "Every building a leader starts with costs no upkeep while you hold it (so does the Reliquary that Capture All Crowns and Treasure Hunt start you with). Leaders whose start ate more food than it grew get Farms: Paladomis and Cormac two, Marl, Zariel and Alathandrious one. Starting food: Paladomis +3, Cormac +5, Marl +3, Zariel +3, Alathandrious +4."]]},
 	{"v": "Godot 0.38.2", "date": "December 16, 2026", "items": [
 		["Armory", "Freak Man's Bone Regalia (Woodlings) is centered by its chest, not its outline: its right shoulder plate is drawn wider than the left, so 0.38.1 still left the chest off to the left."]]},
 	{"v": "Godot 0.38.1", "date": "December 16, 2026", "items": [

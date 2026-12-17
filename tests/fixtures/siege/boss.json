@@ -1363,12 +1363,12 @@ false,
 "t": 11,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -1489,12 +1489,12 @@ false,
 "t": 12,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -1615,12 +1615,12 @@ false,
 "t": 13,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -1741,12 +1741,12 @@ false,
 "t": 14,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -1867,12 +1867,12 @@ false,
 "t": 15,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -1993,12 +1993,12 @@ false,
 "t": 16,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -2119,12 +2119,12 @@ false,
 "t": 17,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -2245,12 +2245,12 @@ false,
 "t": 18,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -2371,12 +2371,12 @@ false,
 "t": 19,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -2480,12 +2480,12 @@ false,
 "t": 20,
 "stock": {
 "gold": 562,
-"wood": 57,
-"food": 1996
+"wood": 61,
+"food": 2000
 },
 "foeStock": {
 "gold": 257,
-"wood": 254,
+"wood": 257,
 "food": 255
 },
 "wars": [],
@@ -2589,12 +2589,12 @@ false,
 "t": 21,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -2698,12 +2698,12 @@ false,
 "t": 22,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -2807,12 +2807,12 @@ false,
 "t": 23,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -2916,12 +2916,12 @@ false,
 "t": 24,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3025,12 +3025,12 @@ false,
 "t": 25,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3134,12 +3134,12 @@ false,
 "t": 26,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3243,12 +3243,12 @@ false,
 "t": 27,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3352,12 +3352,12 @@ false,
 "t": 28,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3461,12 +3461,12 @@ false,
 "t": 29,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3570,12 +3570,12 @@ false,
 "t": 30,
 "stock": {
 "gold": 574,
-"wood": 64,
-"food": 550
+"wood": 72,
+"food": 564
 },
 "foeStock": {
 "gold": 264,
-"wood": 258,
+"wood": 264,
 "food": 260
 },
 "wars": [],
@@ -3679,12 +3679,12 @@ false,
 "t": 31,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -3788,12 +3788,12 @@ false,
 "t": 32,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -3897,12 +3897,12 @@ false,
 "t": 33,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4006,12 +4006,12 @@ false,
 "t": 34,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4115,12 +4115,12 @@ false,
 "t": 35,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4224,12 +4224,12 @@ false,
 "t": 36,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4333,12 +4333,12 @@ false,
 "t": 37,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4442,12 +4442,12 @@ false,
 "t": 38,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4551,12 +4551,12 @@ false,
 "t": 39,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4660,12 +4660,12 @@ false,
 "t": 40,
 "stock": {
 "gold": 586,
-"wood": 71,
+"wood": 83,
 "food": 0
 },
 "foeStock": {
 "gold": 271,
-"wood": 262,
+"wood": 271,
 "food": 265
 },
 "wars": [],
@@ -4769,12 +4769,12 @@ false,
 "t": 41,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -4878,12 +4878,12 @@ false,
 "t": 42,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -4987,12 +4987,12 @@ false,
 "t": 43,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5096,12 +5096,12 @@ false,
 "t": 44,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5205,12 +5205,12 @@ false,
 "t": 45,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5314,12 +5314,12 @@ false,
 "t": 46,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5423,12 +5423,12 @@ false,
 "t": 47,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5532,12 +5532,12 @@ false,
 "t": 48,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5641,12 +5641,12 @@ false,
 "t": 49,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5750,12 +5750,12 @@ false,
 "t": 50,
 "stock": {
 "gold": 598,
-"wood": 78,
+"wood": 94,
 "food": 0
 },
 "foeStock": {
 "gold": 278,
-"wood": 266,
+"wood": 278,
 "food": 270
 },
 "wars": [],
@@ -5859,12 +5859,12 @@ false,
 "t": 51,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -5968,12 +5968,12 @@ false,
 "t": 52,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6077,12 +6077,12 @@ false,
 "t": 53,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6186,12 +6186,12 @@ false,
 "t": 54,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6295,12 +6295,12 @@ false,
 "t": 55,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6404,12 +6404,12 @@ false,
 "t": 56,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6513,12 +6513,12 @@ false,
 "t": 57,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6622,12 +6622,12 @@ false,
 "t": 58,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6731,12 +6731,12 @@ false,
 "t": 59,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6840,12 +6840,12 @@ false,
 "t": 60,
 "stock": {
 "gold": 610,
-"wood": 85,
+"wood": 105,
 "food": 0
 },
 "foeStock": {
 "gold": 285,
-"wood": 270,
+"wood": 285,
 "food": 275
 },
 "wars": [],
@@ -6949,12 +6949,12 @@ false,
 "t": 61,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7058,12 +7058,12 @@ false,
 "t": 62,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7167,12 +7167,12 @@ false,
 "t": 63,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7276,12 +7276,12 @@ false,
 "t": 64,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7385,12 +7385,12 @@ false,
 "t": 65,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7494,12 +7494,12 @@ false,
 "t": 66,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7603,12 +7603,12 @@ false,
 "t": 67,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7712,12 +7712,12 @@ false,
 "t": 68,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7821,12 +7821,12 @@ false,
 "t": 69,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -7930,12 +7930,12 @@ false,
 "t": 70,
 "stock": {
 "gold": 622,
-"wood": 92,
+"wood": 116,
 "food": 0
 },
 "foeStock": {
 "gold": 292,
-"wood": 274,
+"wood": 292,
 "food": 280
 },
 "wars": [],
@@ -8039,12 +8039,12 @@ false,
 "t": 71,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8148,12 +8148,12 @@ false,
 "t": 72,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8257,12 +8257,12 @@ false,
 "t": 73,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8366,12 +8366,12 @@ false,
 "t": 74,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8475,12 +8475,12 @@ false,
 "t": 75,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8584,12 +8584,12 @@ false,
 "t": 76,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8693,12 +8693,12 @@ false,
 "t": 77,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8802,12 +8802,12 @@ false,
 "t": 78,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -8911,12 +8911,12 @@ false,
 "t": 79,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -9020,12 +9020,12 @@ false,
 "t": 80,
 "stock": {
 "gold": 634,
-"wood": 99,
+"wood": 127,
 "food": 0
 },
 "foeStock": {
 "gold": 299,
-"wood": 278,
+"wood": 299,
 "food": 285
 },
 "wars": [],
@@ -9129,12 +9129,12 @@ false,
 "t": 81,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9238,12 +9238,12 @@ false,
 "t": 82,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9347,12 +9347,12 @@ false,
 "t": 83,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9456,12 +9456,12 @@ false,
 "t": 84,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9565,12 +9565,12 @@ false,
 "t": 85,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9674,12 +9674,12 @@ false,
 "t": 86,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9783,12 +9783,12 @@ false,
 "t": 87,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -9892,12 +9892,12 @@ false,
 "t": 88,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -10001,12 +10001,12 @@ false,
 "t": 89,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -10110,12 +10110,12 @@ false,
 "t": 90,
 "stock": {
 "gold": 646,
-"wood": 106,
+"wood": 138,
 "food": 0
 },
 "foeStock": {
 "gold": 306,
-"wood": 282,
+"wood": 306,
 "food": 290
 },
 "wars": [],
@@ -10219,12 +10219,12 @@ false,
 "t": 91,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10328,12 +10328,12 @@ false,
 "t": 92,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10437,12 +10437,12 @@ false,
 "t": 93,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10546,12 +10546,12 @@ false,
 "t": 94,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10655,12 +10655,12 @@ false,
 "t": 95,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10764,12 +10764,12 @@ false,
 "t": 96,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10873,12 +10873,12 @@ false,
 "t": 97,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -10982,12 +10982,12 @@ false,
 "t": 98,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -11091,12 +11091,12 @@ false,
 "t": 99,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -11200,12 +11200,12 @@ false,
 "t": 100,
 "stock": {
 "gold": 658,
-"wood": 113,
+"wood": 149,
 "food": 0
 },
 "foeStock": {
 "gold": 313,
-"wood": 286,
+"wood": 313,
 "food": 295
 },
 "wars": [],
@@ -11309,12 +11309,12 @@ false,
 "t": 101,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -11418,12 +11418,12 @@ false,
 "t": 102,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -11527,12 +11527,12 @@ false,
 "t": 103,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -11636,12 +11636,12 @@ false,
 "t": 104,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -11745,12 +11745,12 @@ false,
 "t": 105,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -11854,12 +11854,12 @@ false,
 "t": 106,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -11963,12 +11963,12 @@ false,
 "t": 107,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -12072,12 +12072,12 @@ false,
 "t": 108,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -12181,12 +12181,12 @@ false,
 "t": 109,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -12290,12 +12290,12 @@ false,
 "t": 110,
 "stock": {
 "gold": 670,
-"wood": 120,
+"wood": 160,
 "food": 0
 },
 "foeStock": {
 "gold": 320,
-"wood": 290,
+"wood": 320,
 "food": 300
 },
 "wars": [],
@@ -12399,12 +12399,12 @@ false,
 "t": 111,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -12508,12 +12508,12 @@ false,
 "t": 112,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -12617,12 +12617,12 @@ false,
 "t": 113,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -12726,12 +12726,12 @@ false,
 "t": 114,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -12835,12 +12835,12 @@ false,
 "t": 115,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -12944,12 +12944,12 @@ false,
 "t": 116,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -13053,12 +13053,12 @@ false,
 "t": 117,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -13162,12 +13162,12 @@ false,
 "t": 118,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -13271,12 +13271,12 @@ false,
 "t": 119,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
@@ -13380,12 +13380,12 @@ false,
 "t": 120,
 "stock": {
 "gold": 682,
-"wood": 127,
+"wood": 171,
 "food": 0
 },
 "foeStock": {
 "gold": 327,
-"wood": 294,
+"wood": 327,
 "food": 305
 },
 "wars": [],
