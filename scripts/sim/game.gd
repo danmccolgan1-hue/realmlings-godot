@@ -3644,7 +3644,16 @@ func fort_limit() -> int:
 	for id in ["forts", "forts2", "forts3"]:
 		if has_tech(id):
 			n += 1
-	return fort_cap(GameData.c("FORT_LIMIT")[n] + 2 * rep_lv("rep-forts"))
+	return fort_cap(GameData.c("FORT_LIMIT")[n] + 2 * rep_lv("rep-forts")) + conquered_capitals()
+
+
+## 0.40.0: every Conquered Capital you hold adds 1 to your fort limit (past the cap of 11 too).
+func conquered_capitals(o := ME) -> int:
+	var n := 0
+	for p in buildings:
+		if buildings[p].owner == o and buildings[p].get("cc", false):
+			n += 1
+	return n
 
 
 ## 2026-12-06 no more than 11 Forts, and Expand Administration stops at 8 levels; past them the two
@@ -4453,7 +4462,7 @@ func avail_techs(tree: String) -> Array:
 	for x in TECHS:
 		if x.tree == tree and x.get("tier", 0) <= T and tech_for(x) and not st.done.has(x.id) and x.id != st.cur and req_met(x, st) \
 				and forge_ready(x, st) and (not x.get("rep", false) or rep_open) and (not x.get("afterT3", false) or tier3_done(tree)) \
-				and not rep_closed(x.id, rep_lv(x.id), fort_limit()):
+				and not rep_closed(x.id, rep_lv(x.id), fort_limit() - conquered_capitals()):
 			out.append(x)
 	if tree == "mag":
 		var sc = current_school()
@@ -4620,6 +4629,38 @@ func finish_tech(tree: String) -> void:
 			parts.append("+%d %s" % [x.gives[k], k])
 		what = "(" + ", ".join(parts) + " every 10 s)"
 	toast("%s research complete: %s. %s" % [tree_name, x.name, what])
+	auto_mage_gear(str(x.id))
+
+
+## 0.40.0: a newly researched staff, wand, shield or skull goes straight to your casters: a new staff when they
+## carry a staff, a new wand when they carry a wand, a better shield or skull with a one-handed wand.
+func auto_mage_gear(id: String) -> void:
+	var MW: Dictionary = GameData.c("MAGE_WEAPONS")
+	var cur: Dictionary = MW.get(str(mage_gear.get("weapon", "stave")), {})
+	var gear := {"weapon": mage_gear.get("weapon", "stave"), "shield": mage_gear.get("shield"), "skull": mage_gear.get("skull")}
+	var change := false
+	for k in MW:
+		var W: Dictionary = MW[k]
+		if str(W.get("tech", "")) == id and bool(W.twoH) == bool(cur.get("twoH", true)) and float(W.get("atk", 0)) > float(cur.get("atk", 0)) and mage_gear_why("weapon", k) == null:
+			gear.weapon = k
+			change = true
+	var one: bool = not bool(MW[str(gear.weapon)].twoH)
+	if one and race() == "realm":
+		var SD: Dictionary = GameData.c("SHIELD_DEFS")
+		var order := ["round", "kite", "tower"]
+		for k in SD:
+			if str(SD[k].get("tech", "")) == id and order.find(k) > order.find(str(gear.shield)) and mage_gear_why("shield", k) == null:
+				gear.shield = k
+				change = true
+	if one and is_sw():
+		var SK: Dictionary = GameData.c("SKULLS")
+		var at := float(SK[gear.skull].get("atk", 0)) if gear.skull != null and SK.has(gear.skull) else -1.0
+		for k in SK:
+			if str(SK[k].get("tech", "")) == id and float(SK[k].get("atk", 0)) > at and mage_gear_why("skull", k) == null:
+				gear.skull = k
+				change = true
+	if change:
+		set_mage_gear(gear)
 
 
 # web: tech.js techPayday() + v96.js auto-research before and after
@@ -4984,11 +5025,16 @@ func path_nbr0(u: Dictionary, a: int, siege := false) -> Array:
 	var out: Array = open_nbr[a].duplicate()
 	for w in ws:
 		var c := gate_ctl(link_key(world.edges[w.i].a, world.edges[w.i].b))
-		if c == u.owner:
+		if gate_lets(c, int(u.owner)):
 			out.append({"q": w.q, "m": w.m})
 		elif siege and u.kind == "army" and troop_count(u) >= SIEGE_MIN and c and hostile(u.owner, c):
 			out.append({"q": w.q, "m": w.m, "siege": w.i})
 	return out
+
+
+## 0.40.0: a gate opens for its own nation and for a nation it has a truce with.
+func gate_lets(ctl: int, o: int) -> bool:
+	return ctl == o or (ctl != 0 and is_nation(ctl) and is_nation(o) and truce_left(ctl, o) > 0)
 
 
 # web: govtech.js wallsAt(a): the walls touching each province, rebuilt whenever a wall goes up or comes down
@@ -5123,7 +5169,7 @@ func siege_hold(u: Dictionary, time: float) -> bool:
 		return false
 	var i: int = wp.siege
 	var ctl: int = gate_ctl(link_key(world.edges[i].a, world.edges[i].b)) if walls.has(i) else u.owner
-	if ctl == u.owner:
+	if gate_lets(ctl, int(u.owner)):
 		u.sieging = null
 		wp.erase("siege")
 		return false
@@ -5363,17 +5409,43 @@ func rewalls_at(p: int) -> Array:
 	return all_nbr[p].filter(func(q): return rewall_rec(p, q) != null and open_between(p, q))
 
 
+## 0.40.0: the walls on p's borders that stand but are damaged (yours), as [edge index, wood to repair].
+func repairs_at(p: int) -> Array:
+	var out := []
+	for i in walls:
+		var e: Dictionary = world.edges[i]
+		if (e.a != p and e.b != p) or flame_walls.has(i) or wall_owner(i) != ME:
+			continue
+		var mx: float = WALL_MAX[wall_type(i)]
+		var was = wall_max.get(i)
+		var hp = wall_hp.get(i)
+		if hp == null:
+			continue
+		var h: float = float(hp) * mx / float(was) if was != null and float(was) != mx else minf(float(hp), mx)
+		if h < mx - 0.5:
+			out.append([i, maxi(1, ceili(REWALL_COST.wood * (1.0 - h / mx)))])
+	return out
+
+
+func repair_cost(p: int) -> int:
+	var c := 0
+	for r in repairs_at(p):
+		c += int(r[1])
+	return c
+
+
 func rewalls_why(p: int):
 	var n := rewalls_at(p).size()
+	var fix := repairs_at(p).size()
 	if not owned(p):
 		return "Not yours"
 	if occ.has(p):
 		return "Occupied by the enemy"
-	if not n:
-		return "No broken walls here"
+	if not n and not fix:
+		return "No broken or damaged walls here"
 	if not wars_of(ME).is_empty():
 		return "Only at peace"
-	return lack_text({"wood": REWALL_COST.wood * n})
+	return lack_text({"wood": REWALL_COST.wood * n + repair_cost(p)})
 
 
 func rebuild_walls(p: int) -> void:
@@ -5385,11 +5457,18 @@ func rebuild_walls(p: int) -> void:
 		toast("Can’t rebuild the walls: %s." % str(why).to_lower(), true)
 		return
 	var qs := rewalls_at(p)
-	var paid: int = REWALL_COST.wood * qs.size()
+	var fix: Array = repairs_at(p).map(func(r): return r[0])
+	var paid: int = REWALL_COST.wood * qs.size() + repair_cost(p)
 	stock.wood -= paid
-	rewall_jobs[p] = {"t0": t, "qs": qs, "paid": paid}
+	rewall_jobs[p] = {"t0": t, "qs": qs, "fix": fix, "paid": paid}
 	sfx("bld_work", p)
-	toast("Rebuilding %d wall%s around %s: %d s (−%d wood)." % [qs.size(), "s" if qs.size() > 1 else "", prov_name(p), REWALL_TIME, paid])
+	var parts := []
+	if not qs.is_empty():
+		parts.append("rebuilding %d wall%s" % [qs.size(), "s" if qs.size() > 1 else ""])
+	if not fix.is_empty():
+		parts.append("repairing %d wall%s" % [fix.size(), "s" if fix.size() > 1 else ""])
+	var msg := "%s around %s: %d s (−%d wood)." % [" and ".join(parts), prov_name(p), REWALL_TIME, paid]
+	toast(msg.left(1).to_upper() + msg.substr(1))
 
 
 func step_rewalls(now: float) -> void:
@@ -5411,7 +5490,18 @@ func step_rewalls(now: float) -> void:
 				n += 1
 		if n < j.qs.size():
 			stock.wood += REWALL_COST.wood * (j.qs.size() - n)
-		toast("%d wall%s rebuilt around %s, gates and all." % [n, "" if n == 1 else "s", prov_name(p)])
+		var fixed := 0
+		for i in j.get("fix", []):   # 0.40.0: damaged walls back to full health
+			if walls.has(int(i)):
+				var mx: float = WALL_MAX[wall_type(int(i))]
+				wall_hp[int(i)] = mx
+				wall_max[int(i)] = mx
+				wall_crack.erase(int(i))
+				fixed += 1
+		if not j.qs.is_empty():
+			toast("%d wall%s rebuilt around %s, gates and all." % [n, "" if n == 1 else "s", prov_name(p)])
+		if fixed:
+			toast("%d wall%s around %s repaired to full health." % [fixed, "" if fixed == 1 else "s", prov_name(p)])
 		sfx("bld_done", p)
 
 
@@ -5939,8 +6029,15 @@ func destroy_extra(p: int, slot: int) -> void:
 	Quests.extras_lost(self, p, [e])
 	extras[p] = extras_in(p).filter(func(x): return not is_same(x, e))
 	xup.erase("%d@%d" % [p, slot])
+	var qk := "%s:%d" % [e.type, p]   # 0.40.0: the last Barracks (Mage Tower...) here gone: its queue is paid back
+	var nq := 0
+	if queues.has(qk) and not extras_in(p).any(func(x): return x.type == e.type):
+		var Q: Array = queues[qk]
+		for i in range(Q.size() - 1, -1, -1):
+			cancel_training(qk, i)
+			nq += 1
 	compute_income()
-	toast("%s torn down. Plot %d is free." % [BUILD_DEFS[e.type].name, slot + 1])
+	toast("%s torn down. Plot %d is free.%s" % [BUILD_DEFS[e.type].name, slot + 1, (" %d in training refunded." % nq) if nq else ""])
 	sfx("bld_work", p)
 
 
@@ -5979,6 +6076,10 @@ func dev_why(p: int, o := ME):
 		return "Fully developed (%d/%d)" % [DEV.max, DEV.max]
 	if r != null and r.job != null:
 		return "Already developing"
+	for q in devel:   # 0.40.0: one province at a time
+		var j = devel[q].get("job")
+		if q != p and j != null and int(j.get("by", devel[q].get("owner", -1))) == o:
+			return "Already developing %s: one province at a time" % prov_name(q)
 	if occ.has(p):
 		return "Occupied by the enemy"
 	if o != ME:
@@ -6407,7 +6508,7 @@ func cast_spell(c: Dictionary, k: String, target := -1) -> bool:
 			start_cast(c, "harvest", INF)
 			harvest_by = c.id
 			compute_income()
-			toast("Harvest: your Farms give %d%% more food while %s keeps casting. Moving stops it." % [JS.round_js(harvest_pct() * 100), c.name])
+			toast(str(Races.words("Harvest: your Farms give %d%% more food while %s keeps casting. Moving stops it.", race())) % [JS.round_js(harvest_pct() * 100), c.name])
 		"mending":
 			spend_mana(c, SPELL_MANA.mending)
 			var a: Dictionary = mending_target(c)
@@ -6510,8 +6611,7 @@ func path_why(c: Dictionary, q: int, kind: String, close: bool):
 		return "No border of trees there" if kind == "forest" else "No mountain border there"
 	if c.moving:
 		return "Stop moving first"
-	if not (owned(c.prov) or int(occ.get(c.prov, -1)) == ME or not buildings.has(c.prov)):   # (0.39.0: occupied and unclaimed too)
-		return "Only from a province you own, occupy or nobody holds"
+	# (0.40.0: from any province the caster stands in, whoever holds it; 0.39.0 allowed occupied and unclaimed ones)
 	if mana_of(c) < mc(PATHS_MANA):
 		return "Not enough mana (%d/%d)" % [int(floor(mana_of(c))), mc(PATHS_MANA)]
 	return null
@@ -8107,16 +8207,19 @@ func hops_from(p: int) -> Dictionary:
 
 ## Pull an army out of its battle: it loses soldiers on the way and walks home. web: game.js retreat(a)
 func retreat(a: Dictionary) -> void:
+	var say := func(m: String, warn: bool) -> void:   # 0.40.0: only about your own armies (others' were reported too)
+		if a.owner == ME:
+			toast(m, warn)
 	if a.get("battle") == null:
 		return
 	if nations.has(a.owner) and retreat_lock_left(a) <= 0:
 		Ai.note_defeat(self, a, a.battle)   # v100: what beat it decides the counters it trains
 	if retreat_lock_left(a) > 0:
-		toast("%s can’t pull out yet: the lines are locked for %d s more." % [a.name, ceili(retreat_lock_left(a))], true)
+		say.call("%s can’t pull out yet: the lines are locked for %d s more." % [a.name, ceili(retreat_lock_left(a))], true)
 		return
 	var dest := retreat_to(a)
 	if dest < 0:
-		toast("%s is surrounded and can’t retreat." % a.name, true)
+		say.call("%s is surrounded and can’t retreat." % a.name, true)
 		return
 	var n := retreat_loss(a)
 	for i in n:
@@ -8133,7 +8236,7 @@ func retreat(a: Dictionary) -> void:
 	if troop_count(a) <= 0:
 		war_wipe(b, a)
 		remove_army(a)
-		toast("%s was cut down while retreating." % a.name, true)
+		say.call("%s was cut down while retreating." % a.name, true)
 		return
 	a.retreating = true
 	a.battle = null
@@ -8146,7 +8249,7 @@ func retreat(a: Dictionary) -> void:
 		a.retreatHome = true
 	else:
 		order(a, dest, true)
-	toast("%s retreats, losing %d soldier%s." % [a.name, n, "" if n == 1 else "s"])
+	say.call("%s retreats, losing %d soldier%s." % [a.name, n, "" if n == 1 else "s"], false)
 	compute_income()
 
 
@@ -8207,7 +8310,18 @@ func spawn_bandit(p: int) -> Dictionary:
 	a.y = xy[1]
 	a.th = 0.0
 	units.append(a)
+	seen_if_known(a)
 	return a
+
+
+## 0.40.0: a gang or monster that turns up in a province a player has explored is seen there at once, as if a
+## Wayfinder had found it (marked, drawn on the map, avoided by your units' routes).
+func seen_if_known(a: Dictionary) -> void:
+	var known := [false]   # (a lambda can't set a local: an array it can)
+	each_seat(func(): known[0] = known[0] or explored.has(int(a.prov)))
+	if known[0]:
+		a.seen = true
+		a.seenAt = a.prov
 
 
 # web: v96.js stepBanditWaves: from 30 minutes on, a bigger gang turns up in an unclaimed province every 3 minutes
@@ -8278,6 +8392,7 @@ func spawn_monster(p: int, kind: String, n: int) -> Dictionary:
 	a.y = xy[1]
 	a.th = 0.0
 	units.append(a)
+	seen_if_known(a)
 	return a
 
 
@@ -8339,10 +8454,18 @@ func bandit_flee(u: Dictionary) -> bool:
 	var p: int = u.prov
 	if not bandits_in(p) or not u.has("lastProv"):
 		return false
+	var what := "a Bandit Gang"   # 0.40.0: what scared him off (a monster by its name)
 	for v in units:
 		if v.get("bandit", false) and v.prov == p:
 			v.seen = true
 			v.seenAt = p   # (0.19.7: where it was seen: the map keeps it in view there)
+			if v.get("monster") != null and what == "a Bandit Gang":
+				var M: Dictionary = Quests.BEASTS.get(str(v.monster), GameData.c("MONSTERS").get(str(v.monster), {}))
+				if M.has("found"):   # ("a grove of Walking Ents")
+					what = str(M.found)
+				else:
+					var nm := str(M.get("name", "monster"))
+					what = ("an " if "AEIOU".contains(nm.left(1)) else "a ") + nm
 	wf[p] = true
 	var back: int = u.lastProv
 	u.path = []
@@ -8360,8 +8483,9 @@ func bandit_flee(u: Dictionary) -> bool:
 		u.y = xy[1]
 	else:
 		u.fleeing = true
-	toast("%s ran into a Bandit Gang and is scurrying back, unharmed. Wayfinders can't go there until the gang is gone." % u.name, true)
-	sfx("wn_enemy")
+	if u.owner == ME:
+		toast(str(Races.words("%s ran into %s and is scurrying back, unharmed. Wayfinders can't go there until it is gone.", race(u.owner))) % [u.name, what], true)
+		sfx("wn_enemy")
 	return true
 
 
@@ -10240,9 +10364,13 @@ func soldiers_in(o: int, p: int) -> int:
 	return n
 
 
+const OCC_FORT_MUL := 1.3
+const OCC_CAP_MUL := 1.5
+
 func occ_time_for(n: int, stage: int) -> float:
 	var T: Array = W("occTimes")
-	return (T[2] if n >= 6 else T[1] if n >= 2 else T[0]) * (W("occCapital") if stage == 2 else 1)
+	# 0.40.0: a fort takes 30% longer to occupy than an outpost; a capital 50% longer than before (3× an outpost)
+	return (T[2] if n >= 6 else T[1] if n >= 2 else T[0]) * (float(W("occCapital")) * OCC_CAP_MUL if stage == 2 else OCC_FORT_MUL if stage == 1 else 1.0)
 
 
 func knows(o: int) -> bool:
@@ -10820,7 +10948,9 @@ func step_war(now: float) -> void:
 				goal = O
 		var pr = occ_prog.get(p)
 		if goal == null:
-			if pr != null and (fighting.has(p) or (near.has(p * 16 + pr.by) and not enemies_of(pr.by).any(func(f): return has.call(f, p)))):
+			# 0.40.0: the siege pauses (it isn't lost) while the besiegers are still there: an army coming to fight
+			# them used to wipe the progress the moment it stood in the province, before the battle began
+			if pr != null and foes.has(pr.by) and (fighting.has(p) or near.has(p * 16 + pr.by)):
 				continue
 			occ_prog.erase(p)
 			continue
@@ -12465,7 +12595,7 @@ func outpost_btn_why(p: int) -> String:
 	if over_limit() > 0 or provs_of(ME).size() >= prov_limit():
 		return "Province limit reached (%d/%d)" % [provs_of(ME).size(), prov_limit()]
 	if units.any(func(u): return u.owner == ME and ((u.build != null and u.build.type == "outpost" and u.build.prov == p) or (u.get("pending") != null and u.pending.type == "outpost" and u.pending.prov == p))):
-		return "A %s is already on it" % mason_word()
+		return Races.an_fix("A %s is already on it" % mason_word())
 	if nearest_mason(p) == null:
 		return "No free %s" % mason_word()
 	var why = build_check(p, "outpost")

@@ -378,10 +378,10 @@ func part_info(part: String, e) -> Dictionary:
 	if part == "farm" and e != null:
 		var c := Ai.crop_of(e)
 		var g := Ai.crop_gives(c, game.gives_of("farm"))
-		var up := Ai.crop_up(game, c)
+		var up := 0 if e.has("freeFor") else Ai.crop_up(game, c)   # (a starting Farm costs nothing)
 		var line := ", ".join(g.keys().map(func(k): return "+%d %s" % [g[k], k])) + ((", %d wood upkeep" % up) if up else ", no upkeep")
-		return {"name": "Farm: " + Ai.crop_name(c), "img": hud.icon("icons/common/ui_crop_%s.png" % c),
-			"desc": "%s: %s every 10 s%s" % [Ai.CROP_KIND[c], line, (" · switching to %s in %d s" % [Ai.crop_name(e.cropNext), maxi(0, ceili(e.cropAt - game.t))]) if e.has("cropNext") else ""]}
+		return {"name": _fw("Farm: ") + Ai.crop_name(c, Art.player_race), "img": hud.icon("icons/common/ui_crop_%s.png" % c),
+			"desc": "%s: %s every 10 s%s" % [Ai.CROP_KIND[c], line, (" · switching to %s in %d s" % [Ai.crop_name(e.cropNext, Art.player_race), maxi(0, ceili(e.cropAt - game.t))]) if e.has("cropNext") else ""]}
 	var desc2 := ""
 	if d.get("store") != null:
 		desc2 = str(d.get("note", ""))
@@ -585,3 +585,8 @@ func _dev_btn(tex: Texture2D, title: String, small: String, cost: Dictionary, wh
 ## 0.37.0: the race's own word for a Mason (0.37.1: Wright for the Swamplings, Architect for the Woodlings).
 func _mason() -> String:
 	return game.mason_word()
+
+
+## 0.40.0: the player's race's words (Orchard for a Woodling Farm)
+func _fw(s: String) -> String:
+	return str(Races.words(s, Art.player_race))

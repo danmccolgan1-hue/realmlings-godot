@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.39.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.40.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,34 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-16: 0.40.0 (Daniel's quick fixes of 2026-12-16)
+
+- Crops: `Ai.CROP_NAMES[crop][race]`, `crop_name(crop, race)` (web v104 names); Woodling Farm → Orchard
+  (`Races.WD_WORDS`; hud/prov_panel `_fw()`); `Races.an_fix` after any vowel word ("an Architect").
+- Messages: `retreat()` only tells you about your own armies; `bandit_flee` names the monster (`found` / name).
+- `seen_if_known(a)` in spawn_bandit / spawn_monster: seen when any seat explored the province.
+- Siege: step_war keeps `occ_prog` while the besiegers are near (paused), instead of erasing it when an enemy stood
+  in the province before the battle started. `OCC_FORT_MUL` 1.3, `OCC_CAP_MUL` 1.5 (× occCapital 2 → 3).
+- Walls: `repairs_at(p)` / `repair_cost(p)`; rewall jobs carry `fix` (edge indices) and restore full health.
+- Tunnels drawn with `icons/<race>/tech_underworld.png` (MapEffects.draw_under); `path_why` has no province rule.
+- `dev_why`: one development per nation. Tear down on training cards (cell 11 or 15); `destroy_extra` refunds the
+  queue when the last building of that type there goes.
+- `gate_lets(ctl, o)`: own nation or a truce (path_nbr0, siege_hold).
+- Victory: scenario_hud `_show_vic` boss rows and "Ultimate Victory!"; status_text "Leading Nation: N" (max of
+  everyone); `Quests.place_digs` puts 3 trmap sites on the boss armies' provinces.
+- `conquered_capitals(o)` added to `fort_limit` (both Game and Ai; rep_closed uses the limit without it).
+- `auto_mage_gear(id)` at the end of finish_tech.
+- UI: build-on-plot menu remade every payday (`_plot_menu`, PickMenu meta "plot"); lone caster's shock on cell 7;
+  Abandon Magic School red and last; FlagBar flags no longer swing.
+- Art: site.png and `*_rise*.png` restored from `ab95b3f` (with their platforms; 165 files); icons
+  `realm/tech_w_bastard.png` (= gear_weapon_sword), swamp `tech_horse_breeding` (gear_ogre_arabian),
+  `tech_horse_training` (gear_ogre_friesian), `tech_rep_horsespeed` (the Ogre with the Swift Steeds dust),
+  `tech_rep_armor` (gear_armor_dragon2). Walk sheets: 22 stray frames cleared (docs/WALK_ART_STRAYS.md).
+- Already in 0.39.0 / 0.38.3 (Daniel's copy was older): battle figures in the walk art; starting buildings with no
+  upkeep. Not made: a Swampling Axe Mastery icon (crossed axes): Daniel will draw it.
+- Pictures: `--fx --fxmix` (your race's cavalry in the battle).
+- tests/test_v040.gd.
 
 ## 2026-12-16: 0.39.0 (Daniel's bug list of 2026-12-16)
 

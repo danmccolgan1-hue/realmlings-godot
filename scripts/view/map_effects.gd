@@ -92,23 +92,12 @@ func draw_under(g: Game, t: float) -> void:
 			for s in [-1, 1]:
 				v.draw_circle(Vector2(s * 22, -14), 4, Color("#5fae4a"))
 				v.draw_circle(Vector2(s * 24, 12), 3, Color("#5fae4a"))
-		else:
-			for s in [-1, 1]:
-				var arch := PackedVector2Array()
-				var inner := PackedVector2Array()
-				for k in 11:
-					var f := float(k) / 10
-					arch.append(Vector2(-14 + 28 * f, -4 - 16 * 4 * f * (1 - f) * 0.75))
-					inner.append(Vector2(-8 + 16 * f, -2 - 10 * 4 * f * (1 - f) * 0.75))
-				var outer := PackedVector2Array([Vector2(-14, 6)]) + arch + PackedVector2Array([Vector2(14, 6)])
-				var hole := PackedVector2Array([Vector2(-8, 6)]) + inner + PackedVector2Array([Vector2(8, 6)])
-				var xf := Transform2D(PI if s < 0 else 0.0, Vector2(0, s * 14))
-				v.draw_colored_polygon(xf * outer, Color("#8a8f9b"))
-				var ol := xf * outer
-				ol.append(ol[0])
-				v.draw_polyline(ol, OL, 2.6, true)
-				v.draw_colored_polygon(xf * hole, OL)
-			v.draw_rect(Rect2(-6, -10, 12, 20), Color(0.63, 0.43, 0.86, 0.35))
+		else:   # 0.40.0: a tunnel shows the Underground Passage's research icon, upright, on the border
+			v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+			var ti = Art.race_sprite("icons", g.race(g.nation_of(e.a)) if g.nation_of(e.a) >= 0 else Art.player_race, "tech_underworld.png")
+			if ti != null:
+				_disc(m + Vector2(0, 4), 26, 12, Color(0, 0, 0, 0.3))
+				v.draw_texture_rect(ti.tex, Rect2(m - Vector2(28, 30), Vector2(56, 56)), false)
 		v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	for u in g.units:   # bridges being built: the planks go down one by one (web: v99.js drawMagic)
 		var bu = u.get("build")

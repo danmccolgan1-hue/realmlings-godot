@@ -46,7 +46,7 @@ const BUILTIN := {
 const WD_WORDS := [["Mage Towers", "Groves"], ["Mage Tower", "Grove"], ["Mage Sanctums", "Majestic Grove"], ["Mage Sanctum", "Majestic Grove"],
 	["Mage Arcanums", "Magnificent Grove"], ["Mage Arcanum", "Magnificent Grove"], ["Mages", "Druids"], ["Mage", "Druid"],
 	["Wayfinders", "Scouts"], ["Wayfinder", "Scout"], ["Masons", "Architects"], ["Mason", "Architect"], ["Marketplaces", "Bazaars"],
-	["Marketplace", "Bazaar"], ["Temples", "Shrines"], ["Temple", "Shrine"], ["Trade Routes", "Community"]]
+	["Marketplace", "Bazaar"], ["Temples", "Shrines"], ["Temple", "Shrine"], ["Trade Routes", "Community"], ["Farms", "Orchards"], ["Farm", "Orchard"]]
 
 
 # the Swamplings' words for the Realmlings' things (0.17: every tooltip speaks the player's race)
@@ -75,12 +75,28 @@ static func words(s, race: String):
 	if not (s is String) or race == "realm" or s == "":
 		return s
 	var list: Array = SW_WORDS if race == "swamp" else WD_WORDS + WD_EXTRA if race == "wood" else []
+	var vowel := false
 	for w in list:
 		if s.find(w[0]) < 0:
 			continue
 		var re := _word_re(w[0])
 		s = re.sub(s, w[1], true)
-	return s
+		vowel = vowel or "AEIOU".contains(str(w[1]).left(1))
+	return an_fix(s) if vowel else s
+
+
+## 0.40.0: "a Architect" → "an Architect" (and "a Ogre", "a Orchard"...): the article before a word that now starts
+## with a vowel.
+static var _an_re: RegEx = null
+static func an_fix(s: String) -> String:
+	if _an_re == null:
+		_an_re = RegEx.create_from_string("\\b([Aa]) (?=[AEIOU])")
+	var out := ""
+	var at := 0
+	for m in _an_re.search_all(s):
+		out += s.substr(at, m.get_start() - at) + m.get_string(1) + "n "
+		at = m.get_end()
+	return out + s.substr(at)
 
 
 static var _res := {}

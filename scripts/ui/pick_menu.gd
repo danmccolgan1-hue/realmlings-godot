@@ -22,6 +22,7 @@ func _init() -> void:
 
 ## items: [{icon: Texture2D, name, small, cost: Dictionary, why, do: Callable, bg: Color}]
 func open(title: String, sub: String, items: Array, at: Vector2, note := "") -> void:
+	set_meta("plot", false)   # (0.40.0: the build menu marks itself, to be made again every payday)
 	UiKit.clear(col)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)

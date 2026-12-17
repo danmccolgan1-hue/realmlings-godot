@@ -551,14 +551,13 @@ func commands_of(u) -> Array:
 			else:
 				out[6] = {"id": "spells", "label": "Spells", "why": null, "name": "%s’s spells" % M, "icon_path": "icons/common/cmd_spells.png",
 					"desc": "Open the spells of the %s in this army. %s stays here on both pages." % [M, game.spell2_name("shock")], "ok": "Click to open the spells"}
-		else:
-			cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14]
+		else:   # 0.40.0: a lone caster's Shockwave / Fireshock sits on F (cell 7), as in an army
+			cells = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 14]
+			out[7] = _spell2_cmd(u, "shock")
 		var spells := []   # the castable spells in order (web: magic.js SPELL_CELLS), then Earthquake, the Spell Books', paths
 		for k in Game.SPELLS:
 			if game.lvl(k):
 				spells.append(_spell_cmd(u, k))
-		if not army:
-			spells.append(_spell2_cmd(u, "shock"))
 		if game.tech_of(Game.LOCAL, "earthquake"):
 			spells.append(_spell2_cmd(u, "quake"))
 		if game.quests_on:   # quests: the Spell Books' spells, once their quest is done (Godot only)
@@ -1145,6 +1144,7 @@ func _process(_delta: float) -> void:
 	paused_label.visible = game.paused
 	_star_tick()
 	_join_tick()
+	_plot_menu_tick()
 	if observer:   # (the map, the minimap, the tooltip and the toasts; nothing of a nation's)
 		paused_label.text = "Paused by %s" % game.seat_names.get(game.paused_by, "a player") if game.paused and game.paused_by != 0 else "Paused"
 		_hover_tip()
@@ -1623,7 +1623,7 @@ func _card_tabs() -> Array:
 		if e != null:
 			var d: Dictionary = game.BUILD_DEFS[e.type]
 			var lv: int = e.get("level", 1)
-			var nm2: String = str(d.levels[lv - 1]) if d.has("levels") else ("Farm: " + Ai.crop_name(Ai.crop_of(e))) if e.type == "farm" else str(d.name)
+			var nm2: String = str(d.levels[lv - 1]) if d.has("levels") else (_fw("Farm: ") + Ai.crop_name(Ai.crop_of(e), Art.player_race)) if e.type == "farm" else str(d.name)
 			var ic := icon("icons/realm/build_%s_l%d.png" % [e.type, lv]) if d.has("levels") else icon("icons/realm/build_%s.png" % e.type)
 			return [{"text": nm2, "icon": ic, "on": true}]
 	return []
@@ -1828,6 +1828,13 @@ func part_commands() -> Array:
 				"name": "%s%s in %s" % ["Retrofit to " if q.get("retro", false) else "", nm, "training" if i == 0 else "the queue"], "desc": "Click to cancel and get back what was paid.", "ok": "Click to cancel"}
 		if Q.size() > 4:
 			out[15] = {"id": "noop", "label": "+%d more" % (Q.size() - 3), "why": "", "name": "%d more in the queue" % (Q.size() - 3)}
+		var te = part_extra()   # 0.40.0: a training building can be torn down too
+		if te != null:
+			var tc := 11 if out[11] == null else 15 if out[15] == null else -1
+			if tc >= 0:
+				var tn: String = game.BUILD_DEFS[te.type].name
+				out[tc] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + tn,
+					"desc": "Tear down this %s to free its plot. No refund for the building; anything it is training is cancelled and paid back; its upkeep stops. Click twice to confirm." % tn}
 		if src == "magetower":
 			var xc := _xup_cmd(part_extra())
 			out[3] = null if xc.is_empty() else xc
@@ -1860,9 +1867,11 @@ func part_commands() -> Array:
 		if b.stage >= 1:
 			var rj = game.rewall_jobs.get(prov)
 			var nw := game.rewalls_at(prov).size()
-			out[0] = {"id": "rewalls", "label": ("Rebuilding walls\n%d s" % ceili(Game.REWALL_TIME - (game.t - rj.t0))) if rj != null else "Rebuild walls\n%dw each" % Game.REWALL_COST.wood,
-				"why": "Already rebuilding" if rj != null else game.rewalls_why(prov), "name": "Rebuild walls" + (" (%d broken)" % nw if nw else ""),
-				"desc": ("Put back the walls broken in a siege or torn down on this province’s borders: %d wood each, %d s, no Mason needed. Only at peace with the nation on the other side.".replace("Mason", _mason())) % [Game.REWALL_COST.wood, int(Game.REWALL_TIME)]}
+			var nf := game.repairs_at(prov).size()   # 0.40.0: damaged walls are repaired too
+			var wc := Game.REWALL_COST.wood * nw + game.repair_cost(prov)
+			out[0] = {"id": "rewalls", "label": ("Rebuilding walls\n%d s" % ceili(Game.REWALL_TIME - (game.t - rj.t0))) if rj != null else ("Rebuild walls\n%dw" % wc) if nw + nf > 0 else "Rebuild walls\n%dw each" % Game.REWALL_COST.wood,
+				"why": "Already rebuilding" if rj != null else game.rewalls_why(prov), "name": "Rebuild walls" + (" (%s)" % ", ".join(([("%d broken" % nw)] if nw else []) + ([("%d damaged" % nf)] if nf else [])) if nw + nf > 0 else ""),
+				"desc": ("Put back the walls broken in a siege or torn down on this province’s borders (%d wood each) and repair damaged ones to full health (wood for the damage, up to %d each): %d s, no Mason needed. Only at peace.".replace("Mason", _mason())) % [Game.REWALL_COST.wood, Game.REWALL_COST.wood, int(Game.REWALL_TIME)]}
 		if b.stage == 1:
 			out[3] = {"id": "dismantle", "label": "Dismantle\nfort", "why": game.dismantle_why(prov), "name": "Dismantle fort",
 				"desc": "Turn this fort back into an outpost. Every building in the province is destroyed, with no refund, and the fort no longer counts toward your fort limit (or allows more provinces). Click twice to confirm."}
@@ -1935,26 +1944,26 @@ static func _crop_line(g: Game, c: String) -> String:
 ## web: v104.js cmdInfo('crop' | 'cropall' | 'cropok')
 func _crop_cmd(e: Dictionary, id: String) -> Dictionary:
 	var t := Ai.crop_target(e)
-	var nm := Ai.crop_name(t)
+	var nm := Ai.crop_name(t, Art.player_race)
 	if id == "crop":
 		var desc := ""
 		for c in ["staple", "cash", "fiber"]:
-			desc += "\n%s (%s): %s%s" % [Ai.crop_name(c), Ai.CROP_KIND[c].to_lower(), _crop_line(game, c), ". One per province" if c == "fiber" else ". Farm research adds to it" if c == "staple" else ""]
+			desc += "\n%s (%s): %s%s" % [Ai.crop_name(c, Art.player_race), Ai.CROP_KIND[c].to_lower(), _crop_line(game, c), ". One per province" if c == "fiber" else _fw(_fw(". Farm research adds to it")) if c == "staple" else ""]
 		desc += "\nA new crop takes %d s and counts from the payout after that." % int(Ai.CROP_DELAY)
-		return {"id": "crop", "label": "Crop\n" + nm, "why": null, "name": "Crop: %s%s" % [Ai.crop_name(Ai.crop_of(e)), (" → %s in %d s" % [nm, maxi(0, ceili(e.cropAt - game.t))]) if e.has("cropNext") else ""],
+		return {"id": "crop", "label": "Crop\n" + nm, "why": null, "name": "Crop: %s%s" % [Ai.crop_name(Ai.crop_of(e), Art.player_race), (" → %s in %d s" % [nm, maxi(0, ceili(e.cropAt - game.t))]) if e.has("cropNext") else ""],
 			"desc": desc.strip_edges(), "ok": "Click to choose a crop", "icon_path": "icons/common/ui_crop_%s.png" % t,
 			"prog": clampf(1 - (e.cropAt - game.t) / Ai.CROP_DELAY, 0, 1) if e.has("cropNext") else null}
 	var plan: Dictionary = Ai.crop_all_plan(game, t)
 	var n: int = plan.plan.size()
-	var why = null if n else (("Every province with a Farm already grows " + nm) if t == "fiber" else ("Every Farm already grows " + nm))
+	var why = null if n else ((_fw("Every province with a Farm already grows ") + nm) if t == "fiber" else (_fw("Every Farm already grows ") + nm))
 	var dtxt := ", ".join(["gold", "wood", "food"].filter(func(k): return plan.d[k] != 0).map(func(k): return "%s%d %s" % ["+" if plan.d[k] > 0 else "−", absi(plan.d[k]), k]))
 	if dtxt == "":
 		dtxt = "no change"
 	if id == "cropall":
 		return {"id": "cropall", "label": "Apply\nto all", "why": why, "name": "Apply to all: " + nm, "icon_path": "icons/common/ui_crop_all.png", "glow": _crop_armed(),
-			"desc": "Plant %s in every Farm you own%s. %d Farm%s would change: %s every 10 s." % [nm, " (one per province, the Farm that loses the least food)" if t == "fiber" else "", n, "" if n == 1 else "s", dtxt],
+			"desc": _fw("Plant %s in every Farm you own%s. %d Farm%s would change: %s every 10 s.") % [nm, _fw(" (one per province, the Farm that loses the least food)") if t == "fiber" else "", n, "" if n == 1 else "s", dtxt],
 			"ok": "Click the green button next to it to confirm" if _crop_armed() else "Click, then confirm"}
-	return {"id": "cropok", "label": "Confirm", "why": why, "name": "Confirm: %d Farm%s to %s" % [n, "" if n == 1 else "s", nm], "icon_path": "icons/common/ui_crop_ok.png", "glow": true,
+	return {"id": "cropok", "label": "Confirm", "why": why, "name": _fw("Confirm: %d Farm%s to %s") % [n, "" if n == 1 else "s", nm], "icon_path": "icons/common/ui_crop_ok.png", "glow": true,
 		"desc": "Every 10 s: %s%s. Takes %d s." % [dtxt, ". Your food income would be negative." if game.income.food + plan.d.food < 0 else "", int(Ai.CROP_DELAY)], "ok": "Click to apply"}
 
 
@@ -1963,17 +1972,31 @@ func _open_crop_menu(e: Dictionary) -> void:
 	var p0 := prov
 	var items := []
 	for c in ["staple", "cash", "fiber"]:
-		var no := ("%s already grows %s" % [game.prov_name(p0), Ai.crop_name("fiber")]) if c == "fiber" and Ai.crop_target(e) != "fiber" and Ai.fiber_taken(game, p0, e) else ""
+		var no := ("%s already grows %s" % [game.prov_name(p0), Ai.crop_name("fiber", Art.player_race)]) if c == "fiber" and Ai.crop_target(e) != "fiber" and Ai.fiber_taken(game, p0, e) else ""
 		var cur := " · grows now" if Ai.crop_of(e) == c else " · on its way" if e.get("cropNext") == c else ""
-		items.append({"icon": icon("icons/common/ui_crop_%s.png" % c), "name": Ai.crop_name(c) + cur, "small": "%s: %s%s" % [Ai.CROP_KIND[c], _crop_line(game, c), " · one per province" if c == "fiber" else ""],
+		items.append({"icon": icon("icons/common/ui_crop_%s.png" % c), "name": Ai.crop_name(c, Art.player_race) + cur, "small": "%s: %s%s" % [Ai.CROP_KIND[c], _crop_line(game, c), " · one per province" if c == "fiber" else ""],
 			"why": no if no != "" else null, "do": func():
 				game.do("set_crop", [p0, e.slot, c])
-				add_toast(("The Farm keeps growing %s." % Ai.crop_name(c)) if Ai.crop_of(e) == c and not e.has("cropNext") else ("The Farm will grow %s in %d s." % [Ai.crop_name(c), int(Ai.CROP_DELAY)]))})
-	pick.open("Crop for this Farm", "%s · changes in %d s" % [game.prov_name(p0), int(Ai.CROP_DELAY)], items, card.global_position - Vector2(400, 40))
+				add_toast((_fw("The Farm keeps growing %s.") % Ai.crop_name(c, Art.player_race)) if Ai.crop_of(e) == c and not e.has("cropNext") else (_fw("The Farm will grow %s in %d s.") % [Ai.crop_name(c, Art.player_race), int(Ai.CROP_DELAY)]))})
+	pick.open(_fw("Crop for this Farm"), "%s · changes in %d s" % [game.prov_name(p0), int(Ai.CROP_DELAY)], items, card.global_position - Vector2(400, 40))
 
 
 ## Build on an empty plot: the nearest free Mason walks over. web: game.js openPlotMenu
-func open_plot_menu(p0: int, slot: int, anchor: Control) -> void:
+var _plot_menu: Array = []   # 0.40.0: [province, plot, where, payday] of the open build-on-a-plot menu, to refresh it
+
+
+## 0.40.0: the open build-on-a-plot menu shows what can be built now: it is made again every payday.
+func _plot_menu_tick() -> void:
+	if _plot_menu.is_empty():
+		return
+	if not pick.visible or pick.get_meta("plot", false) == false:
+		_plot_menu = []
+		return
+	if game.next_tick != _plot_menu[3]:
+		open_plot_menu(_plot_menu[0], _plot_menu[1], null, _plot_menu[2])
+
+
+func open_plot_menu(p0: int, slot: int, anchor: Control, at0 = null) -> void:
 	var m = game.nearest_mason(p0)
 	var MN: String = game.mason_word()   # (0.37.1: the race's word: Wright, Architect or Mason)
 	var T: String = game.terrain_name(p0).capitalize()
@@ -1995,9 +2018,11 @@ func open_plot_menu(p0: int, slot: int, anchor: Control) -> void:
 					add_toast("Every %s is busy." % MN, true)
 					return
 				game.do("order_build", [mm, p0, tt, slot])})
-	var at := Vector2(panel.global_position.x + panel.size.x + 10, anchor.global_position.y - 40)
+	var at: Vector2 = at0 if at0 != null else Vector2(panel.global_position.x + panel.size.x + 10, anchor.global_position.y - 40)
 	pick.open("Build on plot %d" % (slot + 1), "%s · %s" % [T, ((m.name + " is here") if m.prov == p0 else (m.name + " will walk over")) if m != null else "every %s is busy" % MN], items, at,
 		"" if m != null else "Train %s at your capital, or wait for one to finish." % (("an " if "AEIOU".contains(MN.left(1)) else "a ") + MN))
+	pick.set_meta("plot", true)
+	_plot_menu = [p0, slot, at, game.next_tick]
 
 
 ## The survey / build menu (Ctrl+right-click a province with a Wayfinder, Mason or caster selected; a plain
@@ -2180,7 +2205,7 @@ func _press_part(c: Dictionary) -> void:
 				game.do("set_crop", [pf[0], pf[1].slot, t])
 			crop_arm = {}
 			if not plan.is_empty():
-				add_toast("%d Farm%s will grow %s in %d s." % [plan.size(), "" if plan.size() == 1 else "s", Ai.crop_name(t), int(Ai.CROP_DELAY)])
+				add_toast(_fw("%d Farm%s will grow %s in %d s.") % [plan.size(), "" if plan.size() == 1 else "s", Ai.crop_name(t, Art.player_race), int(Ai.CROP_DELAY)])
 		return
 	if id == "rally":   # web: v96.js extraCmdUse('rally'): the next click on the map picks the spot
 		if src != "":
@@ -2520,8 +2545,8 @@ func _tree_column(tr: String) -> Control:
 				research_open_opts[tr] = not research_open_opts.get(tr, false)
 				research_key = "")
 			col.add_child(of)
-		if show_opts:
-			for id in st.opts:
+		if show_opts:   # (0.40.0: Abandon Magic School last)
+			for id in st.opts.filter(func(i): return i != "abandon") + st.opts.filter(func(i): return i == "abandon"):
 				col.add_child(_tech_card(game.TECH_BY_ID[id], col_c))
 	if st.tier < 3:
 		col.add_child(_ink("Tier %s: %s" % [["", "I", "II", "III"][st.tier + 1], str(T.tiers[st.tier]).to_lower()], 13, Color("#6b5a44")))
@@ -2540,7 +2565,9 @@ func _tech_card(x: Dictionary, col_c: Color) -> Control:
 	for stn in ["normal", "hover"]:
 		var bs := StyleBoxFlat.new()
 		bs.bg_color = Color("#fffaf0") if stn == "normal" else Color("#fff1c9")
-		bs.border_color = UiKit.INK
+		if x.id == "abandon":   # 0.40.0: a warning: red
+			bs.bg_color = Color("#f2c4bc") if stn == "normal" else Color("#f7d6cf")
+		bs.border_color = Color("#7d2a22") if x.id == "abandon" else UiKit.INK
 		bs.set_border_width_all(1)
 		bs.content_margin_left = 6
 		bs.content_margin_right = 6
@@ -2668,3 +2695,8 @@ func _refresh_tutorial() -> void:
 ## 0.37.0: the race's own word for a Mason (0.37.1: Wright for the Swamplings, Architect for the Woodlings).
 func _mason() -> String:
 	return game.mason_word()
+
+
+## 0.40.0: the player's race's words (Orchard for a Woodling Farm)
+func _fw(s: String) -> String:
+	return str(Races.words(s, Art.player_race))

@@ -47,7 +47,7 @@ func flag_list() -> Array:
 	if g.exhaust > 0:
 		out.append({"id": "exh", "img": "army_exhaustion", "warn": true, "n": g.exhaust, "tip": "Army Exhaustion %d/%d: you can’t feed your soldiers" % [g.exhaust, GameData.c("EXHAUST_MAX")]})
 	if not _inst("plots").is_empty():
-		out.append({"id": "plots", "img": "empty_plots", "tip": "A %s is free and a building plot is open: left-click to go there, right-click to dismiss" % g.mason_word()})
+		out.append({"id": "plots", "img": "empty_plots", "tip": Races.an_fix("A %s is free and a building plot is open: left-click to go there, right-click to dismiss" % g.mason_word())})
 	var ups := _inst("upg")
 	if not ups.is_empty():
 		out.append({"id": "upg", "img": "upgrade", "tip": "You can afford to upgrade %s in %s: left-click to go there, right-click to dismiss" % [_upg_what(ups[0]), g.prov_name(ups[0].p)]})
@@ -215,7 +215,7 @@ func _process(_dt: float) -> void:
 
 
 func _flag_button(f: Dictionary) -> Control:
-	# web: flags.js .nf: a 52 × 65 banner swinging from its top (nfsway: ±4° over 2.6 s, each flag a little later),
+	# web: flags.js .nf: a 52 × 65 banner (0.40.0: hanging still; the web game swung it ±4°),
 	# a count in a sun-yellow disc, a label on paper under it, a soft glow (red for warnings)
 	var b := Button.new()
 	b.flat = true
@@ -277,15 +277,10 @@ func _flag_button(f: Dictionary) -> Control:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.position = Vector2(0, H + 2)
 		b.add_child(l)
-	var i := get_child_count()
-	var tw := swing.create_tween().set_loops()
-	tw.tween_property(swing, "rotation", deg_to_rad(4.0), 1.3).from(deg_to_rad(-4.0)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(fmod(i * 0.37, 2.6) if i else 0.0)
-	tw.tween_property(swing, "rotation", deg_to_rad(-4.0), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# (0.40.0: the banners hang still: the swinging was too distracting)
 	var gt := glow.create_tween().set_loops()
 	gt.tween_property(glow, "modulate:a", 0.0, 0.65 if f.get("warn") else 1.3)
 	gt.tween_property(glow, "modulate:a", 0.55 if f.get("warn") else 0.45, 0.65 if f.get("warn") else 1.3)
-	b.mouse_entered.connect(func(): tw.pause())
-	b.mouse_exited.connect(func(): tw.play())
 	var id: String = f.id
 	b.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed:

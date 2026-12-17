@@ -108,7 +108,17 @@ static func place_digs(g, picked: Array) -> void:
 			var it: Dictionary = item(id)
 			if str(it.quest) != qid:
 				continue
+			var lairs := []   # 0.40.0: Treasure Hunt: 3 of the map pieces lie where the bosses stand
+			if id == "trmap":
+				for v in g.units:
+					if v.get("boss") != null and not g.digs.has(int(v.prov)) and not lairs.has(int(v.prov)):
+						lairs.append(int(v.prov))
+				lairs.sort()
+				lairs = lairs.slice(0, 3)
 			for _k in int(it.sites):
+				if not lairs.is_empty():
+					g.digs[lairs.pop_front()] = {"item": id, "shown": false, "star": false}
+					continue
 				if pool.is_empty():
 					return
 				g.digs[pool.pop_back()] = {"item": id, "shown": false, "star": false}

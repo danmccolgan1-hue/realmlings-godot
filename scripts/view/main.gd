@@ -974,6 +974,11 @@ func _maybe_screenshot() -> void:
 	if OS.get_cmdline_user_args().has("--fx"):   # pictures: a battle at the capital, a Mage casting, an Earthquake striking
 		var gang := game.spawn_bandit(game.capital)
 		gang.troops = {"d-sword": 6}
+		if OS.get_cmdline_user_args().has("--fxmix"):   # (0.40.0 pictures: your race's cavalry in the battle too)
+			var cav := {"swamp": "d-sw-ogre", "wood": "d-wd-champ"}.get(game.race(), "d-rider") as String
+			for u in game.units:
+				if u.kind == "army" and u.owner == Game.LOCAL:
+					u.troops[cav] = 3
 		gang.seen = true
 		for i in 40:
 			game.paused = false
@@ -992,6 +997,21 @@ func _maybe_screenshot() -> void:
 		game.paused = true
 		var c: Array = game.G.provs[game.capital].ic
 		cam.position = Vector2(c[0] + 150, c[1] + 120)
+	if OS.get_cmdline_user_args().has("--sites"):   # 0.40.0 pictures: buildings going up on their platforms, a tunnel
+		var ms := game.units.filter(func(u): return u.kind == game.MASON and u.owner == Game.LOCAL)
+		var free_slot := game.extras_in(game.capital).size()
+		if not ms.is_empty():   # (a Farm half built where the Mason stands)
+			ms[0].prov = game.capital
+			ms[0].build = {"type": "farm", "slot": free_slot, "prov": game.capital, "t0": 199.0, "dur": 60.0}
+		for i in game.world.edges.size():
+			var e: Dictionary = game.world.edges[i]
+			if (e.a == game.capital or e.b == game.capital) and not e.get("open", false):
+				game.paths[i] = "tunnel"
+				break
+		game.t = 210.0
+		game.paused = true
+		var c2: Array = game.G.provs[game.capital].ic
+		cam.position = Vector2(c2[0], c2[1] + 60)
 	if OS.get_cmdline_user_args().has("--msgs"):   # pictures: the messages box with some messages in it
 		for m in ["Survey of %s complete." % game.prov_name(game.capital), "Bo is building a Farm.", "The Farm in %s is complete." % game.prov_name(game.capital),
 				"Pog: on the way.", "Not enough gold to train a Berserker.", "Berserker queued at the Barracks.", "Autosaved.", "Bo: on the way.", "Survey of the hills complete.", "A Lumber Mill is complete."]:

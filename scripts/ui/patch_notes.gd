@@ -5,6 +5,21 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.40.0", "date": "December 16, 2026", "items": [
+		["Crops", "Each race grows its own again: Realmlings Corn, Wheat and Straw; Swamplings Oyster Mushrooms, Truffles and Fungal Threads; Woodlings Apples, Pomegranates and Willow. The Woodlings' Farm is an Orchard."],
+		["Messages", "Other nations' armies no longer report that they can't retreat. A Wayfinder scared off by a monster says what it was. \"An Architect\" (and an Ogre, an Orchard)."],
+		["Bandits", "A gang or monster that turns up in a province you have explored is marked there at once and seen moving about."],
+		["Sieges", "A siege pauses while your besiegers are still there: an army coming to fight them no longer wipes the progress. Forts take 30% longer to occupy than outposts, capitals 50% longer than before."],
+		["Walls", "Rebuild walls also repairs damaged walls to full health (wood for the damage, up to 50 a wall)."],
+		["Underground Passage", "A tunnel shows the Underground Passage's icon on the map. Tunnels and forest paths open from any province the caster stands in."],
+		["Development", "One province develops at a time."],
+		["Buildings", "The Barracks, Mage Tower, Ogre Cave and Thug Den have a Tear down button; what they were training is paid back. Buildings going up stand on their platform again. The build menu on a plot updates every payday."],
+		["Gates", "Gates open for nations you have a truce with."],
+		["Victory", "Boss Rush lists each boss and the nation that slew it; one nation slaying all three wins an Ultimate Victory. Treasure Hunt: 3 of the 17 map pieces lie where the bosses stand, and the box shows the Leading Nation's count on its own line."],
+		["Forts", "Every Conquered Capital you hold adds 1 to your fort limit."],
+		["Casters", "A newly researched staff, wand, shield or skull is put on your casters: a staff over a staff, a wand over a wand. A lone caster's Shockwave is on F."],
+		["Research", "Abandon Magic School is red and last in the list."],
+		["Art", "Bastard Swords, Ogre Breeding, Ogre Training, Swift Ogres and the Swampling Tempered Armor have the right icons. Stray weapon pieces removed from 22 frames of the walk art. Notification flags hang still."]]},
 	{"v": "Godot 0.39.0", "date": "December 16, 2026", "items": [
 		["Crushing Blows", "The army button switches it on and off again (the order never reached the game)."],
 		["Wayfinders", "A Wayfinder who walks into a boss's province is killed. One who runs into a monster or a bandit gang turns back and gets away."],

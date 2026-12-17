@@ -93,6 +93,16 @@ func _show_vic(me: int) -> void:
 		for r in V.ranks:
 			rows.append([Victory.ordinal(r[2]), str(game.player_info(r[0]).name) + ("  (you)" if r[0] == me else ""), "%d province%s" % [r[1], "" if r[1] == 1 else "s"]])
 	var sub := "%s · %s" % [Victory.mode_name(V.mode), V.why]
+	if str(V.mode) == "boss" and V.get("boss_kills", {}).size() > 0:   # 0.40.0: each boss and who slew it, a line each
+		sub = "%s · All the bosses are slain." % Victory.mode_name(V.mode)
+		var by := {}
+		for b in V.bosses:
+			if V.boss_kills.has(b):
+				var o := int(V.boss_kills[b])
+				by[o] = true
+				rows.append([str(GameData.c("BOSSES")[b].name) + ":", str(game.player_info(o).name) + ("  (you)" if o == me else ""), ""])
+		if res == "victory" and by.size() == 1 and by.has(me) and V.boss_kills.size() == V.bosses.size():
+			head = "Ultimate Victory!"   # (one nation slew every boss)
 	_show_end(res, head, sub, V.stats.get(me, Victory.new_stats()), rows, game.provs_of(me).size())
 
 

@@ -368,11 +368,10 @@ static func status_text(g: Game, o: int) -> String:
 			var n := pieces_of(g, o)
 			if n >= MAP_PIECES:
 				return "Treasure Hunt · the map is whole: dig up the treasure!"
-			var lead := 0
+			var lead := n   # 0.40.0: the most anyone has, yours when you lead, on a line of its own
 			for x in players(g):
-				if x != o:
-					lead = maxi(lead, pieces_of(g, x))
-			return "Treasure Hunt · map pieces %d / %d (the most anyone else has: %d)" % [n, MAP_PIECES, lead]
+				lead = maxi(lead, pieces_of(g, x))
+			return "Treasure Hunt · map pieces %d / %d\nLeading Nation: %d" % [n, MAP_PIECES, lead]
 		"boss":
 			var n: int = V.boss_kills.size()
 			var mine: int = V.boss_kills.values().count(o)

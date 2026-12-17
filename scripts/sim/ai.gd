@@ -241,7 +241,7 @@ static func fort_limit(g: Game, N: Dictionary) -> int:
 	for id in ["forts", "forts2", "forts3"]:
 		if has(g, N, id):
 			lv += 1
-	return Game.fort_cap(GameData.c("FORT_LIMIT")[lv] + 2 * rep(N, "rep-forts"))
+	return Game.fort_cap(GameData.c("FORT_LIMIT")[lv] + 2 * rep(N, "rep-forts")) + g.conquered_capitals(int(N.id))   # (0.40.0)
 
 
 static func fort_count(g: Game, N: Dictionary) -> int:
@@ -400,12 +400,16 @@ static func fiber_taken(g: Game, p: int, except = null) -> bool:
 	return g.extras_in(p).any(func(x): return not is_same(x, except) and x.type == "farm" and ((crop_of(x) == "fiber" and not x.has("cropNext")) or x.get("cropNext") == "fiber"))
 
 
-const CROP_NAMES := {"staple": "Corn", "cash": "Wheat", "fiber": "Straw"}   # (the Realmlings' names)
+# web: v104.js CROP_NAMES (0.40.0: each race's own crops again)
+const CROP_NAMES := {"staple": {"realm": "Corn", "swamp": "Oyster Mushrooms", "wood": "Apples"},
+	"cash": {"realm": "Wheat", "swamp": "Truffles", "wood": "Pomegranates"},
+	"fiber": {"realm": "Straw", "swamp": "Fungal Threads", "wood": "Willow"}}
 const CROP_KIND := {"staple": "Staple crop", "cash": "Cash crop", "fiber": "Fiber crop"}
 
 
-static func crop_name(crop: String) -> String:
-	return CROP_NAMES.get(crop, crop)
+static func crop_name(crop: String, race := "realm") -> String:
+	var n: Dictionary = CROP_NAMES.get(crop, {})
+	return str(n.get(race, n.get("realm", crop)))
 
 
 # web: v104.js cropAllPlan: which of your Farms "Apply to all" would change, and what it does to income
@@ -813,7 +817,7 @@ static func over_cap(N: Dictionary, id: String) -> bool:
 static func tech_open(g: Game, N: Dictionary, tree: String, id: String) -> bool:
 	var x = g.TECH_BY_ID.get(id)
 	var st: Dictionary = N.tech[tree]
-	return x != null and x.tree == tree and x.tier <= tier(g, N, tree) and tech_for(x, N.race) and not st.done.has(id) and st.cur != id and req_met(N, x, st) and g.forge_ready(x, st) and not x.get("playerOnly", false) and not over_cap(N, id) and not Game.rep_closed(id, rep(N, id), fort_limit(g, N)) and (not x.get("rep", false) or techs_left(g, N, tree) < Game.REP_LEFT)
+	return x != null and x.tree == tree and x.tier <= tier(g, N, tree) and tech_for(x, N.race) and not st.done.has(id) and st.cur != id and req_met(N, x, st) and g.forge_ready(x, st) and not x.get("playerOnly", false) and not over_cap(N, id) and not Game.rep_closed(id, rep(N, id), fort_limit(g, N) - g.conquered_capitals(int(N.id))) and (not x.get("rep", false) or techs_left(g, N, tree) < Game.REP_LEFT)
 
 
 # web: v103.js aiPriorityTechs + v104.js (Threatened: walls and battle magic first)
@@ -2941,7 +2945,7 @@ static func _crops_done(g: Game, mine: Array) -> void:
 		g.compute_income()
 		var c := crop_of(mine[0][1])
 		var same := mine.all(func(pe): return crop_of(pe[1]) == c)
-		g.toast(("The Farm in %s now grows %s." % [g.prov_name(mine[0][0]), crop_name(c)]) if mine.size() == 1 else ("%d Farms now grow %s." % [mine.size(), crop_name(c)]) if same else ("%d Farms changed their crop." % mine.size()))
+		g.toast(Races.words(("The Farm in %s now grows %s." % [g.prov_name(mine[0][0]), crop_name(c, g.race())]) if mine.size() == 1 else ("%d Farms now grow %s." % [mine.size(), crop_name(c, g.race())]) if same else ("%d Farms changed their crop." % mine.size()), g.race()))
 
 
 static func wood_scarce(g: Game, N: Dictionary) -> bool:
