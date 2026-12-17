@@ -5,6 +5,17 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.0", "date": "December 17, 2026", "items": [
+		["Bandits", "Bandit Gangs come as Realmlings (swords), Swamplings (axes) or Woodlings (their swords), a third each. They fight the same."],
+		["Army Manager", "Recurring order: tick it and the order is placed again each time it finishes, as soon as you can afford it and your food income stays above 0 with the new soldiers (one recurring order at a time). Orders can also join an army instead of gathering in a province: the soldiers follow it and merge into it (only armies every Barracks can reach are offered; if it's gone, they stop where they are)."],
+		["Advanced Warfare", "Military Tier III (400): declare war on any nation, bordering or not. Raid Reliquary takes every relic. New peace terms at +100 warscore: Take Treasury (all their gold, wood and food) and Disband Alliances (their alliances end, and they make none until the truce is over). Computer nations research it too."],
+		["Wars", "No limit on how many nations can be at war with you, or with each other."],
+		["Outliner", "Select Capital at the top of the Workers tab; free Masons (Wrights, Architects) out of all at the top of the Provinces tab."],
+		["Country Breakdown", "Explored: provinces you have explored out of all."],
+		["Marketplace", "Purchase Wood Surplus and Purchase Food Surplus (Government Tier II, 60 each, need the Marketplace): 300 gold for 100 wood or food, once a minute between them. Swamplings: Wood Raid and Food Raid at a Thug Den: 100 gold for each Thug inside, 50 back for each."],
+		["Grand Elemental", "A bar over it drains through its 2 minutes (over a caster's mana in an army). On its own it can Riptide: crash into the wall toward a neighboring enemy province, breaking it whatever its health, and be gone."],
+		["Take Shelter!", "Wayfinders and Masons standing in your own fort or capital can go inside: hidden and safe until All Clear! on its card lets everyone out. If the province is occupied they are killed; if it changes hands in a peace, they walk home."],
+		["Research", "Each fully developed province takes one province off the count that makes research dearer (never below the base cost)."]]},
 	{"v": "Godot 0.41.2", "date": "December 17, 2026", "items": [
 		["Barracks", "Pages of designs: Previous on I, Next on O, 10 designs a page. The unit in training is on U, with +1, +2... in its corner for each unit queued behind it. Ogre Caves, Mage Towers and Thug Dens show their queue the same way."]]},
 	{"v": "Godot 0.41.1", "date": "December 17, 2026", "items": [

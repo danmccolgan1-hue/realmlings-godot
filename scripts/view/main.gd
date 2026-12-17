@@ -1017,6 +1017,17 @@ func _maybe_screenshot() -> void:
 					hud.select_unit(v)
 					hud.army_spells = OS.get_cmdline_user_args().has("--spellpage")).call_deferred()
 				break
+	if OS.get_cmdline_user_args().has("--gangs"):   # 0.42.0 pictures: a gang of each race next to the capital, and a sheltering pair
+		var q0: int = game.capital
+		for r in ["realm", "swamp", "wood"]:
+			var gg := game.spawn_bandit(q0)
+			gg.race = r
+			gg.troops = {"d-sword": 3}
+			gg.seen = true
+			gg.seenAt = q0
+		game.explored[q0] = true
+		var c3: Array = game.G.provs[q0].ic
+		cam.position = Vector2(c3[0], c3[1])
 	if OS.get_cmdline_user_args().has("--questlog"):   # 0.41.0 pictures: the Quest Log, one quest open beside it
 		game.quest_log["callum"] = {"state": "active", "t0": 1.0}
 		game.quest_log["lionheart"] = {"state": "active", "t0": 2.0}
@@ -1712,6 +1723,8 @@ func _left_click(shift: bool) -> void:
 				game.do("fly_army", [hud.aim.unit, tp])
 			elif hud.aim.spell == "shock":
 				game.do("start_spell2", [hud.aim.unit, "shock", tp])
+			elif hud.aim.spell == "riptide":   # 0.42.0
+				game.do("riptide", [hud.aim.unit, tp])
 			elif hud.aim.spell == "flamewall":   # (quests: the Wall of Flame)
 				game.do("cast_flamewall", [hud.aim.unit, tp])
 			elif hud.aim.spell == "path":   # 2026-12-06: Open a path (web: features.js pathAim)

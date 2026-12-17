@@ -734,6 +734,19 @@ func commands_of(u) -> Array:
 				if out[cell] == null:
 					out[cell] = c
 					break
+	if army and int(u.troops.get(Game.GELEM_ID, 0)) > 0 and u.troops.keys().all(func(k): return k == Game.GELEM_ID or int(u.troops[k]) <= 0):   # 0.42.0: Riptide (F)
+		var why_r = "Not during battle" if u.get("battle") != null else "Stop moving first" if u.moving else null
+		out[7] = {"id": "riptide", "label": "Riptide", "why": why_r, "name": "Riptide", "icon_path": "icons/wood/tech_gelemental.png",
+			"desc": "Click this, then a neighboring enemy province: the Grand Elemental crashes into the wall on that border like a Shockwave, with no casting. The wall is gone, whatever its health, and so is the elemental. No mana; armies there aren't hurt.",
+			"ok": "Click, then pick a neighboring province"}
+	if (u.kind == game.WAYFINDER or u.kind == Game.MASON) and u.owner == Game.LOCAL and not (u.kind == Game.MASON and mason_adv):   # 0.42.0
+		var sw = game.shelter_why(u)
+		for cell in [11, 10, 9, 8, 7]:
+			if out[cell] == null:
+				out[cell] = {"id": "shelter", "label": "Take\nShelter!", "why": sw, "name": "Take Shelter!", "icon_path": "icons/common/cmd_shelter.png",
+					"desc": "Go inside this fort or capital (with every selected %s and %s standing here): hidden and safe from harm until All Clear! on the fort's card lets you out. If the enemy occupies it, those inside are killed." % [game.unit_defs[game.WAYFINDER].name, game.unit_defs[Game.MASON].name],
+					"ok": "Click to take shelter"}
+				break
 	return out
 
 
@@ -840,6 +853,30 @@ func _spell_cmd(u: Dictionary, k: String) -> Dictionary:
 	return {"id": "spell:" + k, "label": "%s\n%s" % [label, "stop" if casting else ("%s mana" % mana if mana is int else str(mana))], "why": null if casting else game.cast_why(u, k),
 		"name": label + (" (casting)" if casting else ""), "desc": str(game.TECH_BY_ID[game.line_tech(k)].get("blurb", "")) + left + cd_tip,
 		"ok": "Click to stop casting" if casting else "Click to cast", "mana": _mana_txt(game.mc(mana)) if not casting else null}
+
+
+## 0.42.0: All Clear! on a fort's or capital's card, while anyone shelters there ({} when no one does).
+func _all_clear_cmd() -> Dictionary:
+	var inside := game.sheltered_at(prov)
+	if inside.is_empty():
+		return {}
+	return {"id": "allclear", "label": "All Clear!\n%d inside" % inside.size(), "why": null, "name": "All Clear! (%d sheltering)" % inside.size(), "icon_path": "icons/common/cmd_allclear.png",
+		"desc": "Let everyone sheltering here out: " + ", ".join(inside.map(func(v): return v.name)) + ".", "ok": "Click to let them out"}
+
+
+## 0.42.0: a Marketplace's Purchase Wood / Food Surplus, or a Thug Den's Wood / Food Raid ({} before the research).
+func _surplus_cmd(e: Dictionary, res: String) -> Dictionary:
+	var tid := "woodsurplus" if res == "wood" else "foodsurplus"
+	if not game.has_tech(tid):
+		return {}
+	var d := game.surplus_deal(prov, int(e.slot), res)
+	var nm: String = game.TECH_BY_ID[tid].name
+	var left := game.cd_left("surplus")
+	var lab := ("%s Raid\n%s" % [res.capitalize(), ("%d s" % ceili(left)) if left > 0 else "%dg → %d" % [int(d.gold), int(d[res])]]) if game.is_sw() else ("Buy %s\n%s" % [res, ("%d s" % ceili(left)) if left > 0 else "300g → 100"])
+	return {"id": "surplus:" + res, "label": lab, "why": game.surplus_why(prov, int(e.slot), res), "name": nm, "cost": {"gold": int(d.gold)},
+		"icon_path": "icons/common/res_%s.png" % res, "cd": (left / Game.SURPLUS_CD) if left > 0 else null,
+		"desc": str(game.TECH_BY_ID[tid].blurb) + ((" Now: %d Thugs inside: %d gold for %d %s." % [int(d.n), int(d.gold), int(d[res]), res]) if game.is_sw() else ""),
+		"ok": "Click to raid" if game.is_sw() else "Click to buy"}
 
 
 ## 0.41.0: a spell's mana cost for its cell's corner: a whole number, or the word ("drain", "all").
@@ -1862,6 +1899,10 @@ func part_commands() -> Array:
 				"icon_path": "", "prog": f if i == 0 else null, "kind": q.kind, "plus": waiting,
 				"name": "%s%s in %s" % ["Retrofit to " if q.get("retro", false) else "", nm, "training" if i == 0 else "the queue"] + ((" (%d more queued)" % waiting) if waiting else ""),
 				"desc": "Click to cancel and get back what was paid." + ((" %d more wait behind it: each starts when the one before is trained." % waiting) if waiting else ""), "ok": "Click to cancel"}
+		if src == "capital":   # 0.42.0: All Clear! (cell 11, or 10)
+			var ac := _all_clear_cmd()
+			if not ac.is_empty():
+				out[11 if out[11] == null else 10] = ac
 		if te == null and Q.size() > 4:   # (the capital's card: no Tear down there)
 			out[15] = {"id": "noop", "label": "+%d more" % (Q.size() - 3), "why": "", "name": "%d more in the queue" % (Q.size() - 3)}
 		if te != null:
@@ -1875,7 +1916,11 @@ func part_commands() -> Array:
 			var de = part_extra()
 			var nt: int = int(de.get("thugs", 0))
 			var cap := game.den_cap()
-			var slots := [4, 5, 6, 7, 8, 9, 10, 11, 3]   # (0.41.0: the second row first)
+			var slots := [4, 5, 6, 7, 8, 9, 10, 11]   # (0.41.0: the second row first; 0.42.0: E and R are the raids)
+			for r in [["wood", 2], ["food", 3]]:
+				var sc := _surplus_cmd(de, str(r[0]))
+				if not sc.is_empty():
+					out[int(r[1])] = sc
 			for i in mini(maxi(cap, nt), slots.size()):
 				if i < nt:
 					out[slots[i]] = {"id": "thugout", "label": "Thug", "why": null, "name": "Thug %d of %d in the den" % [i + 1, cap], "icon_path": "icons/realm/unit_thug_a.png",
@@ -1905,6 +1950,10 @@ func part_commands() -> Array:
 			out[0] = {"id": "rewalls", "label": ("Rebuilding walls\n%d s" % ceili(Game.REWALL_TIME - (game.t - rj.t0))) if rj != null else ("Rebuild walls\n%dw" % wc) if nw + nf > 0 else "Rebuild walls\n%dw each" % Game.REWALL_COST.wood,
 				"why": "Already rebuilding" if rj != null else game.rewalls_why(prov), "name": "Rebuild walls" + (" (%s)" % ", ".join(([("%d broken" % nw)] if nw else []) + ([("%d damaged" % nf)] if nf else [])) if nw + nf > 0 else ""),
 				"desc": ("Put back the walls broken in a siege or torn down on this province’s borders (%d wood each) and repair damaged ones to full health (wood for the damage, up to %d each): %d s, no Mason needed. Only at peace.".replace("Mason", _mason())) % [Game.REWALL_COST.wood, Game.REWALL_COST.wood, int(Game.REWALL_TIME)]}
+		if b.stage >= 1:   # 0.42.0: All Clear! (cell 2)
+			var ac := _all_clear_cmd()
+			if not ac.is_empty():
+				out[2] = ac
 		if b.stage == 1:
 			out[3] = {"id": "dismantle", "label": "Dismantle\nfort", "why": game.dismantle_why(prov), "name": "Dismantle fort",
 				"desc": "Turn this fort back into an outpost. Every building in the province is destroyed, with no refund, and the fort no longer counts toward your fort limit (or allows more provinces). Click twice to confirm."}
@@ -1921,6 +1970,11 @@ func part_commands() -> Array:
 	var e = part_extra()
 	if e == null:
 		return out
+	if e.type == "market":   # 0.42.0: Purchase Wood / Food Surplus (Q, W)
+		for r in [["wood", 0], ["food", 1]]:
+			var sc := _surplus_cmd(e, str(r[0]))
+			if not sc.is_empty():
+				out[int(r[1])] = sc
 	if e.type == "farm":   # web: v104.js the Farm's card: its crop, and "Apply to all" with a confirm
 		out[0] = _crop_cmd(e, "crop")
 		out[4] = _crop_cmd(e, "cropall")
@@ -2271,6 +2325,18 @@ func _press_part(c: Dictionary) -> void:
 		var e = part_extra()
 		if e != null:
 			game.do("cancel_xup", [prov, e.slot])
+	elif id.begins_with("surplus:"):   # 0.42.0
+		var e = part_extra()
+		if e != null:
+			game.do("buy_surplus", [prov, e.slot, id.split(":")[1]])
+	elif id == "riptide":   # 0.42.0
+		aim = {"unit": unit, "spell": "riptide"}
+		add_toast("Click a neighboring enemy province behind a wall. Right-click cancels.")
+	elif id == "shelter":   # 0.42.0
+		game.do("take_shelter", [selection.filter(func(v): return v is Dictionary and (v.kind == game.WAYFINDER or v.kind == Game.MASON)) if not selection.is_empty() else [unit]])
+		select_unit(null)
+	elif id == "allclear":   # 0.42.0
+		game.do("all_clear", [prov])
 	elif id == "armymgr":   # 0.41.0
 		armory.open(1)
 	elif id.begins_with("tpage:"):   # 0.41.2: a Barracks' pages of designs

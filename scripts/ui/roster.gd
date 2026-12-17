@@ -123,9 +123,11 @@ func _sig(tab: String) -> String:
 	var sel = hud.unit if hud else null
 	var out := "%d:%d:%d|" % [_workers().size(), _my_provs().size(), _armies().size()]
 	if tab == "units":
+		out += "sh%d|" % game.sheltered.size()
 		for u in _workers():
 			out += "%d%s%s%d%s|" % [u.id, u.name, status_of(u), u.prov, "*" if is_same(u, sel) else ""]
 	elif tab == "provs":
+		out += "fm%d|" % game.free_masons().size()
 		for p in _my_provs():
 			out += "%d%s:%d:%d|" % [p, game.prov_name(p), game.buildings[p].stage, game.extras_in(p).size()]
 		out += str(hud.prov if hud else -1)
@@ -145,7 +147,7 @@ func _sig(tab: String) -> String:
 
 func _rebuild(tab: String) -> void:
 	UiKit.clear(tabs_row)
-	for t in [["units", "Workers", _workers().size(), ""], ["provs", "Provinces", _my_provs().size(), "Your provinces: buildings built / building plots"], ["armies", "Armies", _armies().size(), "Your armies"]]:
+	for t in [["units", "Workers", _workers().size() + game.sheltered.filter(func(v): return v.owner == Game.LOCAL).size(), ""], ["provs", "Provinces", _my_provs().size(), "Your provinces: buildings built / building plots"], ["armies", "Armies", _armies().size(), "Your armies"]]:
 		var b := Button.new()
 		b.text = "%s %d" % [t[1], t[2]]
 		b.tooltip_text = t[3]
@@ -167,16 +169,36 @@ func _rebuild(tab: String) -> void:
 	elif tab == "armies":
 		_armies_tab()
 	else:
+		if game.capital >= 0 and game.owned(game.capital):   # 0.42.0: Select Capital
+			var cb := Button.new()
+			cb.text = "Select Capital"
+			cb.tooltip_text = "Select %s, your capital (double-click to go there)" % game.prov_name(game.capital)
+			cb.focus_mode = Control.FOCUS_NONE
+			cb.add_theme_font_size_override("font_size", 14)
+			for st in ["normal", "hover", "pressed"]:
+				cb.add_theme_stylebox_override(st, _sb(CHIP_HI if st == "normal" else Color("#fff7d9"), 1, 6, 3))
+			cb.add_theme_color_override("font_color", INK)
+			cb.add_theme_color_override("font_hover_color", INK)
+			cb.gui_input.connect(func(ev):
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and ev.double_click:
+					hud.look_at_prov(game.capital))
+			cb.pressed.connect(func(): _pick_part(game.capital, "settlement"))
+			list.add_child(cb)
 		for kind in [game.WAYFINDER, Game.MASON]:
 			var us := _workers().filter(func(u): return u.kind == kind)
 			var nm: String = str(game.unit_defs[kind].name) + "s"
-			if _head("u:" + kind, nm, str(us.size())):
-				if us.is_empty():
+			var nsh := game.sheltered.filter(func(v): return v.owner == Game.LOCAL and v.kind == kind).size()
+			if _head("u:" + kind, nm, str(us.size() + nsh)):
+				if us.is_empty() and nsh == 0:
 					_none("None yet")
 				for u in us:
 					var st := status_of(u)
 					_row(hud.unit_icon(u.kind), u.name, st, st != "idle", "%s · %s" % [st, game.prov_name(u.prov) if game.explored.has(u.prov) else "fog"],
 						is_same(u, hud.unit), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to")
+				for u in game.sheltered.filter(func(v): return v.owner == Game.LOCAL and v.kind == kind):   # 0.42.0
+					var sp := int(u.shelter)
+					_row(hud.unit_icon(u.kind), u.name, "sheltering", true, "sheltering · %s" % game.prov_name(sp), false,
+						_pick_part.bind(sp, "settlement"), hud.look_at_prov.bind(sp, false), "Sheltering in %s: click to select it (All Clear! lets everyone out)" % game.prov_name(sp))
 
 
 ## A section's head with its fold button; returns whether it is open. web: v96.js roHead
@@ -299,6 +321,15 @@ func _provs_tab() -> void:
 	var n_full := provs.filter(full).size()
 	var bar := HBoxContainer.new()
 	bar.alignment = BoxContainer.ALIGNMENT_END
+	var ms := game.units.filter(func(u): return u.kind == Game.MASON and u.owner == Game.LOCAL)   # 0.42.0: free builders
+	var fl := Label.new()
+	fl.text = "%d/%d free %ss" % [game.free_masons().size(), ms.size(), game.unit_defs[Game.MASON].name]
+	fl.tooltip_text = "%ss with nothing to do, of all you have" % game.unit_defs[Game.MASON].name
+	fl.mouse_filter = Control.MOUSE_FILTER_PASS
+	fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fl.add_theme_font_size_override("font_size", 13)
+	fl.add_theme_color_override("font_color", INK)
+	bar.add_child(fl)
 	var hb := Button.new()
 	hb.text = ("☑" if Settings.view.hideFull else "☐") + " Hide full" + ((" %d" % n_full) if n_full else "")
 	hb.tooltip_text = "Hide provinces whose building plots are all built"

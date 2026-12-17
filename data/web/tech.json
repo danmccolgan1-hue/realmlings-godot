@@ -1243,6 +1243,26 @@
    "blurb": "Unlocks the Marketplace: +3 gold every payout, buildable in any province."
   },
   {
+   "id": "woodsurplus",
+   "tree": "gov",
+   "tier": 2,
+   "req": "market",
+   "cost": 60,
+   "name": "Purchase Wood Surplus",
+   "blurb": "At any Marketplace: buy 100 wood for 300 gold. One purchase a minute (shared with Purchase Food Surplus).",
+   "playerOnly": true
+  },
+  {
+   "id": "foodsurplus",
+   "tree": "gov",
+   "tier": 2,
+   "req": "market",
+   "cost": 60,
+   "name": "Purchase Food Surplus",
+   "blurb": "At any Marketplace: buy 100 food for 300 gold. One purchase a minute (shared with Purchase Wood Surplus).",
+   "playerOnly": true
+  },
+  {
    "id": "granary",
    "tree": "gov",
    "tier": 1,
@@ -2100,6 +2120,14 @@
    "name": "Ornate IV Armor",
    "blurb": "Ornate IV armor for the Armory: 26 armor, −15% speed.",
    "race": "wood"
+  },
+  {
+   "id": "advwar",
+   "tree": "mil",
+   "tier": 3,
+   "cost": 400,
+   "name": "Advanced Warfare",
+   "blurb": "Declare war on any nation, bordering you or not. Raid Reliquary takes every relic they keep. New peace terms at +100 warscore: Take Treasury (all their gold, wood and food) and Disband Alliances (their alliances end, and they can make none until the truce is over)."
   },
   {
    "id": "twohand",
@@ -3637,6 +3665,26 @@
    "cost": 30,
    "name": "Building: Marketplace",
    "blurb": "Unlocks the Marketplace: +3 gold every payout, buildable in any province."
+  },
+  "woodsurplus": {
+   "id": "woodsurplus",
+   "tree": "gov",
+   "tier": 2,
+   "req": "market",
+   "cost": 60,
+   "name": "Purchase Wood Surplus",
+   "blurb": "At any Marketplace: buy 100 wood for 300 gold. One purchase a minute (shared with Purchase Food Surplus).",
+   "playerOnly": true
+  },
+  "foodsurplus": {
+   "id": "foodsurplus",
+   "tree": "gov",
+   "tier": 2,
+   "req": "market",
+   "cost": 60,
+   "name": "Purchase Food Surplus",
+   "blurb": "At any Marketplace: buy 100 food for 300 gold. One purchase a minute (shared with Purchase Wood Surplus).",
+   "playerOnly": true
   },
   "granary": {
    "id": "granary",
@@ -5993,6 +6041,14 @@
    "race": null,
    "name": "Magical Mage Tower Barriers",
    "blurb": "Arcane Mages can’t teleport into a province of yours with a Mage Tower, unless an enemy occupies it."
+  },
+  "advwar": {
+   "id": "advwar",
+   "tree": "mil",
+   "tier": 3,
+   "cost": 400,
+   "name": "Advanced Warfare",
+   "blurb": "Declare war on any nation, bordering you or not. Raid Reliquary takes every relic they keep. New peace terms at +100 warscore: Take Treasury (all their gold, wood and food) and Disband Alliances (their alliances end, and they can make none until the truce is over)."
   }
  },
  "TECH_COST": [

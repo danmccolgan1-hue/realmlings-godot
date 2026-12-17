@@ -429,7 +429,7 @@ static func peace_tip(k: String) -> String:
 		"concession":
 			return "They concede: the war ends in your favor, and the prisoner stays yours."
 		"raid":
-			return "Take 1 to 4 of the relics in their Reliquaries, and peace."
+			return "Take 1 to 4 of the relics in their Reliquaries (all of them with Advanced Warfare), and peace."
 		"freeall":
 			return "Their prisoners become yours (envoys, generals, nobles, ladies, apprentices and merchants go home), and peace."
 	return ""
@@ -461,6 +461,8 @@ static func special_peace(g, w: Dictionary, winner: int, terms: Dictionary) -> v
 			var loot: Array = Quests.items_of(g, loser)
 			var rr := Mulberry32.from_string("%s:raid:%d" % [str(g.world.seed), int(w.id)])
 			var n := mini(loot.size(), 1 + int(floor(rr.next() * 4)))
+			if g.tech_of(winner, "advwar"):   # (0.42.0: Advanced Warfare: every relic they keep)
+				n = loot.size()
 			var got := []
 			for i in n:
 				var pool: Array = Quests.items_of(g, loser)

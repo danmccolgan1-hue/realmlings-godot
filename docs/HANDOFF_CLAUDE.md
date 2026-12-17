@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.41.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,30 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-17: 0.42.0 (Daniel's features, answers in the conversation)
+
+- Bandits: `spawn_bandit` sets `a.race` (Mulberry32 "<seed>:gang:<n>", a third each); views only: `Art.bandit_look`
+  draws a gang's d-sword as d-sw-axe / d-wd-sword in that race (map_view armies, map_effects battles).
+- Army Manager: `purchase_order(draft, rally_p, army_id := -1, recur := false)`; `to_army(id)` (every order building
+  has a route), `to_why(..., army_id)`; queue entries' rally `{army, name}` → `rally_go` sets `rallyArmy`;
+  `follow_arrivals` (follow / merge / stop with `_stop_follow`); `set_order_recur`, `step_recur` (one recurring order,
+  after the last is done, affordable, `order_food_after` > 0). ArmoryWindow: "Join an army" options, Recurring checkbox
+  (new order and each order row).
+- Advanced Warfare (`advwar`, mil T3 400): declare_why border rule, Dungeons raid takes all, peace kinds `treasury`,
+  `isolate` (`dipl.isolated[o]` until the truce; `isolated_left`, checked in ally_why / player_ally_why /
+  form_alliance). `cap_break` returns false (no war limit; the AI's own judgment unchanged).
+- Roster: Select Capital, "x/y free Masons", sheltering rows; CountryWindow Explored x/y (land provinces).
+- `woodsurplus` / `foodsurplus` (gov T2 60, req market; Swampling names Wood Raid / Food Raid in SW_TEXT):
+  `surplus_deal`, `surplus_why`, `buy_surplus` (cd "surplus" 60 s); hud `_surplus_cmd` (Marketplace Q/W, Thug Den E/R).
+- `gelem_left(o)`; MapView `_mana_bar(..., f_over, col)` draws the elemental's bar; `riptide_why` / `riptide`
+  (lone elementals, cell F, aim "riptide").
+- Shelter: `sheltered` (SAVE_FIELDS; out of `units`), `shelter_why`, `take_shelter`, `all_clear`,
+  `release_sheltered(p, o, walk_home)`, `kill_sheltered` (occupation in step_war), released by transfer_prov
+  (walk home) and dismantle_fort, removed in kill_nation / game_over. `unit_total` counts them. Icons
+  cmd_shelter (the Fort Upgrades picture) and cmd_allclear (the gate).
+- `fully_developed(o)` taken off the province count in tech_cost (Game and Ai).
+- tests/test_v042.gd.
 
 ## 2026-12-17: 0.41.2
 

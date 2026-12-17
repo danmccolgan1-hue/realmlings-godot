@@ -27,6 +27,8 @@ var name_edit: LineEdit
 var key := ""
 var order_draft := {}
 var order_rally := -1
+var order_army := -1     # 0.42.0: the army the order joins (-1: it gathers in order_rally)
+var order_recur := false  # 0.42.0: place it as a recurring order
 var order_key := ""
 
 
@@ -803,9 +805,27 @@ func _build_orders() -> void:
 		opt.add_item(game.prov_name(p) + (" (capital)" if game.buildings.has(p) and game.buildings[p].stage == 2 else ""))
 	if order_rally < 0 and not provs.is_empty():
 		order_rally = game.capital if provs.has(game.capital) else provs[0]
-	opt.select(provs.find(order_rally))
+	# 0.42.0: or join an army (only those every Barracks has a route to)
+	var armies := game.units.filter(func(a): return a.kind == "army" and a.owner == Game.LOCAL and a.get("monster") == null and game.to_army(int(a.id)) != null)
+	if not armies.is_empty():
+		opt.add_separator("Join an army")
+	var base := opt.item_count
+	for a in armies:
+		opt.add_item("Join %s (%s)" % [a.name, game.prov_name(a.prov)])
+	if order_army >= 0 and not armies.any(func(a): return int(a.id) == order_army):
+		order_army = -1
+	if order_army >= 0:
+		for i in armies.size():
+			if int(armies[i].id) == order_army:
+				opt.select(base + i)
+	else:
+		opt.select(provs.find(order_rally))
 	opt.item_selected.connect(func(i):
-		order_rally = provs[i]
+		if i >= base:
+			order_army = int(armies[i - base].id)
+		elif i < provs.size():
+			order_army = -1
+			order_rally = provs[i]
 		_rebuild())
 	rr.add_child(opt)
 	right.add_child(rr)
@@ -823,17 +843,27 @@ func _build_orders() -> void:
 	if n:
 		sum.add_child(CostRow.make(game.to_cost(order_draft), 15))
 	right.add_child(sum)
+	var rc := CheckBox.new()   # 0.42.0
+	rc.text = "Recurring order"
+	rc.button_pressed = order_recur
+	rc.add_theme_font_size_override("font_size", 15)
+	rc.add_theme_color_override("font_color", UiKit.INK)
+	rc.add_theme_color_override("font_hover_color", UiKit.INK)
+	rc.add_theme_color_override("font_pressed_color", UiKit.INK)
+	rc.tooltip_text = "Once this order is done, it is placed again whenever you can afford it and your food income stays above 0 with the new soldiers' upkeep. One recurring order at a time."
+	rc.toggled.connect(func(on): order_recur = on)
+	right.add_child(rc)
 	var note := UiKit.ink(13)
-	note.text = "This rally point is the order's own: it doesn't change the rally points of your buildings."
+	note.text = ("They march to %s and join it, following it if it moves." % ("the army" if order_army < 0 else str(game.to_army(order_army).name))) if order_army >= 0 else "This rally point is the order's own: it doesn't change the rally points of your buildings."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(320, 0)   # (2026-12-04: a wrapping label needs its width, or it stands one word a line and the window grows off the screen)
 	note.add_theme_color_override("font_color", MUTED)
 	right.add_child(note)
-	var why = game.to_why(order_draft, order_rally)
+	var why = game.to_why(order_draft, order_rally, order_army)
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 8)
 	var buy := _btn("Purchase order", UiKit.GOLD, func():
-		var r = game.do("purchase_order", [order_draft, order_rally])
+		var r = game.do("purchase_order", [order_draft, order_rally, order_army, order_recur])
 		if r == null or int(r) >= 0:   # (multiplayer: on its way)
 			order_draft = {}
 		_rebuild())
@@ -852,7 +882,7 @@ func _build_orders() -> void:
 		w.custom_minimum_size = Vector2(320, 0)
 		w.add_theme_color_override("font_color", UiKit.BAD)
 		right.add_child(w)
-	var active := game.train_orders.filter(func(O): return not O.done or game.t - O.get("doneT", game.t) < 60)
+	var active := game.train_orders.filter(func(O): return not O.done or game.t - O.get("doneT", game.t) < 60 or O.get("recur", false))
 	if not active.is_empty():
 		right.add_child(_group_head("Orders"))
 	for O in active:
@@ -925,8 +955,20 @@ func _order_row(O: Dictionary) -> PanelContainer:
 			mix.append("%d %s" % [x, _plural(game.unit_defs[k].name) if x > 1 else game.unit_defs[k].name])
 	var l := UiKit.rich(14)
 	l.custom_minimum_size = Vector2(300, 0)   # (2026-12-04: a wrapping line needs its width, or the window grows off the screen)
-	l.text = "[b]Order %d[/b]  %s → %s" % [O.id, ", ".join(mix), game.prov_name(O.rally.prov)]
+	l.text = "[b]Order %d[/b]  %s → %s" % [O.id, ", ".join(mix), ("join " + str(O.rally.get("name", "an army"))) if O.rally.has("army") else game.prov_name(O.rally.prov)]
 	v.add_child(l)
+	var rc := CheckBox.new()   # 0.42.0: recurring (one order at a time)
+	rc.text = "Recurring order" + (" (placed again once you can afford it)" if O.get("recur", false) and O.done else "")
+	rc.button_pressed = O.get("recur", false)
+	rc.add_theme_font_size_override("font_size", 13)
+	rc.add_theme_color_override("font_color", UiKit.INK)
+	rc.add_theme_color_override("font_hover_color", UiKit.INK)
+	rc.add_theme_color_override("font_pressed_color", UiKit.INK)
+	var oid := int(O.id)
+	rc.toggled.connect(func(on):
+		game.do("set_order_recur", [oid, on])
+		_rebuild())
+	v.add_child(rc)
 	var s := UiKit.ink(12)
 	s.add_theme_color_override("font_color", MUTED)
 	s.text = "Complete" if O.done else "%d/%d trained · %d gathered" % [g.made, O.total, g.there]
@@ -968,7 +1010,8 @@ func _order_key() -> String:
 	for r in ["gold", "wood", "food"]:
 		st.append(floori(game.stock.get(r, 0) / 10.0))
 	return "%s|%s|%s|%d|%s" % [game.to_kinds(), game.to_buildings().size(), st,
-		range(game.world.provinces.size()).filter(func(p): return game.owned(p)).size(), game.train_orders.map(func(O): return [O.id, O.done, game.order_progress(O)])]
+		range(game.world.provinces.size()).filter(func(p): return game.owned(p)).size(), game.train_orders.map(func(O): return [O.id, O.done, game.order_progress(O), O.get("recur", false)])] \
+		+ str(game.units.filter(func(a): return a.kind == "army" and a.owner == Game.LOCAL).map(func(a): return [a.id, a.prov]))
 
 
 # ---------------------------------------------------------------- look

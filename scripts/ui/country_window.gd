@@ -91,7 +91,14 @@ func _refresh() -> void:
 	var forts := provs.filter(func(p): return game.buildings[p].stage == 1).size()
 	var st := HBoxContainer.new()
 	st.add_theme_constant_override("separation", 8)
-	for s in [["Provinces", str(provs.size())], ["Capital · Forts · Outposts", "%d · %d · %d" % [caps, forts, provs.size() - caps - forts]], ["Game time", clock(game.t)]]:
+	var land := 0   # 0.42.0: Explored X/Y (land provinces; lakes and seas don't count)
+	var seen := 0
+	for q in game.G.provs.size():
+		if not game.G.provs[q].get("lake", false):
+			land += 1
+			if game.explored.has(q):
+				seen += 1
+	for s in [["Provinces", str(provs.size())], ["Capital · Forts · Outposts", "%d · %d · %d" % [caps, forts, provs.size() - caps - forts]], ["Explored", "%d/%d" % [seen, land]], ["Game time", clock(game.t)]]:
 		st.add_child(_stat(s[0], s[1]))
 	right.add_child(st)
 	# land

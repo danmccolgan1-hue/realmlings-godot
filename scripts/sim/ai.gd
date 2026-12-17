@@ -666,7 +666,7 @@ static func tech_cost(g: Game, N: Dictionary, x: Dictionary) -> int:
 	if x.get("rep", false) and not GameData.c("FLAT_REPS").has(x.id):
 		rm = DMath.pow(GameData.c("REP_STEP"), rep(N, x.id))
 	var tm: float = GameData.c("GOV_COST_MULT") if x.tree == "gov" else GameData.c("MIL_COST_MULT") if x.tree == "mil" else 1.0
-	var n := prov_count(g, N)
+	var n := prov_count(g, N) - g.fully_developed(int(N.id))   # (0.42.0)
 	var cm := 1 + 0.05 * mini(10, maxi(0, n - 10)) + 0.15 * maxi(0, n - 20)
 	return int(JS.round_js(x.cost * rm * tm * cm))
 

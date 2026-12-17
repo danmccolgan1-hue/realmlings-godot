@@ -3757,6 +3757,7 @@ func dismantle_fort(p: int) -> void:
 					for r in e.paid:
 						stock[r] += e.paid[r]
 			queues.erase(key)
+	release_sheltered(p)   # (0.42.0: those sheltering step out)
 	buildings[p].stage = 0
 	buildings[p].born = t
 	clamp_stock()
@@ -4014,6 +4015,9 @@ func unit_limit(kind: String) -> int:
 # web: game.js unitTotal(): units, queued ones, and (for Mages) those inside armies
 func unit_total(kind: String) -> int:
 	var n := 0
+	for v in sheltered:   # (0.42.0: sheltering still counts)
+		if v.owner == ME and v.kind == kind:
+			n += 1
 	for v in units:
 		if v.owner == ME and v.kind == kind:
 			n += 1
@@ -4213,6 +4217,11 @@ func step_training(now: float) -> void:
 
 # web: v96.js rallyGo(u, rp)
 func rally_go(u: Dictionary, rp: Dictionary) -> void:
+	if rp.has("army"):   # 0.42.0: to an army: they follow it and join it (it gone or out of reach: they stay)
+		if u.kind == "army":
+			u.rallyArmy = int(rp.army)
+			_follow_army(u)
+		return
 	if u.kind == "army":
 		u.rallyTo = rp.prov
 	if u.prov == rp.prov and JS.hypot(u.x - rp.x, u.y - rp.y) < 40:
@@ -4250,6 +4259,8 @@ func _cmd_set_rally(key: String, p: int, x: float, y: float) -> void:
 # army already standing there
 func rally_arrivals() -> void:
 	order_arrivals()
+	follow_arrivals()   # (0.42.0)
+	step_recur()
 	for a in units.duplicate():
 		if a.get("_gone", false) or a.kind != "army" or a.get("rallyTo") == null or a.owner != ME:
 			continue
@@ -4363,9 +4374,152 @@ func tech_cost(x: Dictionary) -> int:
 	if x.get("rep", false) and not GameData.c("FLAT_REPS").has(x.id):
 		rep_mult = DMath.pow(GameData.c("REP_STEP"), rep_lv(x.id))
 	var tree_mult: float = GameData.c("GOV_COST_MULT") if x.tree == "gov" else GameData.c("MIL_COST_MULT") if x.tree == "mil" else 1.0
-	var n := provs_of().size()
+	var n := provs_of().size() - fully_developed()   # (0.42.0: a fully developed province adds nothing)
 	var cost_mult := 1 + 0.05 * mini(10, maxi(0, n - 10)) + 0.15 * maxi(0, n - 20)
 	return int(JS.round_js(x.cost * rep_mult * tree_mult * cost_mult))
+
+
+## 0.42.0: Take Shelter! A Wayfinder (Strider, Scout) or a Mason (Wright, Architect) standing in one of your own forts
+## or capitals goes inside: hidden and safe, until All Clear! lets everyone there out. If the province is occupied
+## they are killed; if it changes hands in a peace (or the fort is dismantled) they step out and walk home.
+func shelter_why(u):
+	if u == null or not (u.kind == WAYFINDER or u.kind == MASON) or u.owner != ME:
+		return "Only Wayfinders and Masons take shelter"
+	if not buildings.has(u.prov) or buildings[u.prov].owner != ME or int(buildings[u.prov].stage) < 1:
+		return "Only in one of your own forts or capitals"
+	if occ.has(u.prov):
+		return "Occupied by the enemy"
+	if u.moving:
+		return "Stop moving first"
+	if u.get("build") != null:
+		return "Busy building"
+	return null
+
+
+func take_shelter(list: Array) -> void:
+	var n := 0
+	var where := -1
+	for u in list:
+		if not units.has(u) or shelter_why(u) != null:
+			continue
+		for k in ["survey", "scouting", "dig", "pending"]:
+			if u.get(k) != null:
+				u[k] = null
+		u.surveyQueue = []
+		u.path = []
+		u.amode = ""   # (no auto-exploring from inside)
+		u.autoWalk = null
+		u.shelter = u.prov
+		units.erase(u)
+		sheltered.append(u)
+		n += 1
+		where = int(u.prov)
+	if n:
+		toast("%d %s shelter%s in %s." % [n, "unit takes" if n == 1 else "units take", "" if n == 1 else "", prov_name(where)])
+
+
+func sheltered_at(p: int, o := ME) -> Array:
+	return sheltered.filter(func(u): return int(u.shelter) == p and u.owner == o)
+
+
+## Everyone of o sheltering in p steps out (walk_home: and walks to the nearest province o still holds).
+func release_sheltered(p: int, o := ME, walk_home := false) -> int:
+	var out := sheltered_at(p, o)
+	for u in out:
+		sheltered.erase(u)
+		u.erase("shelter")
+		u.prov = p
+		u.slot = free_slot(p, u)
+		var xy := slot_pos(p, u.slot)
+		u.x = xy[0]
+		u.y = xy[1]
+		u.moving = false
+		u.path = []
+		units.append(u)
+		if walk_home:
+			var own := provs_of(o)
+			if not own.is_empty():
+				var d := hops_list(p)
+				own = JS.stable_sort(own, func(x, y): return signf(d[x] - d[y]))
+				if not order(u, own[0], true):
+					u.prov = own[0]
+					u.slot = free_slot(own[0], u)
+					var xy2 := slot_pos(own[0], u.slot)
+					u.x = xy2[0]
+					u.y = xy2[1]
+	return out.size()
+
+
+func all_clear(p: int) -> void:
+	var n := release_sheltered(p)
+	if n:
+		toast("All clear in %s: %d unit%s step%s out." % [prov_name(p), n, "" if n == 1 else "s", "s" if n == 1 else ""])
+
+
+## The province was occupied: those sheltering inside are killed.
+func kill_sheltered(p: int) -> void:
+	for u in sheltered.filter(func(v): return int(v.shelter) == p):
+		sheltered.erase(u)
+		Quests.unit_lost(self, u)
+		if u.owner == ME:
+			toast("%s, sheltering in %s, was killed when it was occupied." % [u.name, prov_name(p)], true)
+
+
+## 0.42.0: Purchase Wood / Food Surplus (a Marketplace or Bazaar: 300 gold for 100) and the Swamplings' Wood / Food
+## Raid (a Thug Den: 100 gold for each Thug inside, 50 back for each). One a minute, the two sharing the wait.
+const SURPLUS_CD := 60.0
+const SURPLUS := {"gold": 300, "get": 100}
+const RAID := {"gold": 100, "get": 50}
+
+
+func surplus_deal(p: int, slot: int, res: String) -> Dictionary:
+	if is_sw():
+		var e = null
+		for x in extras_in(p):
+			if x.slot == slot and x.type == "market":
+				e = x
+		var n: int = int(e.get("thugs", 0)) if e != null else 0
+		return {"gold": RAID.gold * n, res: RAID.get * n, "n": n}
+	return {"gold": SURPLUS.gold, res: SURPLUS.get, "n": 1}
+
+
+func surplus_why(p: int, slot: int, res: String):
+	var tid := "woodsurplus" if res == "wood" else "foodsurplus"
+	if not has_tech(tid):
+		return "Research " + str(TECH_BY_ID[tid].name)
+	if not owned(p) or not extras_in(p).any(func(x): return x.slot == slot and x.type == "market"):
+		return "Only at your own " + str(BUILD_DEFS.market.name)
+	var d := surplus_deal(p, slot, res)
+	if int(d.n) <= 0:
+		return "No Thugs in this den"
+	if cd_left("surplus") > 0:
+		return "Ready in %d s" % ceili(cd_left("surplus"))
+	if stock.gold < int(d.gold):
+		return "Need %d gold" % int(d.gold)
+	return null
+
+
+func buy_surplus(p: int, slot: int, res: String) -> void:
+	if surplus_why(p, slot, res) != null:
+		return
+	var d := surplus_deal(p, slot, res)
+	stock.gold -= int(d.gold)
+	stock[res] += int(d[res])
+	clamp_stock()
+	cd["surplus"] = t + SURPLUS_CD
+	sfx("bld_done", p)
+	toast(("%d Thugs raid for %d %s (−%d gold)." % [int(d.n), int(d[res]), res, int(d.gold)]) if is_sw() else ("Bought %d %s for %d gold." % [int(d[res]), res, int(d.gold)]))
+
+
+## 0.42.0: o's fully developed provinces: each takes one province off the count that makes research dearer
+## (never below the base cost).
+func fully_developed(o := ME) -> int:
+	var mx: int = GameData.c("DEV").max
+	var n := 0
+	for p in devel:
+		if int(devel[p].get("lv", 0)) >= mx and buildings.has(p) and buildings[p].owner == o:
+			n += 1
+	return n
 
 
 func current_school():
@@ -6226,6 +6380,7 @@ const WAND_MANA := {"crypticwand": 0.9, "enigmaticwand": 0.8}
 ## The spells a caster can cast from the command card, in order.
 const SPELLS := ["harvest", "mending", "graverob", "trading", "mind", "stasis", "rift", "eyes", "haunt", "spyre", "ftrap", "pfire", "sacred", "wrocks", "tportal", "fspirit", "gelem"]
 var gelems := []    # Grand Elementals {owner, until}
+var sheltered := []  # 0.42.0: Wayfinders and Masons taking shelter in a fort or capital (out of `units`: hidden, safe)
 var portal_fx := [] # Town Portal and Grand Elemental splashes {x, y, prov, t0, water}
 var wrocks := []    # Whispering Rocks {owner, a, b, edge, t0, until}
 var spyres := []    # Scouting Pyres {prov, owner, t0, until}
@@ -6945,7 +7100,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"army_counter", "tech", "rep", "surveyed", "unit_defs", "designs", "exhaust", "exhaust_ok", "harvest", "devel", "upgrades",
 	"xup", "auto_tech", "roads", "walls", "wall_hp", "artifacts", "gift_vault", "quakes", "quake_seq", "wall_max", "wall_crack", "broken_walls", "rewall_jobs", "gate_own", "fort_walled", "gpc_slow_t", "dev_t", "cd", "paths",
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
-	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
+	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "sheltered", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
 	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
@@ -8302,6 +8457,8 @@ func spawn_bandit(p: int) -> Dictionary:
 	a.owner = RAIDERS
 	a.troops = BANDIT.troops.duplicate()
 	a.bandit = true
+	# 0.42.0: a gang is Realmling, Swampling or Woodling, a third each (only its look: it fights the same)
+	a.race = ["realm", "swamp", "wood"][int(floor(Mulberry32.from_string("%s:gang:%d" % [str(world.seed), n]).next() * 3)) % 3]
 	a.seen = false
 	a.arrived = -100.0
 	a.slot = free_slot(p, a)
@@ -8683,7 +8840,25 @@ func to_cost(draft: Dictionary) -> Dictionary:
 	return c
 
 
-func to_why(draft: Dictionary, rally_p: int):
+## 0.42.0: an army the order can gather at instead of a province: yours, and every building that trains for orders
+## has a route to it. Null when it can't (or there is no such army).
+func to_army(id: int):
+	for a in units:
+		if a.kind == "army" and a.owner == ME and int(a.id) == id and a.get("monster") == null:
+			for b in to_buildings():
+				var probe := {"kind": "army", "owner": ME, "prov": int(b.p), "troops": {}, "x": 0.0, "y": 0.0}
+				if find_path(probe, int(a.prov)) == null:
+					return null
+			return a
+	return null
+
+
+func to_why(draft: Dictionary, rally_p: int, army_id := -1):
+	if army_id >= 0:   # 0.42.0: gathering at an army
+		var A = to_army(army_id)
+		if A == null:
+			return "That army can't be reached"
+		rally_p = int(A.prov)
 	var n := 0
 	for k in draft:
 		n += draft[k]
@@ -8691,7 +8866,7 @@ func to_why(draft: Dictionary, rally_p: int):
 		return "Add some soldiers to the order"
 	if to_buildings().is_empty():
 		return "You need a Barracks or an Ogre Cave" if is_sw() else "You need a Barracks"
-	if rally_p < 0 or not owned(rally_p):
+	if army_id < 0 and (rally_p < 0 or not owned(rally_p)):
 		return "Pick a province to gather in"
 	var kinds := to_kinds()
 	for k in draft:
@@ -8702,11 +8877,14 @@ func to_why(draft: Dictionary, rally_p: int):
 
 ## Place an order (web: purchaseOrder): paid at once; each soldier goes to the least busy building that trains it,
 ## the kinds fewest buildings train first. Returns the order's id, or -1.
-func purchase_order(draft: Dictionary, rally_p: int) -> int:
-	var why = to_why(draft, rally_p)
+func purchase_order(draft: Dictionary, rally_p: int, army_id := -1, recur := false) -> int:
+	var why = to_why(draft, rally_p, army_id)
 	if why != null:
 		toast("Can't place the order: %s." % (why[0].to_lower() + why.substr(1)), true)
 		return -1
+	var A = to_army(army_id) if army_id >= 0 else null
+	if A != null:
+		rally_p = int(A.prov)
 	var c := to_cost(draft)
 	for k in c:
 		stock[k] -= c[k]
@@ -8714,6 +8892,11 @@ func purchase_order(draft: Dictionary, rally_p: int) -> int:
 	train_order_seq += 1
 	var P: Dictionary = G.provs[rally_p]
 	var rp := {"prov": rally_p, "x": P.ic[0] + 10, "y": P.ic[1] + 46}
+	if A != null:   # (0.42.0: they join that army, wherever it goes)
+		rp = {"prov": rally_p, "x": A.x, "y": A.y, "army": int(A.id), "name": str(A.name)}
+	if recur:   # (one recurring order at a time)
+		for O in train_orders:
+			O.recur = false
 	var blds := to_buildings()
 	var load := {}
 	for b in blds:
@@ -8734,10 +8917,99 @@ func purchase_order(draft: Dictionary, rally_p: int) -> int:
 				queues[B.key] = []
 			queues[B.key].append({"kind": k, "paid": unit_defs[k].cost.duplicate(), "t0": null, "order": id, "rally": rp.duplicate()})
 			n += 1
-	train_orders.append({"id": id, "rally": rp, "total": n, "mix": draft.duplicate(), "t": t, "done": false})
+	train_orders.append({"id": id, "rally": rp, "total": n, "mix": draft.duplicate(), "t": t, "done": false, "recur": recur})
 	sfx("pr_trained")
-	toast("Army order %d placed (Army Manager): %d soldiers, gathering in %s (−%s)." % [id, n, prov_name(rally_p), cost_text(c)])
+	toast("Army order %d placed (Army Manager): %d soldiers, %s (−%s)%s." % [id, n, ("joining " + str(rp.name)) if rp.has("army") else "gathering in " + prov_name(rally_p), cost_text(c), " · recurring" if recur else ""])
 	return id
+
+
+## 0.42.0: a recurring order: tick it on one order (one at a time); when that order is done, the same order is placed
+## again as soon as you can pay for it and your food income stays above 0 with the new soldiers' upkeep.
+func set_order_recur(id: int, on: bool) -> void:
+	for O in train_orders:
+		O.recur = on and int(O.id) == id
+	var it = train_orders.filter(func(O): return int(O.id) == id)
+	if not it.is_empty():
+		toast(("Order %d recurs: placed again whenever you can afford it and keep a food surplus." % id) if on else "Order %d no longer recurs." % id)
+
+
+func order_food_after(draft: Dictionary) -> float:
+	var f: float = float(income.get("food", 0))
+	for k in draft:
+		f -= float(troop_upkeep(k).get("food", 0)) * int(draft[k])
+	return f
+
+
+func step_recur() -> void:
+	var R = null
+	for O in train_orders:
+		if O.get("recur", false):
+			R = O
+	if R == null or not R.done:
+		return
+	if lack_text(to_cost(R.mix)) != null or order_food_after(R.mix) <= 0:
+		return
+	var aid := int(R.rally.get("army", -1))
+	if aid >= 0 and to_army(aid) == null:   # (its army is gone or out of reach: the order stops recurring)
+		R.recur = false
+		toast("Order %d stops recurring: its army can't be reached." % int(R.id), true)
+		return
+	R.recur = false
+	if purchase_order(R.mix, int(R.rally.prov), aid, true) < 0:
+		R.recur = true
+
+
+## 0.42.0: a new army sent to join army rallyArmy: walks to it, follows it, and merges once both stand together. With
+## the army gone, or out of reach, it stops where it is.
+func _follow_army(a: Dictionary) -> void:
+	var T = null
+	for v in units:
+		if v.kind == "army" and v.owner == a.owner and int(v.id) == int(a.rallyArmy) and not is_same(v, a):
+			T = v
+	if T == null:
+		_stop_follow(a)
+		return
+	if a.prov == T.prov:
+		return
+	if int(a.get("followTo", -1)) == int(T.prov) and a.moving:
+		return
+	a.followTo = int(T.prov)
+	if not order(a, int(T.prov), true):
+		_stop_follow(a)
+
+
+func _stop_follow(a: Dictionary) -> void:
+	a.rallyArmy = null
+	a.followTo = -1
+	if a.moving:
+		a.path = []
+		a.moving = false
+		a.slot = free_slot(a.prov, a)
+		var xy := slot_pos(a.prov, a.slot)
+		a.x = xy[0]
+		a.y = xy[1]
+
+
+func follow_arrivals() -> void:
+	for a in units.duplicate():
+		if a.get("_gone", false) or a.kind != "army" or a.get("rallyArmy") == null or a.get("battle") != null:
+			continue
+		var T = null
+		for v in units:
+			if v.kind == "army" and v.owner == a.owner and int(v.id) == int(a.rallyArmy) and not is_same(v, a):
+				T = v
+		if T == null:
+			_stop_follow(a)
+			continue
+		if a.prov == T.prov and not a.moving and not T.moving and T.get("battle") == null:
+			for k in a.troops:
+				T.troops[k] = T.troops.get(k, 0) + a.troops[k]
+			T.grew = t
+			a._gone = true
+			units = units.filter(func(v): return not is_same(v, a))
+			compute_income()
+		elif a.prov != T.prov:
+			_follow_army(a)
 
 
 # the order's armies only join each other at its rally point (web: v106.js rallyArrivals wrapper)
@@ -8780,10 +9052,15 @@ func step_orders() -> void:
 		if O.done:
 			continue
 		var armies := units.filter(func(a): return a.kind == "army" and a.owner == ME and a.get("trainOrder") == O.id)
-		if order_queued(O.id) or armies.any(func(a): return a.moving or a.get("rallyTo") != null):
+		if order_queued(O.id) or armies.any(func(a): return a.moving or a.get("rallyTo") != null or a.get("rallyArmy") != null):
 			continue
 		O.done = true
 		O.doneT = t
+		if O.rally.has("army"):   # (0.42.0: they joined an army)
+			for a in armies:
+				a.trainOrder = null
+			toast("Army order %d is complete: the new soldiers joined %s." % [O.id, str(O.rally.get("name", "the army"))])
+			continue
 		var at := armies.filter(func(a): return a.prov == O.rally.prov)
 		var n := 0
 		for a in at:
@@ -8794,7 +9071,7 @@ func step_orders() -> void:
 			sfx("wn_ally", -1, 0.5)
 			toast("Army order %d is complete: %s (%d soldiers) stands ready in %s." % [O.id, at[0].name, n, prov_name(O.rally.prov)])
 	if train_orders.size() > 12:
-		train_orders = train_orders.filter(func(O): return not O.done or t - O.doneT < 300)
+		train_orders = train_orders.filter(func(O): return not O.done or t - O.doneT < 300 or O.get("recur", false))
 
 
 func order_progress(O: Dictionary) -> Dictionary:
@@ -10404,7 +10681,7 @@ const DIPL := {"ally": 50, "trade": 25, "crime": 25, "war": -200, "race": -200, 
 
 func dipl_state() -> Dictionary:
 	for kv in [["decl", {}], ["boss", {}], ["mods", []], ["access", []], ["trade", []], ["crime", []], ["lost", {}], ["news", []], ["enemy", {}],
-			["spies", {}], ["spyLock", {}], ["intel", {}], ["reqs", []]]:
+			["spies", {}], ["spyLock", {}], ["intel", {}], ["reqs", []], ["isolated", {}]]:
 		if not dipl.has(kv[0]):
 			dipl[kv[0]] = kv[1].duplicate()
 	if not dipl.get("seq", 0):
@@ -10594,18 +10871,10 @@ func exhaustion_of(w: Dictionary) -> int:
 
 
 # --- declaring war ---
-func cap_break(pairs: Array) -> bool:
-	if seats.size() > 1:   # multiplayer: a player may be at war with as many nations as they like (0.18)
-		return false
-	var foes := {}
-	for f in enemies_of(ME):
-		foes[f] = true
-	for pr in pairs:
-		if pr[0] == ME:
-			foes[pr[1]] = true
-		if pr[1] == ME:
-			foes[pr[0]] = true
-	return foes.size() > W("maxVsPlayer")
+## 0.42.0: no limit: any nation may be at war with every other (before: at most W("maxVsPlayer") against the
+## player, in single player).
+func cap_break(_pairs: Array) -> bool:
+	return false
 
 
 func nations_border(a: int, b: int) -> bool:
@@ -10646,7 +10915,7 @@ func declare_why(att: int, def: int) -> String:
 	if tl > 0:
 		return "Truce: %s left" % fmt_time(tl)
 	var anyone := Victory.crowns_on(self)   # (0.29.0: Capture All Crowns: anyone may declare war on anyone)
-	if not anyone and not nations_border(att, def):
+	if not anyone and not nations_border(att, def) and not tech_of(att, "advwar"):   # (0.42.0: Advanced Warfare: anyone)
 		return "You can only declare war on a nation that borders you" if att == ME else "They don’t border each other"
 	var pairs := [[att, def]]
 	for j in allies_of(def):
@@ -10969,6 +11238,7 @@ func step_war(now: float) -> void:
 				toast("%s liberated!" % name if goal == ME else "The enemy has retaken %s." % name, goal != ME)
 		else:
 			occ[p] = goal
+			kill_sheltered(p)   # (0.42.0)
 			stop_training_at(p, O)   # 0.39.0: an occupied province's buildings stop training (refunded)
 			var w = war_between(goal, O)
 			if mine and b.stage >= 1:
@@ -11184,6 +11454,12 @@ func peace_check(w, kind: String, provs := []) -> String:
 			return "" if not Victory.crowns_held(self, foe).is_empty() else "They hold no crowns"
 		"gold":
 			return "" if s >= W("gold") else "Needs +%d warscore" % W("gold")
+		"treasury", "isolate":   # 0.42.0: Advanced Warfare's terms, at 100 warscore
+			if not has_tech("advwar"):
+				return "Research Advanced Warfare"
+			if s < W("total"):
+				return "Needs +%d warscore" % W("total")
+			return ""
 		"provs":
 			if s < W("provs"):
 				return "Needs +%d warscore" % W("provs")
@@ -11218,6 +11494,8 @@ func transfer_prov(p: int, to: int) -> void:
 	b.born = t
 	occ.erase(p)
 	occ_prog.erase(p)
+	if not sheltered.is_empty():   # (0.42.0: those sheltering there step out and walk home, unharmed)
+		release_sheltered(p, from, true)
 	for o in seats:   # (every human nation's own upgrade jobs there stop)
 		seats[o].upgrades.erase(p)
 		for k in seats[o].xup.keys():
@@ -11384,6 +11662,29 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 				transfer_prov(p, winner)
 			var lst := ", ".join(provs.map(func(p): return prov_name(p)))
 			lines.append("You gain %d province%s: %s" % [provs.size(), "s" if provs.size() > 1 else "", lst] if winner == ME else "You cede %d province%s: %s" % [provs.size(), "s" if provs.size() > 1 else "", lst] if loser == ME else "The %s takes %d province%s" % [Wn, provs.size(), "s" if provs.size() > 1 else ""])
+		"treasury":   # 0.42.0 (Advanced Warfare): everything in their treasury
+			var ls := stock_of(loser)
+			var ws := stock_of(winner)
+			var took := []
+			for k in RES:
+				var n := int(floor(float(ls.get(k, 0))))
+				ls[k] = 0
+				ws[k] = float(ws.get(k, 0)) + n
+				took.append("%d %s" % [n, k])
+			if seats.has(winner):
+				in_seat(winner, func(): clamp_stock())
+			if winner == ME:
+				lines.append("You take their whole treasury: " + ", ".join(took))
+			elif loser == ME:
+				lines.append("They take your whole treasury: " + ", ".join(took))
+			else:
+				lines.append("The %s empties their treasury" % Wn)
+		"isolate":   # 0.42.0 (Advanced Warfare): their alliances end; none until the truce is over
+			var n := allies.filter(func(A): return A.a == loser or A.b == loser).size()
+			allies = allies.filter(func(A): return A.a != loser and A.b != loser)
+			dipl_state().isolated[loser] = t + W("truce")
+			lines.append(("Their %d alliance%s end, and they can make none for %d minutes" % [n, "" if n == 1 else "s", W("truce") / 60]) if winner == ME
+				else ("Your alliances end, and you can make none for %d minutes" % (W("truce") / 60)) if loser == ME else "The %s is left without allies" % player_info(loser).name)
 		"crowns":   # (0.29.0: Capture All Crowns)
 			var got := Victory.take_crowns(self, winner, loser)
 			var cn := Victory._list(got.map(func(c): return Victory.crown_name(self, c)))
@@ -11399,7 +11700,7 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 	# v78: the war's result for the log
 	for r in war_log:
 		if r.id == w.id and r.end == null:
-			var K := {"gold": "gold", "provs": "provinces", "surrender": "surrender", "crowns": "crowns"}
+			var K := {"gold": "gold", "provs": "provinces", "surrender": "surrender", "crowns": "crowns", "treasury": "treasury", "isolate": "alliances disbanded"}
 			r.result_pending = "White peace" if terms.kind == "white" or not K.has(terms.kind) else ("Victory · " if winner == ME else "Defeat · ") + K[terms.kind]
 	end_war(w)
 	if annexed:
@@ -11426,6 +11727,7 @@ func kill_nation(o: int, by: int) -> void:
 		if v.owner == o:
 			Quests.unit_lost(self, v)
 	units = units.filter(func(v): return v.owner != o)
+	sheltered = sheltered.filter(func(v): return v.owner != o)   # (0.42.0: annexed: those sheltering die too)
 	for w in wars_of(o):
 		end_war(w)
 	allies = allies.filter(func(A): return A.a != o and A.b != o)
@@ -11446,6 +11748,7 @@ func game_over(winner: int) -> void:
 		if v.owner == ME:
 			Quests.unit_lost(self, v)
 	units = units.filter(func(v): return v.owner != ME)
+	sheltered = sheltered.filter(func(v): return v.owner != ME)
 	for w in wars_of(ME):
 		end_war(w)
 	allies = allies.filter(func(A): return A.a != ME and A.b != ME)
@@ -11596,7 +11899,15 @@ func war_exh_cost() -> int:
 
 
 # --- alliances (v105 rules, v106 for the player) ---
+## 0.42.0: nation o has had its alliances disbanded (Advanced Warfare) and can't make any yet: seconds left (0: free).
+func isolated_left(o: int) -> float:
+	return maxf(0.0, float(dipl_state().isolated.get(o, 0.0)) - t)
+
+
 func ally_why(a: int, b: int) -> String:
+	for o in [a, b]:
+		if isolated_left(o) > 0:
+			return ("You can make no alliances for %s (your alliances were disbanded)" if o == ME else "They can make no alliances for %s (their alliances were disbanded)") % fmt_time(isolated_left(o))
 	if (a == ME or b == ME) and alive_nation(a) and alive_nation(b) and a != b:
 		var o := b if a == ME else a
 		if allied(a, b):
@@ -11673,6 +11984,8 @@ func common_threat(a: int, b: int, B: Dictionary, N: Dictionary) -> int:
 
 
 func form_alliance(a: int, b: int, vs: int) -> void:
+	if isolated_left(a) > 0 or isolated_left(b) > 0:   # (0.42.0: a nation whose alliances were disbanded makes none)
+		return
 	allies.append({"a": a, "b": b, "vs": vs, "since": t})
 	var against := " against the %s" % player_info(vs).name if vs else ""
 	if a == ME or b == ME:
@@ -12897,6 +13210,63 @@ func tree_nbr(a: int) -> Array:
 	return out
 
 
+## 0.42.0: Riptide: a Grand Elemental on its own (an army of nothing but elementals) crashes into the wall on the
+## border with a neighboring enemy province, like a Shockwave with no casting: the wall is gone, whatever its health,
+## and so is the elemental. No mana, no wait; armies there aren't hurt.
+func riptide_why(a, q: int):
+	if a == null or a.kind != "army" or a.owner != ME or int(a.troops.get(GELEM_ID, 0)) <= 0:
+		return "Only a Grand Elemental"
+	for k in a.troops:
+		if k != GELEM_ID and int(a.troops[k]) > 0:
+			return "Only a Grand Elemental on its own, not in an army"
+	if q == a.prov or not all_nbr[a.prov].has(q):
+		return "It must stand next door"
+	var n := nation_of(q)
+	if not n or not hostile(a.owner, n):
+		return "Only against a province of a nation you are at war with"
+	var e = wall_between(a.prov, q)
+	if e == null or flame_walls.has(world.edges.find(e)):
+		return "There is no wall on that border"
+	if a.moving:
+		return "Stop moving first"
+	if a.get("battle") != null:
+		return "Not during battle"
+	return null
+
+
+func riptide(a: Dictionary, q: int) -> void:
+	var why = riptide_why(a, q)
+	if why != null:
+		toast("Riptide: %s." % str(why).to_lower(), true)
+		return
+	var e = wall_between(a.prov, q)
+	var i: int = world.edges.find(e)
+	var V: Array = world.vertices
+	var mid := [(V[e.v[0]][0] + V[e.v[1]][0]) / 2.0, (V[e.v[0]][1] + V[e.v[1]][1]) / 2.0]
+	break_wall(i)
+	portal_fx.append({"x": mid[0], "y": mid[1], "prov": a.prov, "t0": t, "water": true})
+	a.troops[GELEM_ID] = int(a.troops[GELEM_ID]) - 1
+	var mine := gelems.filter(func(x): return int(x.owner) == int(a.owner))
+	mine.sort_custom(func(x, y): return x.until < y.until)
+	if not mine.is_empty():
+		gelems.erase(mine[0])
+	if int(a.troops[GELEM_ID]) <= 0:
+		a.troops.erase(GELEM_ID)
+		units = units.filter(func(v): return not is_same(v, a))
+	compute_income()
+	sfx("mg_life", a.prov)
+	toast("Riptide! The Grand Elemental crashes into the wall toward %s and breaks it, and is gone." % prov_name(q))
+
+
+## 0.42.0: seconds left on o's Grand Elemental that sinks back first (its bar on the map). 0 with none.
+func gelem_left(o: int) -> float:
+	var best := INF
+	for x in gelems:
+		if int(x.owner) == o:
+			best = minf(best, float(x.until) - t)
+	return 0.0 if best == INF else maxf(0.0, best)
+
+
 # web: wood.js stepElementals: each Grand Elemental sinks back after 2 minutes (the ones that fell are gone already)
 func step_elementals(now: float) -> void:
 	if gelems.is_empty():
@@ -12964,7 +13334,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -13484,6 +13854,9 @@ func _answer_player(r: Dictionary, yes: bool, quiet: bool) -> void:
 ## Alliances between players: no opinion and no race rule; no war, truce or proclaimed enmity. (0.37.0: any number
 ## of allies; it was one at a time.)
 func player_ally_why(o: int) -> String:
+	for x in [ME, o]:
+		if isolated_left(x) > 0:
+			return "No alliances for %s (disbanded in a peace)" % fmt_time(isolated_left(x))
 	if allied(ME, o):
 		return "Already allies"
 	if at_war(ME, o):

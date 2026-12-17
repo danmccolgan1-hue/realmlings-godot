@@ -992,12 +992,14 @@ func _army(u: Dictionary) -> void:
 	var army_th := _view_th(u, walking or u.get("cast") != null)
 	for sp_ in spots:
 		# Units v2: figures with a sprite sheet walk from it (no hop), each a little out of step with the next
-		var anim = Art.unit_anim(game, game.race(u.owner), str(sp_.k)) if not str(sp_.k).begins_with("m-") else null
+		var bl := Art.bandit_look(u, game.race(u.owner), str(sp_.k))   # (0.42.0: gangs of every race)
+		var dk: String = bl[1]
+		var anim = Art.unit_anim(game, str(bl[0]), dk) if not dk.begins_with("m-") else null
 		if anim != null:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
 			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
-			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, str(sp_.k))), Vector2(sp_.x, sp_.y + bob_a), army_th, walking,
-				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(str(sp_.k)) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.unit_gear(game, str(sp_.k), anim))
+			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, dk)), Vector2(sp_.x, sp_.y + bob_a), army_th, walking,
+				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(dk) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.unit_gear(game, str(bl[2]), anim))
 			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
 		if sp == null and sp_.k == game.MAGE and u.get("cast") != null:
@@ -1017,9 +1019,16 @@ func _army(u: Dictionary) -> void:
 	var top := base.y - (rows - 1) * gy / 2 + 4 * K - (38.0 if figs.any(func(k): return _is_cav(k)) else 33.0) * K
 	_army_flag(u, base.x + half_w + 4 * K, base.y + (rows - 1) * gy / 2 + 2, top - 2 * K, t, K)
 	_army_health(u, base.x, top - 5 * K, minf(56 * K, half_w * 1.6), K)
+	var bar_y := top - 5 * K - 3.2 * sqrt(K) - 4.5
+	var bar_step := 3.2 * sqrt(K) + 5.0
 	if game.mages_in(u) > 0:   # v99: an army with Mages shows their mana over its health
-		_mana_bar(u, base.x, top - 5 * K - 3.2 * sqrt(K) - 4.5, minf(56 * K, half_w * 1.6), K)
-		_cast_bar(u, base.x, top - 5 * K - 3.2 * sqrt(K) * 2 - 9.5, minf(56 * K, half_w * 1.6), K)
+		_mana_bar(u, base.x, bar_y, minf(56 * K, half_w * 1.6), K)
+		bar_y -= bar_step
+	if int(u.troops.get(Game.GELEM_ID, 0)) > 0:   # 0.42.0: a Grand Elemental's time left, draining over its 2 minutes
+		_mana_bar(u, base.x, bar_y, minf(56 * K, half_w * 1.6), K, game.gelem_left(int(u.owner)) / float(Game.GELEM.life), Color("#56d6e8"))
+		bar_y -= bar_step
+	if game.mages_in(u) > 0:
+		_cast_bar(u, base.x, bar_y - 1.0, minf(56 * K, half_w * 1.6), K)
 	_army_power(u, Vector2(base.x, base.y + ry + 6 * K))
 	if u.survey != null:
 		_bar(base + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
@@ -1110,9 +1119,9 @@ func _cast_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
 		draw_style_box(fill, Rect2(x - w / 2, y, maxf(h, w * f), h))
 
 
-func _mana_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
+func _mana_bar(c: Dictionary, x: float, y: float, w: float, K: float, f_over = null, col := Color("#3f7fe8")) -> void:
 	var h := 3.2 * sqrt(K)
-	var f := clampf(Game.mana_of(c) / maxf(1.0, game.mana_cap(c.owner)), 0, 1)
+	var f := clampf(Game.mana_of(c) / maxf(1.0, game.mana_cap(c.owner)), 0, 1) if f_over == null else clampf(float(f_over), 0, 1)
 	var outer := StyleBoxFlat.new()
 	outer.bg_color = OL
 	outer.set_corner_radius_all(int((h + 3) / 2))
@@ -1123,7 +1132,7 @@ func _mana_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
 	draw_style_box(inner, Rect2(x - w / 2, y, w, h))
 	if f > 0:
 		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color("#3f7fe8")
+		fill.bg_color = col
 		fill.set_corner_radius_all(int(h / 2))
 		draw_style_box(fill, Rect2(x - w / 2, y, maxf(h, w * f), h))
 		draw_rect(Rect2(x - w / 2 + h / 2, y + 0.5, maxf(0, w * f - h), h * 0.3), Color(1, 1, 1, 0.35))

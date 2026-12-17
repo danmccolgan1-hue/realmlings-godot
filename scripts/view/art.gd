@@ -83,6 +83,22 @@ const WALK_FPS := 10.0
 
 ## A unit kind's sprite sheet in its race's folder (else the Realmlings'), or null. Armory designs use the
 ## figure of their weapon family (design_art); monsters have none.
+## 0.42.0: a Bandit Gang of another race is drawn with that race's soldiers and weapons: [race, kind to draw].
+## (Swamplings with axes, Woodlings with their swords; Realmlings keep the sword.)
+## [race, kind whose figure to draw, kind whose gear to draw]: the gear kinds are pretend designs (BANDIT_GEAR).
+const BANDIT_LOOK := {"swamp": ["d-sw-axe", "d-bandit-swamp"], "wood": ["d-wd-sword", "d-bandit-wood"]}
+const BANDIT_GEAR := {"d-bandit-swamp": {"id": "d-bandit-swamp", "race": "swamp", "weapon": "handaxe", "base": "d-sw-axe"},
+	"d-bandit-wood": {"id": "d-bandit-wood", "race": "wood", "weapon": "rapier", "base": "d-wd-sword"}}
+
+static func bandit_look(u: Dictionary, race: String, kind: String) -> Array:
+	if not u.get("bandit", false) or u.get("monster") != null or u.get("race") == null:
+		return [race, kind, kind]
+	var r := str(u.race)
+	if kind == "d-sword" and BANDIT_LOOK.has(r):
+		return [r, BANDIT_LOOK[r][0], BANDIT_LOOK[r][1]]
+	return [race, kind, kind]
+
+
 static func unit_anim(game, race: String, kind: String):
 	var sp = race_sprite("units", race, unit_file(kind, "anim"))
 	if sp == null and game != null and is_design(game, kind):
@@ -209,6 +225,8 @@ static func unit_gear(game, kind: String, sp: Dictionary) -> Dictionary:
 ## 0.34.0: a soldier's hand-drawn walk (WalkArt): Armory designs (yours "d…", a computer's "ai…") and the
 ## ranged soldiers ("rng-…"); mages, workers and monsters keep their sheets.
 static func walk_plan(game, kind: String, d, sp: Dictionary):
+	if game != null and BANDIT_GEAR.has(kind) and not game.DSTATS.has(kind):   # (0.42.0: a gang's gear on its base soldier)
+		return walk_plan(game, str(BANDIT_GEAR[kind].base), d, sp)
 	if game == null or not (kind.begins_with("d") or kind.begins_with("ai") or kind.begins_with("rng-")) or not game.DSTATS.has(kind):
 		return null
 	var st: Dictionary = game.DSTATS[kind]
@@ -230,6 +248,8 @@ static func walk_plan(game, kind: String, d, sp: Dictionary):
 
 
 static func _design(game, kind: String):
+	if BANDIT_GEAR.has(kind):   # (0.42.0: a gang's gear)
+		return BANDIT_GEAR[kind]
 	if game == null:
 		return null
 	var d = game.design_by_id(kind) if game.has_method("design_by_id") else null

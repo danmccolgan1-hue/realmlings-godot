@@ -256,8 +256,8 @@ func _header() -> void:
 	head_pt.texture = Hud.leader_icon(me.id) if me != null else null
 	head_pt.get_parent().visible = me != null
 	var e = game.enemy_of(Game.LOCAL)
-	head_sub.text = "%s%s · at war with %d of at most %d nations%s · hover a nation to see its opinion of you" % [game.player_info(Game.LOCAL).name,
-		(" · " + me.full) if me != null else "", game.enemies_of(Game.LOCAL).size(), int(game.W("maxVsPlayer")),
+	head_sub.text = "%s%s · at war with %d nation%s%s · hover a nation to see its opinion of you" % [game.player_info(Game.LOCAL).name,
+		(" · " + me.full) if me != null else "", game.enemies_of(Game.LOCAL).size(), "" if game.enemies_of(Game.LOCAL).size() == 1 else "s",
 		(" · your proclaimed enemy: the " + game.player_info(e).name) if e != null and int(e) > 0 else ""]
 
 
@@ -779,6 +779,9 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 	if game.quests_on:   # (quests: the ransom war's endings, Raid Reliquary, Free Prisoners)
 		for qo in Dungeons.peace_options(game, w, Game.LOCAL):
 			opts.append([qo[0], qo[1], []])
+	if game.has_tech("advwar"):   # 0.42.0: Advanced Warfare's terms
+		opts.append(["Take Treasury", "treasury", []])
+		opts.append(["Disband Alliances", "isolate", []])
 	for op in opts:
 		var why := game.peace_check(w, op[1], op[2])
 		var b := _plain_btn(op[0], func(): _peace(w, op[1], op[2]))
@@ -1106,6 +1109,10 @@ func _terms_tip(kind: String, provs: Array) -> String:
 			return "You give in: they take what their warscore allows."
 		"crowns":
 			return "You take every crown they hold (theirs and any they took), and a truce."
+		"treasury":
+			return "At 100 warscore: take all their gold, wood and food (what your storage can hold), and a truce."
+		"isolate":
+			return "At 100 warscore: every alliance they have ends, and they can make none until the truce is over."
 		"raid" when Victory.treasure_on(game):
 			return "At 100 warscore: take every Treasure Map Piece in their Reliquary, and peace."
 	return Dungeons.peace_tip(kind)

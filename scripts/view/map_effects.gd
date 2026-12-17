@@ -275,19 +275,22 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			var swing := pow(maxf(0, sin(t * 3.2 + ph)), 6)
 			var hit_age: float = g.t - b.get("hits", {}).get(o, -9.0)
 			var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
-			all.append({"k": figs[j], "o": o, "dir": dir, "x": bx - dir * swing * 20 + shake, "y": by, "swing": swing})
+			all.append({"k": figs[j], "o": o, "dir": dir, "x": bx - dir * swing * 20 + shake, "y": by, "swing": swing, "u": sides[o][0] if not sides[o].is_empty() else {}})
 	all.sort_custom(func(p, q): return p.y < q.y)
 	for f in all:
 		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(f.o).color)), 0.28))
 		var frc := g.race(int(f.o)) if g.is_nation(int(f.o)) else "realm"   # (0.19.7: each side in its own race's art)
+		var bl := Art.bandit_look(f.u, frc, str(f.k))   # (0.42.0: gangs of every race)
+		frc = bl[0]
+		var fk: String = bl[1]
 		# 0.39.0: soldiers fight in their hand-drawn walk art (standing, with a small lunge on each blow), as armies
 		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
-		var anim = Art.unit_anim(g, frc, str(f.k)) if not str(f.k).begins_with("m-") else null
-		var gear: Dictionary = Art.unit_gear(g, str(f.k), anim) if anim != null else {}
+		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") else null
+		var gear: Dictionary = Art.unit_gear(g, str(bl[2]), anim) if anim != null else {}
 		if anim != null and gear.get("walk") != null:
 			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
-			Art.draw_unit(v, Art.armored(anim, Art.armor_look(g, str(f.k))), Vector2(f.x - f.dir * lunge, f.y), PI / 2 if f.dir < 0 else -PI / 2,
-				false, "", t, 0.0, v._army_mul(str(f.k)), 1.0, gear)
+			Art.draw_unit(v, Art.armored(anim, Art.armor_look(g, fk)), Vector2(f.x - f.dir * lunge, f.y), PI / 2 if f.dir < 0 else -PI / 2,
+				false, "", t, 0.0, v._army_mul(fk), 1.0, gear)
 		else:
 			_battle_old_fig(g, f, frc)
 		if f.swing > 0.55:   # a slash arc in front of the attacker

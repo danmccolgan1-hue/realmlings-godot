@@ -474,6 +474,14 @@
    "magictowers": [
     "Magical Warlock Tower Barriers",
     "Arcane Mages can’t teleport into a province of yours with a Warlock Tower, unless an enemy occupies it."
+   ],
+   "woodsurplus": [
+    "Wood Raid",
+    "At any Thug Den: pay 100 gold for each Thug inside, and they bring back 50 wood each. One raid a minute (shared with Food Raid)."
+   ],
+   "foodsurplus": [
+    "Food Raid",
+    "At any Thug Den: pay 100 gold for each Thug inside, and they bring back 50 food each. One raid a minute (shared with Wood Raid)."
    ]
   },
   "reps": {
