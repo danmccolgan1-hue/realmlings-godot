@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.40.1", "date": "December 17, 2026", "items": [
+		["Flags", "One War flag and one Peace flag at most: each lists all the news of its kind, and dismissing it clears them all."],
+		["Tear down", "A Barracks, Mage Tower, Ogre Cave or Thug Den always has its Tear down button in the bottom-right corner (a full card could push it off); the queue there shows 3, with how many more."]]},
 	{"v": "Godot 0.40.0", "date": "December 16, 2026", "items": [
 		["Crops", "Each race grows its own again: Realmlings Corn, Wheat and Straw; Swamplings Oyster Mushrooms, Truffles and Fungal Threads; Woodlings Apples, Pomegranates and Willow. The Woodlings' Farm is an Orchard."],
 		["Messages", "Other nations' armies no longer report that they can't retreat. A Wayfinder scared off by a monster says what it was. \"An Architect\" (and an Ogre, an Orchard)."],

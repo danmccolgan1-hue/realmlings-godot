@@ -1819,22 +1819,22 @@ func part_commands() -> Array:
 			out[free[i]] = {"id": "train:" + k, "label": "%s\n%s" % [d.name, _short_cost(d.cost)], "why": game.train_why(src, prov, k), "name": "Train " + d.name,
 				"cost": d.cost, "desc": _train_tip(k, qkey), "ok": "Click to train"}
 		var Q: Array = game.queues.get(qkey, [])
-		for i in mini(Q.size(), 4):
+		var te = part_extra()   # 0.40.1: a training building's Tear down always has cell 15; the queue shows 3
+		var qn := 3 if te != null else 4
+		for i in mini(Q.size(), qn):
 			var q: Dictionary = Q[i]
 			var nm: String = game.unit_defs[q.kind].name
 			var f := 0.0 if q.t0 == null else clampf((game.t - q.t0) / Game.train_time(q.kind, q), 0, 1)
-			out[12 + i] = {"id": "queue:%d" % i, "label": "%d. %s%s" % [i + 1, nm, ("\n%d%%" % int(f * 100)) if i == 0 else ""], "why": null, "q": true, "n": i + 1,
+			var more := ("\n+%d more" % (Q.size() - qn)) if i == qn - 1 and Q.size() > qn else ""
+			out[12 + i] = {"id": "queue:%d" % i, "label": "%d. %s%s%s" % [i + 1, nm, ("\n%d%%" % int(f * 100)) if i == 0 else "", more], "why": null, "q": true, "n": i + 1,
 				"icon_path": "", "prog": f if i == 0 else null, "kind": q.kind,
 				"name": "%s%s in %s" % ["Retrofit to " if q.get("retro", false) else "", nm, "training" if i == 0 else "the queue"], "desc": "Click to cancel and get back what was paid.", "ok": "Click to cancel"}
-		if Q.size() > 4:
+		if te == null and Q.size() > 4:   # (the capital's card: no Tear down there)
 			out[15] = {"id": "noop", "label": "+%d more" % (Q.size() - 3), "why": "", "name": "%d more in the queue" % (Q.size() - 3)}
-		var te = part_extra()   # 0.40.0: a training building can be torn down too
 		if te != null:
-			var tc := 11 if out[11] == null else 15 if out[15] == null else -1
-			if tc >= 0:
-				var tn: String = game.BUILD_DEFS[te.type].name
-				out[tc] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + tn,
-					"desc": "Tear down this %s to free its plot. No refund for the building; anything it is training is cancelled and paid back; its upkeep stops. Click twice to confirm." % tn}
+			var tn: String = game.BUILD_DEFS[te.type].name
+			out[15] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + tn,
+				"desc": "Tear down this %s to free its plot. No refund for the building; anything it is training is cancelled and paid back; its upkeep stops. Click twice to confirm." % tn}
 		if src == "magetower":
 			var xc := _xup_cmd(part_extra())
 			out[3] = null if xc.is_empty() else xc

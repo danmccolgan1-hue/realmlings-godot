@@ -116,6 +116,8 @@ func flag_list() -> Array:
 		for r in D.reqs:
 			if not is_same(r, on_screen):
 				out.append({"id": "dxreq:%d" % r.id, "img": "dxreq", "warn": true, "label": Game.REQ_NAME[r.kind], "tip": "%s from the %s: left-click to answer (declined when the time runs out), right-click to decline" % [Game.REQ_NAME[r.kind], g.player_info(r.from).name]})
+		var wars_n := []
+		var peace_n := []
 		for n in D.news:
 			if n.has("text"):   # from another player (multiplayer): a message, a proclamation, an answer...
 				var LB := {"msg": "Message", "procl": "Proclamation", "enemy": "Enemy", "growl": "Growl", "flirt": "Flirt", "gift": "Gift", "answer": "Answer", "access": "Access"}
@@ -123,8 +125,24 @@ func flag_list() -> Array:
 					"label": LB.get(n.kind, "News"), "warn": n.kind == "enemy", "tip": "%s\nLeft-click to open Diplomacy, right-click to dismiss" % n.text})
 				continue
 			var war: bool = n.kind == "war"
-			out.append({"id": "dxnews:%d" % n.id, "img": "dxwar" if war else "dxpeace", "label": "War" if war else "Peace",
-				"tip": ("The %s declared war on the %s. Left-click for Diplomacy, right-click to dismiss" if war else "The %s and the %s made peace. Left-click for Diplomacy, right-click to dismiss") % [g.player_info(n.a).name, g.player_info(n.b).name]})
+			var bk: Array = (wars_n if war else peace_n)
+			bk.append(n)
+		# 0.40.1: one War flag and one Peace flag at most, for all the news of each (newest first in the tip);
+		# dismissing it dismisses them all
+		for war in [true, false]:
+			var bk: Array = wars_n if war else peace_n
+			if bk.is_empty():
+				continue
+			var lines := []
+			for i in range(bk.size() - 1, -1, -1):
+				var n: Dictionary = bk[i]
+				lines.append(("The %s declared war on the %s." if war else "The %s and the %s made peace.") % [g.player_info(n.a).name, g.player_info(n.b).name])
+			var nids: Array = bk.map(func(n): return str(n.id))
+			var f := {"id": "dxnews:" + ",".join(nids), "img": "dxwar" if war else "dxpeace", "label": "War" if war else "Peace",
+				"tip": "%s\nLeft-click for Diplomacy, right-click to dismiss" % "\n".join(lines.slice(0, 6) + ([("…and %d more" % (lines.size() - 6))] if lines.size() > 6 else []))}
+			if bk.size() > 1:
+				f.n = bk.size()
+			out.append(f)
 	# v106: over the province limit
 	var over := g.over_limit()
 	if over > 0 and not ack.has("overlimit"):
@@ -302,7 +320,8 @@ func dismiss(id: String) -> void:
 				game.do("answer_request", [r, false])
 				break
 	elif id.begins_with("dxnews:"):
-		game.do("dismiss_news", [int(id.split(":")[1])])
+		for nid in id.split(":")[1].split(","):   # (0.40.1: a flag can stand for several)
+			game.do("dismiss_news", [int(nid)])
 	elif id.begins_with("quake:"):
 		game.do("dismiss_quake", [int(id.split(":")[1])])
 	else:
@@ -373,7 +392,8 @@ func click(id: String) -> void:
 			return
 		g.do("show_request", [pick.id, true])
 	elif id.begins_with("dxnews:"):
-		g.do("dismiss_news", [int(id.split(":")[1])])
+		for nid in id.split(":")[1].split(","):
+			g.do("dismiss_news", [int(nid)])
 		hud.diplomacy.open()
 	elif id == "denroom":   # (web: v101.js: look at the first den with room and select it)
 		var rooms := den_rooms(g)

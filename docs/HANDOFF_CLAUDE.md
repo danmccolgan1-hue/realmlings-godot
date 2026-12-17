@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.40.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.40.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,14 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-17: 0.40.1
+
+- FlagBar: war / peace news (D.news without "text") gathered into at most one flag each, id
+  `dxnews:<id>,<id>...`; dismiss / click dismiss every id. Multiplayer text news keep a flag each.
+- hud part_commands: a training building's Tear down is always cell 15; its queue shows 3 (cells 12-14, "+N more"
+  on the third). The capital's card keeps 4 and "+N more" in cell 15.
+- Every building on a plot has Tear down (cell 15, or 15 on training cards); settlements have Dismantle fort.
 
 ## 2026-12-16: 0.40.0 (Daniel's quick fixes of 2026-12-16)
 

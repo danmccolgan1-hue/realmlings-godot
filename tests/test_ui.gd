@@ -99,6 +99,18 @@ func _flags_world(errs: Array) -> void:
 	fb.dismiss(nid)
 	if ids(fb).has(nid) or not g.dipl_state().news.is_empty():
 		errs.append("flags: war news stays after a right-click")
+	# 0.40.1: several wars and peaces: one War flag and one Peace flag, each dismissing all its news
+	g.news_add("war", ns[0], ns[1])
+	g.news_add("war", ns[1], ns[2])
+	g.news_add("peace", ns[0], ns[2])
+	g.news_add("peace", ns[0], ns[1])
+	var nf: Array = ids(fb).filter(func(i): return str(i).begins_with("dxnews:"))
+	if nf.size() != 2:
+		errs.append("flags: want one War and one Peace flag, got %s" % [nf])
+	for i in nf:
+		fb.dismiss(i)
+	if not g.dipl_state().news.is_empty():
+		errs.append("flags: news left after dismissing the War and Peace flags: %d" % g.dipl_state().news.size())
 	# two requests: the first is in the request box, the second waits as a flag; right-click declines it
 	var r1 = g.dip_request(ns[0], "alliance", {"vs": ns[2]})
 	var r2 = g.dip_request(ns[1], "alliance", {"vs": ns[2]})
