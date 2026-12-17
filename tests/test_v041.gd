@@ -16,6 +16,22 @@ func run() -> Array:
 	var c := hud.part_commands()
 	if c[11] == null or c[11].id != "armymgr" or c[15] == null or c[15].id != "destroy":
 		errs.append("Barracks card: cell 11 %s, cell 15 %s" % [c[11].get("id") if c[11] else null, c[15].get("id") if c[15] else null])
+	# --- 0.41.2: pages of designs (Previous on I, Next on O), the unit in training on U with "+N" waiting
+	for i in 12:
+		g.add_design({"name": "Guard %d" % i, "type": "inf", "weapon": "sword", "armor": "chain1", "race": g.race()})
+	g.stock = {"gold": 9000, "wood": 9000, "food": 9000}
+	for i in 3:
+		g.train("barracks", g.capital, g.trainable("barracks", g.capital)[0])
+	c = hud.part_commands()
+	if c[13] == null or c[13].id != "tpage:-1" or c[13].why == null or c[14] == null or c[14].id != "tpage:1" or c[14].why != null:
+		errs.append("Barracks pages: Previous/Next not on I/O as expected")
+	if c[12] == null or int(c[12].get("plus", 0)) != 2:
+		errs.append("Barracks queue: want the unit in training with +2, got %s" % [c[12].get("plus") if c[12] else null])
+	var first: String = c[1].id
+	hud.train_page["barracks:%d" % g.capital] = 1
+	c = hud.part_commands()
+	if c[1] == null or c[1].id == first or c[13].why != null:
+		errs.append("Barracks pages: the second page doesn't show other designs")
 	# --- a Forge: its upgrade on R (cell 3)
 	g.extras[g.capital] = g.extras_in(g.capital) + [{"type": "forge", "slot": 5, "born": 0}]
 	hud.part = "forge@5"

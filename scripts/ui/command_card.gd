@@ -290,6 +290,12 @@ func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> v
 		else:
 			draw_style_box(_sb(Color("#e3e6ec") if off else SUN, 1.5, 4), kr)
 		draw_string(font, kr.position + Vector2(0, 11), KEYS[i], HORIZONTAL_ALIGNMENT_CENTER, 14, 10, INK)
+	elif int(c.get("plus", 0)) > 0:   # 0.41.2: units queued behind this one: "+1", "+2"... in the top-right corner
+		var pt := "+%d" % int(c.plus)
+		var pw: float = maxf(15.0, font.get_string_size(pt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6)
+		var pr := Rect2(rr.position + Vector2(CELL - 2 - pw, 2), Vector2(pw, 15))
+		draw_style_box(_sb(SUN, 1.5, 4), pr)
+		draw_string(font, pr.position + Vector2(0, 12), pt, HORIZONTAL_ALIGNMENT_CENTER, pw, 12, INK)
 	else:
 		draw_string(font, rr.position + Vector2(CELL - 16, 13), str(c.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 12, 11, MUTED)
 	if c.get("mana") != null:   # 0.41.0: a spell's mana cost, blue with a black outline, by a small mana glyph

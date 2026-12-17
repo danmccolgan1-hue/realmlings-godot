@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.41.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.41.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,13 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-17: 0.41.2
+
+- hud part_commands: Barracks / Ogre Cave design pages (`train_page[qkey]`, 10 a page on cells 1-10); `tpage:-1` on
+  cell 13, `tpage:1` on cell 14 (grayed at the ends). Training buildings' queue: one cell (12) with `plus` = units
+  waiting; CommandCard draws "+N" in a sun badge top-right. The capital's card keeps 4 queue cells.
+- `--bpages` picture flag (with `--barracks`).
 
 ## 2026-12-17: 0.41.1
 

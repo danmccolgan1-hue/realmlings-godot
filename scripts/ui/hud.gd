@@ -1832,22 +1832,36 @@ func part_commands() -> Array:
 		if src in ["barracks", "stable"]:   # 0.41.0: the Army Manager on cell 11 (V's row above)
 			out[11] = {"id": "armymgr", "label": "Army\nManager", "why": null, "name": "Army Manager", "icon_path": "icons/common/ui_armory.png",
 				"desc": "Open the Army Manager: order a whole army at once; every Barracks trains its share and they gather in one province.", "ok": "Click to open the Army Manager"}
+		var pages := 1   # 0.41.2: a Barracks / Ogre Cave pages through its designs (Previous on I, Next on O)
+		var pg := 0
+		if src in ["barracks", "stable"]:
+			pages = maxi(1, ceili(kinds.size() / float(free.size())))
+			pg = clampi(int(train_page.get(qkey, 0)), 0, pages - 1)
+			train_page[qkey] = pg
+			kinds = kinds.slice(pg * free.size(), (pg + 1) * free.size())
+			out[13] = {"id": "tpage:-1", "label": "◂\nPrevious", "why": null if pg > 0 else "This is the first page", "name": "Previous designs (page %d of %d)" % [pg + 1, pages],
+				"desc": "Show the previous page of designs to train here.", "ok": "Click for the previous page"}
+			out[14] = {"id": "tpage:1", "label": "▸\nNext", "why": null if pg < pages - 1 else ("This is the last page" if pages > 1 else "All your designs fit on one page"), "name": "Next designs (page %d of %d)" % [pg + 1, pages],
+				"desc": "Show the next page of designs to train here.", "ok": "Click for the next page"}
 		for i in mini(kinds.size(), free.size()):
 			var k: String = kinds[i]
 			var d: Dictionary = game.unit_defs[k]
 			out[free[i]] = {"id": "train:" + k, "label": "%s\n%s" % [d.name, _short_cost(d.cost)], "why": game.train_why(src, prov, k), "name": "Train " + d.name,
 				"cost": d.cost, "desc": _train_tip(k, qkey), "ok": "Click to train"}
 		var Q: Array = game.queues.get(qkey, [])
-		var te = part_extra()   # 0.40.1: a training building's Tear down always has cell 15; the queue shows 3
-		var qn := 3 if te != null else 4
+		var te = part_extra()   # 0.40.1: a training building's Tear down always has cell 15
+		# 0.41.2: a training building shows the unit in training on U, a small + on it when more wait behind it
+		var qn := 1 if te != null else 4
 		for i in mini(Q.size(), qn):
 			var q: Dictionary = Q[i]
 			var nm: String = game.unit_defs[q.kind].name
 			var f := 0.0 if q.t0 == null else clampf((game.t - q.t0) / Game.train_time(q.kind, q), 0, 1)
-			var more := ("\n+%d more" % (Q.size() - qn)) if i == qn - 1 and Q.size() > qn else ""
+			var waiting := Q.size() - 1 if te != null and i == 0 else 0
+			var more := ("\n+%d more" % (Q.size() - qn)) if te == null and i == qn - 1 and Q.size() > qn else ""
 			out[12 + i] = {"id": "queue:%d" % i, "label": "%d. %s%s%s" % [i + 1, nm, ("\n%d%%" % int(f * 100)) if i == 0 else "", more], "why": null, "q": true, "n": i + 1,
-				"icon_path": "", "prog": f if i == 0 else null, "kind": q.kind,
-				"name": "%s%s in %s" % ["Retrofit to " if q.get("retro", false) else "", nm, "training" if i == 0 else "the queue"], "desc": "Click to cancel and get back what was paid.", "ok": "Click to cancel"}
+				"icon_path": "", "prog": f if i == 0 else null, "kind": q.kind, "plus": waiting,
+				"name": "%s%s in %s" % ["Retrofit to " if q.get("retro", false) else "", nm, "training" if i == 0 else "the queue"] + ((" (%d more queued)" % waiting) if waiting else ""),
+				"desc": "Click to cancel and get back what was paid." + ((" %d more wait behind it: each starts when the one before is trained." % waiting) if waiting else ""), "ok": "Click to cancel"}
 		if te == null and Q.size() > 4:   # (the capital's card: no Tear down there)
 			out[15] = {"id": "noop", "label": "+%d more" % (Q.size() - 3), "why": "", "name": "%d more in the queue" % (Q.size() - 3)}
 		if te != null:
@@ -2001,6 +2015,7 @@ func _open_crop_menu(e: Dictionary) -> void:
 
 
 ## Build on an empty plot: the nearest free Mason walks over. web: game.js openPlotMenu
+var train_page := {}   # 0.41.2: "barracks:<p>" -> the page of designs its card shows
 var _plot_menu: Array = []   # 0.40.0: [province, plot, where, payday] of the open build-on-a-plot menu, to refresh it
 
 
@@ -2258,6 +2273,9 @@ func _press_part(c: Dictionary) -> void:
 			game.do("cancel_xup", [prov, e.slot])
 	elif id == "armymgr":   # 0.41.0
 		armory.open(1)
+	elif id.begins_with("tpage:"):   # 0.41.2: a Barracks' pages of designs
+		var tk := "%s:%d" % [part_src(), prov]
+		train_page[tk] = int(train_page.get(tk, 0)) + int(id.split(":")[1])
 	elif id == "destroy":
 		var e = part_extra()
 		if e != null:

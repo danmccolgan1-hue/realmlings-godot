@@ -1085,6 +1085,12 @@ func _maybe_screenshot() -> void:
 			var kn := game.add_design({"name": "Knight", "type": "cav", "weapon": "sword", "armor": "plate1", "race": "realm", "shield": "kite", "horse": "friesian"})
 			game.new_army(game.capital, {kn.id: 2, "d-rider": 2, "d-sword": 3})
 		game.extras[game.capital] = game.extras_in(game.capital) + [{"type": "barracks", "slot": 2}]
+		if OS.get_cmdline_user_args().has("--bpages"):   # 0.41.2 pictures: two pages of designs, three in the queue
+			for i in 9:
+				game.add_design({"name": "Guard %d" % (i + 1), "type": "inf", "weapon": "sword", "armor": "chain1", "race": game.race()})
+			game.stock = {"gold": 5000, "wood": 5000, "food": 5000}
+			for i in 3:
+				game.train("barracks", game.capital, game.trainable("barracks", game.capital)[0])
 		hud.select_province(game.capital, "barracks@2")
 	if OS.get_cmdline_user_args().has("--selarmy"):   # pictures (0.37.0): the player's first army selected (its command card)
 		for v in game.units:

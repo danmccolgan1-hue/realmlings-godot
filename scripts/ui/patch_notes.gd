@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.41.2", "date": "December 17, 2026", "items": [
+		["Barracks", "Pages of designs: Previous on I, Next on O, 10 designs a page. The unit in training is on U, with +1, +2... in its corner for each unit queued behind it. Ogre Caves, Mage Towers and Thug Dens show their queue the same way."]]},
 	{"v": "Godot 0.41.1", "date": "December 17, 2026", "items": [
 		["Quest Log", "Opens right under its button, the quest's page beside it at the same height."],
 		["Spells", "The mana cost in each spell's corner is twice the size, with a bigger mana icon."]]},
