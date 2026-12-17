@@ -5,6 +5,13 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.41.0", "date": "December 17, 2026", "items": [
+		["Diplomacy", "The directory stays at the left of the screen, so it no longer jumps when a nation's page opens. Each nation's row shows the time left on your truce."],
+		["Quest Log", "Laid out like Diplomacy: the list of quests at the left; click one and its page (relics and texts) opens beside it."],
+		["Masons", "Walls are listed by the neighbouring province's name. Roads are built from the Mason's command card only (no longer from the province screen)."],
+		["Command cards", "A Forge's upgrade is on R. The Thug Den's places start on the second row. A Barracks (and an Ogre Cave) has an Army Manager button. Casters' cards have a mana key (the most mana among those selected), and every spell shows its mana cost in its corner."],
+		["Roster", "Casters show their mana: a lone caster in blue on the right, an army's after its soldiers."],
+		["Army Manager", "The Army Training Order is now the Army Manager."]]},
 	{"v": "Godot 0.40.1", "date": "December 17, 2026", "items": [
 		["Flags", "One War flag and one Peace flag at most: each lists all the news of its kind, and dismissing it clears them all."],
 		["Tear down", "A Barracks, Mage Tower, Ogre Cave or Thug Den always has its Tear down button in the bottom-right corner (a full card could push it off); the queue there shows 3, with how many more."]]},

@@ -133,7 +133,7 @@ func _sig(tab: String) -> String:
 		for a in game.units:
 			if a.owner == Game.LOCAL and (a.kind == "army" or a.kind == game.MAGE):
 				out += "%d%s:%d:%s:%s:%d%s|" % [a.id, a.name, game.troop_count(a) if a.kind == "army" else 0, army_status(a) if a.kind == "army" else status_of(a), a.prov,
-					int(game.power_of([a]) * 10) if a.kind == "army" else 0, "*" if is_same(a, sel) else ""]
+					int(game.power_of([a]) * 10) if a.kind == "army" else 0, "*" if is_same(a, sel) else ""] + "m%d" % int(Game.mana_of(a) if game.mages_in(a) > 0 else 0)
 		for p in game.extras:
 			if game.owned(p):
 				for e in game.extras[p]:
@@ -282,10 +282,11 @@ func _row(tex: Texture2D, name: String, _st: String, busy: bool, small: String, 
 	if pow != "":
 		var pl := Label.new()
 		pl.text = pow
-		pl.tooltip_text = "Army power"
+		var mana := not pow.begins_with("⚔")   # (0.41.0: a caster's mana, in blue)
+		pl.tooltip_text = "Mana" if mana else "Army power"
 		pl.add_theme_font_size_override("font_size", 13)
-		pl.add_theme_color_override("font_color", INK)
-		pl.add_theme_stylebox_override("normal", _sb(Color("#f3e4c4"), 1, 0, 3))
+		pl.add_theme_color_override("font_color", Color("#1f4fa8") if mana else INK)
+		pl.add_theme_stylebox_override("normal", _sb(Color("#dbe6f7") if mana else Color("#f3e4c4"), 1, 0, 3))
 		pl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(pl)
@@ -381,7 +382,9 @@ func _armies_tab() -> void:
 					pk = k
 					break
 			var inb: bool = a.get("battle") != null
-			var small := "%d%s · %s · %s" % [game.troop_count(a) - m, (" + %d %s" % [m, MN + ("s" if m > 1 else "")]) if m else "", army_status(a), game.prov_name(a.prov) if game.explored.has(a.prov) else "fog"]
+			var small := "%d%s%s · %s · %s" % [game.troop_count(a) - m, (" + %d %s" % [m, MN + ("s" if m > 1 else "")]) if m else "",
+				(" (mana %d/%d)" % [int(Game.mana_of(a)), game.mana_cap()]) if m else "",   # (0.41.0: its caster's mana)
+				army_status(a), game.prov_name(a.prov) if game.explored.has(a.prov) else "fog"]
 			_row(hud.unit_icon(pk), a.name, "", not inb, small, is_same(a, hud.unit), _pick_unit.bind(a), _go_unit.bind(a), "Click to select, double-click to go to",
 				Color("#c7362b") if inb else Color.TRANSPARENT, "⚔ " + UiKit.num(maxf(1, roundf(game.power_of([a]) * 10))))
 	var mages := game.units.filter(func(v): return v.kind == game.MAGE and v.owner == Game.LOCAL)
@@ -393,7 +396,8 @@ func _armies_tab() -> void:
 	if _head("mages", MN + "s", "%d/%d" % [total, cap], "%ss you have, counting those in armies and in training, out of the %s limit." % [MN, MN], total >= cap):
 		for u in mages:
 			var st := "casting" if u.get("cast") != null else "walking" if u.moving else "idle"
-			_row(hud.unit_icon(game.MAGE), u.name, st, st != "idle", "%s · %s" % [st, game.prov_name(u.prov) if game.explored.has(u.prov) else "fog"], is_same(u, hud.unit), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to")
+			_row(hud.unit_icon(game.MAGE), u.name, st, st != "idle", "%s · %s" % [st, game.prov_name(u.prov) if game.explored.has(u.prov) else "fog"], is_same(u, hud.unit), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to",
+				Color.TRANSPARENT, "%d/%d" % [int(Game.mana_of(u)), game.mana_cap()])   # (0.41.0: mana, where an army's power goes)
 		if in_armies:
 			_none("%d in armies" % in_armies)
 		if mages.is_empty() and in_armies == 0:

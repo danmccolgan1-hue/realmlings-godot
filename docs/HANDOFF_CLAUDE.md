@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.40.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.41.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,20 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-17: 0.41.0 (Daniel's UI list)
+
+- DiplomacyWindow `_layout`: the directory always at x = 16; `_truce_lbls` / `_truce_text` tick the rows' "Truce m:ss".
+- QuestLogWindow: list (`_row`) at the left, `det` window with the selected quest (`sel`, `_detail`), `_layout` like
+  Diplomacy; the old fold-out (`folded`) is gone. `--questlog` picture flag.
+- hud: walls/paths name the neighbour (`prov_name`); the province screen lists walls only; Forge xup on cell 3;
+  den places [4..11, 3]; Barracks/Ogre Cave cell 11 `armymgr` (kinds on 1-10) → `armory.open(1)`; caster mana key
+  (first free of 15, 14, 10, 9, 13, 3; best mana in `selection`); spell cells carry `mana` (`_mana_txt`), drawn by
+  CommandCard `_cell_insides` (glyph_mana + blue text, black outline).
+- Roster: lone casters' pill = mana (blue); armies with a caster "(mana x/y)".
+- "Army Training Order" → "Army Manager" (Armory tab, top-bar tip); orders' toasts say "Army order N".
+- Picture flags: `--dipltruce`, `--questlog`, `--selmage [--spellpage]`.
+- tests/test_v041.gd.
 
 ## 2026-12-17: 0.40.1
 

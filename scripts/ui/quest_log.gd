@@ -2,9 +2,9 @@ class_name QuestLogWindow
 extends Control
 ## The Quest Log (Godot only, docs/QUESTS_PLAN.md): every quest your nation has found, each with all its texts and
 ## how many of each relic you have. Open quests in gray, finished ones in green ("Complete"), lost ones in red
-## ("Failed"). Click a quest to fold its texts away or open them. Under each quest, an icon for every relic it needs
-## (0.19.3): dim until found, a green check once it is in a Reliquary, a bag once a scouting unit carries it. The
-## button under Diplomacy, or L. Views only.
+## ("Failed"). 0.41.0: laid out like Diplomacy: the list at the left of the screen, and clicking a quest opens its
+## page to the right of it (its relics and texts). The relic icons (0.19.3): dim until found, a green check once it is
+## in a Reliquary, a bag once a scouting unit carries it. The button under Diplomacy, or L. Views only.
 
 const MUTED := Color("#6b6257")
 const ACTIVE := Color("#6b6b70")
@@ -16,7 +16,8 @@ var game: Game
 var hud
 var win: Dictionary
 var key := ""
-var folded := {}   # quest id -> true when its texts are folded away
+var sel := ""   # 0.41.0: the quest whose page is open to the right ("" none)
+var det: Dictionary
 
 
 func setup(g: Game, h) -> void:
@@ -28,8 +29,13 @@ func setup(g: Game, h) -> void:
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	win = UiKit.window("Quest Log", 640, func(): hide())
+	win = UiKit.window("Quest Log", 460, func(): hide())
 	add_child(win.panel)
+	det = UiKit.window("", 600, func():
+		sel = ""
+		key = "")
+	add_child(det.panel)
+	det.panel.hide()
 	hide()
 
 
@@ -44,7 +50,21 @@ func open() -> void:
 	show()
 	key = ""
 	_refresh()
-	UiKit.center.call_deferred(win.panel)
+	_layout.call_deferred()
+
+
+## 0.41.0: like Diplomacy: the list at the left of the screen, a quest's page to the right of it.
+func _layout() -> void:
+	if not is_inside_tree() or win.is_empty():
+		return
+	win.panel.reset_size()
+	var vs := get_viewport_rect().size
+	var top := 90.0
+	win.panel.position = Vector2(16, clampf((vs.y - win.panel.size.y) / 2, top, maxf(top, vs.y - win.panel.size.y - 8)))
+	if det.panel.visible:
+		det.panel.reset_size()
+		var x: float = win.panel.position.x + win.panel.size.x + 12
+		det.panel.position = Vector2(minf(x, maxf(16, vs.x - det.panel.size.x - 16)), clampf((vs.y - det.panel.size.y) / 2, top, maxf(top, vs.y - det.panel.size.y - 8)))
 
 
 func _process(_dt: float) -> void:
@@ -164,7 +184,9 @@ func _site_rows(sites: Array) -> Control:
 func _refresh() -> void:
 	var ids := entries(game)
 	var sites := _sites()
-	var k := str(ids) + str(folded) + str(sites) + str(ids.map(func(id): return [game.quest_log[id], Quests.icon_slots(game, game.ME, id)]))
+	if sel != "" and not game.quest_log.has(sel):
+		sel = ""
+	var k := str(ids) + sel + str(sites) + str(ids.map(func(id): return [game.quest_log[id], Quests.icon_slots(game, game.ME, id)]))
 	if k == key:
 		return
 	key = k
@@ -172,45 +194,98 @@ func _refresh() -> void:
 	if not sites.is_empty():
 		win.body.add_child(_site_rows(sites))
 	if ids.is_empty():
-		var l := UiKit.rich(16, 600)
+		var l := UiKit.rich(16, 420)
 		l.text = Quests.words(game, game.ME, "No quests yet. Your Wayfinders find relics by surveying and digging; picking one up starts its quest.")
 		win.body.add_child(l)
+	else:
+		var scroll := ScrollContainer.new()
+		scroll.custom_minimum_size = Vector2(430, mini(560, 16 + ids.size() * 56))
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		win.body.add_child(scroll)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 6)
+		scroll.add_child(col)
+		for qid in ids:
+			col.add_child(_row(qid))
+	_detail()
+	_layout()
+
+
+## 0.41.0: a quest's row in the list: arrow, title, how it stands, relics found; click it: its page opens to the right.
+func _row(qid: String) -> Control:
+	var st: Dictionary = game.quest_log[qid]
+	var q: Dictionary = Quests.quest(qid)
+	var on := sel == qid
+	var colr: Color = DONE if st.state == "done" else FAILED if st.state == "failed" else ACTIVE
+	var pc := PanelContainer.new()
+	var bx := UiKit.box(Color("#fff1b8") if on else Color("#fbf6e8"), 6, 2 if on else 1, UiKit.INK if on else Color(UiKit.INK, 0.35))
+	bx.set_content_margin_all(0)
+	pc.add_theme_stylebox_override("panel", bx)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 48)
+	b.pressed.connect(func():
+		sel = "" if sel == qid else qid
+		key = "")
+	pc.add_child(b)
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 10
+	h.offset_right = -12
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	var chev := UiKit.ink(18)
+	chev.text = "◂" if on else "▸"
+	chev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(chev)
+	var nm := UiKit.ink(17)
+	nm.text = Quests.words(game, game.ME, str(q.title))
+	nm.add_theme_color_override("font_color", colr)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nm.clip_text = true
+	h.add_child(nm)
+	var slots: Array = Quests.icon_slots(game, game.ME, qid)
+	var mark := str(Quests.LOG_TEXT.get(st.state, ""))
+	var right := UiKit.ink(14)
+	right.text = mark if mark != "" else ("%d/%d" % [slots.filter(func(x): return x.got).size(), slots.size()]) if not slots.is_empty() else ""
+	right.add_theme_color_override("font_color", colr)
+	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(right)
+	return pc
+
+
+## 0.41.0: the open quest's page: its relics (with their marks) and all its texts.
+func _detail() -> void:
+	if sel == "":
+		det.panel.hide()
 		return
+	var st: Dictionary = game.quest_log[sel]
+	var q: Dictionary = Quests.quest(sel)
+	var colr: Color = DONE if st.state == "done" else FAILED if st.state == "failed" else ACTIVE
+	var mark := str(Quests.LOG_TEXT.get(st.state, ""))
+	det.title.text = Quests.words(game, game.ME, str(q.title)) + (("   " + mark) if mark != "" else "")
+	det.title.add_theme_color_override("font_color", colr)
+	UiKit.clear(det.body)
+	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 8)
+	mv.add_child(_icon_row(sel))
+	var body := UiKit.rich(15, 560)
+	body.text = body_text(game, sel)
+	body.add_theme_color_override("default_color", UiKit.INK if st.state == "active" else colr.darkened(0.2))
+	mv.add_child(body)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(600, mini(560, 60 + ids.size() * 150))
+	scroll.custom_minimum_size = Vector2(570, 0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	win.body.add_child(scroll)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 6)
-	scroll.add_child(col)
-	for qid in ids:
-		var st: Dictionary = game.quest_log[qid]
-		var q: Dictionary = Quests.quest(qid)
-		var head := Button.new()
-		head.flat = true
-		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var mark := str(Quests.LOG_TEXT.get(st.state, ""))
-		head.text = ("▸ " if folded.get(qid, false) else "▾ ") + Quests.words(game, game.ME, str(q.title)) + (("   " + mark) if mark != "" else "")
-		head.add_theme_font_size_override("font_size", 18)
-		var colr: Color = DONE if st.state == "done" else FAILED if st.state == "failed" else ACTIVE
-		for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			head.add_theme_color_override(s, colr)
-		var id: String = qid
-		head.pressed.connect(func():
-			folded[id] = not folded.get(id, false)
-			key = "")
-		col.add_child(head)
-		if folded.get(qid, false):
-			continue
-		var body := UiKit.rich(15, 580)
-		body.text = body_text(game, qid)
-		body.add_theme_color_override("default_color", UiKit.INK if st.state == "active" else colr.darkened(0.2))
-		var m := MarginContainer.new()
-		m.add_theme_constant_override("margin_left", 22)
-		var mv := VBoxContainer.new()
-		mv.add_theme_constant_override("separation", 6)
-		mv.add_child(_icon_row(qid))   # (0.19.3: every relic it needs, checked once found)
-		mv.add_child(body)
-		m.add_child(mv)
-		col.add_child(m)
+	scroll.add_child(mv)
+	mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	det.body.add_child(scroll)
+	det.panel.show()
+	scroll.custom_minimum_size.y = 200.0
+	(func():   # (its text's height is known once laid out)
+		if is_instance_valid(scroll) and is_instance_valid(mv):
+			scroll.custom_minimum_size.y = minf(560, mv.get_combined_minimum_size().y + 4)
+			_layout()).call_deferred()

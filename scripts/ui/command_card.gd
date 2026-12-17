@@ -263,6 +263,9 @@ func _draw() -> void:
 		draw_string(font, Vector2(PAD, TAB_H + size.y / 2 - 10), empty_text, HORIZONTAL_ALIGNMENT_CENTER, size.x - PAD * 2, 12, MUTED)
 
 
+var _mana_glyph: Texture2D = null   # (0.41.0: by a spell's mana cost)
+
+
 ## A filled cell's icon (or label), its hotkey or queue number, and its progress or cooldown bar.
 func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> void:
 	var tex = c.get("icon")
@@ -289,6 +292,16 @@ func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> v
 		draw_string(font, kr.position + Vector2(0, 11), KEYS[i], HORIZONTAL_ALIGNMENT_CENTER, 14, 10, INK)
 	else:
 		draw_string(font, rr.position + Vector2(CELL - 16, 13), str(c.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 12, 11, MUTED)
+	if c.get("mana") != null:   # 0.41.0: a spell's mana cost, blue with a black outline, by a small mana glyph
+		var mt := str(c.mana)
+		var tw: float = font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var base := rr.position + Vector2(CELL - 4 - tw, CELL - 5)
+		if _mana_glyph == null:
+			_mana_glyph = load("res://assets/art/ui/glyph_mana.png")
+		if _mana_glyph != null:
+			draw_texture_rect(_mana_glyph, Rect2(base + Vector2(-13, -10), Vector2(11, 11)), false, Color(1, 1, 1, 0.5) if off else Color.WHITE)
+		draw_string_outline(font, base, mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
+		draw_string(font, base, mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#4aa3ff") if not off else Color("#7d9cc0"))
 	if c.get("prog") != null:
 		var pr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
 		draw_style_box(_sb(CHIP_HI, 1.5, 4), pr)

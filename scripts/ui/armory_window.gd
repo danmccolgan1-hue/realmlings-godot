@@ -108,7 +108,7 @@ func setup(g: Game, h) -> void:
 	bar.add_theme_constant_override("separation", 4)
 	win.body.add_child(bar)
 	for i in 2:
-		var b := UiKit.button(["Designs", "Army Training Order"][i], 15, func(): _mode(i))
+		var b := UiKit.button(["Designs", "Army Manager"][i], 15, func(): _mode(i))
 		bar.add_child(b)
 		mode_btns.append(b)
 	content = VBoxContainer.new()

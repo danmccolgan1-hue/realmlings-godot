@@ -8736,7 +8736,7 @@ func purchase_order(draft: Dictionary, rally_p: int) -> int:
 			n += 1
 	train_orders.append({"id": id, "rally": rp, "total": n, "mix": draft.duplicate(), "t": t, "done": false})
 	sfx("pr_trained")
-	toast("Army Training Order %d placed: %d soldiers, gathering in %s (−%s)." % [id, n, prov_name(rally_p), cost_text(c)])
+	toast("Army order %d placed (Army Manager): %d soldiers, gathering in %s (−%s)." % [id, n, prov_name(rally_p), cost_text(c)])
 	return id
 
 
@@ -8792,7 +8792,7 @@ func step_orders() -> void:
 			a.trainOrder = null
 		if n:
 			sfx("wn_ally", -1, 0.5)
-			toast("Army Training Order %d is complete: %s (%d soldiers) stands ready in %s." % [O.id, at[0].name, n, prov_name(O.rally.prov)])
+			toast("Army order %d is complete: %s (%d soldiers) stands ready in %s." % [O.id, at[0].name, n, prov_name(O.rally.prov)])
 	if train_orders.size() > 12:
 		train_orders = train_orders.filter(func(O): return not O.done or t - O.doneT < 300)
 

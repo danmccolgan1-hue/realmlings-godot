@@ -997,6 +997,32 @@ func _maybe_screenshot() -> void:
 		game.paused = true
 		var c: Array = game.G.provs[game.capital].ic
 		cam.position = Vector2(c[0] + 150, c[1] + 120)
+	if OS.get_cmdline_user_args().has("--dipltruce") and not game.nations.is_empty():   # 0.41.0 pictures: truce timers
+		for o in game.nations:
+			game.met[o] = true
+		var o1: int = game.nations.keys()[0]
+		game.truces[Game.pair_key(o1, Game.LOCAL)] = game.t + 200.0
+		hud.diplomacy.open()
+	if OS.get_cmdline_user_args().has("--selmage"):   # 0.41.0 pictures: a lone caster's card (mana key, spell costs)
+		for id in game.TECH_BY_ID:
+			var x: Dictionary = game.TECH_BY_ID[id]
+			if str(x.get("tree", "")) == "mag" and int(x.get("tier", 1)) <= 1 and not x.get("rep", false):
+				game.tech.mag.done.append(id)
+		for v in game.units:
+			if v.owner == Game.LOCAL and game.is_caster(v):
+				v.mana = 60.0
+				Settings.roster_tab = "armies"
+				(func():
+					map.selected_unit = v
+					hud.select_unit(v)
+					hud.army_spells = OS.get_cmdline_user_args().has("--spellpage")).call_deferred()
+				break
+	if OS.get_cmdline_user_args().has("--questlog"):   # 0.41.0 pictures: the Quest Log, one quest open beside it
+		game.quest_log["callum"] = {"state": "active", "t0": 1.0}
+		game.quest_log["lionheart"] = {"state": "active", "t0": 2.0}
+		game.quest_log["brune"] = {"state": "done", "t0": 0.5}
+		hud.quests.sel = "callum"
+		hud.quests.open()
 	if OS.get_cmdline_user_args().has("--sites"):   # 0.40.0 pictures: buildings going up on their platforms, a tunnel
 		var ms := game.units.filter(func(u): return u.kind == game.MASON and u.owner == Game.LOCAL)
 		var free_slot := game.extras_in(game.capital).size()

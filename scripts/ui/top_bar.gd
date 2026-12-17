@@ -235,7 +235,7 @@ func _ready() -> void:
 	top_row.add_child(nb)
 	_player_only.append(nb)
 	# Armory and Diplomacy: picture buttons, as the web game's left column (web: #armBtn, #dip)
-	var arm := paper_button("", "", "Armory (G): design your soldiers' gear and set the Army Training Order", func(): hud.armory.toggle(), 54.0)
+	var arm := paper_button("", "", "Armory (G): design your soldiers' gear and build armies in the Army Manager", func(): hud.armory.toggle(), 54.0)
 	_icon_on(arm, "icons/common/ui_armory.png")
 	left.add_child(arm)
 	dip_btn = paper_button("", "", "Diplomacy (Y): wars, peace, alliances and every other nation", func(): hud.diplomacy.toggle(), 54.0)

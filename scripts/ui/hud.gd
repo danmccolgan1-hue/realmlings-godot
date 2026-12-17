@@ -711,6 +711,17 @@ func commands_of(u) -> Array:
 			var cell: int = 12 + i
 			if cell <= 14 and out[cell] == null:
 				out[cell] = _relic_cell(str(b[i]) if i < b.size() else "", "Carries a relic when no Reliquary has room; it goes into one as soon as one has.")
+	if caster:   # 0.41.0: a key with the caster's mana (with several selected: the one with the most)
+		var best = u
+		for v in selection:
+			if v is Dictionary and game.is_caster(v) and Game.mana_of(v) > Game.mana_of(best):
+				best = v
+		for cell in [15, 14, 10, 9, 13, 3]:
+			if out[cell] == null:
+				out[cell] = {"id": "noop", "label": "Mana\n%d/%d" % [int(Game.mana_of(best)), game.mana_cap()], "why": null,
+					"name": "Mana %d of %d" % [int(Game.mana_of(best)), game.mana_cap()] + ((" (%s, the most of those selected)" % best.name) if selection.size() > 1 else ""),
+					"desc": "Spells cost mana; it refills over time, up to %d (more with Wells of Magic and Abundance)." % game.mana_cap(), "ok": ""}
+				break
 	if u.kind == game.WAYFINDER and u.owner == Game.LOCAL and game.has_tech("autoscout"):
 		# (2026-12-04: Auto Survey on E and Auto Dig on R, next to Auto Explore on W; what stood there moves down a row)
 		var moved := []
@@ -828,7 +839,12 @@ func _spell_cmd(u: Dictionary, k: String) -> Dictionary:
 	var cd_tip := (" Cooldown: %d s." % ceili(game.cd_left(k))) if game.cd_left(k) > 0 else ""
 	return {"id": "spell:" + k, "label": "%s\n%s" % [label, "stop" if casting else ("%s mana" % mana if mana is int else str(mana))], "why": null if casting else game.cast_why(u, k),
 		"name": label + (" (casting)" if casting else ""), "desc": str(game.TECH_BY_ID[game.line_tech(k)].get("blurb", "")) + left + cd_tip,
-		"ok": "Click to stop casting" if casting else "Click to cast"}
+		"ok": "Click to stop casting" if casting else "Click to cast", "mana": _mana_txt(game.mc(mana)) if not casting else null}
+
+
+## 0.41.0: a spell's mana cost for its cell's corner: a whole number, or the word ("drain", "all").
+static func _mana_txt(v) -> String:
+	return str(int(roundf(float(v)))) if (v is int or v is float) else str(v)
 
 
 ## Shockwave (every Mage; the Warlocks' Fireshock) or Earthquake (Tier III Magic): web gpc.js Z11 / Z12
@@ -842,13 +858,13 @@ func _spell2_cmd(u: Dictionary, k: String) -> Dictionary:
 		why = game.quake_why(u) if k == "quake" else (null if game.mages_in(u) > 0 else "No Mage")
 	var d2: String = str(game.TECH_BY_ID["earthquake"].get("blurb", "")) if k == "quake" else "Click this, then a neighboring enemy province: after %d seconds of casting, the %s hits the walls on its border and the armies standing there." % [Game.SHOCK_TIME, game.spell2_name("shock")]
 	return {"id": "spell2:" + k, "label": "%s\n%s" % [game.spell2_name(k), left if on else "%d mana" % Game.SPELL2_MANA[k]], "why": why,
-		"name": game.spell2_name(k), "desc": d2 + ((" " + left + ".") if on else ""), "ok": "Click to cancel" if on else "Click to cast"}
+		"name": game.spell2_name(k), "desc": d2 + ((" " + left + ".") if on else ""), "ok": "Click to cancel" if on else "Click to cast", "mana": _mana_txt(game.mc(Game.SPELL2_MANA[k])) if not on else null}
 
 
 ## A Spell Book's spell (quests, Godot only).
 func _qspell_cmd(u: Dictionary, k: String) -> Dictionary:
 	var sw := Quests.spell_why(game, u, k)
-	return {"id": "qspell:" + k, "label": "%s\n%d mana" % [Quests.SPELLS[k].name, Quests.SPELL_MANA], "why": null if sw == "" else sw,
+	return {"id": "qspell:" + k, "label": "%s\n%d mana" % [Quests.SPELLS[k].name, Quests.SPELL_MANA], "why": null if sw == "" else sw, "mana": _mana_txt(game.mc(Quests.SPELL_MANA)),
 		"name": Quests.SPELLS[k].name, "icon_path": "icons/common/cmd_%s.png" % k, "ok": "Click, then pick a neighboring province" if k == "flamewall" else "Click, then pick a building here",
 		"desc": "A wall of fire on the border with a neighboring province for %d s: only your units pass, and nothing can break it. One at a time." % int(Quests.FLAME_TIME) if k == "flamewall"
 			else "One building in this province works twice as fast: twice its gold, wood or food, twice its research, soldiers in half the time. Until you warp another."}
@@ -864,7 +880,7 @@ func _path_cmd(u: Dictionary):
 	var why = "Stop moving first" if u.moving else "Not during battle" if u.get("battle") != null else null
 	var picking: bool = aim != null and aim.spell == "path" and is_same(aim.unit, u)
 	var what := "path or tunnel" if f and tn else "forest path" if f else "tunnel"
-	return {"id": "xpath", "label": "Open a\n" + what, "why": why, "name": "Pick a province…" if picking else "Open a path",
+	return {"id": "xpath", "label": "Open a\n" + what, "why": why, "name": "Pick a province…" if picking else "Open a path", "mana": _mana_txt(game.mc(Game.PATHS_MANA)),
 		"desc": "Click this, then a neighboring province. If the border between is %s, the %s starts opening a %s (%d mana); otherwise the order is cancelled. Ctrl+right-click a neighbor to close one again." % ["trees or mountains" if f and tn else "trees" if f else "mountains", game.unit_defs[game.MAGE].name, what, Game.PATHS_MANA],
 		"ok": "Click, then pick a neighboring province"}
 
@@ -1428,16 +1444,16 @@ func _refresh_actions() -> void:
 					continue
 				var why = game.path_why(unit, q, kind, false)
 				if why == null or str(why).begins_with("Not enough mana"):
-					rows.append({"btn": "Open a %s to province %d (200 mana)" % ["forest path" if kind == "forest" else "tunnel", q], "why": why, "do": func(): game.do("start_path", [unit, q, kind, false])})
+					rows.append({"btn": "Open a %s to %s (200 mana)" % ["forest path" if kind == "forest" else "tunnel", game.prov_name(q)], "why": why, "do": func(): game.do("start_path", [unit, q, kind, false])})
 	if unit != null and unit.kind == Game.MASON and unit.prov == prov and not unit.moving:
-		rows.append({"label": ("%s: roads and walls to a neighbour" % game.unit_defs[game.MASON].name) if game.race() == "realm" else ("%s: walls to a neighbour" % game.unit_defs[game.MASON].name)})
+		rows.append({"label": "%s: walls to a neighbour (roads: from his command card)" % game.unit_defs[game.MASON].name if game.race() == "realm" else "%s: walls to a neighbour" % game.unit_defs[game.MASON].name})
 		for q in game.all_nbr[prov]:
-			for type in ["road", "wall"]:
+			for type in ["wall"]:   # (0.41.0: roads only from the command card)
 				var why = game.link_why(type, unit, q)
 				if why != null and not str(why).begins_with("Need"):
 					continue   # only the links he could build now (or with more resources)
 				var cost: Dictionary = GameData.c("ROAD_COST") if type == "road" else GameData.c("WALL_COST")
-				rows.append({"btn": "%s to province %d (%s)" % [type.capitalize(), q, Game.cost_text(cost)], "why": why, "do": func(): game.do("start_link", [unit, q, type])})
+				rows.append({"btn": "%s to %s (%s)" % [type.capitalize(), game.prov_name(q), Game.cost_text(cost)], "why": why, "do": func(): game.do("start_link", [unit, q, type])})
 	for r in rows:
 		key += str(r.get("label", "")) + str(r.get("btn", "")) + str(r.get("why", "")) + "|"
 	if key == actions_key:
@@ -1812,7 +1828,10 @@ func part_commands() -> Array:
 		# web: v96.js renderTrainCard: the Q cell is the rally point; the units move one cell along (and round the
 		# cell-3 extras of a Mage Tower or Thug Den)
 		out[0] = _rally_cmd(qkey)
-		var free := [1, 2, 4, 5, 6, 7, 8, 9, 10, 11] if src in ["magetower", "market"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+		var free := [1, 2, 4, 5, 6, 7, 8, 9, 10, 11] if src in ["magetower", "market"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] if src in ["barracks", "stable"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+		if src in ["barracks", "stable"]:   # 0.41.0: the Army Manager on cell 11 (V's row above)
+			out[11] = {"id": "armymgr", "label": "Army\nManager", "why": null, "name": "Army Manager", "icon_path": "icons/common/ui_armory.png",
+				"desc": "Open the Army Manager: order a whole army at once; every Barracks trains its share and they gather in one province.", "ok": "Click to open the Army Manager"}
 		for i in mini(kinds.size(), free.size()):
 			var k: String = kinds[i]
 			var d: Dictionary = game.unit_defs[k]
@@ -1842,7 +1861,7 @@ func part_commands() -> Array:
 			var de = part_extra()
 			var nt: int = int(de.get("thugs", 0))
 			var cap := game.den_cap()
-			var slots := [3, 4, 5, 6, 7, 8, 9, 10, 11]
+			var slots := [4, 5, 6, 7, 8, 9, 10, 11, 3]   # (0.41.0: the second row first)
 			for i in mini(maxi(cap, nt), slots.size()):
 				if i < nt:
 					out[slots[i]] = {"id": "thugout", "label": "Thug", "why": null, "name": "Thug %d of %d in the den" % [i + 1, cap], "icon_path": "icons/realm/unit_thug_a.png",
@@ -1893,9 +1912,9 @@ func part_commands() -> Array:
 		out[4] = _crop_cmd(e, "cropall")
 		if _crop_armed():
 			out[5] = _crop_cmd(e, "cropok")
-	if game.BUILD_DEFS[e.type].has("levels"):   # a Forge: its next upgrade
+	if game.BUILD_DEFS[e.type].has("levels"):   # a Forge: its next upgrade (0.41.0: on R, cell 3)
 		var xc := _xup_cmd(e)
-		out[0] = null if xc.is_empty() else xc
+		out[3] = null if xc.is_empty() else xc
 	if e.type == Dungeons.DUNGEON:   # its 3 cells: each prisoner's silhouette (Godot only)
 		var held: Array = Dungeons.held_in(e)
 		for i in Dungeons.SLOTS:
@@ -2237,6 +2256,8 @@ func _press_part(c: Dictionary) -> void:
 		var e = part_extra()
 		if e != null:
 			game.do("cancel_xup", [prov, e.slot])
+	elif id == "armymgr":   # 0.41.0
+		armory.open(1)
 	elif id == "destroy":
 		var e = part_extra()
 		if e != null:

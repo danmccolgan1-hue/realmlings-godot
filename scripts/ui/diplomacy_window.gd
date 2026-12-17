@@ -28,6 +28,7 @@ var scroll: ScrollContainer
 var body: VBoxContainer
 var key := ""
 var tick := 0.0
+var _truce_lbls := []   # 0.41.0: [label, nation]: the directory's truce timers, ticked without rebuilding it
 var sel := 0            # 0.37.0: the nation whose panel is open to the right of the directory (0: none)
 var det: Dictionary     # that panel (a UiKit.window)
 var det_scroll: ScrollContainer
@@ -144,6 +145,16 @@ func _process(dt: float) -> void:
 		return
 	tick = 0.0
 	_refresh()
+	for tl in _truce_lbls:
+		if is_instance_valid(tl[0]):
+			_truce_text(tl[0], int(tl[1]))
+
+
+## 0.41.0: a nation's truce with you in its directory row: "Truce 3:20" (nothing without one).
+func _truce_text(l: Label, o: int) -> void:
+	var left := game.truce_left(Game.LOCAL, o)
+	l.text = ("Truce " + Game.fmt_time(left)) if left > 0 else ""
+	l.visible = left > 0
 
 
 func _state_key() -> String:
@@ -177,6 +188,7 @@ func _refresh() -> void:
 	var sv := scroll.scroll_vertical
 	_header()
 	UiKit.clear(body)
+	_truce_lbls = []
 	var players: Array = game.seat_ids().filter(func(o): return o != Game.LOCAL and game.knows(o))
 	if game.seats.size() > 1:
 		body.add_child(_proclamation())
@@ -226,12 +238,12 @@ func _layout() -> void:
 	if not is_inside_tree() or win.is_empty():
 		return
 	win.panel.reset_size()
-	if not det.panel.visible:
-		UiKit.center(win.panel)
-		return
-	det.panel.reset_size()
 	var vs := get_viewport_rect().size
 	var top := 90.0
+	if not det.panel.visible:   # 0.41.0: the directory stays at the left, open or not, so it doesn't jump
+		win.panel.position = Vector2(16, clampf((vs.y - win.panel.size.y) / 2, top, maxf(top, vs.y - win.panel.size.y - 8)))
+		return
+	det.panel.reset_size()
 	win.panel.position = Vector2(16, clampf((vs.y - win.panel.size.y) / 2, top, maxf(top, vs.y - win.panel.size.y - 8)))
 	var x: float = win.panel.position.x + win.panel.size.x + 12
 	det.panel.position = Vector2(minf(x, maxf(16, vs.x - det.panel.size.x - 16)), clampf((vs.y - det.panel.size.y) / 2, top, maxf(top, vs.y - det.panel.size.y - 8)))
@@ -352,6 +364,17 @@ func _row(o: int, player: bool) -> PanelContainer:
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nm.clip_text = true
 	h.add_child(nm)
+	var trl := UiKit.ink(14)   # 0.41.0: the truce timer
+	trl.add_theme_color_override("font_color", Color("#7a5a12"))
+	trl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trl.tooltip_text = "Time left on your truce: no war can be declared until it ends"
+	trl.mouse_filter = Control.MOUSE_FILTER_PASS
+	if alive:
+		_truce_text(trl, o)
+		_truce_lbls.append([trl, o])
+	else:
+		trl.visible = false
+	h.add_child(trl)
 	var opl := UiKit.ink(17)   # the opinion: no label, green above 0, red below
 	opl.custom_minimum_size = Vector2(46, 0)
 	opl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
