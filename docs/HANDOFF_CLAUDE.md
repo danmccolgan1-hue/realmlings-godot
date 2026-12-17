@@ -11,6 +11,10 @@ pictures for social media. Details by topic below.
 
 ## 2026-12-16: 0.38.2 (Daniel: the Bone Regalia still off)
 
+- **Reminder for Daniel (he asked, 2026-12-16):** when the current big tasks are done, walk him through fixing the
+  Woodling Bone Regalia picture by hand in his own pixel art (the source is off-center the same way), so a re-export
+  doesn't undo 0.38.2.
+
 - gear_armor_mithril5.png moved 5 px more (12 in all; armor now x 12–92, its weight centered at 48.2): the art is
   asymmetric (the right pauldron wider), so center such icons by the body's centerline / pixel weight, not the bbox.
 
