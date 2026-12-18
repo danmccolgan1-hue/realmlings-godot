@@ -221,6 +221,11 @@ func _dust(at: Vector2, r: float, a: float) -> void:
 # --- battles -----------------------------------------------------------------------------------------------------
 
 # web: game.js battleFigures: up to 6 soldiers standing for a side, shared out by kind
+## The armies whose soldiers get battle figures: a boss fights as itself, in its own picture (0.42.1).
+static func fighters(armies: Array) -> Array:
+	return armies.filter(func(a): return a.get("boss") == null)
+
+
 static func battle_figures(armies: Array) -> Array:
 	var kinds := {}
 	var total := 0
@@ -265,7 +270,9 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	for i in order.size():
 		var o: int = order[i]
 		var dir := -1 if i == 0 else 1
-		var figs := battle_figures(sides[o])
+		# 0.42.1: a boss fights as itself (its own big picture on the map), so it gets no battle figure: it has no
+		# soldier art, and the figure fell back to a Realmling's (Daniel saw one fighting beside the Scarab Army)
+		var figs := battle_figures(fighters(sides[o]))
 		for j in figs.size():
 			var row := j % 3
 			var col := j / 3
@@ -285,7 +292,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		var fk: String = bl[1]
 		# 0.39.0: soldiers fight in their hand-drawn walk art (standing, with a small lunge on each blow), as armies
 		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
-		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") else null
+		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
 		var gear: Dictionary = Art.unit_gear(g, str(bl[2]), anim) if anim != null else {}
 		if anim != null and gear.get("walk") != null:
 			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
@@ -306,7 +313,9 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 ## A battle figure in the old single pictures (before 0.39.0, every figure).
 func _battle_old_fig(g: Game, f: Dictionary, frc: String) -> void:
 	var sp = Art.race_sprite("units", frc, Art.unit_file(f.k, "d6" if f.dir < 0 else "d2"))
-	if sp == null:
+	if sp == null and (str(f.k).begins_with("m-") or str(f.k).begins_with("b-")):   # (monsters and bosses: their own pictures, never a soldier's)
+		sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + str(f.k), "d6" if f.dir < 0 else "d2"))
+	if sp == null and not str(f.k).begins_with("b-"):
 		sp = Art.race_sprite("units", frc, Art.unit_file(Art.design_art(g, f.k), "d6" if f.dir < 0 else "d2"))
 	if sp == null and str(f.k).begins_with("m-"):
 		sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + str(f.k), "d6" if f.dir < 0 else "d2"))

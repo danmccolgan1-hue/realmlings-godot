@@ -109,7 +109,7 @@ static func unit_anim(game, race: String, kind: String):
 ## An Armory design (yours "d…", or a computer nation's "ai…"): drawn with its weapon family's figure.
 ## (2026-12-06: computer designs fell through to black dots.)
 static func is_design(game, kind: String) -> bool:
-	return kind.begins_with("d") or (game != null and game.DSTATS.has(kind) and not kind.begins_with("m-"))
+	return kind.begins_with("d") or (game != null and game.DSTATS.has(kind) and not kind.begins_with("m-") and not kind.begins_with("b-"))   # (0.42.1: a boss is no design)
 
 
 ## The sheet row and whether to mirror it for a facing (web th: 0 = toward the camera, clockwise in eighths):

@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,15 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-17: 0.42.1 (bug fix)
+
+- A boss in a battle drew a soldier figure: `Art.is_design` counted `b-` kinds as designs, so `design_art` gave the
+  boss a Realmling's figure (since the web port, every boss). `MapEffects.fighters(armies)` leaves boss armies out of
+  `battle_figures` (the boss fights as its own map picture); `is_design` excludes `b-`; `_battle_old_fig` takes a
+  monster's or boss's own picture first. Picture flag `--fx --fxboss=<id>`. Test in `test_v042.gd` (`_boss_figures`).
+- Combat overhaul (0.43.0) decisions and simulations: project doc `claude/combat-overhaul-sims-0430.md`; scratch
+  simulator in `/home/claude/work/sim` (not in the repo), scratch GDScript preview on local branch `scratch-battle2`.
 
 ## 2026-12-17: 0.42.0 (Daniel's features, answers in the conversation)
 

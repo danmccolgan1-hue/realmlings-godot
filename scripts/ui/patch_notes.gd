@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.1", "date": "December 17, 2026", "items": [
+		["Bosses", "A boss in a battle no longer has a stray Realmling soldier fighting beside it: it fights as itself."]]},
 	{"v": "Godot 0.42.0", "date": "December 17, 2026", "items": [
 		["Bandits", "Bandit Gangs come as Realmlings (swords), Swamplings (axes) or Woodlings (their swords), a third each. They fight the same."],
 		["Army Manager", "Recurring order: tick it and the order is placed again each time it finishes, as soon as you can afford it and your food income stays above 0 with the new soldiers (one recurring order at a time). Orders can also join an army instead of gathering in a province: the soldiers follow it and merge into it (only armies every Barracks can reach are offered; if it's gone, they stop where they are)."],

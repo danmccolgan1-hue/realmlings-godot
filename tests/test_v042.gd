@@ -149,10 +149,26 @@ func run() -> Array:
 	Game.QUESTS = keep
 	errs.append_array(_orders())
 	errs.append_array(_standoff())
+	errs.append_array(_boss_figures(g))
 	return errs
 
 
 ## Recurring orders and orders that join an army.
+## 0.42.1: a boss in a battle gets no soldier figure (it fell back to a Realmling's beside the Scarab Army).
+func _boss_figures(g: Game) -> Array:
+	var errs := []
+	var a := g.spawn_monster(g.capital, "boss-scarabs", 1)
+	a.boss = "scarabs"
+	if not MapEffects.fighters([a]).is_empty() or not MapEffects.battle_figures(MapEffects.fighters([a])).is_empty():
+		errs.append("a boss still gets a battle figure")
+	if Art.is_design(g, "b-scarabs"):
+		errs.append("a boss counts as an Armory design (drawn as a soldier)")
+	var gang := g.spawn_bandit(g.capital)
+	if MapEffects.battle_figures(MapEffects.fighters([gang])).is_empty():
+		errs.append("a gang lost its battle figures")
+	return errs
+
+
 func _orders() -> Array:
 	var errs := []
 	var g := Game.new_practice("ember", "cormac")

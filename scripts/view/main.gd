@@ -974,6 +974,15 @@ func _maybe_screenshot() -> void:
 	if OS.get_cmdline_user_args().has("--fx"):   # pictures: a battle at the capital, a Mage casting, an Earthquake striking
 		var gang := game.spawn_bandit(game.capital)
 		gang.troops = {"d-sword": 6}
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--fxboss="):   # (0.42.1 pictures: a boss in the battle, drawn as itself)
+				var bid := a.substr(9)
+				gang.troops = {"b-" + bid: 1}
+				gang.monster = "boss-" + bid
+				gang.boss = bid
+				for u in game.units:
+					if u.kind == "army" and u.owner == Game.LOCAL:
+						u.troops = {"d-sword": 300}
 		if OS.get_cmdline_user_args().has("--fxmix"):   # (0.40.0 pictures: your race's cavalry in the battle too)
 			var cav := {"swamp": "d-sw-ogre", "wood": "d-wd-champ"}.get(game.race(), "d-rider") as String
 			for u in game.units:
