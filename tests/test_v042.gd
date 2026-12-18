@@ -150,6 +150,71 @@ func run() -> Array:
 	errs.append_array(_orders())
 	errs.append_array(_standoff())
 	errs.append_array(_boss_figures(g))
+	errs.append_array(_roll_and_retrofit())
+	return errs
+
+
+## 0.42.2: rolls stay below 1 (randf() could give exactly 1.0 and index past a list's end); a Difficult nation
+## retrofits an army waiting at its Barracks to a stronger design of the same family, refunded if the army moves.
+func _roll_and_retrofit() -> Array:
+	var errs := []
+	var g := Game.new_world("retro422", "havva", ["difficult", "easy"], "center", {}, {})
+	for i in 2000:
+		if g.roll() >= 1.0:
+			errs.append("roll() reached 1")
+			break
+	if g.roll() > 0.99999995 or minf(1.0, 0.99999994) >= 1.0:
+		errs.append("roll() isn't clamped below 1")
+	var o: int = -1
+	for k in g.nations:
+		if g.nations[k].diff == "difficult":
+			o = k
+	var N: Dictionary = g.nations[o]
+	var cap: int = g.cap_of(o)
+	if not g.extras_in(cap).any(func(e): return e.type == "barracks"):
+		g.add_start_extra(cap, "barracks")
+	var base: String = "d-sword"
+	var better := base + "-t422"
+	g.DSTATS[better] = g.DSTATS[base].duplicate(true)
+	g.DSTATS[better].atk = float(g.DSTATS[base].atk) + 5.0
+	g.unit_defs[better] = g.unit_defs[base].duplicate(true)
+	g.unit_defs[better].cost.gold = float(g.unit_defs[base].cost.get("gold", 0)) + 10.0
+	var keep_inf: String = N.design.inf
+	N.design.inf = better
+	for a in g.units.duplicate():
+		if a.kind == "army" and a.owner == o:
+			g.units.erase(a)
+	var a := g.new_army(cap, {base: 10})
+	a.owner = o
+	N.stock.gold = 2000
+	Ai.retrofit(g, N)
+	if a.get("aiRetro") == null:
+		errs.append("a Difficult nation didn't start a retrofit at its Barracks")
+		N.design.inf = keep_inf
+		return errs
+	if int(N.stock.gold) != 1900:
+		errs.append("retrofit cost: stock %s, want 1900" % N.stock.gold)
+	g.t = a.aiRetro.done
+	Ai.retrofit(g, N)
+	if a.troops.get(better, 0) != 10 or a.troops.has(base):
+		errs.append("retrofit didn't finish: %s" % [a.troops])
+	a.troops = {base: 10}
+	Ai.retrofit(g, N)
+	a.moving = true
+	Ai.retrofit(g, N)
+	if a.get("aiRetro") != null or int(N.stock.gold) != 1900 or a.troops.get(base, 0) != 10:
+		errs.append("moving didn't cancel and refund: %s, stock %s" % [a.get("aiRetro"), N.stock.gold])
+	a.moving = false
+	N.stock.gold = 300
+	Ai.retrofit(g, N)
+	if a.get("aiRetro") != null:
+		errs.append("retrofit spent below the gold reserve")
+	N.diff = "moderate"
+	N.stock.gold = 2000
+	Ai.retrofit(g, N)
+	if a.get("aiRetro") != null:
+		errs.append("a Moderate nation retrofits")
+	N.design.inf = keep_inf
 	return errs
 
 

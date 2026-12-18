@@ -388,6 +388,12 @@ func seat_ids() -> Array:
 
 
 ## f's result with seat o's fields (o a human nation), switching back afterwards.
+## 0.42.2: a roll in [0, 1), like the web's Math.random. Godot's randf() can return exactly 1.0, and
+## floor(randf() * size) then reads one past the end of a list (a bandit's patrol point was the first to hit it).
+func roll() -> float:
+	return minf(rng.randf(), 0.99999994)
+
+
 func in_seat(o, f: Callable):
 	var keep: int = ME
 	use_seat(o)
@@ -432,9 +438,9 @@ func _init() -> void:
 		military[k] = true
 	add_train_food()
 	seat_start("realm")
-	dev_rand = rng.randf
-	battle_rand = rng.randf
-	js_rand = rng.randf
+	dev_rand = roll
+	battle_rand = roll
+	js_rand = roll
 	if test_random >= 0:
 		js_rand = func() -> float: return test_random
 
@@ -3069,7 +3075,7 @@ func _auto_ring(u: Dictionary, mode: String) -> int:
 			if _auto_wants(u, mode, p, claimed):
 				hits.append(p)
 		if not hits.is_empty():
-			return hits[int(floor(rng.randf() * hits.size()))]
+			return hits[int(floor(roll() * hits.size()))]
 		for a in ring:
 			if mode == "explore" and not explored.has(a):
 				continue   # (a province to explore is a place to go, not a way through)

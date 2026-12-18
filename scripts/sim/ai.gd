@@ -554,6 +554,86 @@ static func payday(g: Game) -> void:
 		exhaustion(g, N, short)
 		tech_payday(g, N)
 		spells(g, N)
+		retrofit(g, N)
+
+
+## 0.42.2: a Difficult nation retrofits soldiers of an outdated design to its newest one of the same weapon family,
+## while the army waits at one of its own Barracks (a.aiRetro: paid from its stock, 2 s a soldier; moving or fighting
+## cancels it with a refund). The player's retrofit queue is not used: it pays from the player's stock.
+const AI_RETRO_RESERVE := 400   # gold kept back (twice that while at war, when soldiers come first)
+
+static func retrofit(g: Game, N: Dictionary) -> void:
+	if N.diff != "difficult":
+		return
+	for a in g.units:
+		if a.kind != "army" or a.owner != N.id:
+			continue
+		var R = a.get("aiRetro")
+		if R != null:
+			if a.moving or a.get("battle") != null or a.prov != R.prov:
+				for r in R.paid:
+					N.stock[r] = N.stock.get(r, 0) + R.paid[r]
+				a.aiRetro = null
+			elif g.t >= R.done:
+				for k in R.from:
+					var n: int = mini(int(R.from[k]), int(a.troops.get(k, 0)))
+					if n <= 0:
+						continue
+					a.troops[k] -= n
+					if a.troops[k] <= 0:
+						a.troops.erase(k)
+					a.troops[R.to[k]] = a.troops.get(R.to[k], 0) + n
+				a.aiRetro = null
+			continue
+		if a.moving or a.get("battle") != null or a.get("retreating", false) or not g.buildings.has(a.prov) or g.buildings[a.prov].owner != N.id or g.occ.has(a.prov):
+			continue
+		if not g.extras_in(a.prov).any(func(e): return e.type == "barracks"):
+			continue
+		var plan := retro_targets(g, N, a)
+		if plan.from.is_empty():
+			continue
+		var n := 0
+		var cost := {}
+		for k in plan.from:
+			var rc := g.retro_cost(k, plan.to[k])
+			for r in rc:
+				cost[r] = cost.get(r, 0) + rc[r] * plan.from[k]
+			n += int(plan.from[k])
+		if N.stock.get("gold", 0) - cost.get("gold", 0) < AI_RETRO_RESERVE * (1 if g.wars_of(N.id).is_empty() else 2) or cost.keys().any(func(r): return N.stock.get(r, 0) < cost[r]):
+			continue
+		for r in cost:
+			N.stock[r] -= cost[r]
+		a.aiRetro = {"prov": a.prov, "done": g.t + n * Game.RETRO_TIME, "from": plan.from, "to": plan.to, "paid": cost}
+
+
+## Which soldiers of army a are of an outdated design: infantry of the main family go to N.design.inf, polearms and
+## blunt weapons to the counter designs, when the new design hits harder or is better armored.
+static func retro_targets(g: Game, N: Dictionary, a: Dictionary) -> Dictionary:
+	var out := {"from": {}, "to": {}}
+	var main: String = N.design.inf
+	if not g.DSTATS.has(main):
+		return out
+	var tgt := {str(g.DSTATS[main].get("fam", "")): main}
+	var C = N.get("cdes")
+	if C != null:
+		for f in ["pole", "blunt"]:
+			var id: String = str(C.get(f, ""))
+			if g.DSTATS.has(id) and not tgt.has(str(g.DSTATS[id].get("fam", ""))):
+				tgt[str(g.DSTATS[id].fam)] = id
+	for k in a.troops:
+		if not g.DSTATS.has(k) or k == Game.MAGE or g.is_rng(k):
+			continue
+		var s: Dictionary = g.DSTATS[k]
+		if s.get("cav", false) or s.get("fam") == "magic" or s.get("fam") == "boss":
+			continue
+		var to = tgt.get(str(s.get("fam", "")))
+		if to == null or to == k or g.DSTATS[to].get("race", "") != s.get("race", g.DSTATS[to].get("race", "")):
+			continue
+		var t: Dictionary = g.DSTATS[to]
+		if float(t.atk) > float(s.atk) + 0.01 or float(t.get("red", 0.0)) > float(s.get("red", 0.0)) + 0.005:
+			out.from[k] = int(a.troops[k])
+			out.to[k] = to
+	return out
 
 
 # web: ai.js aiExhaustion: every payout the army can't be fed adds 1; at 10 the whole army deserts
@@ -765,12 +845,13 @@ static func draw_options(g: Game, N: Dictionary, tree: String) -> void:
 	st.opts = opts.map(func(x): return x.id)
 	# v103
 	st.opts = st.opts.filter(func(id): return not over_cap(N, id))
-	var want := ""
+	var wants := []
 	for id in priority_techs(g, N, tree):
 		if not st.opts.has(id) and tech_open(g, N, tree, id):
-			want = id
-			break
-	if want != "":
+			wants.append(id)
+			if wants.size() >= (2 if N.diff == "difficult" and tree == "mil" else 1):   # 0.42.2: weapon and armor both offered
+				break
+	for want in wants:
 		if st.opts.size() >= n:
 			var cands: Array = st.opts.filter(func(id): return not Game.UPGRADE_TECHS.has(id) and not st.sticky.has(id))
 			cands = JS.stable_sort(cands, func(a, b): return tech_weight(g, N, tree, a) - tech_weight(g, N, tree, b))
@@ -826,6 +907,8 @@ static func priority_techs(g: Game, N: Dictionary, tree: String) -> Array:
 	var L := []
 	if tree == "gov":
 		L = ["forts"]
+		if N.diff == "difficult" and has_building(g, N, "barracks"):   # 0.42.2: the Forge early, for weapon research
+			L.append("forge")
 		if st.noGold:
 			L.append("market")
 		if st.s2:
@@ -912,13 +995,14 @@ static func tech_weight_v103(g: Game, N: Dictionary, tree: String, id: String) -
 		return float(W.get(id, 2))
 	if tree == "mil":
 		var exp: bool = N.get("exp", false)
+		var hard: bool = N.diff == "difficult"   # 0.42.2: Difficult nations push their gear (better gear is worth more than numbers)
 		if id == "battleforge" or id == "warforge":
-			return 30.0
+			return 50.0 if hard else 30.0
 		if id.begins_with("w-"):
 			var Wp = GameData.c("WEAPONS").get(GameData.c("TECH_EQUIP").get(id, ""))
-			return 25.0 if Wp != null and Wp.get("fam") == N.family else 10.0 if exp else 2.0
+			return (50.0 if hard else 25.0) if Wp != null and Wp.get("fam") == N.family else 10.0 if exp else 2.0
 		if id.begins_with("a-"):
-			return 22.0 if id.contains(N.armorLine) else 2.0
+			return (40.0 if hard else 22.0) if id.contains(N.armorLine) else 2.0
 		if id.begins_with("s-"):
 			return 14.0 if N.family == "sword" else 1.0
 		if id == "dualwield":
@@ -1358,6 +1442,8 @@ static func next_building_v103(g: Game, N: Dictionary, P: Dictionary, skip: Dict
 		list.append(["lumber", true, false])
 	if st.s4b and inc.wood < (40 if st.dev else 25):
 		list.append(["lumber", true, false])
+	if N.diff == "difficult" and has(g, N, "forge") and not hs.call("forge") and hs.call("barracks"):   # 0.42.2: the Forge right after the Barracks
+		list.append(["forge", true, true])
 	if st.mid:
 		list.append(["goldmine", true, false])
 		if st.noGold and has(g, N, "market") and hs.call("market") < ceili(n / 2.0):

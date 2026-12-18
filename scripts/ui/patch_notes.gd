@@ -5,6 +5,10 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.2", "date": "December 18, 2026", "items": [
+		["Bug fix", "A rare roll of exactly 1 could pick past the end of a list (first seen sending a bandit gang to a patrol point that wasn't there, then an error every frame). Rolls now stay below 1."],
+		["Difficult AI", "Builds its Forge right after its Barracks, weighs weapon and armor research higher and researches two military techs at a time when it can, so it reaches Tier II weapons sooner."],
+		["Difficult AI", "Retrofits soldiers of older designs to its newest design of the same weapon family while the army waits at one of its Barracks, keeping a gold reserve (twice as much at war). Moving or fighting cancels it with a refund."]]},
 	{"v": "Godot 0.42.1", "date": "December 17, 2026", "items": [
 		["Bosses", "A boss in a battle no longer has a stray Realmling soldier fighting beside it: it fights as itself."]]},
 	{"v": "Godot 0.42.0", "date": "December 17, 2026", "items": [

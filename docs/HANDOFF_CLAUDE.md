@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,22 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-18: 0.42.2 (bug fix, Difficult AI gear)
+
+- `Game.roll()`: `minf(rng.randf(), 0.99999994)`, a roll in [0, 1). Godot's `randf()` can return exactly 1.0, and
+  `floor(randf() * size)` then read past a list's end (a bandit's `patrol_point` hit it in the overnight meta games,
+  then errored every frame). `dev_rand`, `battle_rand` and `js_rand` all use it; the two sort-key uses of `randf` stay.
+- Difficult computer (`ai.gd`): research weights in `tech_weight_v103` (forges 50, own weapon family 50, own armor
+  line 40); `forge` in gov `priority_techs` once it has a Barracks; the Forge in the build list after the Barracks;
+  two research wants in the mil tree (`draw_options`). New `Ai.retrofit` (from `payday`): an idle army at its own
+  unoccupied province with a Barracks retrofits outdated soldiers (`retro_targets`: main family → `N.design.inf`,
+  pole/blunt → `N.cdes`; not ranged, mages, cavalry, magic or bosses) when the new design has more atk or red. Paid
+  from `N.stock` with `AI_RETRO_RESERVE` 400 gold kept (800 at war); `a.aiRetro` {prov, done, from, to, paid}, 2 s a
+  soldier; moving, battle or another province cancels with a refund. Other difficulties unchanged.
+- Measured (scratch `tests/_gear.gd`, 4 games of 6 Difficult nations, 60 min): Tier II+ weapons at 30 min 54% → 75%,
+  average weapon tier at 60 min 2.21 → 2.29, mil techs 7.0 → 8.8, armor tier 1.25 → 1.42, soldiers 51 → 55.
+- AI traces `tests/fixtures/ai/crowd.json` and `ember.json` re-recorded. Test in `test_v042.gd` (`_roll_and_retrofit`).
 
 ## 2026-12-17: 0.42.1 (bug fix)
 
