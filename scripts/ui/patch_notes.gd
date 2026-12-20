@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.5", "date": "December 20, 2026", "items": [
+		["Nation colors", "Every Mage's robe (and the Realmling Mage's hat) wears the nation's colors, walking and casting, the Swampling Warlock too; Realmling soldiers in mail get their own helmet colors; every nation color is now full strength over the art's shading."]]},
 	{"v": "Godot 0.42.4", "date": "December 20, 2026", "items": [
 		["Villagers", "Realmling, Swampling and Woodling villagers walk with new steps in between (four frames; the Swamplings had three)."],
 		["Nation colors", "Woodling Mithril armor keeps its own color over the nation's colors."]]},

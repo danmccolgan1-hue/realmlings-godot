@@ -43,7 +43,7 @@ func run() -> Array:
 				errs.append("%s/nc_%s.png missing" % [u, n])
 			elif (nc as Texture2D).get_size() != (WalkArt.tex(u, n) as Texture2D).get_size():
 				errs.append("%s/nc_%s.png is not its body's size" % [u, n])
-	for rk in [["realm", "mage_a"], ["wood", "mage_a"], ["swamp", "thug_a"]]:
+	for rk in [["realm", "mage_a"], ["wood", "mage_a"], ["swamp", "mage_a"], ["swamp", "thug_a"]]:
 		var sp = Art.get_sprite("units", rk[0], rk[1] + "_anim.png")
 		if sp == null or Art.nc_tex(sp) == null:
 			errs.append("units/%s/%s_anim_nc.png missing" % rk)

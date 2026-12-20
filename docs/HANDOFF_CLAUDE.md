@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.4)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.5)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,16 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-20: 0.42.5 (Mages, Warlock, mail: nation colours at full strength)
+
+- Daniel: his layers' opacity only helped him see; every painted pixel is recoloured in full, over the art's
+  shading (`read_pxo` takes opacity 1). New layers: all three Mages repainted (robes; Realmling hat) with their own
+  `cast.png.pxo` (used instead of `follow`), the Swampling Warlock (`swamp/mage_a_anim_nc.png`), and the Realmling
+  mail body in `Weapon animation layers\\realm_soldier\\body mail - walk toward|away.png.pxo` (`OWN_LAYER`, replaces the
+  leather helmet mask on `body_chain`). Run: `nation_colors.py "<Unit animations>" "<Weapon animation layers>"`.
+- Left as drawn: the Warlock's cast frame 3 has magenta and grey-brown patches in its base art, outside his layer
+  (asked Daniel whether they are spell glow).
 
 ## 2026-12-20: 0.42.4 (villager walks, Mithril over the colour)
 

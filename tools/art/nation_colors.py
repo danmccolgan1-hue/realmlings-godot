@@ -1,22 +1,22 @@
 """0.42.3: Daniel's nation-colour layers on the units' walks.
 
 Daniel painted a second layer in his Pixelorama files in `Realmlings pixel art\\Unit animations\\<body>\\walk
-toward.png.pxo` / `walk away.png.pxo` (pure magenta, layer opacity 0.5 to 1): the parts of each body that should
+toward.png.pxo` / `walk away.png.pxo` (pure magenta; its layer opacity only helped him see the art under it: every painted pixel is recoloured
+in full): the parts of each body that should
 wear the owner's colour (Realmling helmets and the Mage's hat, the Champion's cape, Woodling hair and leggings,
 Ogre and Swampling eyes, the Woodling Mage's staff crystals).
 
-  python3 tools/art/nation_colors.py <Unit animations folder>
+  python3 tools/art/nation_colors.py <Unit animations folder> [<Weapon animation layers folder>]
 
 writes, for every sheet that uses a painted body, a sheet of the same layout beside it:
   assets/art/walk/<unit>/nc_<body>.png        (the hand-drawn walks, WalkArt)
   assets/art/units/<race>/<name>_anim_nc.png  (the older sheets: Mages, Thugs, anything without a walk plan)
-Each pixel is grey (the art's own shading under the mask: its brightest tenth is white) with the layer's opacity as
-alpha; the game draws it over the body, modulated by the nation's colour, so the colour keeps the art's shading.
+Each pixel is grey (the art's own shading under the mask: its brightest tenth is white), opaque; the game draws it over the body, modulated by the nation's colour, so the colour keeps the art's shading.
 
 Placement: a walk sheet's frame is the strip's frame moved by an offset found by matching pixels (exact for the
 Realm and Swamp soldiers, Ogre, Woodling, Champion; their other armours use the same offset, kept where the armour
 is drawn). The Rider's walk is a newer, bigger drawing: his strip's helmet is scaled onto it and then kept only on
-the helmet's steel pixels. The Mages' cast row (not painted) follows the standing frame's painted part; the Ogre walking
+the helmet's steel pixels. The Mages' cast row uses Daniel's `cast.png.pxo` (else it follows the standing frame's painted part); the Ogre walking
 away has none painted, so none there.
 """
 import json, os, re, sys, zipfile
@@ -30,6 +30,9 @@ WALK = os.path.join(G, 'walk')
 ROWS = {'toward': 'dr', 'away': 'ur'}
 # units whose armour is drawn over the nation colour (0.42.4, Daniel: the Woodling Mithril keeps its colour)
 ARMOR_ON_TOP = {'wood_soldier'}
+# armour sheets Daniel painted on their own (0.42.5), in `Weapon animation layers\\<unit>\\<file>`: these replace
+# the mask carried over from the plain body
+OWN_LAYER = {('realm_soldier', 'body_chain'): 'realm_soldier/body mail - walk {row}.png.pxo'}
 # the walk unit drawn from each painted body
 WALK_OF = {'realm_soldier': 'realm_soldier', 'rider': 'rider', 'swamp_soldier': 'swamp_soldier', 'ogre': 'ogre',
            'wood_soldier': 'wood_soldier', 'champion': 'champion'}
@@ -49,7 +52,7 @@ def read_pxo(path):
         raw = z.read(f'image_data/frames/1/layer_{li + 1}')
         if w * h and len(raw) == w * h * 4:
             im.paste(Image.frombytes('RGBA', (w, h), raw), (ox, oy))
-        op = float(l.get('opacity', 1.0)) * float(c.get('opacity', 1.0)) if l.get('visible', True) else 0.0
+        op = 1.0   # (Daniel: the layer's opacity only helped him see; every painted pixel is fully recoloured)
         layers.append((np.array(im), op))
     base = layers[0][0]
     m = np.zeros((H, W), np.float32)
@@ -137,6 +140,8 @@ def walk_masks(body, strips):
     refsh = np.array(Image.open(os.path.join(WALK, u, ref + '.png')).convert('RGBA'))
     offs = {}
     for row, (base, mask) in strips.items():
+        if row not in ROWS:
+            continue
         ri = 0 if row == 'toward' else 1
         for fi, (S, M) in enumerate(zip(frames(base), frames(mask))):
             C = refsh[ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw]
@@ -221,7 +226,7 @@ def unit_masks(body, strips):
         k, fw, fh, pad = int(e['k']), int(e['fw']), int(e['fh']), int(e['pad'])
         full = np.zeros(sh.shape[:2], np.float32)
         for ri, rn in enumerate(e['rows']):
-            row = {'dr': 'toward', 'ur': 'away'}.get(rn)
+            row = {'dr': 'toward', 'ur': 'away', 'cast': 'cast'}.get(rn)
             if row not in strips:
                 if rn == 'cast' and 'toward' in strips:   # (the Mages' cast row, from the standing frame)
                     cast = [sh[ri * (fh + pad):ri * (fh + pad) + fh, i * (fw + pad):i * (fw + pad) + fw][::k, ::k]
@@ -240,12 +245,37 @@ def unit_masks(body, strips):
     return out
 
 
-def main(folder):
+def own_layers(layers_folder):
+    """{(unit, sheet): (sheet, mask)} for OWN_LAYER sheets found in Daniel's Weapon animation layers folder."""
+    out = {}
+    man = json.load(open(os.path.join(WALK, 'manifest.json')))
+    for (u, b), pat in OWN_LAYER.items():
+        d = man[u]
+        fw, fh, pad = d['fw'], d['fh'], d.get('pad', 2)
+        sh = np.array(Image.open(os.path.join(WALK, u, b + '.png')).convert('RGBA'))
+        full = np.zeros(sh.shape[:2], np.float32)
+        hit = False
+        for ri, row in enumerate(['toward', 'away']):
+            p = os.path.join(layers_folder, pat.format(row=row))
+            if not os.path.exists(p):
+                continue
+            base, m = read_pxo(p)
+            hit = True
+            for fi, (S, M) in enumerate(zip(frames(base), frames(m))):
+                C = sh[ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw]
+                dx, dy = align(S, C)
+                full[ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw] = place(M, dx, dy, fh, fw) * (C[:, :, 3] > 0)
+        if hit:
+            out[(u, b)] = (sh, full)
+    return out
+
+
+def main(folder, layers_folder=None):
     done = []
     for body in sorted(os.listdir(folder)):
         strips = {}
-        for row in ROWS:
-            p = os.path.join(folder, body, f'walk {row}.png.pxo')
+        for row in list(ROWS) + ['cast']:   # (0.42.5: Daniel painted the Mages' cast rows too)
+            p = os.path.join(folder, body, f'walk {row}.png.pxo' if row != 'cast' else 'cast.png.pxo')
             if os.path.exists(p):
                 base, m = read_pxo(p)
                 if m.any():
@@ -260,10 +290,14 @@ def main(folder):
         for (race, name), (sh, m) in unit_masks(body, strips).items():
             Image.fromarray(shade_sheet(sh, m)).save(os.path.join(G, 'units', race, f'{name}_anim_nc.png'))
             done.append(f'units/{race}/{name}_anim_nc.png')
+    if layers_folder:
+        for (u, b), (sh, m) in own_layers(layers_folder).items():
+            Image.fromarray(shade_sheet(sh, m)).save(os.path.join(WALK, u, f'nc_{b}.png'))
+            done.append(f'walk/{u}/nc_{b}.png (its own layer)')
     print(len(done), 'colour sheets')
     for d in done:
         print(' ', d)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
