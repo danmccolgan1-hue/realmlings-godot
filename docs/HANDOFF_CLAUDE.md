@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.4)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,18 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-20: 0.42.4 (villager walks, Mithril over the colour)
+
+- **Villagers:** Daniel drew two new leg poses as layers on row 1 of `Realmlings pixel art\\Villagers\\<race>_villagers.png.pxo`
+  (layers "Layer 1" (the old stride), "frame 3", "frame 2/4"). The walk is stride, 2/4, 3, 2/4, each pose taken from
+  the column of the same number (the last column when the sheet has fewer; the Swamplings had 3, now 4). The other
+  colour rows are exact recolours of row 1 (same pixels), so the new poses are copied to every row through row 1's
+  colour map (8 Swampling shades not in row 1 take the nearest one). New `townsfolk/<race>/px_sheet.png`, manifest
+  `frames` 4 and `w`. Scratch script: `/home/claude/work/villagers.py <race> <fw>` (not in the repo).
+- **Mithril:** `nation_colors.py` `ARMOR_ON_TOP = {'wood_soldier'}`: on armours other than the plain body, colour only
+  pixels the plain body has (Mithril keeps its own colour). Mail (Realmling chain) left as is: Daniel will colour it
+  himself.
 
 ## 2026-12-20: 0.42.3 (Daniel's art: nation colours, flags)
 

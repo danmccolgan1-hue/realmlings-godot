@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.4", "date": "December 20, 2026", "items": [
+		["Villagers", "Realmling, Swampling and Woodling villagers walk with new steps in between (four frames; the Swamplings had three)."],
+		["Nation colors", "Woodling Mithril armor keeps its own color over the nation's colors."]]},
 	{"v": "Godot 0.42.3", "date": "December 20, 2026", "items": [
 		["Nation colors", "Armies wear their nation's colors: Realmling helmets and the Rider's helm, the Mage's hat, the Champion's cape, Woodling hair and leggings, the Woodling Mage's staff crystals, and Ogre and Swampling eyes, on the map, in battles, in the Armory and on unit buttons."],
 		["Flags", "Four flag emblems redrawn without the glitchy white patches (claw, shield, tooth, spiral)."]]},
