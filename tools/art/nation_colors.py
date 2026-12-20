@@ -28,6 +28,8 @@ sys.path.insert(0, HERE)
 G = os.path.join(HERE, '..', '..', 'assets', 'art')
 WALK = os.path.join(G, 'walk')
 ROWS = {'toward': 'dr', 'away': 'ur'}
+# units whose armour is drawn over the nation colour (0.42.4, Daniel: the Woodling Mithril keeps its colour)
+ARMOR_ON_TOP = {'wood_soldier'}
 # the walk unit drawn from each painted body
 WALK_OF = {'realm_soldier': 'realm_soldier', 'rider': 'rider', 'swamp_soldier': 'swamp_soldier', 'ogre': 'ogre',
            'wood_soldier': 'wood_soldier', 'champion': 'champion'}
@@ -168,6 +170,9 @@ def walk_masks(body, strips):
                 grown = np.array(Image.fromarray((cm > 0).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0
                 cm = np.where(grown & steel & (C[:, :, 3] > 200), cm.max() if cm.max() > 0 else 0, 0)
             cm = cm * (C[:, :, 3] > 0)
+            if u in ARMOR_ON_TOP and b != ref:   # (the armour stays its own colour: only pixels the plain body has)
+                R = refsh[ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw]
+                cm = cm * (np.abs(C.astype(int) - R.astype(int)).max(2) <= 6)
             full[ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw] = cm
         out[b] = (sh, full)
     return u, out
