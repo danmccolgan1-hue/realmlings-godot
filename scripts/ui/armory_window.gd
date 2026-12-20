@@ -331,6 +331,7 @@ func _top(ed: VBoxContainer, st: Dictionary, kind_text: String, named: bool) -> 
 			pv.gear.off = str(draft.off)
 		if draft.get("shield") != null and str(draft.shield) != "sham":
 			pv.gear.shield = "shield_" + str(draft.shield)
+	Art.in_colors(game, pv.gear, Game.LOCAL)   # (0.42.3: in your nation's colours)
 	if draft.type != "mage":   # 0.19: the preview wears the chosen armor
 		var A = GameData.c("ARMORS").get(str(draft.get("armor", "")))
 		pv.look = {"chain": 1, "wyvern": 1, "mithril": 1, "plate": 2, "dragon": 2, "ornate": 2}.get(str(A.type), 0) if A is Dictionary else 0

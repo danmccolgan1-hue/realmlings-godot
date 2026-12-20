@@ -293,7 +293,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		# 0.39.0: soldiers fight in their hand-drawn walk art (standing, with a small lunge on each blow), as armies
 		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
 		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
-		var gear: Dictionary = Art.unit_gear(g, str(bl[2]), anim) if anim != null else {}
+		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(bl[2]), anim), int(f.o)) if anim != null else {}
 		if anim != null and gear.get("walk") != null:
 			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
 			Art.draw_unit(v, Art.armored(anim, Art.armor_look(g, fk)), Vector2(f.x - f.dir * lunge, f.y), PI / 2 if f.dir < 0 else -PI / 2,

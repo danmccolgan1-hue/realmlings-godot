@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.3", "date": "December 20, 2026", "items": [
+		["Nation colors", "Armies wear their nation's colors: Realmling helmets and the Rider's helm, the Mage's hat, the Champion's cape, Woodling hair and leggings, the Woodling Mage's staff crystals, and Ogre and Swampling eyes, on the map, in battles, in the Armory and on unit buttons."],
+		["Flags", "Four flag emblems redrawn without the glitchy white patches (claw, shield, tooth, spiral)."]]},
 	{"v": "Godot 0.42.2", "date": "December 18, 2026", "items": [
 		["Bug fix", "A rare roll of exactly 1 could pick past the end of a list (first seen sending a bandit gang to a patrol point that wasn't there, then an error every frame). Rolls now stay below 1."],
 		["Difficult AI", "Builds its Forge right after its Barracks, weighs weapon and armor research higher and researches two military techs at a time when it can, so it reaches Tier II weapons sooner."],

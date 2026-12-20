@@ -127,14 +127,33 @@ static func anim_dir(th: float) -> Array:
 
 
 ## Draw one frame of a sprite sheet with its anchor (the feet) on `at`; mirrored about the feet when `flip`.
-static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, frame: int, flip: bool, size_mul := 1.0, alpha := 1.0) -> void:
+static func draw_frame(ci: CanvasItem, sp: Dictionary, at: Vector2, row: int, frame: int, flip: bool, size_mul := 1.0, alpha := 1.0, mod := Color.WHITE) -> void:
 	var s: float = size_mul / sp.scale
 	var fw: float = sp.fw
 	var fh: float = sp.fh
 	var src := Rect2(frame * (fw + sp.pad), row * (fh + sp.pad), fw, fh)
 	ci.draw_set_transform(at, 0.0, Vector2(-s if flip else s, s))
-	ci.draw_texture_rect_region(sp.tex, Rect2(-sp.ax, -sp.ay, fw, fh), src, Color(1, 1, 1, alpha))
+	ci.draw_texture_rect_region(sp.tex, Rect2(-sp.ax, -sp.ay, fw, fh), src, Color(mod.r, mod.g, mod.b, alpha))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 0.42.3: Daniel's nation-colour layers (tools/art/nation_colors.py). A sheet's colour sheet (`<kind>_anim_nc.png`
+## beside it, the same layout; grey shading with the painted layer's opacity), drawn over the body modulated by the
+## owner's colour; null for sheets nothing was painted on. Armor copies (`_a1`, `_a2`) share their kind's.
+static var _nc := {}
+
+static func nc_tex(sp: Dictionary):
+	var path := "res://assets/art/%s/%s/%s_anim_nc.png" % [sp.get("cat", ""), sp.get("race", ""), str(sp.get("file", "")).get_slice("_anim", 0)]
+	if not _nc.has(path):
+		_nc[path] = load(path) if ResourceLoader.exists(path) else null
+	return _nc[path]
+
+
+## `gear` (from unit_gear) wearing owner o's colour, when o is a nation (not bandits or monsters).
+static func in_colors(game, gear: Dictionary, o: int) -> Dictionary:
+	if game != null and game.has_method("is_nation") and game.is_nation(o):
+		gear.tint = Color(str(game.player_info(o).color))
+	return gear
 
 
 ## A unit drawn from its sheet: walking (or gliding) plays the facing's walk row, `work` ("hammer", "cast") plays
@@ -147,7 +166,7 @@ static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, mo
 		var r := 0 if rf[0] == "dr" else 1
 		if walk.rows[r] != null:
 			var wf := int(t * WALK_FPS + seed) % 8 if moving or sp.get("glide", false) else 0
-			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha)
+			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha, gear.get("tint", Color.TRANSPARENT))
 			return WalkArt.top(walk) * size_mul
 	if sp.get("mirror_rows", []).has(rf[0]):   # (2026-12-06: a row drawn facing the other way: the Champion walking
 		rf = [rf[0], not rf[1]]                  # away, the Architect walking toward you)
@@ -164,6 +183,11 @@ static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, mo
 		if w.behind:
 			_draw_held(ci, sp, at, rf[1], size_mul, alpha, w)
 	draw_frame(ci, sp, at, maxi(0, row), fi, rf[1], size_mul, alpha)
+	var tint: Color = gear.get("tint", Color.TRANSPARENT)
+	if tint.a > 0:   # (0.42.3: the parts Daniel painted in the nation's colour)
+		var nc = nc_tex(sp)
+		if nc != null:
+			draw_frame(ci, {"tex": nc, "scale": sp.scale, "fw": sp.fw, "fh": sp.fh, "pad": sp.pad, "ax": sp.ax, "ay": sp.ay}, at, maxi(0, row), fi, rf[1], size_mul, alpha, tint)
 	var fingers := false
 	for w in held:
 		if not w.behind:

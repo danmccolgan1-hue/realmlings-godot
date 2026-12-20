@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.3)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,31 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-20: 0.42.3 (Daniel's art: nation colours, flags)
+
+- **Nation colours:** Daniel painted a magenta layer ("Nation Color", opacity 0.5 to 1) in his Pixelorama files
+  `Realmlings pixel art\Unit animations\<body>\walk toward|away.png.pxo` (champion, ogre toward only, realm_mage,
+  realm_soldier, rider, swamp_soldier, wood_mage, wood_soldier; not yet the swamp mage). `tools/art/nation_colors.py
+  <Unit animations folder>` reads the .pxo files (zip, pxo v8: raw RGBA per cel) and writes, beside each sheet that
+  uses a painted body, a colour sheet of the same layout: `assets/art/walk/<unit>/nc_<body>.png` (61 sheets with the
+  older ones) and `assets/art/units/<race>/<kind>_anim_nc.png`. Pixels: grey (the art's own shading, its brightest
+  tenth white) with the layer's opacity as alpha. Placement: walk frames found by pixel matching (exact; other
+  armours share the offset); the Rider's walk is a newer, larger drawing: his helmet mask is scaled on, kept on the
+  helmet's steel, from each horse's leather sheet for all three armours; the Mages' cast row follows the standing
+  frame's painted part (`follow`). Re-run it when Daniel repaints (it overwrites).
+- Drawing: `Art.draw_frame(..., mod)`; `WalkArt.draw(..., tint)` draws `nc_<body>` over each body layer (under
+  weapons and shields); `Art.draw_unit` draws `Art.nc_tex(sp)` over older sheets; `Art.in_colors(game, gear, o)` sets
+  `gear.tint` for nations only (not bandits or monsters): map units, army figures, battle figures, Armory preview
+  (yours); `WalkArt.portrait(p, tint)` for unit buttons. Battle stills and old portraits are unchanged.
+- **Flags:** Daniel's `Flags\A_shamrock_of_three_...-<n>.png.pxo` files: -13 claw, -15 shield, -11 tooth (a magenta
+  layer over the white patches: the emblem colour key) and -5 spiral (base redrawn). Copied (layers merged) into
+  `tools/art/flags_src/emblem_{claw,shield,tooth,spiral}.png`, then `tools/art/make_pixel_flags.py`.
+- **New art folders on Daniel's PC** (`Realmlings pixel art\\`, each with a README): `Villagers` (the three races'
+  townsfolk `px_sheet.png`, for a middle walking frame: columns are frames, rows colour variants; one row drawn is
+  enough, the others can be recoloured from it), `Bosses and Elemental` (each boss's toward/away picture, the
+  Elemental's walk strips and stills; attack/defend art goes there later), `Retro Diffusion` (for his new art).
+- Not yet: the Swampling Mage's colour layer (Daniel will paint it; then re-run the tool).
 
 ## 2026-12-18: 0.42.2 (bug fix, Difficult AI gear)
 

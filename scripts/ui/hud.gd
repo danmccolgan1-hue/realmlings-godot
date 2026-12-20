@@ -1595,7 +1595,7 @@ func _walk_portrait(kind: String):
 		return null
 	var an = Art.unit_anim(game, game.race(), kind)
 	var g := Art.unit_gear(game, kind, an if an != null else {})
-	return WalkArt.portrait(g.walk) if g.has("walk") else null
+	return WalkArt.portrait(g.walk, Color(str(game.player_info(Game.LOCAL).color))) if g.has("walk") else null
 
 
 func _decorate(c: Dictionary) -> void:

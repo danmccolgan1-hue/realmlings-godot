@@ -760,7 +760,7 @@ func _draw_game() -> void:
 		var ua := 0.55 if u.get("exiting", false) else (0.45 + sin(t2 * 3) * 0.08) if u.get("stealth", false) else 1.0
 		if anim != null:
 			var work := "hammer" if u.build != null else "cast" if kind == game.MAGE and u.get("cast") != null else ""
-			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, _view_th(u, walking2 or working or u.get("cast") != null), walking2, work, t2, float(u.id) * 3.0, usc, ua, Art.unit_gear(game, kind, anim))
+			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, _view_th(u, walking2 or working or u.get("cast") != null), walking2, work, t2, float(u.id) * 3.0, usc, ua, Art.in_colors(game, Art.unit_gear(game, kind, anim), int(u.owner)))
 			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
 				_mana_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
 				_cast_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) * 2 - 12, 18 * UK_K, UK_K)
@@ -999,7 +999,7 @@ func _army(u: Dictionary) -> void:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
 			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
 			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, dk)), Vector2(sp_.x, sp_.y + bob_a), army_th, walking,
-				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(dk) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.unit_gear(game, str(bl[2]), anim))
+				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(dk) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.in_colors(game, Art.unit_gear(game, str(bl[2]), anim), int(u.owner)))
 			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
 		if sp == null and sp_.k == game.MAGE and u.get("cast") != null:

@@ -33,6 +33,25 @@ func run() -> Array:
 		var p = WalkArt.plan({"race": "wood", "cav": true, "main": str(w), "look": 2})
 		if p == null or p.rows[0] == null or p.rows[1] == null:
 			errs.append("Champion %s: not drawn both ways" % w)
+	# 0.42.3: the nation-colour sheets (Daniel's painted layers): one per body of the painted units, the body's size
+	for u in ["realm_soldier", "rider", "swamp_soldier", "ogre", "wood_soldier", "champion"]:
+		for n in M.get(u, {}).get("sheets", {}):
+			if not str(n).begins_with("body"):
+				continue
+			var nc = WalkArt.tex(u, "nc_" + str(n))
+			if nc == null:
+				errs.append("%s/nc_%s.png missing" % [u, n])
+			elif (nc as Texture2D).get_size() != (WalkArt.tex(u, n) as Texture2D).get_size():
+				errs.append("%s/nc_%s.png is not its body's size" % [u, n])
+	for rk in [["realm", "mage_a"], ["wood", "mage_a"], ["swamp", "thug_a"]]:
+		var sp = Art.get_sprite("units", rk[0], rk[1] + "_anim.png")
+		if sp == null or Art.nc_tex(sp) == null:
+			errs.append("units/%s/%s_anim_nc.png missing" % rk)
+	var ng := Game.new_world("nc-test", "", ["moderate"])
+	if not Art.in_colors(ng, {}, Game.LOCAL).has("tint"):
+		errs.append("your soldiers wear no colour")
+	if Art.in_colors(ng, {}, 999).has("tint"):
+		errs.append("a non-nation (bandits, monsters) wears a colour")
 	# the stacking
 	var L = _rows({"race": "realm", "cav": false, "main": "shortsword", "shield": "kite", "look": 1})
 	_order(errs, "Realmling sword and kite", L[0], ["body_chain", "w_kite", "w_shortsword"])

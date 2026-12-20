@@ -168,7 +168,8 @@ static func _row(u: String, r: int, body: String, main: String, off: String, shi
 
 
 ## Draw a planned soldier: row r (0 toward, 1 away), frame fi, mirrored when flip, its feet on `at`.
-static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, flip: bool, size_mul := 1.0, alpha := 1.0) -> void:
+## tint (0.42.3): the owner's colour over the body's painted parts (`nc_<body>` sheets, tools/art/nation_colors.py).
+static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, flip: bool, size_mul := 1.0, alpha := 1.0, tint := Color.TRANSPARENT) -> void:
 	var d: Dictionary = manifest()[p.u]
 	if MIRROR_ROWS.get(p.u, []).has(r):
 		flip = not flip
@@ -179,16 +180,21 @@ static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, fl
 			continue
 		sp.tex = t
 		Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha)
+		if tint.a > 0 and str(n).begins_with("body"):
+			var nc = tex(p.u, "nc_" + str(n))
+			if nc != null:
+				sp.tex = nc
+				Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha, tint)
 
 
 ## 0.36.0: a planned soldier as a picture for buttons (train, queue, Codex): his standing pose walking toward you,
 ## every layer of it, cut to the figure, square, at most 128 px. Made once for each set of layers.
 static var _portraits := {}
 
-static func portrait(p: Dictionary):
+static func portrait(p: Dictionary, tint := Color.TRANSPARENT):
 	if p.rows[0] == null:
 		return null
-	var key := str(p.u) + "|" + ",".join(PackedStringArray(p.rows[0]))
+	var key := str(p.u) + "|" + ",".join(PackedStringArray(p.rows[0])) + "|" + tint.to_html()
 	if _portraits.has(key):
 		return _portraits[key]
 	var d: Dictionary = manifest()[p.u]
@@ -208,6 +214,19 @@ static func portrait(p: Dictionary):
 		if src.get_format() != Image.FORMAT_RGBA8:
 			src.convert(Image.FORMAT_RGBA8)
 		img.blend_rect(src, Rect2i(0, 0, fw, fh), Vector2i.ZERO)
+		if tint.a > 0 and str(n).begins_with("body") and tex(p.u, "nc_" + str(n)) != null:   # (0.42.3: the nation's colour)
+			var nc: Image = (tex(p.u, "nc_" + str(n)) as Texture2D).get_image()
+			if nc.is_compressed():
+				nc.decompress()
+			nc.clear_mipmaps()
+			nc.convert(Image.FORMAT_RGBA8)
+			var cut := nc.get_region(Rect2i(0, 0, fw, fh))
+			for y in fh:
+				for x in fw:
+					var c := cut.get_pixel(x, y)
+					if c.a > 0:
+						cut.set_pixel(x, y, Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a))
+			img.blend_rect(cut, Rect2i(0, 0, fw, fh), Vector2i.ZERO)
 	var r := img.get_used_rect()
 	if r.size.x <= 0 or r.size.y <= 0:
 		_portraits[key] = null
