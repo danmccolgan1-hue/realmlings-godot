@@ -245,6 +245,100 @@ def unit_masks(body, strips):
     return out
 
 
+# 0.42.6: walk bodies Daniel repainted in `Weapon animation layers\\<unit>\\body - walk <row>.png.pxo` (game size, one
+# row of 8 frames, named layers: 'body' plus his nation-colour layers). Per row: the file and, per sheet, the layer
+# to use ('*': every sheet; on an armoured sheet only where the armour leaves the plain body showing, so the colour is
+# under the armour). Every pixel on a colour layer counts (not only magenta: his Ogre toward layer is shaded).
+WALK_LAYERS = {
+    'swamp_soldier': {
+        'toward': ('swamp_soldier/body - walk toward.png.pxo', {'body_staghide': 'Nation Color Staghide',
+                   'body_wyvern': 'Nation Color Wyvern', 'body_dragonbone': 'Nation Color Bone'}),
+        'away': ('swamp_soldier/body - walk away.png.pxo', {'*': 'Nation color'})},
+    'ogre': {
+        'toward': ('ogre/body - walk toward.png.pxo', {'*': 'Nation Color'}),
+        'away': ('ogre/body - walk away.png.pxo', {'*': 'Nation Color'})},
+}
+
+
+def read_layers(path):
+    """{layer name: RGBA array} of a one-frame Pixelorama file, every layer (shown or not)."""
+    z = zipfile.ZipFile(path)
+    d = json.loads(z.read('data.json'))
+    W, H = d['size_x'], d['size_y']
+    out = {}
+    for li, l in enumerate(d['layers']):
+        c = d['frames'][0]['cels'][li]
+        w, h = map(int, re.findall(r'-?\d+', c['image_size'].split('(')[1]))
+        ox, oy = map(int, re.findall(r'-?\d+', c['offset'].split('(')[1]))
+        im = np.zeros((H, W, 4), np.uint8)
+        raw = z.read(f'image_data/frames/1/layer_{li + 1}')
+        if w * h and len(raw) == w * h * 4:
+            a = np.frombuffer(raw, np.uint8).reshape(h, w, 4)
+            x0, y0, x1, y1 = max(0, ox), max(0, oy), min(W, ox + w), min(H, oy + h)
+            im[y0:y1, x0:x1] = a[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+        out[l['name']] = im
+    return out
+
+
+def _segments(a, gap=12):
+    cols = (a[:, :, 3] > 100).any(0)
+    runs, x = [], 0
+    while x < len(cols):
+        if cols[x]:
+            s0 = x
+            while x < len(cols) and cols[x]:
+                x += 1
+            if runs and s0 - runs[-1][1] < gap:
+                runs[-1] = (runs[-1][0], x)
+            else:
+                runs.append((s0, x))
+        else:
+            x += 1
+    return runs
+
+
+def walk_layer_masks(layers_folder):
+    """{(unit, sheet): (sheet, mask)} for WALK_LAYERS (replacing what the older strips gave those sheets)."""
+    man = json.load(open(os.path.join(WALK, 'manifest.json')))
+    out = {}
+    for u, rows in WALK_LAYERS.items():
+        d = man[u]
+        fw, fh, pad = d['fw'], d['fh'], d.get('pad', 2)
+        bodies = [b for b in d['sheets'] if b.startswith('body')]
+        sheets = {b: np.array(Image.open(os.path.join(WALK, u, b + '.png')).convert('RGBA')) for b in bodies}
+        masks = {b: np.zeros(sheets[b].shape[:2], np.float32) for b in bodies}
+        got = False
+        for row, (f, use) in rows.items():
+            p = os.path.join(layers_folder, f)
+            if not os.path.exists(p):
+                continue
+            got = True
+            L = read_layers(p)
+            body = L['body']
+            ri = 0 if row == 'toward' else 1
+            plain = bodies[0]
+            for fi, (s0, e0) in enumerate(_segments(body)[:int(d.get('frames', 8))]):
+                x0, x1 = max(0, s0 - 20), min(body.shape[1], e0 + 20)
+                C0 = sheets[plain][ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw]
+                dx, dy = align(body[:, x0:x1], C0)
+                for b in bodies:
+                    name = use.get(b, use.get('*'))
+                    if name is None or name not in L:
+                        continue
+                    m = (L[name][:, x0:x1, 3] > 0).astype(np.float32)
+                    cm = place(m, dx, dy, fh, fw)
+                    C = sheets[b][ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw]
+                    cm *= C[:, :, 3] > 0
+                    if '*' in use and not b.endswith('_staghide'):   # (under the armour: where the plain body shows)
+                        R = sheets[b.rsplit('_', 1)[0] + '_staghide'][ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw]
+                        cm *= np.abs(C.astype(int) - R.astype(int)).max(2) <= 6
+                    masks[b][ri * (fh + pad):ri * (fh + pad) + fh, fi * (fw + pad):fi * (fw + pad) + fw] = cm
+        if got:
+            for b in bodies:
+                out[(u, b)] = (sheets[b], masks[b])
+    return out
+
+
 def own_layers(layers_folder):
     """{(unit, sheet): (sheet, mask)} for OWN_LAYER sheets found in Daniel's Weapon animation layers folder."""
     out = {}
@@ -291,6 +385,9 @@ def main(folder, layers_folder=None):
             Image.fromarray(shade_sheet(sh, m)).save(os.path.join(G, 'units', race, f'{name}_anim_nc.png'))
             done.append(f'units/{race}/{name}_anim_nc.png')
     if layers_folder:
+        for (u, b), (sh, m) in walk_layer_masks(layers_folder).items():
+            Image.fromarray(shade_sheet(sh, m)).save(os.path.join(WALK, u, f'nc_{b}.png'))
+            done.append(f'walk/{u}/nc_{b}.png (repainted walk)')
         for (u, b), (sh, m) in own_layers(layers_folder).items():
             Image.fromarray(shade_sheet(sh, m)).save(os.path.join(WALK, u, f'nc_{b}.png'))
             done.append(f'walk/{u}/nc_{b}.png (its own layer)')

@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.5)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.6)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,16 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-20: 0.42.6 (Swampling soldier and Ogre loincloths)
+
+- Daniel repainted the Swampling soldier and Ogre colour layers in `Weapon animation layers\\<unit>\\body - walk
+  toward|away.png.pxo` (game size, one row of 8 frames, named layers). `WALK_LAYERS` in `nation_colors.py`: Swampling
+  toward has a layer per armour (Staghide, Wyvern, Bone); Swampling away and both Ogre rows one layer for all sheets,
+  kept only where the armour leaves the plain body showing (under the armour; same skin's `_staghide` sheet as the
+  reference). Every pixel on a colour layer counts (his Ogre toward layer came out shaded, not magenta). These replace
+  the older strips' masks for those walk sheets, so Swampling and Ogre eyes are no longer coloured (not on his new
+  layers; offered to add them back). Frames found by column runs of the 'body' layer, aligned to the plain sheet.
 
 ## 2026-12-20: 0.42.5 (Mages, Warlock, mail: nation colours at full strength)
 
