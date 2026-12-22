@@ -6488,6 +6488,45 @@ func cd_left(k: String) -> float:
 	return maxf(0.0, cd.get(k, 0.0) - t)
 
 
+const CD_PER_CASTER := {"spyre": "spyre", "tportal": "tportal", "gelem": "gelem", "pfire": "pfire"}
+
+## 0.42.9: how much of cooldown k is still to run, 1 (just used) .. 0, or null when it is ready: the command
+## card's sweep. c: the caster, for the spells whose cooldown is per caster. View only (reads, never writes).
+func cd_frac(k: String, c = null):
+	var left := cd_left_of(k, c)
+	if left <= 0:
+		return null
+	return clampf(left / maxf(cd_total(k, c), left), 0.0, 1.0)
+
+
+## A cooldown's full length (0 when unknown).
+func cd_total(k: String, c = null) -> float:
+	match k:
+		"spyre", "tportal", "gelem", "pfire":
+			var base: float = {"spyre": SPYRE.cd, "tportal": PORTAL_CD, "gelem": GELEM.cd, "pfire": PATH_CD}[k]
+			return base / maxf(1, mages_in(c)) if c != null else base
+		"mind":
+			return MIND.cd
+		"graverob", "trading":
+			return RES_CD
+		"rift":
+			return RIFT_CD[maxi(1, lvl("rift"))]
+		"sacred":
+			return SACRED.cd
+		"surplus":
+			return SURPLUS_CD
+		"fly":
+			return FLY_CD
+		"flamewall", "timewarp":
+			return Quests.SPELL_CD
+	return 0.0
+
+
+## The seconds left on cooldown k (per caster where it is so), for tooltips.
+func cd_left_of(k: String, c = null) -> float:
+	return cd_left(k + str(c.id)) if c != null and CD_PER_CASTER.has(k) else cd_left(k)
+
+
 func start_cast(c: Dictionary, spell: String, dur: float, data := {}) -> void:
 	if spell == "pathopen" or spell == "pathclose":
 		spend_mana(c, PATHS_MANA)

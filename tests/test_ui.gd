@@ -20,6 +20,7 @@ func run() -> Array:
 	_school(errs)
 	_orders(errs)
 	_arrows_and_sounds(errs)
+	_cd_sweep(errs)
 	var pn: Array = GameData.c("PATCH_NOTES")
 	if pn.is_empty() or pn[0].v != "v106":
 		errs.append("patch notes: the web game's v106 notes are missing")
@@ -560,3 +561,26 @@ func _arrows_and_sounds(errs: Array) -> void:
 			errs.append("sounds: %s.mp3 missing" % k)
 	if not ResourceLoader.exists("res://assets/audio/music/tavern.mp3"):
 		errs.append("music: tavern.mp3 missing")
+
+
+## 0.42.9: the command card's cooldown sweep reads how much of a cooldown is left (per caster where it is so).
+func _cd_sweep(errs: Array) -> void:
+	var g := Game.new_practice("ember", "cormac")
+	if g.cd_frac("trading") != null:
+		errs.append("cd sweep: a spell never cast should be ready")
+	g.cd["trading"] = g.t + Game.RES_CD / 2
+	if absf(float(g.cd_frac("trading")) - 0.5) > 0.01:
+		errs.append("cd sweep: half the Trading cooldown left should read 0.5, got %s" % str(g.cd_frac("trading")))
+	var c = null
+	for v in g.units:
+		if v.owner == Game.LOCAL and g.is_caster(v):
+			c = v
+			break
+	if c != null:
+		g.cd["spyre%d" % c.id] = g.t + g.cd_total("spyre", c)
+		if absf(float(g.cd_frac("spyre", c)) - 1.0) > 0.01 or g.cd_frac("spyre") != null:
+			errs.append("cd sweep: a Scouting Pyre just cast should read 1 for its caster only")
+	g.cd["surplus"] = g.t - 1
+	if g.cd_frac("surplus") != null:
+		errs.append("cd sweep: a cooldown that ran out should be ready")
+

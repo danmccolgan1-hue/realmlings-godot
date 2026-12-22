@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.8)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.9)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,16 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-22: 0.42.9 (WoW-style cooldown sweep on the command card)
+- `CommandCard._cd_sweep`: a cell with `cd` (1 just used .. 0, null = ready) keeps its normal look; a dark wedge
+  covers the icon from the sweep's edge clockwise round to 12 o'clock, with a bright edge line; a 0.35 s flash
+  when it turns ready. Hotkey and mana cost drawn above it. The orange cooldown bar is gone.
+- `Game.cd_frac(k, c)`, `cd_total(k, c)`, `cd_left_of(k, c)` (view only): per-caster keys (spyre, tportal, gelem,
+  pfire = key + caster id, length / Mages in it). `cd` is set on spells, quest spells, surplus/raids and Fly.
+  The spell tooltip's "Cooldown: n s" now reads the per-caster cooldown too (it read the bare key: never showed).
+- Garrison refill (combat overhaul, not built yet) should pass `cd` the same way.
+- Picture flag `--selmage --spellpage --cdclip=<dir> --shot=x.png`: films the spell sweeps (card corner, 150 frames).
 
 ## 2026-12-21: 0.42.8 (Woodling stone tower)
 

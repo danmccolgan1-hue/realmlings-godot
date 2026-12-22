@@ -234,7 +234,7 @@ func _draw() -> void:
 		if c.get("slot", false):   # a relic slot (a Reliquary, a scout's bag): dark gray outline, no hotkey
 			_draw_slot(r, c, i == hover)
 			continue
-		var off: bool = c.get("why") != null and not c.get("q", false)
+		var off: bool = c.get("why") != null and not c.get("q", false) and c.get("cd") == null   # (0.42.9: on cooldown, the sweep shows it)
 		var pressed := i == down and i == hover
 		var rr := r if not pressed else Rect2(r.position + Vector2(0, 2.5), r.size)
 		var cell := UiSkin.box("ui_cmd_cell_active" if c.get("glow", false) else "ui_cmd_cell_disabled" if off else "ui_cmd_cell_hover" if i == hover else "ui_cmd_cell")
@@ -281,6 +281,7 @@ func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> v
 		var lines: PackedStringArray = str(c.get("label", "")).split("\n")
 		for li in mini(lines.size(), 2):
 			draw_string(font, rr.position + Vector2(3, 24 + li * 15), lines[li], HORIZONTAL_ALIGNMENT_CENTER, CELL - 6, 12, Color(UiKit.PAPER if UiSkin.has("ui_cmd_cell") else INK, 0.5 if off else 1.0))
+	_cd_sweep(c, rr)
 	# the hotkey, the queue number, a progress bar
 	if not c.get("q", false):
 		var kr := Rect2(rr.position + Vector2(2, 2), Vector2(14, 14))
@@ -314,10 +315,55 @@ func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> v
 		draw_style_box(_sb(CHIP_HI, 1.5, 4), pr)
 		if float(c.prog) > 0:
 			draw_style_box(_sb(Color("#7fb0ff"), 0, 3), Rect2(pr.position + Vector2(1.5, 1.5), Vector2((pr.size.x - 3) * clampf(c.prog, 0, 1), pr.size.y - 3)))
-	if c.get("cd") != null:   # a spell's cooldown drains
-		var cr := Rect2(rr.position + Vector2(4, CELL - 11), Vector2(CELL - 8, 8))
-		draw_style_box(_sb(CHIP_HI, 1.5, 4), cr)
-		draw_style_box(_sb(Color("#ff9a3c"), 0, 3), Rect2(cr.position + Vector2(1.5, 1.5), Vector2((cr.size.x - 3) * clampf(c.cd, 0, 1), cr.size.y - 3)))
+
+
+var _cd_was := {}   # cell id -> it was cooling down last frame (0.42.9: for the flash when it is ready)
+var _cd_flash := {}   # cell id -> when it became ready (msec)
+const FLASH_MS := 350.0
+const SWEEP_DARK := Color(0.06, 0.06, 0.08, 0.68)
+const SWEEP_EDGE := Color("#ffecaa")
+
+## 0.42.9: a cooldown, World of Warcraft style: the icon darkens on use and a lit wedge sweeps clockwise from
+## 12 o'clock, uncovering it until it is ready; then a short flash. c.cd: the part still to run, 1 .. 0.
+func _cd_sweep(c: Dictionary, rr: Rect2) -> void:
+	var id := str(c.get("id", ""))
+	var now := Time.get_ticks_msec()
+	var r := rr.grow(-6)   # the icon area, inside the frame
+	if c.get("cd") == null:
+		if _cd_was.get(id, false):
+			_cd_flash[id] = now
+		_cd_was.erase(id)
+		var f0 = _cd_flash.get(id)
+		if f0 != null:
+			var a := 1.0 - (now - int(f0)) / FLASH_MS
+			if a <= 0:
+				_cd_flash.erase(id)
+			else:
+				draw_rect(r, Color(1, 0.98, 0.86, 0.6 * a))
+		return
+	_cd_was[id] = true
+	_cd_flash.erase(id)
+	var left: float = clampf(float(c.cd), 0.0, 1.0)
+	var a0 := -PI / 2 + TAU * (1.0 - left)   # the sweep's edge; dark from there clockwise round to 12 o'clock
+	var cen := r.get_center()
+	var pts := PackedVector2Array([cen])
+	var steps := maxi(2, ceili(left * 180))
+	for j in steps + 1:
+		pts.append(_on_square(cen, r, a0 + TAU * left * j / steps))
+	if pts.size() >= 3:
+		draw_colored_polygon(pts, SWEEP_DARK)
+	var edge := _on_square(cen, r, a0)
+	draw_line(cen, edge, Color(SWEEP_EDGE, 0.35), 4.0, true)
+	draw_line(cen, edge, SWEEP_EDGE, 1.5, true)
+
+
+## Where a ray from the centre at angle a leaves rect r.
+static func _on_square(cen: Vector2, r: Rect2, a: float) -> Vector2:
+	var d := Vector2(cos(a), sin(a))
+	var hx := r.size.x / 2
+	var hy := r.size.y / 2
+	var k := minf(hx / absf(d.x) if absf(d.x) > 0.0001 else INF, hy / absf(d.y) if absf(d.y) > 0.0001 else INF)
+	return cen + d * k
 
 
 const SLOT_EDGE := Color("#4a4a52")

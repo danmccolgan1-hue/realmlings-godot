@@ -1053,6 +1053,9 @@ func _maybe_screenshot() -> void:
 					map.selected_unit = v
 					hud.select_unit(v)
 					hud.army_spells = OS.get_cmdline_user_args().has("--spellpage")).call_deferred()
+				for a in OS.get_cmdline_user_args():   # 0.42.9 pictures: --cdclip=<dir>: the cooldown sweeps, frame by frame
+					if a.begins_with("--cdclip="):
+						_cd_clip.call_deferred(v, a.substr(9))
 				break
 	if OS.get_cmdline_user_args().has("--gangs"):   # 0.42.0 pictures: a gang of each race next to the capital, and a sheltering pair
 		var q0: int = game.capital
@@ -1268,6 +1271,8 @@ func _maybe_screenshot() -> void:
 				mv.global_position = mv.position
 				Input.parse_input_event(mv)
 				await get_tree().process_frame
+	if Array(OS.get_cmdline_user_args()).any(func(x): return x.begins_with("--cdclip=")):
+		return   # (the clip quits when it is done)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(shot)
 	get_tree().quit()
@@ -1887,3 +1892,33 @@ func _v197b_shot(what: String) -> void:
 func _exit_tree() -> void:
 	if thread and thread.is_started():
 		thread.wait_to_finish()
+
+
+## Pictures (0.42.9): the caster's spells used one after another, their cooldown sweeps filmed: dir/f0000.png...
+## (each sweep is sped up to 3 s; the card's bottom-right corner only).
+func _cd_clip(v: Dictionary, dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	for i in 20:
+		await get_tree().process_frame
+	var keys := []
+	for k in Game.SPELLS:
+		if game.lvl(k):
+			keys.append(k)
+	const N := 150
+	for f in N:
+		for i in keys.size():
+			var k: String = keys[i]
+			var key: String = k + str(v.id) if Game.CD_PER_CASTER.has(k) else k
+			var p := clampf((f - 12 - i * 14) / 90.0, -1.0, 1.0)
+			if p >= 0.0 and p < 1.0:
+				var tot := game.cd_total(k, v)
+				game.cd[key] = game.t + (tot if tot > 0 else 60.0) * (1.0 - p)
+			else:
+				game.cd.erase(key)
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		var w := img.get_width()
+		var h := img.get_height()
+		img.get_region(Rect2i(w - 300, h - 330, 300, 330)).save_png("%s/f%04d.png" % [dir, f])
+	get_tree().quit()
+

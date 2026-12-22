@@ -595,7 +595,7 @@ func commands_of(u) -> Array:
 	if army and not spell_page and game.has_art(Game.LOCAL, "slippers"):   # v95: Winged Slippers
 		for cell in [9, 10, 11]:
 			if out[cell] == null and not list.any(func(c): return c.get("cell", -1) == cell):
-				out[cell] = {"id": "fly", "label": "Fly\n(Slippers)", "why": game.fly_why(u), "name": "Fly (Winged Slippers)",
+				out[cell] = {"id": "fly", "label": "Fly\n(Slippers)", "why": game.fly_why(u), "name": "Fly (Winged Slippers)", "cd": game.cd_frac("fly"),
 					"desc": "Click this, then a province: the army flies there over walls, rivers and mountains. Then the Slippers rest for a minute.", "ok": "Click, then pick a province"}
 				break
 	for c in list:
@@ -849,10 +849,11 @@ func _spell_cmd(u: Dictionary, k: String) -> Dictionary:
 	var left := ""
 	if casting and is_finite(u.cast.dur):
 		left = " %d s left." % ceili(u.cast.dur - (game.t - u.cast.t0))
-	var cd_tip := (" Cooldown: %d s." % ceili(game.cd_left(k))) if game.cd_left(k) > 0 else ""
+	var cd_tip := (" Cooldown: %d s." % ceili(game.cd_left_of(k, u))) if game.cd_left_of(k, u) > 0 else ""
 	return {"id": "spell:" + k, "label": "%s\n%s" % [label, "stop" if casting else ("%s mana" % mana if mana is int else str(mana))], "why": null if casting else game.cast_why(u, k),
 		"name": label + (" (casting)" if casting else ""), "desc": str(game.TECH_BY_ID[game.line_tech(k)].get("blurb", "")) + left + cd_tip,
-		"ok": "Click to stop casting" if casting else "Click to cast", "mana": _mana_txt(game.mc(mana)) if not casting else null}
+		"ok": "Click to stop casting" if casting else "Click to cast", "mana": _mana_txt(game.mc(mana)) if not casting else null,
+		"cd": null if casting else game.cd_frac(k, u)}
 
 
 ## 0.42.0: All Clear! on a fort's or capital's card, while anyone shelters there ({} when no one does).
@@ -874,7 +875,7 @@ func _surplus_cmd(e: Dictionary, res: String) -> Dictionary:
 	var left := game.cd_left("surplus")
 	var lab := ("%s Raid\n%s" % [res.capitalize(), ("%d s" % ceili(left)) if left > 0 else "%dg → %d" % [int(d.gold), int(d[res])]]) if game.is_sw() else ("Buy %s\n%s" % [res, ("%d s" % ceili(left)) if left > 0 else "300g → 100"])
 	return {"id": "surplus:" + res, "label": lab, "why": game.surplus_why(prov, int(e.slot), res), "name": nm, "cost": {"gold": int(d.gold)},
-		"icon_path": "icons/common/cmd_%s%s.png" % ([res, "raid"] if game.is_sw() else ["buy", res]), "cd": (left / Game.SURPLUS_CD) if left > 0 else null,
+		"icon_path": "icons/common/cmd_%s%s.png" % ([res, "raid"] if game.is_sw() else ["buy", res]), "cd": game.cd_frac("surplus"),
 		"desc": str(game.TECH_BY_ID[tid].blurb) + ((" Now: %d Thugs inside: %d gold for %d %s." % [int(d.n), int(d.gold), int(d[res]), res]) if game.is_sw() else ""),
 		"ok": "Click to raid" if game.is_sw() else "Click to buy"}
 
@@ -902,7 +903,7 @@ func _spell2_cmd(u: Dictionary, k: String) -> Dictionary:
 func _qspell_cmd(u: Dictionary, k: String) -> Dictionary:
 	var sw := Quests.spell_why(game, u, k)
 	return {"id": "qspell:" + k, "label": "%s\n%d mana" % [Quests.SPELLS[k].name, Quests.SPELL_MANA], "why": null if sw == "" else sw, "mana": _mana_txt(game.mc(Quests.SPELL_MANA)),
-		"name": Quests.SPELLS[k].name, "icon_path": "icons/common/cmd_%s.png" % k, "ok": "Click, then pick a neighboring province" if k == "flamewall" else "Click, then pick a building here",
+		"name": Quests.SPELLS[k].name, "icon_path": "icons/common/cmd_%s.png" % k, "cd": game.cd_frac(k), "ok": "Click, then pick a neighboring province" if k == "flamewall" else "Click, then pick a building here",
 		"desc": "A wall of fire on the border with a neighboring province for %d s: only your units pass, and nothing can break it. One at a time." % int(Quests.FLAME_TIME) if k == "flamewall"
 			else "One building in this province works twice as fast: twice its gold, wood or food, twice its research, soldiers in half the time. Until you warp another."}
 

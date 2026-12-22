@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.9", "date": "December 22, 2026", "items": [
+		["Cooldowns", "A command on cooldown darkens, and a lit wedge sweeps round its icon until it is ready again, then flashes (in place of the orange bar). Every spell with a cooldown, Purchase Wood and Food, the Raids, the Spell Books' spells and the Winged Slippers."]]},
 	{"v": "Godot 0.42.8", "date": "December 21, 2026", "items": [
 		["Walls", "Woodling stone walls have towers again, in the Woodlings' white stone."]]},
 	{"v": "Godot 0.42.7", "date": "December 21, 2026", "items": [
