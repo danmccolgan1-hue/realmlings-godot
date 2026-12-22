@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.43.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.43.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,10 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-22: 0.43.1 (battle health bars)
+- `MapEffects._hp_bar` over each line figure (`hp` = soldier hp / mx from `a.sol` / `b.gar.sol`). Picture flag
+  `--rounds=n` with `--battle --wide --inbattle` (how many rounds in).
 
 ## 2026-12-22: 0.43.0 (combat overhaul, Daniel's design: claude/combat-overhaul-sims-0430.md in the project)
 - `scripts/sim/duel.gd` (class Duel) fights every battle: `Game.fight_battles` calls `Duel.step(g, b, now)` when

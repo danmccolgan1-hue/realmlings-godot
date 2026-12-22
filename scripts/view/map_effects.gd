@@ -312,6 +312,9 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			var a0 := -1.2 if f.dir < 0 else PI + 1.2
 			var a1 := 1.2 if f.dir < 0 else PI - 1.2
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
+	for f in all:   # 0.43.0: each soldier's health, over his head
+		if f.has("hp"):
+			_hp_bar(Vector2(f.x, f.y - 33), float(f.hp))
 	_missiles(g, all, cx, cy, t)
 	var bo: Array = (b.get("order") if b.get("order") != null else sides.keys()).filter(func(o): return sides.has(o))
 	for o in bo:   # 0.42.7: placeholder boss attacks, until Daniel draws them
@@ -320,6 +323,17 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 				_boss_attack(a, Vector2(cx, cy), t, -1 if _camp_dir(b, int(o), bo) < 0 else 1)
 	_battle_marks(cx, cy, t)
 	_side_marks(g, b, cx, cy)
+
+
+## A soldier's health bar: green, yellow below half, red below a quarter, on a dark strip.
+func _hp_bar(at: Vector2, f: float) -> void:
+	var w := 12.0
+	var h := 2.2
+	var r := Rect2(at - Vector2(w / 2, h / 2), Vector2(w, h))
+	v.draw_rect(r.grow(0.6), Color(0.08, 0.06, 0.08, 0.85))
+	var col := Color("#5fd35a") if f > 0.5 else Color("#f2c53d") if f > 0.25 else Color("#e5493a")
+	if f > 0:
+		v.draw_rect(Rect2(r.position, Vector2(w * f, h)), col)
 
 
 ## Which side a nation stands on in battle b: -1 left, 1 right.
@@ -370,7 +384,8 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 				var hit_age: float = g.t - float(b.get("hits", {}).get(o, -9.0))
 				var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
 				out.append({"k": k, "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
-					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0})
+					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0,
+					"hp": clampf(float(sd.hp) / maxf(1.0, float(sd.mx)), 0.0, 1.0)})
 	return out
 
 

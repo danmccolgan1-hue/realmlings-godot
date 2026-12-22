@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.43.1", "date": "December 22, 2026", "items": [
+		["Battles", "Every soldier in a battle line has a health bar over his head: green, yellow below half, red below a quarter."]]},
 	{"v": "Godot 0.43.0", "date": "December 22, 2026", "items": [
 		["Combat overhaul", "Battles are fought soldier by soldier. Each side stands in a line 12 wide; every soldier strikes the enemy across from him, or one on a diagonal, and the rest wait in reserve to step into a gap. Archers, crossbowmen, slingers and Mages shoot from a back row at a random enemy in the front line; melee soldiers in the back deal nothing."],
 		["Blows", "Critical blows (10% for every weapon, 15% for axes) land twice as hard. Armor stops 90% of what it used to. Swords parry (20%: half the blow). Shields block by the attacker's weapon tier (a Tower Shield 30% against Tier I down to 5% against Tier IV; 25% against arrows; never Mages). Thrusting swords with Crushing Blows riposte (5%): the attacker is stunned and struck back at once."],

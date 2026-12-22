@@ -756,6 +756,8 @@ func _maybe_screenshot() -> void:
 			shot = a.substr(7)
 		elif a.begins_with("--play="):
 			play = float(a.substr(7))
+		elif a.begins_with("--rounds="):
+			ROUNDS_IN = int(a.substr(9))
 	if shot == "":
 		return
 	map.selected_prov = game.capital
