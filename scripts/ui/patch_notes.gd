@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.43.2", "date": "December 22, 2026", "items": [
+		["Fixes", "An army sent to rest or retrofit stays at the Barracks (it walked back and forth). Archers, crossbowmen and slingers are never retrofitted: they stay as they are. A monster in battle is drawn once (it showed twice). A battle shows its lines from the first moment (the old melee flashed first). Rock Armor circles the army's battle line."],
+		["Army switches", "Charge! shows only for an army with Riders, Set Pikes only with spearmen, Ogre Crush! only with Ogres."]]},
 	{"v": "Godot 0.43.1", "date": "December 22, 2026", "items": [
 		["Battles", "Every soldier in a battle line has a health bar over his head: green, yellow below half, red below a quarter."]]},
 	{"v": "Godot 0.43.0", "date": "December 22, 2026", "items": [

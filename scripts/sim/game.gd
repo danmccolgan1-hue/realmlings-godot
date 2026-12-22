@@ -7952,7 +7952,21 @@ func switch_why(a: Dictionary, k: String) -> String:
 		return "Armies only"
 	if not tech_of(int(a.owner), SWITCHES[k].tech):
 		return "Research " + str(TECH_BY_ID[SWITCHES[k].tech].name) if TECH_BY_ID.has(SWITCHES[k].tech) else "Not researched"
+	if not a.troops.keys().any(func(kk): return switch_fits(k, stats_of(kk, int(a.owner)))):   # (0.43.2: only with soldiers it works for)
+		return {"charge": "No Riders in this army", "pikes": "No spearmen in this army", "ocrush": "No Ogres in this army"}[k]
 	return ""
+
+
+## Whether switch k works for a soldier with stats st: Charge! for Riders, Set Pikes for spearmen, Ogre Crush! for Ogres.
+static func switch_fits(k: String, st: Dictionary) -> bool:
+	match k:
+		"charge":
+			return st.get("cav", false) and not st.get("ogre", false) and not st.get("champ", false)
+		"pikes":
+			return st.get("fam") == "pole"
+		"ocrush":
+			return st.get("ogre", false)
+	return false
 
 
 func set_switch(list: Array, k: String, on: bool) -> void:
@@ -9310,13 +9324,14 @@ func retro_cost(from: String, to: String) -> Dictionary:
 	return c
 
 
+## (0.43.2: archers, crossbowmen and slingers are never retrofitted: they stay as they are, beside the rest.)
 func retro_plan(a: Dictionary, to: String) -> Dictionary:
 	var cav: bool = DSTATS[to].get("cav", false)
 	var total := {}
 	var n := 0
 	for k in a.troops:
 		var c: int = a.troops[k]
-		if k == to or k == MAGE or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav or not c:
+		if k == to or k == MAGE or DSTATS.get(k, {}).get("ranged", false) or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav or not c:
 			continue
 		n += c
 		var rc := retro_cost(k, to)
@@ -9339,7 +9354,7 @@ func retrofit_now(a: Dictionary, to: String) -> int:
 	var cav: bool = DSTATS[to].get("cav", false)
 	var n := 0
 	for k in a.troops.keys():
-		if k == to or k == MAGE or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav:
+		if k == to or k == MAGE or DSTATS.get(k, {}).get("ranged", false) or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav:
 			continue
 		n += a.troops[k]
 		a.troops[to] = a.troops.get(to, 0) + a.troops[k]
@@ -9517,7 +9532,8 @@ func go_to_barracks(a: Dictionary) -> void:
 	if sp.is_empty():
 		return
 	var at := Geo.clamp_into(G.provs[a.prov], float(sp[0]), float(sp[1]) + 30.0)
-	a.path = [{"x": at[0], "y": at[1]}]
+	a.path = [{"x": at[0], "y": at[1], "slot": true}]   # (0.43.2: it stays there; without "slot" it walked back to a slot)
+	a.slot = -1
 	a.final = a.prov
 	a.moving = true
 

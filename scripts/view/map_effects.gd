@@ -267,8 +267,8 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		if not Art.fx(v, "dust", Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), int(f * 6), 34 + f * 14, Color(1, 1, 1, 0.8)):
 			v.draw_circle(Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), 8 + f * 12, Color("#e9dcc0", 0.35 * (1 - f)))
 	var all := []
-	if b.get("ln") is Dictionary and Duel.ON:   # 0.43.0: the battle's own lines, 12 wide, and the back rows
-		all = _line_figs(g, b, sides, cx, cy, t)
+	if Duel.ON:   # 0.43.0: the battle's own lines, 12 wide, and the back rows (none yet: nothing, 0.43.2)
+		all = _line_figs(g, b, sides, cx, cy, t) if b.get("ln") is Dictionary else []
 		order = []
 	for i in order.size():
 		var o: int = order[i]
@@ -352,7 +352,7 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 	var who := {}   # soldier id -> [soldier, army or the garrison's owner]
 	for o in sides:
 		for a in sides[o]:
-			if a.get("sol") is Array:
+			if a.get("sol") is Array and a.get("monster") == null and a.get("boss") == null:   # (0.43.2: a monster fights as itself, its own picture)
 				for s2 in a.sol:
 					who[int(s2.u)] = [s2, a]
 	var gr = b.get("gar")
@@ -1109,36 +1109,43 @@ func _race_magic_over(g: Game, t: float) -> void:
 		# Rock Armor: plates of stone circle the army while the shield holds; a stone bar shows what is left
 		var rk = u.get("rock")
 		var ring := _army_ring(u) if rk != null or u.get("rockBroke") != null else Vector2.ZERO
+		var ac := Vector2(u.x, u.y)
+		var ub = u.get("battle")
+		if Duel.ON and ub is Dictionary and ub.get("ln") is Dictionary and (rk != null or u.get("rockBroke") != null):   # (0.43.2: round its line in battle)
+			var bc := g.battle_center(int(ub.prov))
+			var dir := _camp_dir(ub, int(u.owner), ub.get("order", []))
+			ac = Vector2(bc[0] + dir * 33 * sqrt(UKK), bc[1] + 16)
+			ring = Vector2(44, 80)
 		if rk != null and rk.hp > 0 and Art.fx_info("rock_armor") != null:   # (0.42.7: Daniel's rocks, round the whole army)
 			var nr := 8
 			for k in nr:
 				var q := t * 0.8 + k * TAU / nr
 				var depth := sin(q)   # (-1 behind the army, 1 in front)
-				var x := Vector2(u.x + cos(q) * ring.x, u.y - 14 + sin(q) * ring.y - 6 * sin(t * 2.0 + k))
+				var x := Vector2(ac.x + cos(q) * ring.x, ac.y - 14 + sin(q) * ring.y - 6 * sin(t * 2.0 + k))
 				Art.fx(v, "rock_armor", x, (k + u.id) % 6, 12.0 * (0.85 + 0.15 * depth), Color(0.72 + 0.28 * (depth + 1) / 2, 0.72 + 0.28 * (depth + 1) / 2, 0.72 + 0.28 * (depth + 1) / 2, 1))
 			var w2 := 44.0
-			var bar2 := Rect2(u.x - w2 / 2, u.y + ring.y + 8, w2, 5)
+			var bar2 := Rect2(ac.x - w2 / 2, ac.y + ring.y + 8, w2, 5)
 			v.draw_rect(bar2, OL)
 			v.draw_rect(Rect2(bar2.position + Vector2(1, 1), Vector2((w2 - 2) * clampf(rk.hp / rk.max, 0, 1), 3)), Color("#a8a29a"))
 		elif rk != null and rk.hp > 0:
 			for k in 6:
 				var q := t * 0.8 + k * TAU / 6
-				var x := Vector2(u.x + cos(q) * 34, u.y - 16 + sin(q) * 12)
+				var x := Vector2(ac.x + cos(q) * 34, ac.y - 16 + sin(q) * 12)
 				v.draw_colored_polygon(PackedVector2Array([x + Vector2(-6, 4), x + Vector2(-4, -5), x + Vector2(4, -6), x + Vector2(7, 2), x + Vector2(2, 6)]), Color("#a8a29a"))
 			var w := 44.0
-			var bar := Rect2(u.x - w / 2, u.y + 14, w, 5)
+			var bar := Rect2(ac.x - w / 2, ac.y + 14, w, 5)
 			v.draw_rect(bar, OL)
 			v.draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((w - 2) * clampf(rk.hp / rk.max, 0, 1), 3)), Color("#a8a29a"))
 		elif u.get("rockBroke") != null and g.t - u.rockBroke < 1.0 and Art.fx_info("rock_armor") != null:   # (the rocks fly apart)
 			var f: float = g.t - u.rockBroke
 			for k in 8:
 				var q := k * TAU / 8
-				Art.fx(v, "rock_armor", Vector2(u.x + cos(q) * (ring.x + f * 40), u.y - 14 + sin(q) * ring.y - sin(f * PI) * 26 + f * f * 30), (k + u.id) % 6, 12.0, Color(1, 1, 1, 1 - f), false, f * 4.0 * (1 if k % 2 else -1))
+				Art.fx(v, "rock_armor", Vector2(ac.x + cos(q) * (ring.x + f * 40), ac.y - 14 + sin(q) * ring.y - sin(f * PI) * 26 + f * f * 30), (k + u.id) % 6, 12.0, Color(1, 1, 1, 1 - f), false, f * 4.0 * (1 if k % 2 else -1))
 		elif u.get("rockBroke") != null and g.t - u.rockBroke < 1.0:
 			var f: float = g.t - u.rockBroke
 			for k in 6:
 				var q := k * TAU / 6
-				_disc(Vector2(u.x + cos(q) * (34 + f * 30), u.y - 16 + sin(q) * 12 + f * 20), 4, 3, Color(0.66, 0.64, 0.6, 1 - f))
+				_disc(Vector2(ac.x + cos(q) * (34 + f * 30), ac.y - 16 + sin(q) * 12 + f * 20), 4, 3, Color(0.66, 0.64, 0.6, 1 - f))
 
 
 ## 0.42.7: the half-widths of the ring round army u's figures (the same layout as MapView._army), with room for the

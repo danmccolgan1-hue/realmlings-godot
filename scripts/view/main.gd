@@ -886,6 +886,8 @@ func _maybe_screenshot() -> void:
 		gang.troops = {"d-sword": 5}
 		if OS.get_cmdline_user_args().has("--wide"):   # 0.43.0 pictures: 12-wide lines and back rows, at the capital (its garrison too)
 			army = game.new_army(game.capital, {"d-sword": 14, "d-rider": 4, "rng-realm": 6})
+			if OS.get_cmdline_user_args().has("--fxrock"):   # (0.43.2 pictures: Rock Armor round the line)
+				army.rock = {"hp": 400.0, "max": 400.0}
 			gang.prov = game.capital
 			gang.troops = {"d-sword": 30, "d-spear": 8, "rng-realm": 4}
 			gang.prov = army.prov

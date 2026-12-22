@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.43.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.43.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,14 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-22: 0.43.2 (Daniel's fixes list)
+- `go_to_barracks`: its waypoint is a slot one (slot −1), so the army stays (it walked to a slot and back).
+- `retro_plan` / `retrofit_now` skip ranged kinds. `switch_why` / `Game.switch_fits`: a switch only with its
+  soldiers. `Duel.step` forms the lines at once; the view draws no old melee under Duel. `_line_figs` skips
+  monsters and bosses (they draw as themselves). Rock Armor in a battle circles the camp's line (`ac`).
+- Reported, not changed: MP settings (profile switching on the multiplayer page / two copies on one computer
+  share settings files); armies entering the fog (the 2026-12-06 one-province rule, and enemy land at war).
 
 ## 2026-12-22: 0.43.1 (battle health bars)
 - `MapEffects._hp_bar` over each line figure (`hp` = soldier hp / mx from `a.sol` / `b.gar.sol`). Picture flag

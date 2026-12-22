@@ -239,6 +239,10 @@ static func step(g: Game, b: Dictionary, now: float) -> void:
 		for y in c1:
 			if g.hostile(x, y) and not (b.foes as Array).has([x, y]):
 				b.foes.append([x, y])
+	if not b.has("ln"):   # (0.43.2: the lines form at once, so the battle never shows the old melee)
+		var cache0 := {}
+		for cc in [c0, c1]:
+			_form(g, b, _camp(g, b, cc, sides, cache0))
 	if now < b.next:
 		return
 	b.next = now + g.ROUND
