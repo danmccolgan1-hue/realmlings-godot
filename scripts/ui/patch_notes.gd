@@ -5,6 +5,13 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.7", "date": "December 21, 2026", "items": [
+		["New art", "Take Shelter!, All Clear!, Purchase Wood and Food (Wood and Food Raids for Swamplings), Riptide, Axe Mastery, Swift Ogres, Advanced Warfare and the province limit have new pictures."],
+		["Walls", "Woodlings build living-wood palisades and white stone walls with an arched gate; Swamplings build crooked log palisades and bone-spiked walls."],
+		["Battles", "Archers, crossbowmen and slingers shoot arrows, bolts and stones; bosses breathe fire and frost, hurl fireballs, stomp and slash (stand-ins until their own art)."],
+		["Effects", "Riptide crashes onto the wall as a great wave; Rock Armor's stones circle the whole army."],
+		["Victory", "Each race has its own victory picture."],
+		["Fallen soldiers", "Soldiers falling in battle keep their armor and their nation's colors."]]},
 	{"v": "Godot 0.42.6", "date": "December 20, 2026", "items": [
 		["Nation colors", "Swampling soldiers' vests and loincloths and Ogres' loincloths wear the nation's colors, under their armor."]]},
 	{"v": "Godot 0.42.5", "date": "December 20, 2026", "items": [

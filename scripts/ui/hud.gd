@@ -736,7 +736,7 @@ func commands_of(u) -> Array:
 					break
 	if army and int(u.troops.get(Game.GELEM_ID, 0)) > 0 and u.troops.keys().all(func(k): return k == Game.GELEM_ID or int(u.troops[k]) <= 0):   # 0.42.0: Riptide (F)
 		var why_r = "Not during battle" if u.get("battle") != null else "Stop moving first" if u.moving else null
-		out[7] = {"id": "riptide", "label": "Riptide", "why": why_r, "name": "Riptide", "icon_path": "icons/wood/tech_gelemental.png",
+		out[7] = {"id": "riptide", "label": "Riptide", "why": why_r, "name": "Riptide", "icon_path": "icons/wood/cmd_riptide.png",
 			"desc": "Click this, then a neighboring enemy province: the Grand Elemental crashes into the wall on that border like a Shockwave, with no casting. The wall is gone, whatever its health, and so is the elemental. No mana; armies there aren't hurt.",
 			"ok": "Click, then pick a neighboring province"}
 	if (u.kind == game.WAYFINDER or u.kind == Game.MASON) and u.owner == Game.LOCAL and not (u.kind == Game.MASON and mason_adv):   # 0.42.0
@@ -874,7 +874,7 @@ func _surplus_cmd(e: Dictionary, res: String) -> Dictionary:
 	var left := game.cd_left("surplus")
 	var lab := ("%s Raid\n%s" % [res.capitalize(), ("%d s" % ceili(left)) if left > 0 else "%dg → %d" % [int(d.gold), int(d[res])]]) if game.is_sw() else ("Buy %s\n%s" % [res, ("%d s" % ceili(left)) if left > 0 else "300g → 100"])
 	return {"id": "surplus:" + res, "label": lab, "why": game.surplus_why(prov, int(e.slot), res), "name": nm, "cost": {"gold": int(d.gold)},
-		"icon_path": "icons/common/res_%s.png" % res, "cd": (left / Game.SURPLUS_CD) if left > 0 else null,
+		"icon_path": "icons/common/cmd_%s%s.png" % ([res, "raid"] if game.is_sw() else ["buy", res]), "cd": (left / Game.SURPLUS_CD) if left > 0 else null,
 		"desc": str(game.TECH_BY_ID[tid].blurb) + ((" Now: %d Thugs inside: %d gold for %d %s." % [int(d.n), int(d.gold), int(d[res]), res]) if game.is_sw() else ""),
 		"ok": "Click to raid" if game.is_sw() else "Click to buy"}
 

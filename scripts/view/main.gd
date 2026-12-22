@@ -988,10 +988,19 @@ func _maybe_screenshot() -> void:
 			for u in game.units:
 				if u.kind == "army" and u.owner == Game.LOCAL:
 					u.troops[cav] = 3
+		if OS.get_cmdline_user_args().has("--fxranged"):   # (0.42.7 pictures: archers, crossbows and slingers shooting)
+			gang.troops["rng-swamp"] = 3
+			for u in game.units:
+				if u.kind == "army" and u.owner == Game.LOCAL:
+					u.troops["rng-" + game.race()] = 4
 		gang.seen = true
 		for i in 40:
 			game.paused = false
 			game.update(200.0 + i * 0.1)
+		if OS.get_cmdline_user_args().has("--fxrock"):   # (0.42.7 pictures: Rock Armor round your army)
+			for u in game.units:
+				if u.kind == "army" and u.owner == Game.LOCAL:
+					u.rock = {"hp": 60.0, "max": 100.0}
 		var mg = game.new_army(game.open_nbr[game.capital][0].q, {game.MAGE: 1})
 		game.explored[mg.prov] = true
 		game.visible[mg.prov] = true
@@ -1006,6 +1015,25 @@ func _maybe_screenshot() -> void:
 		game.paused = true
 		var c: Array = game.G.provs[game.capital].ic
 		cam.position = Vector2(c[0] + 150, c[1] + 120)
+	for a in OS.get_cmdline_user_args():   # 0.42.7 pictures: walls round the capital (--walls=stone: researched stone)
+		if a == "--walls" or a.begins_with("--walls="):
+			if a == "--walls=stone":
+				game.grant_tech("walls2")
+			for n in game.open_nbr[game.capital].duplicate():
+				game.raise_wall(game.capital, n.q, Game.LOCAL, game.capital)
+			var V: Array = game.world.vertices
+			var mids := []
+			for i in game.walls:
+				var e: Dictionary = game.world.edges[i]
+				game.explored[e.a] = true
+				game.explored[e.b] = true
+				mids.append(Vector2((V[e.v[0]][0] + V[e.v[1]][0]) / 2.0, (V[e.v[0]][1] + V[e.v[1]][1]) / 2.0))
+			var wi := 0
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--wallat="):
+					wi = int(a2.substr(9))
+			if not mids.is_empty():
+				set_meta("wall_shot", mids[wi % mids.size()])   # (the camera goes there after go_home below)
 	if OS.get_cmdline_user_args().has("--dipltruce") and not game.nations.is_empty():   # 0.41.0 pictures: truce timers
 		for o in game.nations:
 			game.met[o] = true
@@ -1138,6 +1166,8 @@ func _maybe_screenshot() -> void:
 			cam.zoom = Vector2(float(a.substr(7)), float(a.substr(7)))
 	if OS.get_cmdline_user_args().has("--siege") and army != null:
 		cam.position = Vector2(army.x, army.y)
+	if has_meta("wall_shot"):
+		cam.position = get_meta("wall_shot")
 	for a in OS.get_cmdline_user_args():
 		if a == "--death" and game.uq() != null and game.uq().death >= 0:   # pictures: Death Mountain
 			var dp: int = game.uq().death

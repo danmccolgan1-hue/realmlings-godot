@@ -1134,6 +1134,42 @@
    "ay": 0,
    "scale": 1,
    "kind": "thug:A"
+  },
+  "tech_advwar.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "advwar"
+  },
+  "tech_woodsurplus.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "woodsurplus"
+  },
+  "tech_foodsurplus.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "foodsurplus"
+  },
+  "tech_charge.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "charge"
+  },
+  "tech_setpikes.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "setpikes"
+  },
+  "tech_garrisons.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "garrisons"
   }
  }
 }

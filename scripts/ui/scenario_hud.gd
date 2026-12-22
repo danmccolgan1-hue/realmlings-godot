@@ -257,12 +257,17 @@ func _show_end(result: String, title := "", sub_text := "", stats := {}, ranking
 
 ## The Victory or Defeat picture: the artist's, or a placeholder.
 func _art(result: String) -> Control:
-	if ResourceLoader.exists(ART[result]):
+	var path: String = ART[result]
+	var race := str(game.race(Game.LOCAL)) if game != null and game.has_method("race") else ""
+	if result == "victory" and ResourceLoader.exists("res://assets/art/ui/victory_%s.png" % race):   # (0.42.7: Daniel's art, by race)
+		path = "res://assets/art/ui/victory_%s.png" % race
+	if ResourceLoader.exists(path):
 		var tr := TextureRect.new()
-		tr.texture = load(ART[result])
+		tr.texture = load(path)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(420, 200)
+		tr.custom_minimum_size = Vector2(420, 360 if path.contains("victory_") else 200)
 		return tr
 	var c := PanelContainer.new()
 	var sb := StyleBoxFlat.new()

@@ -240,6 +240,42 @@
       "fh": 128,
       "fps": 12,
       "pixel": true
+    },
+    "riptide.png": {
+      "w": 1408,
+      "h": 256,
+      "ax": 88.0,
+      "ay": 128.0,
+      "scale": 2.0,
+      "frames": 8,
+      "fw": 176,
+      "fh": 256,
+      "fps": 8,
+      "pixel": true
+    },
+    "rock_armor.png": {
+      "w": 210,
+      "h": 36,
+      "ax": 17.5,
+      "ay": 18.0,
+      "scale": 2.7,
+      "frames": 6,
+      "fw": 35,
+      "fh": 36,
+      "fps": 1,
+      "pixel": true
+    },
+    "missiles.png": {
+      "w": 96,
+      "h": 32,
+      "ax": 16.0,
+      "ay": 16.0,
+      "scale": 2.7,
+      "frames": 3,
+      "fw": 32,
+      "fh": 32,
+      "fps": 0,
+      "pixel": true
     }
   }
 }

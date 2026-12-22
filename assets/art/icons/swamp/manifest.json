@@ -1280,6 +1280,24 @@
    "ay": 0,
    "scale": 1,
    "kind": "thug:A"
+  },
+  "tech_woodsurplus.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "woodsurplus"
+  },
+  "tech_foodsurplus.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "foodsurplus"
+  },
+  "tech_ogrecrush.png": {
+   "ax": 44,
+   "ay": 44,
+   "scale": 1,
+   "tech": "ogrecrush"
   }
  }
 }

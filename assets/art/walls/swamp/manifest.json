@@ -1,0 +1,37 @@
+{
+ "note": "0.42.7: Daniel's race walls (Retro Diffusion rotation sheets, cells picked by tools); ay = the foot.",
+ "images": {
+  "pal_front.png": {
+   "w": 66,
+   "h": 65,
+   "ax": 33.0,
+   "ay": 55,
+   "scale": 4.4444,
+   "pixel": true
+  },
+  "pal_diag.png": {
+   "w": 65,
+   "h": 78,
+   "ax": 32.5,
+   "ay": 67,
+   "scale": 4.4444,
+   "pixel": true
+  },
+  "spiked_front.png": {
+   "w": 71,
+   "h": 71,
+   "ax": 35.5,
+   "ay": 65,
+   "scale": 3.6364,
+   "pixel": true
+  },
+  "spiked_diag.png": {
+   "w": 70,
+   "h": 81,
+   "ax": 35.0,
+   "ay": 77,
+   "scale": 3.8182,
+   "pixel": true
+  }
+ }
+}

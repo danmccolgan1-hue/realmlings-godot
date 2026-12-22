@@ -169,7 +169,7 @@ static func _row(u: String, r: int, body: String, main: String, off: String, shi
 
 ## Draw a planned soldier: row r (0 toward, 1 away), frame fi, mirrored when flip, its feet on `at`.
 ## tint (0.42.3): the owner's colour over the body's painted parts (`nc_<body>` sheets, tools/art/nation_colors.py).
-static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, flip: bool, size_mul := 1.0, alpha := 1.0, tint := Color.TRANSPARENT) -> void:
+static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, flip: bool, size_mul := 1.0, alpha := 1.0, tint := Color.TRANSPARENT, rot := 0.0) -> void:
 	var d: Dictionary = manifest()[p.u]
 	if MIRROR_ROWS.get(p.u, []).has(r):
 		flip = not flip
@@ -179,12 +179,12 @@ static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, fl
 		if t == null:
 			continue
 		sp.tex = t
-		Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha)
+		Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha, Color.WHITE, rot)
 		if tint.a > 0 and str(n).begins_with("body"):
 			var nc = tex(p.u, "nc_" + str(n))
 			if nc != null:
 				sp.tex = nc
-				Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha, tint)
+				Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha, tint, rot)
 
 
 ## 0.36.0: a planned soldier as a picture for buttons (train, queue, Codex): his standing pose walking toward you,

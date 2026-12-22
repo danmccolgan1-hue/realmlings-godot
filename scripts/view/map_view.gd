@@ -136,7 +136,7 @@ func _draw() -> void:
 				for e in world.edges:
 					if (e.a == bu.prov and e.b == bu.to) or (e.b == bu.prov and e.a == bu.to):
 						var wk: String = game.wall_look(int(u.owner))   # (0.39.0: a Swampling's wall grows spiked, not stone)
-						_wall_edge(_v(V, e.v[0]), _v(V, e.v[1]), f, wk != "wood", wk)
+						_wall_edge(_v(V, e.v[0]), _v(V, e.v[1]), f, wk != "wood", wk, false, game.race(int(u.owner)))
 						break
 	if selected_prov >= 0 and selected_part == "":
 		# the selected province: a marching dashed outline (web: game.js drawGame, S.selProv without a part)
@@ -316,8 +316,8 @@ func _road_tier(k: String) -> int:
 	return best
 
 
-func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool, kind := "", cracked := false) -> void:
-	if _px_wall(a, b, f, kind if kind != "" else ("stone" if stone else "wood"), cracked):
+func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool, kind := "", cracked := false, race := "") -> void:
+	if _px_wall(a, b, f, kind if kind != "" else ("stone" if stone else "wood"), cracked, race):
 		return
 	if stone:
 		_stroke_wall(a, b, f)
@@ -328,20 +328,23 @@ func _wall_edge(a: Vector2, b: Vector2, f: float, stone: bool, kind := "", crack
 ## 0.19.7: a wall of pixel-art pieces stepped along the border, back to front: the straight-on pieces along a level
 ## border, the slanted ones (mirrored for the other slant) along a sloping one; round towers at a stone wall's ends;
 ## cracked stone and rubble once it is below half health. False when there are no pieces (the shapes are drawn).
-func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool) -> bool:
+## 0.42.7: the holder's race's own pieces when Daniel drew them (walls/wood: Woodling palisade and stone, walls/swamp:
+## Swampling palisade and spiked), else the common ones.
+func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool, race := "") -> bool:
 	var base: String = {"stone": "stone", "spiky": "spiked", "wood": "pal"}.get(kind, "pal")
 	var ex := a.lerp(b, f)
 	var d := ex - a
 	var level := absf(d.y) < absf(d.x) * 0.4
 	var flat := level
-	if kind == "stone" and level:   # (2026-12-04: stone walls are the blocky slanted pieces everywhere, lapping over each other on the level borders)
+	var own := race != "" and race != "realm" and Art.get_sprite("walls", race, base + "_front.png") != null
+	if kind == "stone" and level and not own:   # (2026-12-04: stone walls are the blocky slanted pieces everywhere, lapping over each other on the level borders)
 		level = false
-	var piece = Art.get_sprite("walls", "common", base + ("_front" if level else "_diag") + ".png")
+	var piece = Art.get_sprite("walls", race if own else "common", base + ("_front" if level else "_diag") + ".png")
 	if piece == null:
 		return false
 	var flip := (not level) and ((d.x > 0) == (d.y > 0))   # the slanted pieces rise to the right
 	var len := d.length()
-	var step := (10.0 if flat else 15.0) if kind == "stone" else 12.0
+	var step := (7.0 if own else (10.0 if flat else 15.0)) if kind == "stone" else 12.0   # (0.42.7: the Woodling stone pieces are narrower)
 	var n := maxi(1, int(len / step))
 	var at := []
 	for k in n + 1:
@@ -358,7 +361,7 @@ func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool) -> 
 		_c.draw_set_transform(x, 0.0, Vector2(-s if flip else s, s))
 		_c.draw_texture(sp.tex, -Vector2(sp.ax, sp.ay))
 	_c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if kind == "stone":
+	if kind == "stone" and not own:   # (no Woodling tower yet)
 		var tw = Art.get_sprite("walls", "common", "tower.png")
 		for x in ([a, b] if f >= 1.0 else [a]):
 			Art.draw(_c, tw, x + Vector2(0, 6))
@@ -366,11 +369,12 @@ func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool) -> 
 
 
 ## 0.19.7: the pixel-art gatehouse (stone) or gate (wood), its pennants in the holder's color. False: no pictures.
-func _px_gate(a: Vector2, b: Vector2, col: Color, kind: String) -> bool:
+func _px_gate(a: Vector2, b: Vector2, col: Color, kind: String, race := "") -> bool:
 	var d := b - a
 	var level := absf(d.y) < absf(d.x) * 0.4
 	var name := ("gate_stone_front" if level else "gate_stone_diag") if kind == "stone" else "gate_wood"
-	var sp = Art.get_sprite("walls", "common", name + ".png")
+	var folder := race if race != "" and race != "realm" and Art.get_sprite("walls", race, name + ".png") != null else "common"   # (0.42.7: the Woodlings' arch)
+	var sp = Art.get_sprite("walls", folder, name + ".png")
 	if sp == null:
 		return false
 	var flip := (not level or kind != "stone") and ((d.x > 0) == (d.y > 0))
@@ -378,7 +382,7 @@ func _px_gate(a: Vector2, b: Vector2, col: Color, kind: String) -> bool:
 	var m := (a + b) / 2 + Vector2(0, 8)
 	_c.draw_set_transform(m, 0.0, Vector2(-s if flip else s, s))
 	_c.draw_texture(sp.tex, -Vector2(sp.ax, sp.ay))
-	var fl = Art.get_sprite("walls", "common", name + "_flag.png")
+	var fl = Art.get_sprite("walls", folder, name + "_flag.png")
 	if fl != null:
 		_c.draw_texture(fl.tex, -Vector2(fl.ax, fl.ay), col)
 	_c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -583,7 +587,8 @@ func _wall(i: int) -> void:
 	var a := _v(V, e.v[0])
 	var b := _v(V, e.v[1])
 	var wk := game.wall_type(i)
-	_wall_edge(a, b, 1.0, wk == "stone", wk, game.wall_crack.get(i, false))
+	var wo = game.wall_owner(i)
+	_wall_edge(a, b, 1.0, wk == "stone", wk, game.wall_crack.get(i, false), game.race(int(wo)) if wo != null and int(wo) > 0 else "")
 	if game.wall_crack.get(i, false) and Art.get_sprite("walls", "common", "rubble.png") == null:   # cracked below half health
 		var n := maxi(3, int(a.distance_to(b) / 45))
 		for k in n:
@@ -591,7 +596,7 @@ func _wall(i: int) -> void:
 			_c.draw_polyline(PackedVector2Array([c + Vector2(-4, -24), c + Vector2(5, -12), c + Vector2(-5, -2), c + Vector2(7, 10)]), Color("#2b2620"), 4.0)
 	var ctl: int = game.gate_ctl(game.link_key(e.a, e.b))
 	var gcol := Color(game.player_info(ctl).color) if ctl else Color("#3f72d9")
-	if not _px_gate(a, b, gcol, wk):
+	if not _px_gate(a, b, gcol, wk, game.race(int(wo)) if wo != null and int(wo) > 0 else ""):
 		_gate(a, b, gcol)
 	if game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):
 		var w := _wall_hp_shown(i)

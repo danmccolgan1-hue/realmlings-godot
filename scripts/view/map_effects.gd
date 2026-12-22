@@ -282,7 +282,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			var swing := pow(maxf(0, sin(t * 3.2 + ph)), 6)
 			var hit_age: float = g.t - b.get("hits", {}).get(o, -9.0)
 			var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
-			all.append({"k": figs[j], "o": o, "dir": dir, "x": bx - dir * swing * 20 + shake, "y": by, "swing": swing, "u": sides[o][0] if not sides[o].is_empty() else {}})
+			all.append({"k": figs[j], "o": o, "dir": dir, "x": bx - dir * swing * 20 + shake, "y": by, "swing": swing, "u": sides[o][0] if not sides[o].is_empty() else {}, "ph": ph, "row": row})
 	all.sort_custom(func(p, q): return p.y < q.y)
 	for f in all:
 		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(f.o).color)), 0.28))
@@ -307,7 +307,85 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			var a0 := -1.2 if f.dir < 0 else PI + 1.2
 			var a1 := 1.2 if f.dir < 0 else PI - 1.2
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
+	_missiles(g, all, cx, cy, t)
+	for o in order:   # 0.42.7: placeholder boss attacks, until Daniel draws them
+		for a in sides[o]:
+			if a.get("boss") != null:
+				_boss_attack(a, Vector2(cx, cy), t, -1 if order.find(o) == 0 else 1)
 	_battle_marks(cx, cy, t)
+
+
+## 0.42.7: Daniel's arrows (Woodling archers), bolts (Realmling crossbows) and sling stones (Swampling slingers) fly
+## in an arc from each ranged battle figure to the enemy's line, one shot every 1.6 s each.
+const MISSILE_OF := {"wood": 0, "realm": 1, "swamp": 2}
+
+func _missiles(g: Game, all: Array, cx: float, cy: float, t: float) -> void:
+	if Art.fx_info("missiles") == null:
+		return
+	for f in all:
+		var st: Dictionary = g.DSTATS.get(str(f.k), {})
+		if not st.get("ranged", false):
+			continue
+		var k := fposmod(t / 1.6 + f.ph * 0.37, 1.0) / 0.55   # (in the air for 55% of each cycle)
+		if k > 1.0:
+			continue
+		var from := Vector2(f.x - f.dir * 6, f.y - 22)
+		var to := Vector2(cx - f.dir * (34 + f.row * 9) * sqrt(UKK), f.y - 14)
+		var hgt := 30.0 + absf(to.x - from.x) * 0.25
+		var p := from.lerp(to, k) + Vector2(0, -sin(k * PI) * hgt)
+		var p2 := from.lerp(to, maxf(0, k - 0.05)) + Vector2(0, -sin(maxf(0, k - 0.05) * PI) * hgt)
+		var fr: int = MISSILE_OF.get(str(st.get("race", "realm")), 1)
+		# (at the soldiers' own pixel size: the strip's scale, 2.7 image pixels a world unit, is theirs)
+		Art.fx(v, "missiles", p, fr, 0.0, Color.WHITE, false, 0.0 if fr == 2 else (p - p2).angle())
+
+
+## 0.42.7: a boss's attack, a stand-in until Daniel's art: every 2.2 s, from the boss to the middle of the melee.
+## Dragons breathe (fire, frost or gold), the Walking Inferno hurls a fireball, the Skeleton King casts dark bolts, the
+## Scarab Army sends a swarm, General Sherman stomps (a shockwave), Ursa Major and the Winged Serpent slash.
+func _boss_attack(a: Dictionary, at: Vector2, t: float, dir: int) -> void:
+	var id := str(a.boss)
+	var k := fposmod(t / 2.2 + float(a.id) * 0.31, 1.0)
+	var to := at + Vector2(-dir * 44 * sqrt(UKK), -14)   # (the soldiers' side of the melee)
+	var face := signf(to.x - a.x) if absf(to.x - a.x) > 4 else -1.0
+	var from := Vector2(a.x + face * (96 if id.contains("dragon") else 24), a.y - (86 if id.contains("dragon") else 50))   # (a dragon: its mouth)
+	if id.contains("dragon"):
+		if k > 0.5:
+			return
+		var col: Color = {"bluedragon": Color("#9fdcff"), "golddragon": Color("#ffd75a")}.get(id, Color("#ff8a3c"))
+		for i in 7:
+			var q := clampf(k * 2.0 * 1.4 - i * 0.12, 0, 1)
+			if q <= 0 or q >= 1:
+				continue
+			var p := from.lerp(to, q) + Vector2(sin(t * 20 + i) * 4, cos(t * 17 + i) * 3)
+			if not Art.fx(v, "fire", p, int(t * 12 + i), 26 + q * 40, Color(col, 1 - q * 0.5)):
+				_glow(p, 10 + q * 16, 1.0, [col, Color(col, 0)], 1 - q)
+	elif id == "inferno":
+		if not _fireshock(from, to, k):
+			_glow(from.lerp(to, k), 24, 1.0, [Color("#ffd34d"), Color(0.78, 0.16, 0.08, 0)], 1 - k)
+	elif id == "skeletonking":
+		if k > 0.45:
+			return
+		for i in 3:
+			var p := from.lerp(to + Vector2((i - 1) * 18, 0), k / 0.45)
+			if not Art.fx(v, "magic", p, int(t * 12 + i), 22, Color("#b48cff")):
+				_glow(p, 12, 1.0, [Color("#b48cff"), Color(0.4, 0.2, 0.7, 0)], 1.0)
+	elif id == "scarabs":
+		for i in 14:
+			var q := clampf(k * 1.6 - i * 0.03, 0, 1)
+			if q <= 0 or q >= 1:
+				continue
+			var p := from.lerp(to, q) + Vector2(sin(i * 2.7 + t * 9) * 14, cos(i * 1.9 + t * 7) * 8)
+			_disc(p, 3, 2, Color("#2a2418"))
+	elif id == "sherman":
+		if k < 0.5:
+			var f := k / 0.5
+			if not Art.fx(v, "shockwave", to + Vector2(0, 20), int(f * 5.99), 200 * (0.4 + f), Color(1, 1, 1, 1 - f)):
+				_oval(to + Vector2(0, 14), 30 + f * 80, (30 + f * 80) * 0.35, Color(0.9, 0.85, 0.7, 1 - f), 4.0)
+	else:   # ursa, serpent: three slashes on the line
+		if k > 0.3:
+			return
+		for i in 3:
+			Art.fx(v, "slash", to + Vector2((i - 1) * 22, (i % 2) * 8 - 10), int(k / 0.3 * 3.99), 56, Color("#d8ffb0") if id == "serpent" else Color.WHITE, i % 2 == 0)
 
 
 ## A battle figure in the old single pictures (before 0.39.0, every figure).
@@ -619,6 +697,17 @@ func _battle_fx(g: Game, t: float) -> void:
 			var y: float = c.y + 22 + f.r * 26
 			var a := maxf(0, 1 - dt / 1.4)
 			var frc := g.race(int(f.owner)) if g.is_nation(int(f.owner)) else "realm"
+			var fk := str(f.unit)
+			# 0.42.7 (Daniel: the fallen keep their nation's colours): a soldier falls in his walk art and colours, as he
+			# fought, tipping over; the old single pictures only for what has no walk art
+			var fanim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
+			var fgear: Dictionary = Art.in_colors(g, Art.unit_gear(g, fk, fanim), int(f.owner)) if fanim != null else {}
+			if fanim != null and fgear.get("walk") != null:
+				Art.draw_unit(v, Art.armored(fanim, Art.armor_look(g, fk)), Vector2(x, y), PI / 2 if dir < 0 else -PI / 2, false, "", t, 0.0,
+					v._army_mul(fk), a, fgear, -dir * minf(1.4, dt * 4))
+				if Art.fx(v, "dust", Vector2(x, y - 6), Art.fx_frame("dust", dt, 1.0), 26 + dt * 10, Color(1, 1, 1, a)):
+					Art.fx(v, "hit", Vector2(x, y - 26), int(t * 10), 14, Color(1, 1, 1, a))
+				continue
 			var sp = Art.race_sprite("units", frc, Art.unit_file(str(f.unit), "d6" if dir < 0 else "d2"))
 			if sp == null:
 				sp = Art.race_sprite("units", frc, Art.unit_file(Art.design_art(g, str(f.unit)), "d6" if dir < 0 else "d2"))
@@ -869,6 +958,10 @@ func _race_magic_over(g: Game, t: float) -> void:
 		var f: float = (g.t - f0.t0) / 1.5
 		if f >= 1:
 			continue
+		if f0.get("water", false) and Art.fx_info("riptide") != null:   # (0.42.7: Daniel's crash of the wave on the wall)
+			var age: float = g.t - f0.t0
+			Art.fx(v, "riptide", Vector2(f0.x, f0.y - 62), Art.fx_frame("riptide", age, 1.1), 150, Color(1, 1, 1, clampf((1.5 - age) / 0.4, 0, 1)))
+			continue
 		var col := Color("#7fc8ee") if f0.get("water", false) else Color("#6fd3ea")
 		col.a = 1 - f
 		_oval(Vector2(f0.x, f0.y), 20 + f * 50, (20 + f * 50) * 0.4, col, 4.0)
@@ -895,7 +988,19 @@ func _race_magic_over(g: Game, t: float) -> void:
 			v.draw_string(_font(), p, "×2", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#ffd34d"))
 		# Rock Armor: plates of stone circle the army while the shield holds; a stone bar shows what is left
 		var rk = u.get("rock")
-		if rk != null and rk.hp > 0:
+		var ring := _army_ring(u) if rk != null or u.get("rockBroke") != null else Vector2.ZERO
+		if rk != null and rk.hp > 0 and Art.fx_info("rock_armor") != null:   # (0.42.7: Daniel's rocks, round the whole army)
+			var nr := 8
+			for k in nr:
+				var q := t * 0.8 + k * TAU / nr
+				var depth := sin(q)   # (-1 behind the army, 1 in front)
+				var x := Vector2(u.x + cos(q) * ring.x, u.y - 14 + sin(q) * ring.y - 6 * sin(t * 2.0 + k))
+				Art.fx(v, "rock_armor", x, (k + u.id) % 6, 12.0 * (0.85 + 0.15 * depth), Color(0.72 + 0.28 * (depth + 1) / 2, 0.72 + 0.28 * (depth + 1) / 2, 0.72 + 0.28 * (depth + 1) / 2, 1))
+			var w2 := 44.0
+			var bar2 := Rect2(u.x - w2 / 2, u.y + ring.y + 8, w2, 5)
+			v.draw_rect(bar2, OL)
+			v.draw_rect(Rect2(bar2.position + Vector2(1, 1), Vector2((w2 - 2) * clampf(rk.hp / rk.max, 0, 1), 3)), Color("#a8a29a"))
+		elif rk != null and rk.hp > 0:
 			for k in 6:
 				var q := t * 0.8 + k * TAU / 6
 				var x := Vector2(u.x + cos(q) * 34, u.y - 16 + sin(q) * 12)
@@ -904,11 +1009,27 @@ func _race_magic_over(g: Game, t: float) -> void:
 			var bar := Rect2(u.x - w / 2, u.y + 14, w, 5)
 			v.draw_rect(bar, OL)
 			v.draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((w - 2) * clampf(rk.hp / rk.max, 0, 1), 3)), Color("#a8a29a"))
+		elif u.get("rockBroke") != null and g.t - u.rockBroke < 1.0 and Art.fx_info("rock_armor") != null:   # (the rocks fly apart)
+			var f: float = g.t - u.rockBroke
+			for k in 8:
+				var q := k * TAU / 8
+				Art.fx(v, "rock_armor", Vector2(u.x + cos(q) * (ring.x + f * 40), u.y - 14 + sin(q) * ring.y - sin(f * PI) * 26 + f * f * 30), (k + u.id) % 6, 12.0, Color(1, 1, 1, 1 - f), false, f * 4.0 * (1 if k % 2 else -1))
 		elif u.get("rockBroke") != null and g.t - u.rockBroke < 1.0:
 			var f: float = g.t - u.rockBroke
 			for k in 6:
 				var q := k * TAU / 6
 				_disc(Vector2(u.x + cos(q) * (34 + f * 30), u.y - 16 + sin(q) * 12 + f * 20), 4, 3, Color(0.66, 0.64, 0.6, 1 - f))
+
+
+## 0.42.7: the half-widths of the ring round army u's figures (the same layout as MapView._army), with room for the
+## Rock Armor's stones outside them.
+func _army_ring(u: Dictionary) -> Vector2:
+	var K := UKK
+	var n: int = maxi(1, v.army_figures(u).size()) if v != null else 1
+	var per := n if n <= 3 else 4 if n <= 8 else 5
+	var half_w := maxf(18.0 * K, (per - 1) * 15.0 * K / 2 + 14.0 * K)
+	var rx := half_w + 8.0 * K
+	return Vector2(rx + 10.0, maxf(11.0 * K, rx * 0.4) + 6.0)
 
 
 ## 2026-12-06: Highwaymen (web: v101.js / v102.js): over each of your Thug Dens that borders another nation, the

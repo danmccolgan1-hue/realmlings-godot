@@ -1,0 +1,53 @@
+{
+ "note": "0.42.7: Daniel's race walls (Retro Diffusion rotation sheets). Woodling stone: plain segments made from his arch's stones (the arch only at gates). ay = the foot.",
+ "images": {
+  "pal_front.png": {
+   "w": 66,
+   "h": 69,
+   "ax": 33.0,
+   "ay": 62,
+   "scale": 4.4444,
+   "pixel": true
+  },
+  "pal_diag.png": {
+   "w": 62,
+   "h": 75,
+   "ax": 31.0,
+   "ay": 65,
+   "scale": 4.4444,
+   "pixel": true
+  },
+  "stone_front.png": {
+   "w": 32,
+   "h": 61,
+   "ax": 16.0,
+   "ay": 56,
+   "scale": 4.3636,
+   "pixel": true
+  },
+  "stone_diag.png": {
+   "w": 54,
+   "h": 79,
+   "ax": 27.0,
+   "ay": 70,
+   "scale": 4.0,
+   "pixel": true
+  },
+  "gate_stone_front.png": {
+   "w": 60,
+   "h": 62,
+   "ax": 30.0,
+   "ay": 57,
+   "scale": 2.9,
+   "pixel": true
+  },
+  "gate_stone_diag.png": {
+   "w": 54,
+   "h": 79,
+   "ax": 27.0,
+   "ay": 70,
+   "scale": 2.9,
+   "pixel": true
+  }
+ }
+}

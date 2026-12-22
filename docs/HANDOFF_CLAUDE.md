@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.6)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.7)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,37 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-21: 0.42.7 (Daniel's Retro Diffusion batch: icons, walls, effects, victory art)
+
+- Source: `Realmlings pixel art\\Retro Diffusion\\victory screens and touchups\\` (PNG and .pxo; a .pxo's visible layers
+  merged). White backgrounds (Take Cover, All Clear) and Buy Food's translucent blue cleared (flood fill from the
+  edges, then white areas below the bell tower).
+- Icons: `icons/common/cmd_{shelter,allclear,buywood,buyfood,woodraid,foodraid}.png` (Hud `_surplus_cmd`: buy for
+  Realm/Wood, raid for Swamplings), `icons/wood/cmd_riptide.png` (Riptide card), `icons/swamp/tech_rep_sword.png`
+  (Axe Mastery) and `tech_rep_horsespeed.png` (Swift Ogres), `icons/realm/tech_advwar.png`,
+  `tech_{woodsurplus,foodsurplus}.png` (realm: buy, swamp: raid), `ui/glyph_prov.png` (province limit). Staged for
+  0.43.0 (in the manifests, nothing uses them yet): `icons/realm/tech_{charge,setpikes,garrisons}.png`,
+  `icons/swamp/tech_ogrecrush.png`. Card art is 88 px; cells scale it.
+- Victory: `ui/victory_<race>.png` (92 x 180), shown by `ScenarioHud._art` (the end pop-up of scenarios and victory
+  conditions) for the player's race, 360 tall, nearest filter.
+- Walls: `walls/wood/` and `walls/swamp/` (own manifests) from his 3 x 3 rotation sheets (80 x 84 cells): front =
+  the straight-on cell, diag = the ~45 degree cell (mirrored to rise to the right). Woodling stone: Daniel's arch only
+  at gates (`gate_stone_front/diag`, scale 2.9); plain segments built from his arch's stones (front: the left pillar
+  + its mirror; diag: the face stones tiled over the opening along the slope 0.43); no towers for it; step 7.
+  `MapView._px_wall/_px_gate(..., race)` use the holder's race folder, else common.
+- Effects (`fx/common`): `riptide.png` (his 8 crash frames, 176 x 256) over the broken wall (`portal_fx` water);
+  `rock_armor.png` (his 6 rocks) circling the army's whole ring (`_army_ring`, 8 stones, back ones darker), flying
+  apart when it breaks; `missiles.png` (arrow, bolt, sling stone; 32 px cells, scale 2.7 = the soldiers' pixel size,
+  Daniel: very small on purpose): `_missiles` from each ranged battle figure (DSTATS ranged; race picks the missile)
+  in an arc to the enemy line every 1.6 s. `_boss_attack`: placeholder boss attacks every 2.2 s (dragons breathe
+  fire/frost/gold from the mouth, Inferno fireshock, Skeleton King purple bolts, Scarabs a swarm, Sherman a
+  shockwave stomp, Ursa/Serpent slashes) until Daniel draws boss attacks.
+- Picture flags: `--fxranged`, `--fxrock` (with `--fx`), `--walls` / `--walls=stone` `--wallat=<n>` (walls round the
+  capital, camera on the n-th).
+- His `body mail - walk toward.png.pxo` copy in that folder is identical to the one in use (no change).
+- Fallen soldiers (`_battle_fx`, Daniel: they lost their colours): drawn in their walk art with armour and nation
+  colours, tipped about the feet (`rot` added to `Art.draw_frame`, `Art.draw_unit`, `WalkArt.draw`).
 
 ## 2026-12-20: 0.42.6 (Swampling soldier and Ogre loincloths)
 
