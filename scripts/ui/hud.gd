@@ -1069,6 +1069,10 @@ func press(i: int) -> void:
 		add_toast(str(c.why), true)
 		return
 	var id: String = c.id
+	if id == "shelter":   # (0.43.3: the unit's own card; the handler only sat with the fort card's, so the button did nothing)
+		game.do("take_shelter", [selection.filter(func(v): return v is Dictionary and (v.kind == game.WAYFINDER or v.kind == Game.MASON)) if not selection.is_empty() else [unit]])
+		select_unit(null)
+		return
 	if id.begins_with("build:"):
 		game.do("order_build", [unit, unit.prov, id.substr(6)])
 	elif id == "survey":

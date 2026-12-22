@@ -315,6 +315,16 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	for f in all:   # 0.43.0: each soldier's health, over his head
 		if f.has("hp"):
 			_hp_bar(Vector2(f.x, f.y - 33), float(f.hp))
+	for f in all:   # 0.43.3: Rock Armor: stones circle every soldier of the army while it holds
+		var rk = f.u.get("rock") if f.u is Dictionary else null
+		if f.has("hp") and rk is Dictionary and float(rk.hp) > 0:
+			for k in 3:
+				var q: float = t * 1.6 + k * TAU / 3 + float(f.ph)
+				var depth := sin(q)
+				var at := Vector2(f.x + cos(q) * 11, f.y - 12 + sin(q) * 5)
+				var sh := 0.72 + 0.28 * (depth + 1) / 2
+				if not Art.fx(v, "rock_armor", at, (k + int(f.ph * 3)) % 6, 8.0 * (0.85 + 0.15 * depth), Color(sh, sh, sh, 1)):
+					v.draw_circle(at, 2.5, Color("#a8a29a"))
 	_missiles(g, all, cx, cy, t)
 	var bo: Array = (b.get("order") if b.get("order") != null else sides.keys()).filter(func(o): return sides.has(o))
 	for o in bo:   # 0.42.7: placeholder boss attacks, until Daniel draws them
@@ -1117,7 +1127,7 @@ func _race_magic_over(g: Game, t: float) -> void:
 			ac = Vector2(bc[0] + dir * 33 * sqrt(UKK), bc[1] + 16)
 			ring = Vector2(44, 80)
 		if rk != null and rk.hp > 0 and Art.fx_info("rock_armor") != null:   # (0.42.7: Daniel's rocks, round the whole army)
-			var nr := 8
+			var nr := 0 if ac != Vector2(u.x, u.y) else 8   # (0.43.3: in battle each soldier carries his own)
 			for k in nr:
 				var q := t * 0.8 + k * TAU / nr
 				var depth := sin(q)   # (-1 behind the army, 1 in front)

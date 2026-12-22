@@ -2187,16 +2187,27 @@ func busy(u: Dictionary) -> bool:
 	return u.moving or u.survey != null or u.build != null or u.pending != null or u.pendingSurvey >= 0 or not u.surveyQueue.is_empty() or u.get("dig") != null
 
 
+## 0.43.3 (Daniel): where an army may go into unexplored land: a province of a nation it is at war with, or an
+## unclaimed one next to its own nation's land or next to the land of a nation it is at war with.
+func army_may_explore(q: int) -> bool:
+	var no := nation_of(q)
+	if no != 0:
+		return not wars.is_empty() and is_nation(no) and hostile(ME, no)
+	return all_nbr[q].any(func(n):
+		var nn := nation_of(n)
+		return nn == ME or (nn != 0 and not wars.is_empty() and is_nation(nn) and hostile(ME, nn)))
+
+
 # web: game.js canEnter() — on the Practice island there are no other nations, bandits or bosses to keep out of
 ## `seen` (from enter_cache) answers the unit-scanning checks for a walk over many provinces; same answers.
 func can_enter(u: Dictionary, q: int, tgt: int, seen := {}) -> bool:
 	var ok: bool = u.owner != ME or u.get("exiting", false) or explored.has(q)
 	if not ok and u.kind == WAYFINDER:
 		ok = q == tgt or (u.autoWalk != null and q == u.autoWalk.to)
+	elif not ok and u.kind == "army":
+		ok = army_may_explore(q)
 	elif not ok:
 		ok = not wars.is_empty() and nation_of(q) != 0 and hostile(ME, nation_of(q))
-		if not ok and u.kind == "army" and q == tgt:   # 2026-12-06: an army may march one province into the fog
-			ok = all_nbr[q].any(func(n): return explored.has(n))   # (beyond walls a Wayfinder can't get past)
 	if not ok:
 		return false
 	if u.kind == WAYFINDER and u.owner == ME and (seen.bandits.has(q) if not seen.is_empty() else bandits_seen_in(q)):

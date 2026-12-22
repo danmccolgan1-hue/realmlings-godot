@@ -16,6 +16,7 @@ func run() -> Array:
 	_camps(errs)
 	_garrisons(errs)
 	_bosses(errs)
+	_fog(errs)
 	Game.QUESTS = keep
 	return errs
 
@@ -298,3 +299,22 @@ func _bosses(errs: Array) -> void:
 	var D: Dictionary = _pr(9).DSTATS
 	if int(D["b-bluedragon"].hp) != 3500 or int(D["b-golddragon"].hp) != 4000:
 		errs.append("dragon health: Blue %s, Gold %s (want 3500, 4000)" % [D["b-bluedragon"].hp, D["b-golddragon"].hp])
+
+
+## 0.43.3: where an army may go into unexplored land.
+func _fog(errs: Array) -> void:
+	var g := _pr(11)
+	var mine := -1
+	var far := -1
+	for p in g.G.provs.size():
+		if g.nation_of(p) != 0:
+			continue
+		var by_me: bool = g.all_nbr[p].any(func(n): return g.nation_of(n) == Game.HOST)
+		if by_me and mine < 0:
+			mine = p
+		elif not by_me and far < 0 and not g.all_nbr[p].any(func(n): return g.nation_of(n) != 0):
+			far = p
+	if mine >= 0 and not g.army_may_explore(mine):
+		errs.append("fog: an army may not enter unclaimed land next to its own")
+	if far >= 0 and g.army_may_explore(far):
+		errs.append("fog: an army may enter unclaimed land far from its nation and its foes")

@@ -5,6 +5,10 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.43.3", "date": "December 22, 2026", "items": [
+		["Take Shelter!", "The button works again (it did nothing)."],
+		["Rock Armor", "In battle its stones circle every soldier of the army until it breaks."],
+		["Exploring", "An army may go into unexplored land only where it is the land of a nation it is at war with, or unclaimed land next to its own nation's land or next to the land of a nation it is at war with."]]},
 	{"v": "Godot 0.43.2", "date": "December 22, 2026", "items": [
 		["Fixes", "An army sent to rest or retrofit stays at the Barracks (it walked back and forth). Archers, crossbowmen and slingers are never retrofitted: they stay as they are. A monster in battle is drawn once (it showed twice). A battle shows its lines from the first moment (the old melee flashed first). Rock Armor circles the army's battle line."],
 		["Army switches", "Charge! shows only for an army with Riders, Set Pikes only with spearmen, Ogre Crush! only with Ogres."]]},
