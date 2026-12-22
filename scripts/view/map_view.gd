@@ -361,8 +361,8 @@ func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool, rac
 		_c.draw_set_transform(x, 0.0, Vector2(-s if flip else s, s))
 		_c.draw_texture(sp.tex, -Vector2(sp.ax, sp.ay))
 	_c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if kind == "stone" and not own:   # (no Woodling tower yet)
-		var tw = Art.get_sprite("walls", "common", "tower.png")
+	if kind == "stone":   # (0.42.8: the Woodlings' own, the Realmling tower in their stone's colours)
+		var tw = Art.get_sprite("walls", race if own and Art.get_sprite("walls", race, "tower.png") != null else "common", "tower.png")
 		for x in ([a, b] if f >= 1.0 else [a]):
 			Art.draw(_c, tw, x + Vector2(0, 6))
 	return true

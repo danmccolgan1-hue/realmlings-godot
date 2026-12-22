@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.7)
+# Handoff for a new Claude conversation (2026-12-13, version 0.42.8)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,12 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-21: 0.42.8 (Woodling stone tower)
+
+- `walls/wood/tower.png`: the common tower recoloured to the Woodling stone (Daniel: "for now"): each shade matched by
+  brightness rank to the stone shades of his rotation sheet, the moss to his vine greens. `_px_wall` draws the race's
+  tower when it has one (Woodling stone walls had none in 0.42.7).
 
 ## 2026-12-21: 0.42.7 (Daniel's Retro Diffusion batch: icons, walls, effects, victory art)
 

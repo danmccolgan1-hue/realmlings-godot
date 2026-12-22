@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.42.8", "date": "December 21, 2026", "items": [
+		["Walls", "Woodling stone walls have towers again, in the Woodlings' white stone."]]},
 	{"v": "Godot 0.42.7", "date": "December 21, 2026", "items": [
 		["New art", "Take Shelter!, All Clear!, Purchase Wood and Food (Wood and Food Raids for Swamplings), Riptide, Axe Mastery, Swift Ogres, Advanced Warfare and the province limit have new pictures."],
 		["Walls", "Woodlings build living-wood palisades and white stone walls with an arched gate; Swamplings build crooked log palisades and bone-spiked walls."],

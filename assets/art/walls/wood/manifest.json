@@ -48,6 +48,14 @@
    "ay": 70,
    "scale": 2.9,
    "pixel": true
+  },
+  "tower.png": {
+   "w": 72,
+   "h": 104,
+   "ax": 36.0,
+   "ay": 100,
+   "scale": 3.2727,
+   "pixel": true
   }
  }
 }
