@@ -592,6 +592,17 @@ func commands_of(u) -> Array:
 			"icon_path": "icons/wood/tech_twohand.png", "bg": ACTIVE_BG if con else null, "glow": con, "badge": "CRUSHING" if con else null,
 			"desc": "Heavy blows every other round: nothing one round, a blow 2.5 times as hard the next (125%% damage over time). Champions can always fight this way; Protectors %s." % ("too" if res else "only once Crushing Blows is researched"),
 			"ok": "Click to stop Crushing Blows" if con else "Click to use Crushing Blows"}
+	if army and not spell_page and u.get("monster") == null:   # 0.43.0: the army switches (Charge! X, Set Pikes C, Ogre Crush! X)
+		for sw in [["charge", 9, "icons/realm/tech_charge.png", "CHARGE", "Riders charge on the first round and every 10th: each blow three times as hard."],
+				["ocrush", 9, "icons/swamp/tech_ogrecrush.png", "CRUSH", "Every 5th round each Ogre smashes the soldier across from it and both beside, 75% of a blow each."],
+				["pikes", 10, "icons/realm/tech_setpikes.png", "PIKES SET", "Spearmen brace against a charge and strike the charging rider first, three times as hard."]]:
+			if game.switch_why(u, sw[0]) != "" or out[sw[1]] != null:
+				continue
+			var on: bool = u.get(sw[0], false)
+			var nm: String = Game.SWITCHES[sw[0]].name
+			out[sw[1]] = {"id": "switch:" + sw[0], "label": "%s\n%s" % [nm, "ON" if on else "off"], "why": null, "name": "%s: %s" % [nm, "On" if on else "Off"],
+				"icon_path": sw[2], "bg": ACTIVE_BG if on else null, "glow": on, "badge": sw[3] if on else null, "desc": sw[4],
+				"ok": "Click to switch %s off" % nm if on else "Click to switch %s on" % nm}
 	if army and not spell_page and game.has_art(Game.LOCAL, "slippers"):   # v95: Winged Slippers
 		for cell in [9, 10, 11]:
 			if out[cell] == null and not list.any(func(c): return c.get("cell", -1) == cell):
@@ -672,9 +683,16 @@ func commands_of(u) -> Array:
 			elif game.retreat_lock_left(u) > 0:
 				why = "Locked in battle for %d s" % ceili(game.retreat_lock_left(u))
 			var label := "Retreat"
+			var down := 0
+			if u.get("battle") != null and Duel.ON:
+				var dd = u.battle.get("down", {}).get(str(u.id))
+				if dd is Dictionary:
+					for dk in dd:
+						down += int(dd[dk])
 			if u.get("battle") != null:
-				label += "\nlose ~%d of %d" % [game.retreat_loss(u), game.troop_count(u)]
-			cmd = {"id": id, "label": label, "why": why, "desc": "Pull out of the battle to a safe neighboring province. Some soldiers are lost covering the escape; the bigger the enemy compared to you, the more you lose."}
+				label += ("\nleave %d downed" % down) if Duel.ON else "\nlose ~%d of %d" % [game.retreat_loss(u), game.troop_count(u)]
+			cmd = {"id": id, "label": label, "why": why, "desc": "Pull out of the battle to a safe neighboring province. Every soldier still standing gets away; the fallen are left behind (%d now)." % down if Duel.ON
+				else "Pull out of the battle to a safe neighboring province. Some soldiers are lost covering the escape; the bigger the enemy compared to you, the more you lose."}
 		elif id == "split":
 			cmd = {"id": id, "label": "Split", "why": null if game.troop_count(u) >= 2 else "Only one soldier", "name": "Split Army",
 				"desc": "Divide the army into two, sharing out each kind of soldier."}
@@ -856,6 +874,19 @@ func _spell_cmd(u: Dictionary, k: String) -> Dictionary:
 		"cd": null if casting else game.cd_frac(k, u)}
 
 
+## 0.43.0: a fort's or capital's garrison: its soldier, "X/Y" over the bottom, the sweep counting to the next one.
+func _garrison_cmd(p: int) -> Dictionary:
+	game.gar_sync(p)
+	var n: int = int(game.buildings[p].get("gar", 0))
+	var mx := game.gar_max(p)
+	var rf := game.gar_refill(p)
+	var filling: bool = float(rf[1]) > 0
+	var next := (" The next soldier joins in %d s (one every %d paydays)." % [ceili(float(rf[0])), Game.GAR_EVERY]) if filling else (" Full." if n >= mx else " Occupied: no soldiers join until it is freed." if game.occ.has(p) else "")
+	return {"id": "garrison", "label": "Garrison\n%d/%d" % [n, mx], "why": null, "name": "Garrison: %d of %d" % [n, mx], "gar_kind": game.garrison_art(Game.LOCAL),
+		"count": "%d/%d" % [n, mx], "cd": clampf(float(rf[0]) / float(rf[1]), 0.0, 1.0) if filling else null,
+		"desc": "Soldiers on guard here, in the best gear you have researched. They step into the front line first in any battle in this province, and an enemy army must beat them before it can take it. A fort holds 1, the capital 2, each development 1 more%s; occupation empties it.%s" % [", Enhanced Garrisons 3 more in a fort and 4 in the capital" if game.has_tech("garrisons") else "", next]}
+
+
 ## 0.42.0: All Clear! on a fort's or capital's card, while anyone shelters there ({} when no one does).
 func _all_clear_cmd() -> Dictionary:
 	var inside := game.sheltered_at(prov)
@@ -925,6 +956,10 @@ func _path_cmd(u: Dictionary):
 
 ## The Rows button (web: v97.js extraCmdInfo 'rows').
 func _rows_cmd(u: Dictionary) -> Dictionary:
+	if Duel.ON:   # 0.43.0: the line 12 wide; the order says who steps into it first
+		return {"id": "rows", "label": "Rows", "why": "Not during battle" if u.get("battle") != null else null, "name": "Battle line order",
+			"desc": "In battle the army stands in a line 12 wide; archers, crossbowmen, slingers and Mages shoot from a back row. Everyone else waits in reserve and steps into a gap when one opens. Order kinds to the front (they take the line first, as Riders must to charge) or to the back (they wait longest).",
+			"ok": "Click to arrange the line"}
 	return {"id": "rows", "label": "Rows", "why": "Not during battle" if u.get("battle") != null else null, "name": "Front and back rows",
 		"desc": "An army of %d or more fights in two rows of equal size. The front row takes the blows; whenever a front-row soldier falls, a back-row soldier steps forward. Back-row soldiers deal half damage, and take half damage once nobody is left in front; ranged soldiers do their best from the back. The %s always stands in the back. Order the smaller unit types to the front or the back. Now: %s." % [Game.ROW_MIN, game.unit_defs[game.MAGE].name, _row_text(u)],
 		"ok": "Click to arrange the rows"}
@@ -1064,6 +1099,12 @@ func press(i: int) -> void:
 			return
 		game.do("cancel_build", [unit])
 		add_toast("Construction cancelled. Resources refunded.")
+	elif id.begins_with("switch:"):
+		var k := id.substr(7)
+		var arms2: Array = selection.filter(func(v): return v.kind == "army" and v.owner == Game.LOCAL)
+		if arms2.is_empty():
+			arms2 = [unit]
+		game.do("set_switch", [arms2, k, not arms2.any(func(w): return w.get(k, false))])
 	elif id == "crush":
 		var arms: Array = tab_units().filter(func(w): return w.kind == "army" and w.owner == Game.LOCAL)
 		game.do("set_crush", [arms, not arms.any(func(w): return w.get("crush", false))])
@@ -1604,6 +1645,8 @@ func _decorate(c: Dictionary) -> void:
 	var tex: Texture2D = null
 	if id.begins_with("queue:"):
 		tex = unit_icon(c.kind)
+	elif id == "garrison":
+		tex = unit_icon(str(c.gar_kind))
 	elif c.has("icon_tex"):   # (0.29.0: a texture made here, such as a player's crown)
 		tex = c.icon_tex
 	elif c.has("icon_path"):
@@ -1866,7 +1909,7 @@ func part_commands() -> Array:
 		# web: v96.js renderTrainCard: the Q cell is the rally point; the units move one cell along (and round the
 		# cell-3 extras of a Mage Tower or Thug Den)
 		out[0] = _rally_cmd(qkey)
-		var free := [1, 2, 4, 5, 6, 7, 8, 9, 10, 11] if src in ["magetower", "market"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] if src in ["barracks", "stable"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+		var free := [1, 2, 4, 5, 6, 7, 8, 9, 10, 11] if src in ["magetower", "market"] else [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] if src in ["barracks", "stable"] else [1, 2, 3, 4, 5, 6, 8, 9, 10, 11]   # (0.43.0: F is the capital's garrison)
 		if src in ["barracks", "stable"]:   # 0.41.0: the Army Manager on cell 11 (V's row above)
 			out[11] = {"id": "armymgr", "label": "Army\nManager", "why": null, "name": "Army Manager", "icon_path": "icons/common/ui_armory.png",
 				"desc": "Open the Army Manager: order a whole army at once; every Barracks trains its share and they gather in one province.", "ok": "Click to open the Army Manager"}
@@ -1900,6 +1943,8 @@ func part_commands() -> Array:
 				"icon_path": "", "prog": f if i == 0 else null, "kind": q.kind, "plus": waiting,
 				"name": "%s%s in %s" % ["Retrofit to " if q.get("retro", false) else "", nm, "training" if i == 0 else "the queue"] + ((" (%d more queued)" % waiting) if waiting else ""),
 				"desc": "Click to cancel and get back what was paid." + ((" %d more wait behind it: each starts when the one before is trained." % waiting) if waiting else ""), "ok": "Click to cancel"}
+		if src == "capital":   # 0.43.0: the garrison (F, as on a fort's card)
+			out[7] = _garrison_cmd(prov)
 		if src == "capital":   # 0.42.0: All Clear! (cell 11, or 10)
 			var ac := _all_clear_cmd()
 			if not ac.is_empty():
@@ -1955,6 +2000,8 @@ func part_commands() -> Array:
 			var ac := _all_clear_cmd()
 			if not ac.is_empty():
 				out[2] = ac
+		if b.stage >= 1:   # 0.43.0: the garrison (F)
+			out[7] = _garrison_cmd(prov)
 		if b.stage == 1:
 			out[3] = {"id": "dismantle", "label": "Dismantle\nfort", "why": game.dismantle_why(prov), "name": "Dismantle fort",
 				"desc": "Turn this fort back into an outpost. Every building in the province is destroyed, with no refund, and the fort no longer counts toward your fort limit (or allows more provinces). Click twice to confirm."}

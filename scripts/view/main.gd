@@ -712,7 +712,7 @@ func _process(delta: float) -> void:
 			lock.process(delta)
 	if game:
 		_camera(delta)
-		if lock == null:
+		if lock == null and not filming:   # (a picture's film steps the game itself)
 			var u0 := Time.get_ticks_usec()
 			game.update(Time.get_ticks_msec() / 1000.0)
 			_upd_ms += (Time.get_ticks_usec() - u0) / 1000.0
@@ -882,7 +882,17 @@ func _maybe_screenshot() -> void:
 	if play > 0 and battle and not OS.get_cmdline_user_args().has("--siege"):   # Cormac's Shield Footmen against a Bandit Gang next door, as in tests/fixtures/play/*_battle.json
 		var gang := game.spawn_bandit(q1)
 		gang.troops = {"d-sword": 5}
-		game.do("order", [army, q1])
+		if OS.get_cmdline_user_args().has("--wide"):   # 0.43.0 pictures: 12-wide lines and back rows, at the capital (its garrison too)
+			army = game.new_army(game.capital, {"d-sword": 14, "d-rider": 4, "rng-realm": 6})
+			gang.prov = game.capital
+			gang.troops = {"d-sword": 30, "d-spear": 8, "rng-realm": 4}
+			gang.prov = army.prov
+			gang.x = army.x + 30
+			gang.y = army.y
+			gang.path = []
+			gang.moving = false
+		else:
+			game.do("order", [army, q1])
 	elif play > 0 and spells:   # Havva's Herbomancy, as in tests/fixtures/play/*_life.json
 		game.do("grant_tech", ["school-life"])
 		for id in ["harvest", "mending", "forest", "eyesforest"]:
@@ -918,6 +928,14 @@ func _maybe_screenshot() -> void:
 							game.do("order", [u, q1])
 			step += 1
 			game.update(real)
+			if OS.get_cmdline_user_args().has("--wide") and OS.get_cmdline_user_args().has("--inbattle") and game.battles.any(func(x): return x.prov == game.capital and int(x.get("rnd", 0)) >= ROUNDS_IN):
+				break
+		if OS.get_cmdline_user_args().has("--wide") and game.battles.any(func(x): return x.prov == game.capital):
+			var bc2 := game.battle_center(game.capital)
+			set_meta("wall_shot", Vector2(bc2[0], bc2[1] - 20))
+		for a2 in OS.get_cmdline_user_args():   # 0.43.0 pictures: --battleclip=<dir> films the capital's battle on from here
+			if a2.begins_with("--battleclip="):
+				_battle_clip.call_deferred(a2.substr(13))
 		game.paused = true
 		game.last = 0.0
 		game.update(Time.get_ticks_msec() / 1000.0)
@@ -1143,6 +1161,15 @@ func _maybe_screenshot() -> void:
 			for i in 3:
 				game.train("barracks", game.capital, game.trainable("barracks", game.capital)[0])
 		hud.select_province(game.capital, "barracks@2")
+	if OS.get_cmdline_user_args().has("--switches"):   # pictures (0.43.0): Charge!, Set Pikes and Ogre Crush! researched, one switched on
+		for id in ["charge", "setpikes", "ogrecrush", "garrisons", "stable"]:
+			if not game.tech.mil.done.has(id):
+				game.tech.mil.done.append(id)
+		for v in game.units:
+			if v.kind == "army" and v.owner == Game.LOCAL:
+				v.charge = true
+				break
+		game.gar_sync(game.capital)
 	if OS.get_cmdline_user_args().has("--selarmy"):   # pictures (0.37.0): the player's first army selected (its command card)
 		for v in game.units:
 			if v.kind == "army" and v.owner == Game.LOCAL:
@@ -1271,7 +1298,7 @@ func _maybe_screenshot() -> void:
 				mv.global_position = mv.position
 				Input.parse_input_event(mv)
 				await get_tree().process_frame
-	if Array(OS.get_cmdline_user_args()).any(func(x): return x.begins_with("--cdclip=")):
+	if Array(OS.get_cmdline_user_args()).any(func(x): return x.begins_with("--cdclip=") or x.begins_with("--battleclip=")):
 		return   # (the clip quits when it is done)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(shot)
@@ -1894,9 +1921,14 @@ func _exit_tree() -> void:
 		thread.wait_to_finish()
 
 
+var filming := false   # (pictures: a film steps the game itself, frame by frame)
+var ROUNDS_IN := 4   # (pictures: --wide --inbattle stops this many rounds into the capital's battle; --rounds=n)
+
+
 ## Pictures (0.42.9): the caster's spells used one after another, their cooldown sweeps filmed: dir/f0000.png...
 ## (each sweep is sped up to 3 s; the card's bottom-right corner only).
 func _cd_clip(v: Dictionary, dir: String) -> void:
+	filming = true
 	DirAccess.make_dir_recursive_absolute(dir)
 	for i in 20:
 		await get_tree().process_frame
@@ -1920,5 +1952,31 @@ func _cd_clip(v: Dictionary, dir: String) -> void:
 		var w := img.get_width()
 		var h := img.get_height()
 		img.get_region(Rect2i(w - 300, h - 330, 300, 330)).save_png("%s/f%04d.png" % [dir, f])
+	get_tree().quit()
+
+
+## Pictures (0.43.0): the battle at the capital, filmed at 24 frames a second until it ends (dir/f0000.png...).
+func _battle_clip(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	for i in 10:
+		await get_tree().process_frame
+	filming = true
+	game.paused = false
+	get_viewport().warp_mouse(Vector2(200, 150))   # (no tooltip over the battle, no edge scrolling)
+	var real := Time.get_ticks_msec() / 1000.0
+	game.last = real
+	var after := 0
+	for f in 1500:
+		real += 1.0 / 24.0
+		game.update(real)
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		var w := img.get_width()
+		var h := img.get_height()
+		img.get_region(Rect2i(int(w / 2.0) - 480, int(h / 2.0) - 300, 960, 600)).save_png("%s/f%04d.png" % [dir, f])
+		if not game.battles.any(func(x): return x.prov == game.capital):
+			after += 1
+			if after > 60:
+				break
 	get_tree().quit()
 

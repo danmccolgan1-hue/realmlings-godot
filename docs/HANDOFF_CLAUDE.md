@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.42.9)
+# Handoff for a new Claude conversation (2026-12-13, version 0.43.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,36 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-22: 0.43.0 (combat overhaul, Daniel's design: claude/combat-overhaul-sims-0430.md in the project)
+- `scripts/sim/duel.gd` (class Duel) fights every battle: `Game.fight_battles` calls `Duel.step(g, b, now)` when
+  `Duel.ON` (a static var; `Duel.use_rules(false)` gives the old pooled rules, still in game.gd, for a test).
+  State: `a.sol` (soldiers {u, k, hp, mx, stun, bl, blr, blk}), `b.ln[camp key]` {f, b} soldier ids (front 12
+  centred, back row 12 of shooters), `b.down[army id][kind]`, `b.gar` (a garrison fighting), `b.rnd`, `b.campOf`,
+  `b.foes`. Camps: `Duel.camps` (camp 0 = lowest owner + friends, camp 1 = first foe + friends, others wait).
+  `Duel.leave` turns soldiers back into `a.wounds` when an army leaves a battle; `Duel.recover` (50% +20 Rock
+  Armor −20 enemy Curse −25 outnumbered 2:1) at the end; `Duel.abandon` on a retreat (no retreat losses).
+- Blows: `Duel.hit` (BLOW_K 0.16 tuned to ~34 s for 12 v 12 Footmen); crit `Duel.crit_of` (stats keep the web
+  values: axes 0.1, others 0; Duel adds the new 10%/15%); parry 20% sword/thrust (constant, stats keep 0.1);
+  shield blocks `BLOCK` by `st.tier` (new `st.shield`, `st.tier`, `st.riposte`, `st.str` in design_stats);
+  armor ×0.9; Charge! ×3 rounds 1, 11, 21… (`a.charge`); Set Pikes (`a.pikes`) counter ×3 before the charge;
+  Ogre Crush! (`a.ocrush`) rounds 5, 10…; bosses `_boss_round` by id; Bleeding (Paladomis) per soldier.
+- Switches: `Game.SWITCHES`, `switch_why`, `set_switch` (in COMMANDS); HUD army cells X (Charge! / Ogre Crush!),
+  C (Set Pikes); computers switch in `Duel._ai_switches`.
+- Techs added to data/web/tech.json (TECHS and TECH_BY_ID): garrisons (gov II, 200), charge (mil I, req stable,
+  realm), setpikes (mil I, all), ogrecrush (mil I, req stable, swamp).
+- Garrisons: `gar_max`, `gar_sync` (building fields gar, garM, garO, garPd), `gar_payday`, `gar_refill`,
+  `garrison_design` / `garrison_stats` / `garrison_art`; occupation sets gar 0; `form_battles_near` starts a
+  battle for an army at war standing in a fort/capital province with a garrison. HUD `_garrison_cmd` on cell 7 (F)
+  of the fort's and capital's cards ("count" field drawn by CommandCard, sweep = refill).
+- Prices `CAV_GOLD`, `CHAMP` 350, horses in equip.json; Swampfeet speed 1.4; boss health `Duel.adjust_stats`
+  (game DSTATS only, equip.json keeps the web numbers). Healing: `heal_rate`, `near_barracks` (60),
+  `go_to_barracks`, `a.restGo`; retrofits walk to the Barracks first.
+- View: `MapEffects._line_figs` draws the lines from `b.ln`; `_side_marks` (shield over the defenders, sword over
+  the attackers); battle bar by camp (with the garrison). Picture flags `--battle --wide --inbattle --play=60`,
+  `--switches --selarmy`, `--switches --capital`.
+- Traces re-recorded (play, siege, ai). test_triggers' kill count runs with the old rules (the 3 retreat unharmed
+  under the new ones). test_v043.gd covers the rules. Scratch: tests/_duelsim.gd (A=d-sword:12 B=... runs= k=).
 
 ## 2026-12-22: 0.42.9 (WoW-style cooldown sweep on the command card)
 - `CommandCard._cd_sweep`: a cell with `cd` (1 just used .. 0, null = ready) keeps its normal look; a dark wedge

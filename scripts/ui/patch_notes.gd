@@ -5,6 +5,15 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.43.0", "date": "December 22, 2026", "items": [
+		["Combat overhaul", "Battles are fought soldier by soldier. Each side stands in a line 12 wide; every soldier strikes the enemy across from him, or one on a diagonal, and the rest wait in reserve to step into a gap. Archers, crossbowmen, slingers and Mages shoot from a back row at a random enemy in the front line; melee soldiers in the back deal nothing."],
+		["Blows", "Critical blows (10% for every weapon, 15% for axes) land twice as hard. Armor stops 90% of what it used to. Swords parry (20%: half the blow). Shields block by the attacker's weapon tier (a Tower Shield 30% against Tier I down to 5% against Tier IV; 25% against arrows; never Mages). Thrusting swords with Crushing Blows riposte (5%): the attacker is stunned and struck back at once."],
+		["Strength and prices", "Riders strike with 1.3 times their attack and cost 180 gold; Ogres 1.5 times, 200 gold; Champions 350 gold. Friesians and Bloodknuckle Ogres cost 75 gold, Percherons and Leviathans 100. Swampfeet Ogres run as fast as a Rouncey."],
+		["New research", "Charge! (Realmlings, Military I, needs the Stable): Riders charge on the first round and every 10th, three times as hard. Set Pikes (everyone, Military I): spearmen strike a charging rider first, three times as hard. Ogre Crush! (Swamplings, Military I, needs the Ogre Cave): every 5th round each Ogre smashes three, 75% each. Each is a switch on the army's card. Enhanced Garrisons (Government II)."],
+		["Garrisons", "A fort holds 1 soldier, the capital 2, each development 1 more (Enhanced Garrisons: 3 more in a fort, 4 in the capital), in your best gear. They fight in the front line in their province, and an enemy must beat them before taking it. One more joins every 6 paydays; occupation empties them. Shown on F of the fort's and capital's card."],
+		["Fallen soldiers", "Soldiers who fall are downed: after a victory about half get up again (more with Rock Armor, fewer against a Curse or when outnumbered 2 to 1). A retreat saves everyone still standing and leaves the downed behind."],
+		["Allies and bosses", "Allies fight in one line; a third nation at war with both waits and then fights the victor. Bosses fight by their own patterns (fire breath, stomps, swipes, swarms, raised dead, explosions); the Blue Dragon has 3,500 health and the Gold Dragon 4,000."],
+		["Healing", "An army heals at a Barracks only within reach of it (one sent to rest walks there), and anywhere in its own fort's or capital's province at a quarter of the rate. Retrofits happen beside the Barracks."]]},
 	{"v": "Godot 0.42.9", "date": "December 22, 2026", "items": [
 		["Cooldowns", "A command on cooldown darkens, and a lit wedge sweeps round its icon until it is ready again, then flashes (in place of the orange bar). Every spell with a cooldown, Purchase Wood and Food, the Raids, the Spell Books' spells and the Winged Slippers."]]},
 	{"v": "Godot 0.42.8", "date": "December 21, 2026", "items": [

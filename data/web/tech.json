@@ -3625,6 +3625,46 @@
    "race": null,
    "name": "Magical Mage Tower Barriers",
    "blurb": "Arcane Mages can’t teleport into a province of yours with a Mage Tower, unless an enemy occupies it."
+  },
+  {
+   "id": "garrisons",
+   "tree": "gov",
+   "tier": 2,
+   "cost": 200,
+   "req": null,
+   "race": null,
+   "name": "Enhanced Garrisons",
+   "blurb": "Your capital holds 4 more garrison soldiers and every fort 3 more. Garrisons wear the best gear you have researched and fight in the front line of any battle in their province."
+  },
+  {
+   "id": "charge",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 200,
+   "req": "stable",
+   "race": "realm",
+   "name": "Charge!",
+   "blurb": "Needs Building: Stable (Government). An army switch: its Riders charge on the first round of a battle and every 10th round after, each blow three times as hard."
+  },
+  {
+   "id": "setpikes",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 200,
+   "req": null,
+   "race": null,
+   "name": "Set Pikes",
+   "blurb": "An army switch: its spearmen brace against a charge and strike the charging rider first, three times as hard."
+  },
+  {
+   "id": "ogrecrush",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 200,
+   "req": "stable",
+   "race": "swamp",
+   "name": "Ogre Crush!",
+   "blurb": "Needs Building: Ogre Cave (Government). An army switch: every 5th round each Ogre smashes the soldier across from it and both beside that one, 75% of a blow each."
   }
  ],
  "TECH_BY_ID": {
@@ -6049,6 +6089,46 @@
    "cost": 400,
    "name": "Advanced Warfare",
    "blurb": "Declare war on any nation, bordering you or not. Raid Reliquary takes every relic they keep. New peace terms at +100 warscore: Take Treasury (all their gold, wood and food) and Disband Alliances (their alliances end, and they can make none until the truce is over)."
+  },
+  "garrisons": {
+   "id": "garrisons",
+   "tree": "gov",
+   "tier": 2,
+   "cost": 200,
+   "req": null,
+   "race": null,
+   "name": "Enhanced Garrisons",
+   "blurb": "Your capital holds 4 more garrison soldiers and every fort 3 more. Garrisons wear the best gear you have researched and fight in the front line of any battle in their province."
+  },
+  "charge": {
+   "id": "charge",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 200,
+   "req": "stable",
+   "race": "realm",
+   "name": "Charge!",
+   "blurb": "Needs Building: Stable (Government). An army switch: its Riders charge on the first round of a battle and every 10th round after, each blow three times as hard."
+  },
+  "setpikes": {
+   "id": "setpikes",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 200,
+   "req": null,
+   "race": null,
+   "name": "Set Pikes",
+   "blurb": "An army switch: its spearmen brace against a charge and strike the charging rider first, three times as hard."
+  },
+  "ogrecrush": {
+   "id": "ogrecrush",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 200,
+   "req": "stable",
+   "race": "swamp",
+   "name": "Ogre Crush!",
+   "blurb": "Needs Building: Ogre Cave (Government). An army switch: every 5th round each Ogre smashes the soldier across from it and both beside that one, 75% of a blow each."
   }
  },
  "TECH_COST": [

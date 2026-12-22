@@ -1446,7 +1446,7 @@
    "upFood": 1,
    "rough": false,
    "cost": {
-    "gold": 300,
+    "gold": 75,
     "food": 100
    },
    "tech": "horse-training",
@@ -1463,7 +1463,7 @@
    "upFood": 2,
    "rough": false,
    "cost": {
-    "gold": 280,
+    "gold": 100,
     "food": 150
    },
    "tech": "horse-training",
@@ -1489,7 +1489,7 @@
   },
   "arabian": {
    "name": "Swampfeet Ogre",
-   "speed": 1.6,
+   "speed": 1.4,
    "hp": 6,
    "atk": 1,
    "armor": 0,
@@ -1528,7 +1528,7 @@
    "upFood": 1,
    "rough": false,
    "cost": {
-    "gold": 300,
+    "gold": 75,
     "food": 100
    },
    "tech": "horse-training",
@@ -1545,7 +1545,7 @@
    "upFood": 2,
    "rough": false,
    "cost": {
-    "gold": 280,
+    "gold": 100,
     "food": 150
    },
    "tech": "horse-training",

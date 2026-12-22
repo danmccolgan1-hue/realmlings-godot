@@ -267,6 +267,9 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		if not Art.fx(v, "dust", Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), int(f * 6), 34 + f * 14, Color(1, 1, 1, 0.8)):
 			v.draw_circle(Vector2(cx + sin(k * 2.3 + t) * 22, cy - 4 - f * 18), 8 + f * 12, Color("#e9dcc0", 0.35 * (1 - f)))
 	var all := []
+	if b.get("ln") is Dictionary and Duel.ON:   # 0.43.0: the battle's own lines, 12 wide, and the back rows
+		all = _line_figs(g, b, sides, cx, cy, t)
+		order = []
 	for i in order.size():
 		var o: int = order[i]
 		var dir := -1 if i == 0 else 1
@@ -285,6 +288,8 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			all.append({"k": figs[j], "o": o, "dir": dir, "x": bx - dir * swing * 20 + shake, "y": by, "swing": swing, "u": sides[o][0] if not sides[o].is_empty() else {}, "ph": ph, "row": row})
 	all.sort_custom(func(p, q): return p.y < q.y)
 	for f in all:
+		if f.get("blk", false):   # (0.43.0: a shield block's flash)
+			_glow(Vector2(f.x - f.dir * 8, f.y - 14), 7, 1.0, [Color(1, 1, 0.85), Color(1, 1, 0.85, 0)], 0.8)
 		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(f.o).color)), 0.28))
 		var frc := g.race(int(f.o)) if g.is_nation(int(f.o)) else "realm"   # (0.19.7: each side in its own race's art)
 		var bl := Art.bandit_look(f.u, frc, str(f.k))   # (0.42.0: gangs of every race)
@@ -308,11 +313,86 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			var a1 := 1.2 if f.dir < 0 else PI - 1.2
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
 	_missiles(g, all, cx, cy, t)
-	for o in order:   # 0.42.7: placeholder boss attacks, until Daniel draws them
+	var bo: Array = (b.get("order") if b.get("order") != null else sides.keys()).filter(func(o): return sides.has(o))
+	for o in bo:   # 0.42.7: placeholder boss attacks, until Daniel draws them
 		for a in sides[o]:
 			if a.get("boss") != null:
-				_boss_attack(a, Vector2(cx, cy), t, -1 if order.find(o) == 0 else 1)
+				_boss_attack(a, Vector2(cx, cy), t, -1 if _camp_dir(b, int(o), bo) < 0 else 1)
 	_battle_marks(cx, cy, t)
+	_side_marks(g, b, cx, cy)
+
+
+## Which side a nation stands on in battle b: -1 left, 1 right.
+static func _camp_dir(b: Dictionary, o: int, order: Array) -> int:
+	var c = b.get("campOf", {}).get(str(o)) if b.get("campOf") is Dictionary else null
+	if c != null:
+		return -1 if int(c) == 0 else 1
+	return -1 if order.find(o) == 0 else 1
+
+
+const LINE_GAP := 12.0   # between soldiers along a line (×√UKK)
+
+## 0.43.0: the figures of battle b's lines as they stand: each camp's front line (up to 12, facing the foe) and its
+## back row of shooters behind it; the reserves wait out of sight.
+func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float, t: float) -> Array:
+	var who := {}   # soldier id -> [soldier, army or the garrison's owner]
+	for o in sides:
+		for a in sides[o]:
+			if a.get("sol") is Array:
+				for s2 in a.sol:
+					who[int(s2.u)] = [s2, a]
+	var gr = b.get("gar")
+	if gr is Dictionary:
+		for s2 in gr.sol:
+			who[int(s2.u)] = [s2, int(gr.owner)]
+	var out := []
+	var j := 0
+	for key in b.ln:
+		var L: Dictionary = b.ln[key]
+		var o0 := int(key) if str(key).is_valid_int() else -1
+		var dir := _camp_dir(b, o0, b.get("order", []))
+		for row in 2:
+			var ids: Array = L.f if row == 0 else L.b
+			var n := ids.size()
+			for i in n:
+				var w = who.get(int(ids[i]))
+				if w == null:
+					continue
+				var sd: Dictionary = w[0]
+				var a = w[1]
+				var o: int = int(a.owner) if a is Dictionary else int(a)
+				var k: String = str(sd.k) if sd.k != "gar" else g.garrison_art(o)
+				var yy := cy + 2 + (Duel.col(i, n) - 5.5) * LINE_GAP
+				var xx := cx + dir * (18 + row * 30) * sqrt(UKK)
+				var ph := j * 1.37 + o * 2.1
+				j += 1
+				var swing := pow(maxf(0, sin(t * 3.2 + ph)), 6) if row == 0 else 0.0
+				var hit_age: float = g.t - float(b.get("hits", {}).get(o, -9.0))
+				var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
+				out.append({"k": k, "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
+					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0})
+	return out
+
+
+## A garrison's share of a side's strength (0.43.0).
+static func _gar_strength(g: Game, b: Dictionary, _camp: Array, o) -> float:
+	var gr = b.get("gar")
+	if not (gr is Dictionary) or int(gr.owner) != int(o):
+		return 0.0
+	var st := g.garrison_stats(int(gr.owner))
+	return (gr.sol as Array).size() * float(st.atk) * float(st.hp) / 30.0 / (1 - float(st.get("red", 0.0)))
+
+
+## 0.43.0: a shield over the defenders' side and a sword over the attackers'.
+func _side_marks(g: Game, b: Dictionary, cx: float, cy: float) -> void:
+	var dfd = b.get("defender")
+	if dfd == null or not g.is_nation(int(dfd)):
+		return
+	var ddir := _camp_dir(b, int(dfd), b.get("order", []))
+	for side in [-1, 1]:
+		var sp = Art.get_sprite("marks", "common", "side_defend.png" if side == ddir else "side_attack.png")   # (gold: Daniel)
+		if sp != null:
+			Art.draw(v, sp, Vector2(cx + side * 40 * sqrt(UKK), cy - 98))
 
 
 ## 0.42.7: Daniel's arrows (Woodling archers), bolts (Realmling crossbows) and sling stones (Swampling slingers) fly
@@ -425,8 +505,28 @@ func _battle_marks(cx: float, cy: float, t: float) -> void:
 func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	var sides := _sides(g, b)
 	var order: Array = (b.get("order") if b.get("order") != null else []).filter(func(o): return sides.has(o))
-	if order.size() < 2:
+	var gr = b.get("gar")
+	if gr is Dictionary and not sides.has(int(gr.owner)) and not (gr.sol as Array).is_empty():   # (0.43.0: a garrison fights alone)
+		sides[int(gr.owner)] = []
+		if not order.has(int(gr.owner)):
+			order.append(int(gr.owner))
+	var camp_a := []   # 0.43.0: each side is a camp (allies together)
+	var camp_b := []
+	for o in order:
+		if _camp_dir(b, int(o), order) < 0:
+			camp_a += sides[o]
+		else:
+			camp_b += sides[o]
+	var left_o = null
+	var right_o = null
+	for o in order:
+		if _camp_dir(b, int(o), order) < 0 and left_o == null:
+			left_o = o
+		elif _camp_dir(b, int(o), order) > 0 and right_o == null:
+			right_o = o
+	if left_o == null or right_o == null:
 		return
+	order = [left_o, right_o]
 	var P: Dictionary = g.G.provs[b.prov]
 	var max_y := -INF
 	for q in P.inner:
@@ -436,8 +536,8 @@ func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	var h := 20 * k
 	var x: float = P.ic[0] - w / 2
 	var y := maxf(g.battle_center(b.prov)[1] + 34, max_y - 40 - h)
-	var sA := g.raw_strength(sides[order[0]])
-	var sB := g.raw_strength(sides[order[1]])
+	var sA := g.raw_strength(camp_a) + _gar_strength(g, b, camp_a, order[0])
+	var sB := g.raw_strength(camp_b) + _gar_strength(g, b, camp_b, order[1])
 	var f := sA / maxf(1, sA + sB)
 	# (0.19.6: the bar's eased value lives in the view: kept on the battle it changed the game's state on a player's
 	# screen only, so in multiplayer every copy that drew a battle fell out of step and was sent the game again)
@@ -463,10 +563,15 @@ func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	v.draw_line(Vector2(x + w * sf, y - 4 * k), Vector2(x + w * sf, y + h + 4 * k), Color.WHITE, 3 * k)
 	var nA := 0
 	var nB := 0
-	for a in sides[order[0]]:
+	for a in camp_a:
 		nA += g.troop_count(a)
-	for a in sides[order[1]]:
+	for a in camp_b:
 		nB += g.troop_count(a)
+	if gr is Dictionary:
+		if int(gr.owner) == int(order[0]):
+			nA += (gr.sol as Array).size()
+		elif int(gr.owner) == int(order[1]):
+			nB += (gr.sol as Array).size()
 	var fs := int(14 * k)
 	var fnt := _font()
 	_outlined("⚔ %d" % nA, Vector2(x + 8 * k, y + h / 2 + fs * 0.36), fs, Color.WHITE, OL)

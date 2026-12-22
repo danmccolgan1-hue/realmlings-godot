@@ -168,6 +168,8 @@ func _stats(errs: Array) -> void:
 	var sc := _sc()
 	sc.preset.units = [{"prov": land[0], "owner": 1, "troops": {"d-sword": 20}}, {"prov": land[0], "owner": 2, "troops": {"d-sw-axe": 3}}]
 	sc.preset.wars = [[1, 2]]
+	var duel := Duel.ON
+	Duel.ON = false   # (0.43.0: the 3 would walk away unharmed under the new rules; this counts the kills)
 	var g := Scenario.start(sc)
 	g.paused = false
 	var st0: Dictionary = g.scn_run.stats.duplicate(true)
@@ -176,6 +178,7 @@ func _stats(errs: Array) -> void:
 	g.stock.gold += 50.0
 	for i in 2400:
 		g.step_fixed()
+	Duel.ON = duel
 	var S: Dictionary = g.scn_run.stats
 	if S.kills < 3:
 		errs.append("stats: %d enemies slain (20 Footmen against 3)" % S.kills)

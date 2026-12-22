@@ -1850,8 +1850,8 @@ null
 "wounds": [
 null,
 null,
-3.564,
-4.934769
+0,
+0
 ],
 "units": [
 {
@@ -2162,8 +2162,8 @@ null
 "wounds": [
 null,
 null,
-7.128,
-9.869538
+0,
+0
 ],
 "units": [
 {
@@ -2474,8 +2474,8 @@ null
 "wounds": [
 null,
 null,
-10.692,
-14.804308
+0,
+0
 ],
 "units": [
 {
@@ -2786,8 +2786,8 @@ null
 "wounds": [
 null,
 null,
-14.256,
-19.739077
+0,
+0
 ],
 "units": [
 {
@@ -3098,8 +3098,8 @@ null
 "wounds": [
 null,
 null,
-17.82,
-24.673846
+0,
+0
 ],
 "units": [
 {
@@ -3404,16 +3404,14 @@ null
 [
 4,
 1,
-{
-"3": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-24.948,
-4.543385
+0,
+0
 ],
 "units": [
 {
@@ -3477,7 +3475,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 3
+"d-sword": 4
 }
 }
 ],
@@ -3718,16 +3716,14 @@ null
 [
 4,
 1,
-{
-"3": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-27.621,
-9.478154
+0,
+0
 ],
 "units": [
 {
@@ -3791,7 +3787,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 3
+"d-sword": 4
 }
 }
 ],
@@ -4032,16 +4028,14 @@ null
 [
 4,
 1,
-{
-"3": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-30.294,
-14.412923
+0,
+0
 ],
 "units": [
 {
@@ -4105,7 +4099,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 3
+"d-sword": 4
 }
 }
 ],
@@ -4346,16 +4340,14 @@ null
 [
 4,
 1,
-{
-"3": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-32.967,
-19.347692
+0,
+0
 ],
 "units": [
 {
@@ -4419,7 +4411,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 3
+"d-sword": 4
 }
 }
 ],
@@ -4660,17 +4652,14 @@ null
 [
 4,
 1,
-{
-"3": 1,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-2.64,
-24.282462
+0,
+0
 ],
 "units": [
 {
@@ -4717,7 +4706,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -4734,7 +4723,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 3
+"d-sword": 4
 }
 }
 ],
@@ -4975,17 +4964,14 @@ null
 [
 4,
 1,
-{
-"3": 1,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-5.313,
-29.765538
+0,
+0
 ],
 "units": [
 {
@@ -5032,7 +5018,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -5049,7 +5035,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 3
+"d-sword": 4
 }
 }
 ],
@@ -5290,17 +5276,14 @@ null
 [
 4,
 1,
-{
-"3": 2,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-7.986,
-5.248615
+0,
+0
 ],
 "units": [
 {
@@ -5347,7 +5330,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -5364,7 +5347,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 2
+"d-sword": 4
 }
 }
 ],
@@ -5605,17 +5588,14 @@ null
 [
 4,
 1,
-{
-"3": 2,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-9.768,
-10.731692
+0,
+0
 ],
 "units": [
 {
@@ -5662,7 +5642,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -5679,7 +5659,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 2
+"d-sword": 4
 }
 }
 ],
@@ -5920,17 +5900,14 @@ null
 [
 4,
 1,
-{
-"3": 2,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-13.332,
-21.697846
+0,
+0
 ],
 "units": [
 {
@@ -5977,7 +5954,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -5994,7 +5971,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 2
+"d-sword": 4
 }
 }
 ],
@@ -6236,16 +6213,15 @@ null
 4,
 1,
 {
-"3": 2,
-"1": 1
+"3": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-15.114,
-27.180923
+0,
+0
 ],
 "units": [
 {
@@ -6292,7 +6268,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -6551,16 +6527,15 @@ null
 4,
 1,
 {
-"3": 3,
-"1": 1
+"3": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-16.896,
-2.664
+0,
+0
 ],
 "units": [
 {
@@ -6607,7 +6582,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -6624,7 +6599,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 1
+"d-sword": 2
 }
 }
 ],
@@ -6866,16 +6841,15 @@ null
 4,
 1,
 {
-"3": 3,
-"1": 1
+"3": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-17.787,
-8.147077
+0,
+0
 ],
 "units": [
 {
@@ -6922,7 +6896,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -6939,7 +6913,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 1
+"d-sword": 2
 }
 }
 ],
@@ -7181,16 +7155,15 @@ null
 4,
 1,
 {
-"3": 3,
-"1": 1
+"3": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-18.678,
-13.630154
+0,
+0
 ],
 "units": [
 {
@@ -7237,7 +7210,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -7254,7 +7227,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 1
+"d-sword": 2
 }
 }
 ],
@@ -7496,16 +7469,15 @@ null
 4,
 1,
 {
-"3": 3,
-"1": 1
+"3": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-20.46,
-24.596308
+0,
+0
 ],
 "units": [
 {
@@ -7552,7 +7524,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -7569,7 +7541,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 1
+"d-sword": 2
 }
 }
 ],
@@ -7797,20 +7769,29 @@ null
 {
 "t": 24.9999999999999,
 "stock": {
-"gold": 112,
+"gold": 62,
 "wood": 64,
 "food": 60
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"3": 2
+}
+]
+],
 "wounds": [
 null,
 null,
-21.351
+0,
+0
 ],
 "units": [
 {
@@ -7847,9 +7828,26 @@ null,
 "owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9718.12071081625,
-"y": 5836.41443342861,
-"moving": true,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
 "slot": 0,
 "scouting": null,
 "survey": false,
@@ -7857,7 +7855,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d-sword": 2
 }
 }
 ],
@@ -7933,9 +7931,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -8028,9 +8028,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -8081,20 +8083,29 @@ null
 {
 "t": 25.9999999999999,
 "stock": {
-"gold": 112,
+"gold": 62,
 "wood": 64,
 "food": 60
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"3": 2
+}
+]
+],
 "wounds": [
 null,
 null,
-21.351
+0,
+0
 ],
 "units": [
 {
@@ -8131,8 +8142,25 @@ null,
 "owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9731.38155111805,
-"y": 5848.01766869269,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -8141,7 +8169,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d-sword": 2
 }
 }
 ],
@@ -8217,9 +8245,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -8312,9 +8342,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -8365,20 +8397,29 @@ null
 {
 "t": 26.9999999999999,
 "stock": {
-"gold": 112,
+"gold": 62,
 "wood": 64,
 "food": 60
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"3": 2
+}
+]
+],
 "wounds": [
 null,
 null,
-21.351
+0,
+0
 ],
 "units": [
 {
@@ -8415,8 +8456,25 @@ null,
 "owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9731.38155111805,
-"y": 5848.01766869269,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -8425,7 +8483,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d-sword": 2
 }
 }
 ],
@@ -8501,9 +8559,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -8596,9 +8656,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -8656,13 +8718,13 @@ null
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -8709,7 +8771,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -8940,13 +9002,13 @@ null
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -8993,7 +9055,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -9224,13 +9286,13 @@ null
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -9277,7 +9339,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -9503,18 +9565,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -9561,7 +9623,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -9787,18 +9849,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -9845,7 +9907,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -10071,18 +10133,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -10129,7 +10191,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -10355,18 +10417,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -10413,7 +10475,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -10639,18 +10701,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -10697,7 +10759,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -10923,18 +10985,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -10981,7 +11043,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -11207,18 +11269,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -11265,7 +11327,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -11491,18 +11553,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -11549,7 +11611,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -11775,18 +11837,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -11833,7 +11895,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -12059,18 +12121,18 @@ null
 "stock": {
 "gold": 118,
 "wood": 71,
-"food": 67
+"food": 65
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -12117,7 +12179,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -12343,18 +12405,18 @@ null
 "stock": {
 "gold": 1964,
 "wood": 578,
-"food": 534
+"food": 530
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [],
 "wounds": [
 null,
 null,
-21.351
+63.984
 ],
 "units": [
 {
@@ -12401,7 +12463,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 }
 ],
@@ -12641,12 +12703,12 @@ null
 "stock": {
 "gold": 1964,
 "wood": 578,
-"food": 534
+"food": 530
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [
 [
@@ -12658,8 +12720,8 @@ null
 "wounds": [
 null,
 null,
-29.37,
-5.483077
+0,
+0
 ],
 "units": [
 {
@@ -12706,7 +12768,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 5
+"d1": 6
 }
 },
 {
@@ -12967,27 +13029,25 @@ null
 "stock": {
 "gold": 1964,
 "wood": 578,
-"food": 534
+"food": 530
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [
 [
 4,
 1,
-{
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-4.389,
-10.966154
+0,
+0
 ],
 "units": [
 {
@@ -13034,7 +13094,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 4
+"d1": 6
 }
 },
 {
@@ -13295,27 +13355,25 @@ null
 "stock": {
 "gold": 1964,
 "wood": 578,
-"food": 534
+"food": 530
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [
 [
 4,
 1,
-{
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-12.408,
-15.352615
+0,
+0
 ],
 "units": [
 {
@@ -13362,7 +13420,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 4
+"d1": 6
 }
 },
 {
@@ -13623,27 +13681,2961 @@ null
 "stock": {
 "gold": 1964,
 "wood": 578,
-"food": 534
+"food": 530
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 45.9999999999999,
+"stock": {
+"gold": 1964,
+"wood": 578,
+"food": 530
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 46.9999999999999,
+"stock": {
+"gold": 1964,
+"wood": 578,
+"food": 530
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 47.9999999999999,
+"stock": {
+"gold": 1964,
+"wood": 578,
+"food": 530
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 48.9999999999999,
+"stock": {
+"gold": 1964,
+"wood": 578,
+"food": 530
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 49.9999999999999,
+"stock": {
+"gold": 1964,
+"wood": 578,
+"food": 530
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 50.9999999999999,
+"stock": {
+"gold": 1970,
+"wood": 585,
+"food": 535
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 51.9999999999999,
+"stock": {
+"gold": 1970,
+"wood": 585,
+"food": 535
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 52.9999999999999,
+"stock": {
+"gold": 1970,
+"wood": 585,
+"food": 535
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
+},
+"battles": [
+[
+4,
+1,
+{}
+]
+],
+"wounds": [
+null,
+null,
+0,
+0
+],
+"units": [
+{
+"owner": 1,
+"kind": "pioneer:B",
+"prov": 0,
+"x": 9241.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 3,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "mason:A",
+"prov": 0,
+"x": 9477.07665026446,
+"y": 6261.37834727111,
+"moving": false,
+"slot": 4,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": null
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 0,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d1": 6
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
+}
+}
+],
+"queues": [
+[
+"barracks:0",
+[
+[
+"d-sword",
+40.1999999999999
+],
+[
+"d-spear",
+null
+]
+]
+]
+],
+"explored": [
+0,
+1,
+4,
+5
+],
+"visible": [
+0,
+4
+],
+"surveyed": [
+0
+],
+"wf": [
+0
+],
+"buildings": [
+[
+0,
+2
+]
+],
+"extras": [
+[
+0,
+[
+[
+"barracks",
+0
+],
+[
+"farm",
+1
+],
+[
+"farm",
+2
+]
+]
+]
+],
+"upgrades": [],
+"techs": 1,
+"tech": {
+"gov": {
+"cur": null,
+"prog": 0,
+"bank": 9,
+"done": [],
+"tier": 1
+},
+"mil": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [
+"s-round"
+],
+"tier": 0
+},
+"mag": {
+"cur": null,
+"prog": 0,
+"bank": 0,
+"done": [],
+"tier": 0
+}
+},
+"mana": [
+null,
+null,
+null,
+null
+],
+"casts": [
+null,
+null,
+null,
+null
+],
+"cd": [],
+"paths": [],
+"eyes": [],
+"haunts": [],
+"reveals": 0,
+"harvest": false,
+"rep": {},
+"xup": [],
+"roads": [],
+"walls": [],
+"devel": [],
+"yields": [
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+4,
+2,
+false
+],
+[
+1,
+3,
+2,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+1,
+2,
+4,
+false
+],
+[
+1,
+2,
+3,
+false
+],
+[
+2,
+3,
+3,
+false
+],
+[
+0,
+2,
+2,
+false
+],
+[
+2,
+0,
+0,
+false
+]
+],
+"levels": [
+[
+0,
+[
+1,
+1,
+1
+]
+]
+],
+"finds": [],
+"orders": [],
+"retro": [
+null,
+null,
+null,
+null
+],
+"rest": [
+null,
+null,
+null,
+null
+],
+"designs": [
+[
+"d-spear",
+"Spearman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-sword",
+"Footman",
+6,
+30,
+0.076923077,
+0.83
+],
+[
+"d-club",
+"Clubman",
+5,
+30,
+0.076923077,
+0.83
+],
+[
+"d-rider",
+"Rider",
+6,
+50,
+0.076923077,
+1.54
+],
+[
+"d1",
+"Shield Footman",
+6,
+30,
+0.25,
+0.83
+]
+]
+},
+{
+"t": 53.9999999999999,
+"stock": {
+"gold": 1970,
+"wood": 585,
+"food": 535
+},
+"income": {
+"gold": 6,
+"wood": 7,
+"food": 5
 },
 "battles": [
 [
 4,
 1,
 {
-"1": 1
+"1": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-20.427,
-19.739077
+0,
+0
 ],
 "units": [
 {
@@ -13947,16 +16939,16 @@ null
 ]
 },
 {
-"t": 45.9999999999999,
+"t": 54.9999999999999,
 "stock": {
-"gold": 1964,
-"wood": 578,
-"food": 534
+"gold": 1970,
+"wood": 585,
+"food": 535
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [
 [
@@ -13970,8 +16962,8 @@ null
 "wounds": [
 null,
 null,
-3.465,
-28.512
+0,
+0
 ],
 "units": [
 {
@@ -14018,7 +17010,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 3
+"d1": 4
 }
 },
 {
@@ -14275,2993 +17267,31 @@ null
 ]
 },
 {
-"t": 46.9999999999999,
-"stock": {
-"gold": 1964,
-"wood": 578,
-"food": 534
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 2,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-11.484,
-1.801846
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 3
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 47.9999999999999,
-"stock": {
-"gold": 1964,
-"wood": 578,
-"food": 534
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 2,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-19.0575,
-5.091692
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 3
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 48.9999999999999,
-"stock": {
-"gold": 1964,
-"wood": 578,
-"food": 534
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 2,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-26.631,
-8.381538
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 3
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 49.9999999999999,
-"stock": {
-"gold": 1964,
-"wood": 578,
-"food": 534
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 3,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-8.778,
-13.864615
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 2
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 50.9999999999999,
-"stock": {
-"gold": 1970,
-"wood": 585,
-"food": 541
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 3,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-16.3515,
-16.057846
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 2
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 51.9999999999999,
-"stock": {
-"gold": 1970,
-"wood": 585,
-"food": 541
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 3,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-23.925,
-18.251077
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 2
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 52.9999999999999,
-"stock": {
-"gold": 1970,
-"wood": 585,
-"food": 541
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 3,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-31.4985,
-20.444308
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 2
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 53.9999999999999,
-"stock": {
-"gold": 1970,
-"wood": 585,
-"food": 541
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 4,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-13.6455,
-23.734154
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 1
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
-"t": 54.9999999999999,
-"stock": {
-"gold": 1970,
-"wood": 585,
-"food": 541
-},
-"income": {
-"gold": 6,
-"wood": 7,
-"food": 7
-},
-"battles": [
-[
-4,
-1,
-{
-"1": 4,
-"3": 1
-}
-]
-],
-"wounds": [
-null,
-null,
-21.219,
-24.830769
-],
-"units": [
-{
-"owner": 1,
-"kind": "pioneer:B",
-"prov": 0,
-"x": 9241.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 3,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "mason:A",
-"prov": 0,
-"x": 9477.07665026446,
-"y": 6261.37834727111,
-"moving": false,
-"slot": 4,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": null
-},
-{
-"owner": 1,
-"kind": "army",
-"prov": 4,
-"x": 9699.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 0,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d1": 1
-}
-},
-{
-"owner": 3,
-"kind": "army",
-"prov": 4,
-"x": 9823.38155111805,
-"y": 5820.01766869269,
-"moving": false,
-"slot": 1,
-"scouting": null,
-"survey": false,
-"build": null,
-"pending": null,
-"queue": 0,
-"troops": {
-"d-sword": 11
-}
-}
-],
-"queues": [
-[
-"barracks:0",
-[
-[
-"d-sword",
-40.1999999999999
-],
-[
-"d-spear",
-null
-]
-]
-]
-],
-"explored": [
-0,
-1,
-4,
-5
-],
-"visible": [
-0,
-4
-],
-"surveyed": [
-0
-],
-"wf": [
-0
-],
-"buildings": [
-[
-0,
-2
-]
-],
-"extras": [
-[
-0,
-[
-[
-"barracks",
-0
-],
-[
-"farm",
-1
-],
-[
-"farm",
-2
-]
-]
-]
-],
-"upgrades": [],
-"techs": 1,
-"tech": {
-"gov": {
-"cur": null,
-"prog": 0,
-"bank": 9,
-"done": [],
-"tier": 1
-},
-"mil": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [
-"s-round"
-],
-"tier": 0
-},
-"mag": {
-"cur": null,
-"prog": 0,
-"bank": 0,
-"done": [],
-"tier": 0
-}
-},
-"mana": [
-null,
-null,
-null,
-null
-],
-"casts": [
-null,
-null,
-null,
-null
-],
-"cd": [],
-"paths": [],
-"eyes": [],
-"haunts": [],
-"reveals": 0,
-"harvest": false,
-"rep": {},
-"xup": [],
-"roads": [],
-"walls": [],
-"devel": [],
-"yields": [
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-4,
-2,
-false
-],
-[
-1,
-3,
-2,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-1,
-2,
-4,
-false
-],
-[
-1,
-2,
-3,
-false
-],
-[
-2,
-3,
-3,
-false
-],
-[
-0,
-2,
-2,
-false
-],
-[
-2,
-0,
-0,
-false
-]
-],
-"levels": [
-[
-0,
-[
-1,
-1,
-1
-]
-]
-],
-"finds": [],
-"orders": [],
-"retro": [
-null,
-null,
-null,
-null
-],
-"rest": [
-null,
-null,
-null,
-null
-],
-"designs": [
-[
-"d-spear",
-"Spearman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-sword",
-"Footman",
-6,
-30,
-0.076923077,
-0.83
-],
-[
-"d-club",
-"Clubman",
-5,
-30,
-0.076923077,
-0.83
-],
-[
-"d-rider",
-"Rider",
-6,
-50,
-0.076923077,
-1.54
-],
-[
-"d1",
-"Shield Footman",
-6,
-30,
-0.25,
-0.83
-]
-]
-},
-{
 "t": 55.9999999999999,
 "stock": {
 "gold": 1970,
 "wood": 585,
-"food": 541
+"food": 535
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 7
+"food": 5
 },
 "battles": [
 [
 4,
 1,
 {
-"1": 4,
-"3": 1
+"1": 2
 }
 ]
 ],
 "wounds": [
 null,
 null,
-28.7925,
-25.927385
+0,
+0
 ],
 "units": [
 {
@@ -17308,7 +17338,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d1": 1
+"d1": 4
 }
 },
 {
@@ -17325,7 +17355,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 }
 ],
@@ -17569,18 +17599,27 @@ null
 "stock": {
 "gold": 1970,
 "wood": 585,
-"food": 541
+"food": 535
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 5
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"1": 2
+}
+]
+],
 "wounds": [
 null,
 null,
-27.024
+0,
+0
 ],
 "units": [
 {
@@ -17614,11 +17653,11 @@ null,
 "troops": null
 },
 {
-"owner": 3,
+"owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9738.2500557214,
-"y": 5856.87067211039,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -17627,7 +17666,24 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d1": 4
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
 }
 }
 ],
@@ -17653,7 +17709,8 @@ null
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -17716,9 +17773,11 @@ null
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -17811,9 +17870,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -17866,18 +17927,27 @@ null
 "stock": {
 "gold": 1970,
 "wood": 585,
-"food": 541
+"food": 535
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 5
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"1": 2
+}
+]
+],
 "wounds": [
 null,
 null,
-27.024
+0,
+0
 ],
 "units": [
 {
@@ -17911,11 +17981,11 @@ null,
 "troops": null
 },
 {
-"owner": 3,
+"owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9772.59257873813,
-"y": 5901.1356891989,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -17924,7 +17994,24 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d1": 4
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
 }
 }
 ],
@@ -17950,7 +18037,8 @@ null
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -18013,9 +18101,11 @@ null
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -18108,9 +18198,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -18163,18 +18255,27 @@ null
 "stock": {
 "gold": 1970,
 "wood": 585,
-"food": 541
+"food": 535
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 15
+"food": 7
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"1": 2
+}
+]
+],
 "wounds": [
 null,
 null,
-27.024,
+0,
+0,
 null
 ],
 "units": [
@@ -18209,11 +18310,11 @@ null
 "troops": null
 },
 {
-"owner": 3,
+"owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9806.93510175485,
-"y": 5945.40070628741,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -18222,7 +18323,24 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d1": 4
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
 }
 },
 {
@@ -18261,7 +18379,8 @@ null
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -18325,9 +18444,11 @@ null
 null,
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null,
@@ -18422,9 +18543,11 @@ false
 null,
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null,
@@ -18478,18 +18601,27 @@ null
 "stock": {
 "gold": 1970,
 "wood": 585,
-"food": 541
+"food": 535
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 15
+"food": 7
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"1": 3
+}
+]
+],
 "wounds": [
 null,
 null,
-27.024,
+0,
+0,
 null
 ],
 "units": [
@@ -18524,11 +18656,11 @@ null
 "troops": null
 },
 {
-"owner": 3,
+"owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -18537,7 +18669,24 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d1": 3
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
 }
 },
 {
@@ -18576,7 +18725,8 @@ null
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -18640,9 +18790,11 @@ null
 null,
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null,
@@ -18737,9 +18889,11 @@ false
 null,
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null,
@@ -18793,18 +18947,27 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 15
+"food": 7
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"1": 4
+}
+]
+],
 "wounds": [
 null,
 null,
-27.024,
+0,
+0,
 null
 ],
 "units": [
@@ -18839,11 +19002,11 @@ null
 "troops": null
 },
 {
-"owner": 3,
+"owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -18852,7 +19015,24 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d1": 2
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
 }
 },
 {
@@ -18891,7 +19071,8 @@ null
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -18955,9 +19136,11 @@ null
 null,
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null,
@@ -19052,9 +19235,11 @@ false
 null,
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null,
@@ -19108,18 +19293,27 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 15
+"food": 7
 },
-"battles": [],
+"battles": [
+[
+4,
+1,
+{
+"1": 4
+}
+]
+],
 "wounds": [
 null,
 null,
-27.024,
+0,
+0,
 null
 ],
 "units": [
@@ -19154,11 +19348,11 @@ null
 "troops": null
 },
 {
-"owner": 3,
+"owner": 1,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -19167,7 +19361,24 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d1": 2
+}
+},
+{
+"owner": 3,
+"kind": "army",
+"prov": 4,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": 1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 12
 }
 },
 {
@@ -19206,7 +19417,8 @@ null
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -19270,9 +19482,11 @@ null
 null,
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null,
@@ -19367,9 +19581,11 @@ false
 null,
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null,
@@ -19423,7 +19639,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -19434,7 +19650,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -19472,9 +19688,9 @@ null
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
-"moving": false,
+"x": 9708.75113096715,
+"y": 5828.21605106065,
+"moving": true,
 "slot": 0,
 "scouting": null,
 "survey": false,
@@ -19482,7 +19698,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -19738,7 +19954,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -19749,7 +19965,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -19787,8 +20003,8 @@ null
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9758.85556953143,
+"y": 5883.42968236349,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -19797,7 +20013,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -20053,7 +20269,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -20064,7 +20280,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -20102,8 +20318,8 @@ null
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9793.19809254815,
+"y": 5927.69469945199,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -20112,7 +20328,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -20368,7 +20584,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -20379,7 +20595,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -20417,8 +20633,8 @@ null
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9827.54061556488,
+"y": 5971.9597165405,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -20427,7 +20643,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -20683,7 +20899,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -20694,7 +20910,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -20742,7 +20958,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -20998,7 +21214,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -21009,7 +21225,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -21057,7 +21273,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -21313,7 +21529,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -21324,7 +21540,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -21372,7 +21588,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -21628,7 +21844,7 @@ null
 "stock": {
 "gold": 1976,
 "wood": 592,
-"food": 556
+"food": 542
 },
 "income": {
 "gold": 6,
@@ -21639,7 +21855,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -21687,7 +21903,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -21943,7 +22159,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -21954,7 +22170,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -22002,7 +22218,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -22258,7 +22474,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -22269,7 +22485,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -22317,7 +22533,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -22573,7 +22789,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -22584,7 +22800,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -22632,7 +22848,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -22888,7 +23104,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -22899,7 +23115,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -22947,7 +23163,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -23203,7 +23419,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -23214,7 +23430,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -23262,7 +23478,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -23518,7 +23734,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -23529,7 +23745,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -23577,7 +23793,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -23833,7 +24049,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -23844,7 +24060,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -23892,7 +24108,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -24144,7 +24360,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -24155,7 +24371,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -24203,7 +24419,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -24455,7 +24671,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -24466,7 +24682,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -24514,7 +24730,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -24766,7 +24982,7 @@ null
 "stock": {
 "gold": 1982,
 "wood": 599,
-"food": 571
+"food": 557
 },
 "income": {
 "gold": 6,
@@ -24777,7 +24993,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -24825,7 +25041,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -25077,7 +25293,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -25088,7 +25304,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -25136,7 +25352,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -25388,7 +25604,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -25399,7 +25615,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -25447,7 +25663,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -25699,7 +25915,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -25710,7 +25926,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -25758,7 +25974,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -26010,7 +26226,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -26021,7 +26237,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -26069,7 +26285,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -26321,7 +26537,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -26332,7 +26548,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -26380,7 +26596,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -26632,7 +26848,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -26643,7 +26859,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -26691,7 +26907,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -26943,7 +27159,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -26954,7 +27170,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -27002,7 +27218,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -27254,7 +27470,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -27265,7 +27481,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -27313,7 +27529,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -27565,7 +27781,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -27576,7 +27792,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -27624,7 +27840,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -27876,7 +28092,7 @@ null
 "stock": {
 "gold": 1988,
 "wood": 606,
-"food": 584
+"food": 570
 },
 "income": {
 "gold": 6,
@@ -27887,7 +28103,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -27935,7 +28151,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -28187,7 +28403,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -28198,7 +28414,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -28246,7 +28462,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -28498,7 +28714,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -28509,7 +28725,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -28557,7 +28773,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -28809,7 +29025,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -28820,7 +29036,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -28868,7 +29084,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -29120,7 +29336,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -29131,7 +29347,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -29179,7 +29395,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -29431,7 +29647,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -29442,7 +29658,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -29490,7 +29706,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -29742,7 +29958,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -29753,7 +29969,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -29801,7 +30017,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -30053,7 +30269,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -30064,7 +30280,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -30112,7 +30328,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -30364,7 +30580,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -30375,7 +30591,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -30423,7 +30639,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -30675,7 +30891,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -30686,7 +30902,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -30734,7 +30950,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -30986,7 +31202,7 @@ null
 "stock": {
 "gold": 1994,
 "wood": 613,
-"food": 597
+"food": 583
 },
 "income": {
 "gold": 6,
@@ -30997,7 +31213,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -31045,7 +31261,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -31297,7 +31513,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -31308,7 +31524,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -31356,7 +31572,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -31608,7 +31824,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -31619,7 +31835,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -31667,7 +31883,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -31919,7 +32135,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -31930,7 +32146,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -31978,7 +32194,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -32231,7 +32447,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -32248,7 +32464,7 @@ null
 "wounds": [
 null,
 null,
-27.024,
+118.840615,
 null
 ],
 "units": [
@@ -32296,7 +32512,7 @@ null
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -32549,7 +32765,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -32566,8 +32782,8 @@ null
 "wounds": [
 null,
 null,
-29.034462,
-9.839077
+0,
+0
 ],
 "units": [
 {
@@ -32614,7 +32830,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 11
+"d-sword": 12
 }
 },
 {
@@ -32867,7 +33083,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -32878,16 +33094,14 @@ null
 [
 4,
 3,
-{
-"3": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-1.044923,
-19.678154
+0,
+0
 ],
 "units": [
 {
@@ -32934,7 +33148,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 },
 {
@@ -33187,7 +33401,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -33198,16 +33412,14 @@ null
 [
 4,
 3,
-{
-"3": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-3.055385,
-28.938462
+0,
+0
 ],
 "units": [
 {
@@ -33254,7 +33466,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 },
 {
@@ -33507,7 +33719,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -33518,17 +33730,14 @@ null
 [
 4,
 3,
-{
-"3": 1,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-5.065846,
-5.198769
+0,
+0
 ],
 "units": [
 {
@@ -33575,7 +33784,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 },
 {
@@ -33592,6 +33801,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
+"d-sword": 1,
 "d-spear": 1
 }
 }
@@ -33827,7 +34037,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
@@ -33838,17 +34048,14 @@ null
 [
 4,
 3,
-{
-"3": 1,
-"1": 1
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-5.979692,
-14.946462
+0,
+0
 ],
 "units": [
 {
@@ -33895,7 +34102,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 },
 {
@@ -33912,6 +34119,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
+"d-sword": 1,
 "d-spear": 1
 }
 }
@@ -34147,27 +34355,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 620,
-"food": 610
+"food": 596
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
 "battles": [
 [
 4,
 3,
-{
-"3": 1,
-"1": 2
-}
+{}
 ]
 ],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -34214,7 +34420,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -34231,7 +34455,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -34294,9 +34519,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -34389,9 +34616,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -34444,18 +34673,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -34492,8 +34728,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9751.98706492809,
-"y": 5874.57667894579,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -34502,7 +34738,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -34519,7 +34773,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -34582,9 +34837,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -34677,9 +34934,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -34732,18 +34991,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -34780,8 +35046,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9786.32958794481,
-"y": 5918.84169603429,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -34790,7 +35056,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -34807,7 +35091,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -34870,9 +35155,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -34965,9 +35252,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -35020,18 +35309,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -35068,8 +35364,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9820.67211096153,
-"y": 5963.1067131228,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -35078,7 +35374,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -35095,7 +35409,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -35158,9 +35473,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -35253,9 +35570,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -35308,18 +35627,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -35356,8 +35682,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -35366,7 +35692,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -35383,7 +35727,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -35446,9 +35791,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -35541,9 +35888,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -35596,18 +35945,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -35644,8 +36000,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -35654,7 +36010,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -35671,7 +36045,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -35734,9 +36109,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -35829,9 +36206,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -35884,18 +36263,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -35932,8 +36318,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -35942,7 +36328,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -35959,7 +36363,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -36022,9 +36427,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -36117,9 +36524,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -36172,18 +36581,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -36220,8 +36636,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -36230,7 +36646,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -36247,7 +36681,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -36310,9 +36745,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -36405,9 +36842,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -36460,18 +36899,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -36508,8 +36954,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -36518,7 +36964,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -36535,7 +36999,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -36598,9 +37063,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -36693,9 +37160,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -36748,18 +37217,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -36796,8 +37272,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -36806,7 +37282,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -36823,7 +37317,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -36886,9 +37381,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -36981,9 +37478,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -37036,18 +37535,25 @@ null
 "stock": {
 "gold": 2000,
 "wood": 627,
-"food": 627
+"food": 609
 },
 "income": {
 "gold": 6,
 "wood": 7,
-"food": 17
+"food": 13
 },
-"battles": [],
+"battles": [
+[
+4,
+3,
+{}
+]
+],
 "wounds": [
 null,
 null,
-7.807385
+0,
+0
 ],
 "units": [
 {
@@ -37084,8 +37590,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9823.38155111805,
+"y": 5820.01766869269,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -37094,7 +37600,25 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
+}
+},
+{
+"owner": 1,
+"kind": "army",
+"prov": 4,
+"x": 9699.38155111805,
+"y": 5820.01766869269,
+"moving": false,
+"slot": -1,
+"scouting": null,
+"survey": false,
+"build": null,
+"pending": null,
+"queue": 0,
+"troops": {
+"d-sword": 1,
+"d-spear": 1
 }
 }
 ],
@@ -37111,7 +37635,8 @@ null,
 5
 ],
 "visible": [
-0
+0,
+4
 ],
 "surveyed": [
 0
@@ -37174,9 +37699,11 @@ null,
 "mana": [
 null,
 null,
+null,
 null
 ],
 "casts": [
+null,
 null,
 null,
 null
@@ -37269,9 +37796,11 @@ false
 "retro": [
 null,
 null,
+null,
 null
 ],
 "rest": [
+null,
 null,
 null,
 null
@@ -37324,7 +37853,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -37335,7 +37864,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -37372,9 +37901,9 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
-"moving": false,
+"x": 9708.75113096715,
+"y": 5828.21605106065,
+"moving": true,
 "slot": 0,
 "scouting": null,
 "survey": false,
@@ -37382,7 +37911,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -37612,7 +38141,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -37623,7 +38152,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -37660,8 +38189,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9758.85556953143,
+"y": 5883.42968236349,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -37670,7 +38199,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -37900,7 +38429,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -37911,7 +38440,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -37948,8 +38477,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9793.19809254815,
+"y": 5927.69469945199,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -37958,7 +38487,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -38188,7 +38717,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -38199,7 +38728,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -38236,8 +38765,8 @@ null,
 "owner": 3,
 "kind": "army",
 "prov": 4,
-"x": 9827.88757415225,
-"y": 5972.40692095212,
+"x": 9827.54061556488,
+"y": 5971.9597165405,
 "moving": false,
 "slot": 0,
 "scouting": null,
@@ -38246,7 +38775,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -38476,7 +39005,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -38487,7 +39016,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -38534,7 +39063,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -38764,7 +39293,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -38775,7 +39304,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -38822,7 +39351,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -39052,7 +39581,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -39063,7 +39592,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -39110,7 +39639,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -39340,7 +39869,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -39351,7 +39880,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -39398,7 +39927,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -39628,7 +40157,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -39639,7 +40168,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -39686,7 +40215,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -39916,7 +40445,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 634,
-"food": 644
+"food": 622
 },
 "income": {
 "gold": 6,
@@ -39927,7 +40456,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -39974,7 +40503,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -40204,7 +40733,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -40215,7 +40744,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -40262,7 +40791,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -40492,7 +41021,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -40503,7 +41032,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -40550,7 +41079,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -40780,7 +41309,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -40791,7 +41320,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -40838,7 +41367,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -41068,7 +41597,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -41079,7 +41608,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -41126,7 +41655,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -41356,7 +41885,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -41367,7 +41896,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -41414,7 +41943,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -41644,7 +42173,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -41655,7 +42184,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -41702,7 +42231,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -41932,7 +42461,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -41943,7 +42472,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -41990,7 +42519,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -42220,7 +42749,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -42231,7 +42760,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -42278,7 +42807,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -42508,7 +43037,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -42519,7 +43048,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -42566,7 +43095,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -42796,7 +43325,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 641,
-"food": 661
+"food": 639
 },
 "income": {
 "gold": 6,
@@ -42807,7 +43336,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -42854,7 +43383,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -43084,7 +43613,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -43095,7 +43624,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -43142,7 +43671,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -43372,7 +43901,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -43383,7 +43912,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -43430,7 +43959,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -43660,7 +44189,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -43671,7 +44200,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -43718,7 +44247,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -43948,7 +44477,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -43959,7 +44488,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -44006,7 +44535,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -44236,7 +44765,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -44247,7 +44776,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -44294,7 +44823,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -44524,7 +45053,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -44535,7 +45064,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -44582,7 +45111,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -44812,7 +45341,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -44823,7 +45352,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -44870,7 +45399,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -45100,7 +45629,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -45111,7 +45640,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -45158,7 +45687,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -45388,7 +45917,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -45399,7 +45928,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -45446,7 +45975,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -45676,7 +46205,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 648,
-"food": 678
+"food": 656
 },
 "income": {
 "gold": 6,
@@ -45687,7 +46216,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -45734,7 +46263,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -45964,7 +46493,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -45975,7 +46504,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -46022,7 +46551,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -46252,7 +46781,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -46263,7 +46792,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -46310,7 +46839,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -46540,7 +47069,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -46551,7 +47080,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -46598,7 +47127,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -46828,7 +47357,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -46839,7 +47368,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -46886,7 +47415,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -47116,7 +47645,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -47127,7 +47656,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -47174,7 +47703,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -47404,7 +47933,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -47415,7 +47944,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -47462,7 +47991,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -47692,7 +48221,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -47703,7 +48232,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -47750,7 +48279,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -47980,7 +48509,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -47991,7 +48520,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -48038,7 +48567,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -48268,7 +48797,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -48279,7 +48808,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -48326,7 +48855,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -48556,7 +49085,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 655,
-"food": 695
+"food": 673
 },
 "income": {
 "gold": 6,
@@ -48567,7 +49096,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -48614,7 +49143,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -48844,7 +49373,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -48855,7 +49384,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -48902,7 +49431,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -49132,7 +49661,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -49143,7 +49672,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -49190,7 +49719,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -49420,7 +49949,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -49431,7 +49960,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -49478,7 +50007,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -49708,7 +50237,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -49719,7 +50248,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -49766,7 +50295,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -49996,7 +50525,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -50007,7 +50536,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -50054,7 +50583,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -50284,7 +50813,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -50295,7 +50824,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -50342,7 +50871,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -50572,7 +51101,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -50583,7 +51112,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -50630,7 +51159,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -50860,7 +51389,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -50871,7 +51400,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -50918,7 +51447,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -51148,7 +51677,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -51159,7 +51688,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -51206,7 +51735,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -51436,7 +51965,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 662,
-"food": 712
+"food": 690
 },
 "income": {
 "gold": 6,
@@ -51447,7 +51976,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -51494,7 +52023,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -51724,7 +52253,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -51735,7 +52264,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -51782,7 +52311,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -52012,7 +52541,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -52023,7 +52552,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -52070,7 +52599,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -52300,7 +52829,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -52311,7 +52840,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -52358,7 +52887,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -52588,7 +53117,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -52599,7 +53128,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -52646,7 +53175,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -52876,7 +53405,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -52887,7 +53416,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -52934,7 +53463,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -53164,7 +53693,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -53175,7 +53704,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -53222,7 +53751,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -53452,7 +53981,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -53463,7 +53992,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -53510,7 +54039,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -53740,7 +54269,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -53751,7 +54280,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -53798,7 +54327,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -54028,7 +54557,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -54039,7 +54568,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -54086,7 +54615,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -54316,7 +54845,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 669,
-"food": 729
+"food": 707
 },
 "income": {
 "gold": 6,
@@ -54327,7 +54856,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -54374,7 +54903,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -54604,7 +55133,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -54615,7 +55144,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -54662,7 +55191,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -54892,7 +55421,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -54903,7 +55432,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -54950,7 +55479,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -55180,7 +55709,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -55191,7 +55720,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -55238,7 +55767,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -55468,7 +55997,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -55479,7 +56008,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -55526,7 +56055,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -55756,7 +56285,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -55767,7 +56296,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -55814,7 +56343,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -56044,7 +56573,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -56055,7 +56584,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -56102,7 +56631,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -56332,7 +56861,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -56343,7 +56872,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -56390,7 +56919,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -56620,7 +57149,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -56631,7 +57160,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -56678,7 +57207,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -56908,7 +57437,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -56919,7 +57448,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -56966,7 +57495,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -57196,7 +57725,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 676,
-"food": 746
+"food": 724
 },
 "income": {
 "gold": 6,
@@ -57207,7 +57736,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -57254,7 +57783,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -57484,7 +58013,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -57495,7 +58024,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -57542,7 +58071,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -57772,7 +58301,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -57783,7 +58312,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -57830,7 +58359,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -58060,7 +58589,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -58071,7 +58600,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -58118,7 +58647,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -58348,7 +58877,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -58359,7 +58888,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -58406,7 +58935,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -58636,7 +59165,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -58647,7 +59176,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -58694,7 +59223,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -58924,7 +59453,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -58935,7 +59464,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -58982,7 +59511,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -59212,7 +59741,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -59223,7 +59752,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -59270,7 +59799,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -59500,7 +60029,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -59511,7 +60040,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -59558,7 +60087,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -59788,7 +60317,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -59799,7 +60328,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -59846,7 +60375,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -60076,7 +60605,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 683,
-"food": 763
+"food": 741
 },
 "income": {
 "gold": 6,
@@ -60087,7 +60616,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -60134,7 +60663,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -60364,7 +60893,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -60375,7 +60904,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -60422,7 +60951,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -60652,7 +61181,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -60663,7 +61192,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -60710,7 +61239,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -60940,7 +61469,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -60951,7 +61480,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -60998,7 +61527,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -61228,7 +61757,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -61239,7 +61768,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -61286,7 +61815,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -61516,7 +62045,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -61527,7 +62056,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -61574,7 +62103,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -61804,7 +62333,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -61815,7 +62344,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -61862,7 +62391,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -62092,7 +62621,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -62103,7 +62632,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -62150,7 +62679,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -62380,7 +62909,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -62391,7 +62920,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -62438,7 +62967,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -62668,7 +63197,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -62679,7 +63208,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -62726,7 +63255,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -62956,7 +63485,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 690,
-"food": 780
+"food": 758
 },
 "income": {
 "gold": 6,
@@ -62967,7 +63496,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -63014,7 +63543,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -63244,7 +63773,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -63255,7 +63784,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -63302,7 +63831,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -63532,7 +64061,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -63543,7 +64072,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -63590,7 +64119,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -63820,7 +64349,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -63831,7 +64360,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -63878,7 +64407,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -64108,7 +64637,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -64119,7 +64648,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -64166,7 +64695,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -64396,7 +64925,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -64407,7 +64936,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -64454,7 +64983,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -64684,7 +65213,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -64695,7 +65224,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -64742,7 +65271,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -64972,7 +65501,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -64983,7 +65512,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -65030,7 +65559,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -65260,7 +65789,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -65271,7 +65800,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -65318,7 +65847,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -65548,7 +66077,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -65559,7 +66088,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -65606,7 +66135,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -65836,7 +66365,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 697,
-"food": 797
+"food": 775
 },
 "income": {
 "gold": 6,
@@ -65847,7 +66376,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -65894,7 +66423,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -66124,7 +66653,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -66135,7 +66664,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -66182,7 +66711,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -66412,7 +66941,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -66423,7 +66952,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -66470,7 +66999,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -66700,7 +67229,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -66711,7 +67240,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -66758,7 +67287,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -66988,7 +67517,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -66999,7 +67528,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -67046,7 +67575,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -67276,7 +67805,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -67287,7 +67816,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -67334,7 +67863,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -67564,7 +68093,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -67575,7 +68104,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -67622,7 +68151,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -67852,7 +68381,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -67863,7 +68392,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -67910,7 +68439,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -68140,7 +68669,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -68151,7 +68680,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -68198,7 +68727,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -68428,7 +68957,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -68439,7 +68968,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -68486,7 +69015,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -68716,7 +69245,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 704,
-"food": 814
+"food": 792
 },
 "income": {
 "gold": 6,
@@ -68727,7 +69256,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -68774,7 +69303,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -69004,7 +69533,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -69015,7 +69544,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -69062,7 +69591,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -69292,7 +69821,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -69303,7 +69832,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -69350,7 +69879,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -69580,7 +70109,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -69591,7 +70120,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -69638,7 +70167,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -69868,7 +70397,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -69879,7 +70408,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -69926,7 +70455,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -70156,7 +70685,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -70167,7 +70696,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -70214,7 +70743,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -70444,7 +70973,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -70455,7 +70984,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -70502,7 +71031,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -70732,7 +71261,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -70743,7 +71272,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -70790,7 +71319,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -71020,7 +71549,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -71031,7 +71560,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -71078,7 +71607,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -71308,7 +71837,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -71319,7 +71848,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -71366,7 +71895,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],
@@ -71596,7 +72125,7 @@ null
 "stock": {
 "gold": 2000,
 "wood": 711,
-"food": 831
+"food": 809
 },
 "income": {
 "gold": 6,
@@ -71607,7 +72136,7 @@ null
 "wounds": [
 null,
 null,
-7.807385
+149.965538
 ],
 "units": [
 {
@@ -71654,7 +72183,7 @@ null,
 "pending": null,
 "queue": 0,
 "troops": {
-"d-sword": 10
+"d-sword": 12
 }
 }
 ],

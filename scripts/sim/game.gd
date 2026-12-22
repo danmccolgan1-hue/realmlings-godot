@@ -425,6 +425,7 @@ func _init() -> void:
 		TECH_BY_ID[x.id] = x
 	LEADERS = GameData.c("LEADERS")
 	DSTATS = GameData.c("DSTATS").duplicate()   # this game's designs are added to it
+	Duel.adjust_stats(DSTATS)   # (0.43.0: Blue and Gold Dragons' health)
 	# the data dump was taken during a game: drop the computer nations' designs it happened to hold
 	for k in DSTATS.keys():
 		if str(k).begins_with("ai") and str(k).substr(2, 1).is_valid_int():
@@ -1190,7 +1191,9 @@ func add_start_scouts(total: int, o := ME) -> void:
 
 # web: equip.js designStats + champStats (Swampling dual wielding and Ogres, Woodling Champions and two-handing)
 const OGRE_ARMOR := 0.8
-const CHAMP := {"hp": 70, "speed": 0.72, "armor": 4, "cost": {"gold": 300}, "upkeep": {"food": 4}}
+const CHAMP := {"hp": 70, "speed": 0.72, "armor": 4, "cost": {"gold": 350}, "upkeep": {"food": 4}}   # (0.43.0: 350 gold, was 300)
+const CAV_GOLD := {"realm": 180, "swamp": 200}   # 0.43.0: a Rider's and an Ogre's base price (was 300)
+const STRENGTH := {"rider": 1.3, "ogre": 1.5, "champ": 1.0}   # 0.43.0: multiplies attack and Army Power
 
 func design_stats(d: Dictionary) -> Dictionary:
 	var rc: String = d.get("race", "realm") if d.get("race") != null else "realm"
@@ -1208,7 +1211,8 @@ func design_stats(d: Dictionary) -> Dictionary:
 		var st := {"cav": true, "champ": true, "ogre": false, "race": "wood", "rough": true, "plate": true, "fam": W.fam, "atk": W.atk,
 			"hp": CHAMP.hp + W.get("hp", 0) + armor_hp(A), "armor": armor, "shieldArmor": 0, "red": armor / (armor + ak),
 			"parry": 0.1 if W.fam == "thrust" or W.fam == "sword" else 0.0, "crit": 0.1 if W.fam == "axe" else 0.0,
-			"speed": float(JS.to_fixed(CHAMP.speed * A.speed * W.get("spd", 1.0), 2)), "cost": cost, "upkeep": CHAMP.upkeep.duplicate(), "two": d.get("two", false)}
+			"speed": float(JS.to_fixed(CHAMP.speed * A.speed * W.get("spd", 1.0), 2)), "cost": cost, "upkeep": CHAMP.upkeep.duplicate(), "two": d.get("two", false),
+			"str": STRENGTH.champ, "tier": 4}
 		st.blurb = "%s, %s armor. %s.%s" % [W.name, A.name, FAM[W.fam].note, " Crushing Blows: heavy blows every other round (125% damage over time)." if d.get("two", false) else ""]
 		return st
 	var sw := rc == "swamp"
@@ -1220,7 +1224,8 @@ func design_stats(d: Dictionary) -> Dictionary:
 	var Off = WS[d.off] if sw and d.get("off") != null and not W.twoH and WS.has(d.off) and not WS[d.off].twoH and d.get("shield") != "sham" else null
 	var armor: float = A.armor * (OGRE_ARMOR if sw and d.type == "cav" else 1.0) + (Sh.armor if Sh else 0) + (H.armor if H else 0)
 	var cost := {}
-	for c in [B.cost, W.cost, armor_cost(A), Sh.cost if Sh else {}, H.cost if H else {}, Off.cost if Off else {}]:
+	var base_cost: Dictionary = {"gold": CAV_GOLD.get(rc, 180)} if d.type == "cav" else B.cost
+	for c in [base_cost, W.cost, armor_cost(A), Sh.cost if Sh else {}, H.cost if H else {}, Off.cost if Off else {}]:
 		cost = _add_cost(cost, c)
 	cost.erase("food")
 	if train_food(d.type == "cav"):
@@ -1231,7 +1236,10 @@ func design_stats(d: Dictionary) -> Dictionary:
 		"plate": A.type in GameData.c("PLATE_TYPES"), "fam": W.fam, "atk": float(JS.to_fixed(W.atk + (Off.atk * 0.5 if Off else 0.0) + (H.get("atk", 0) if H else 0), 1)),
 		"hp": B.hp + (H.get("hp", 0) if H else 0) + armor_hp(A), "armor": armor, "shieldArmor": Sh.armor if Sh else 0,
 		"red": armor / (armor + ak), "parry": 0.1 if W.fam == "sword" or W.fam == "thrust" else 0.0, "crit": 0.1 if W.fam == "axe" else 0.0,
-		"speed": speed, "cost": cost, "upkeep": {"food": maxf(0, B.upkeep.food + (H.get("upFood", 0) if H else 0))}}
+		"speed": speed, "cost": cost, "upkeep": {"food": maxf(0, B.upkeep.food + (H.get("upFood", 0) if H else 0))},
+		"str": (STRENGTH.ogre if sw else STRENGTH.rider) if d.type == "cav" else 1.0, "tier": int(W.get("tier", 1)), "riposte": W.fam == "thrust" and not W.get("champ", false)}
+	if Sh != null:
+		st.shield = d.shield
 	st.blurb = "%s%s%s, %s armor%s. %s.%s" % [W.name, (" and " + Off.name + " (off hand, half damage)") if Off else "", (" and " + Sh.name) if Sh else "",
 		A.name, (", " + H.name) if H else "", FAM[W.fam].note, (" No " + ("Ogre" if sw else "cavalry") + " penalty in forest or swamp.") if H and H.get("rough", false) else ""]
 	if Sh != null and d.get("shield") == "sham":
@@ -1994,6 +2002,7 @@ func payday(_t: float) -> void:
 	each_seat(func():
 		tech_payday()
 		regen_mana())
+	gar_payday()
 	if quests_on:
 		Quests.payday(self)
 	if on_payday.is_valid():
@@ -4383,6 +4392,120 @@ func tech_cost(x: Dictionary) -> int:
 	var n := provs_of().size() - fully_developed()   # (0.42.0: a fully developed province adds nothing)
 	var cost_mult := 1 + 0.05 * mini(10, maxi(0, n - 10)) + 0.15 * maxi(0, n - 20)
 	return int(JS.round_js(x.cost * rep_mult * tree_mult * cost_mult))
+
+
+## 0.43.0 garrisons: a fort holds 1 soldier, a capital 2, an outpost none; each development of a fort or capital
+## adds 1, Enhanced Garrisons 3 more in a fort and 4 in a capital. An empty place fills again one soldier every 6
+## paydays while the province isn't occupied; occupation empties it. The soldiers wear the best gear researched and
+## fight in the front line of any battle in their province (Duel.garrison_in); an enemy army in the province
+## fights them before it can take it.
+const GAR_BASE := [0, 1, 2]
+const GAR_ENH := [0, 3, 4]
+const GAR_EVERY := 6
+
+func gar_max(p: int) -> int:
+	if not buildings.has(p):
+		return 0
+	var B: Dictionary = buildings[p]
+	var st := int(B.stage)
+	if st < 1 or not is_nation(int(B.owner)):
+		return 0
+	var r = dev_rec(p)
+	var lv: int = int(r.lv) if r != null else 0
+	return GAR_BASE[mini(st, 2)] + lv + (GAR_ENH[mini(st, 2)] if tech_of(int(B.owner), "garrisons") else 0)
+
+
+## Keep province p's garrison in step with its size: full the first time, +1 for each place added (a fort built, a
+## development, Enhanced Garrisons), empty when it changes hands or is occupied.
+func gar_sync(p: int) -> void:
+	if not buildings.has(p):
+		return
+	var B: Dictionary = buildings[p]
+	var mx := gar_max(p)
+	if B.get("garO") == null:
+		B.garO = int(B.owner)
+		B.gar = mx
+		B.garM = mx
+		B.garPd = 0
+	elif int(B.garO) != int(B.owner):
+		B.garO = int(B.owner)
+		B.gar = 0
+		B.garM = mx
+		B.garPd = 0
+	if occ.has(p):
+		B.gar = 0
+		B.garM = mx
+		return
+	if mx > int(B.get("garM", 0)):
+		B.gar = int(B.get("gar", 0)) + mx - int(B.get("garM", 0))
+	B.garM = mx
+	B.gar = clampi(int(B.get("gar", 0)), 0, mx)
+
+
+func gar_payday() -> void:
+	for p in buildings.keys():
+		gar_sync(p)
+		var B: Dictionary = buildings[p]
+		if occ.has(p) or int(B.gar) >= gar_max(p) or battles.any(func(x): return x.prov == p):
+			B.garPd = 0
+			continue
+		B.garPd = int(B.get("garPd", 0)) + 1
+		if int(B.garPd) >= GAR_EVERY:
+			B.gar = int(B.gar) + 1
+			B.garPd = 0
+
+
+## Seconds until province p's garrison gains a soldier, and the whole wait (0, 0 when full or not filling).
+func gar_refill(p: int) -> Array:
+	if not buildings.has(p) or occ.has(p) or int(buildings[p].get("gar", 0)) >= gar_max(p):
+		return [0.0, 0.0]
+	var left := (GAR_EVERY - 1 - int(buildings[p].get("garPd", 0))) * TICK + maxf(0.0, next_tick - t)
+	return [left, GAR_EVERY * TICK]
+
+
+## The gear a garrison soldier of nation o wears: the best weapon, armor and (Realmlings) shield it has researched.
+func garrison_design(o: int) -> Dictionary:
+	var rc: String = race(o) if is_nation(o) else "realm"
+	var ok := func(item: Dictionary) -> bool: return item.get("tech") == null or tech_of(o, str(item.tech))
+	var WS: Dictionary = GameData.c("WEAPONS")
+	var w := "shortsword" if rc == "realm" else "handaxe" if rc == "swamp" else "dirk"
+	for k in WS:
+		var W: Dictionary = WS[k]
+		if W.get("champ", false) or (W.get("race") != null and W.race != rc) or not ok.call(W) or not Quests.gear_unlocked(self, o, W):
+			continue
+		if float(W.atk) > float(WS[w].atk):
+			w = k
+	var AS: Dictionary = GameData.c("ARMORS")
+	var ar := "leather1" if rc == "realm" else "stag1" if rc == "swamp" else "spirit1"
+	for k in AS:
+		var A: Dictionary = AS[k]
+		if A.race != rc or not ok.call(A) or A.type == "ornate":
+			continue
+		if float(A.armor) > float(AS[ar].armor):
+			ar = k
+	var sh = null
+	if rc == "realm" and not WS[w].twoH:
+		var SD: Dictionary = GameData.c("SHIELD_DEFS")
+		for k in SD:
+			if ok.call(SD[k]) and (sh == null or float(SD[k].armor) > float(SD[sh].armor)):
+				sh = k
+	return {"type": "inf", "weapon": w, "armor": ar, "shield": sh, "race": rc}
+
+
+var _gar_st := {}   # owner -> [time, stats] (recomputed each moment: research changes it)
+
+func garrison_stats(o: int) -> Dictionary:
+	var c = _gar_st.get(o)
+	if c != null and float(c[0]) == t:
+		return c[1]
+	var st := art_stats("gar", design_stats(garrison_design(o)), o)
+	_gar_st[o] = [t, st]
+	return st
+
+
+## The design a garrison soldier is drawn as (its race's Footman).
+func garrison_art(o: int) -> String:
+	return Races.FOOTMAN.get(race(o) if is_nation(o) else "realm", "d-sword")
 
 
 ## 0.42.0: Take Shelter! A Wayfinder (Strider, Scout) or a Mason (Wright, Architect) standing in one of your own forts
@@ -7820,6 +7943,29 @@ func set_crush(list: Array, on: bool) -> void:
 		else ("%s stops using Crushing Blows." % ("Your armies" if arms.size() > 1 else arms[0].name)))
 
 
+## 0.43.0 army switches: Charge! (charge, Realmling Riders), Set Pikes (pikes, spearmen), Ogre Crush! (ocrush,
+## Swamplings' Ogres). Each needs its research. Computer nations switch them by Daniel's rules (Duel._ai_switches).
+const SWITCHES := {"charge": {"tech": "charge", "name": "Charge!"}, "pikes": {"tech": "setpikes", "name": "Set Pikes"}, "ocrush": {"tech": "ogrecrush", "name": "Ogre Crush!"}}
+
+func switch_why(a: Dictionary, k: String) -> String:
+	if a.get("kind") != "army" or not SWITCHES.has(k):
+		return "Armies only"
+	if not tech_of(int(a.owner), SWITCHES[k].tech):
+		return "Research " + str(TECH_BY_ID[SWITCHES[k].tech].name) if TECH_BY_ID.has(SWITCHES[k].tech) else "Not researched"
+	return ""
+
+
+func set_switch(list: Array, k: String, on: bool) -> void:
+	var arms: Array = list.filter(func(w): return w is Dictionary and w.get("kind") == "army" and w.owner == ME and switch_why(w, k) == "")
+	if arms.is_empty():
+		return
+	for a in arms:
+		a[k] = on
+	var who: String = "Your armies" if arms.size() > 1 else str(arms[0].name)
+	var nm: String = SWITCHES[k].name
+	toast(("%s: %s on." % [who, nm]) if on else ("%s: %s off." % [who, nm]))
+
+
 # web: wood.js twoMul: a two-handed grip lands heavy blows every other round (150%, then 100%: 125% over time)
 func two_mul(a: Dictionary) -> float:
 	if a.get("twoT") != t:
@@ -7835,15 +7981,16 @@ func two_mul(a: Dictionary) -> float:
 ## critical blows; survivability: health after armor and parry. Scaled so a Footman with a Short Sword is still 65
 ## (shown ×10). Rules and the computer nations' plans keep raw_strength.
 const POWER_K := 2.418677   # 6.5 / √(6 × 1 / ((1 − 1/13) × 0.9))
+const POWER_K_NEW := 2.306118   # (0.43.0: every weapon's 10% critical blows; a Footman still shows 65: POWER_K / √1.1)
 
 func power_of(armies: Array) -> float:
 	var n := 0.0
 	for a in armies:
 		for k in a.troops:
 			var st := stats_of(k, a.owner)
-			var dmg: float = st.atk * (1.0 + st.get("crit", 0.0))
+			var dmg: float = st.atk * (1.0 + (Duel.crit_of(st) if Duel.ON else st.get("crit", 0.0))) * float(st.get("str", 1.0))
 			var surv: float = hp_of(a, k) / 30.0 / maxf(0.05, (1.0 - st.get("red", 0.0)) * (1.0 - st.get("parry", 0.0)))
-			n += a.troops[k] * POWER_K * sqrt(maxf(0.0, dmg * surv))
+			n += a.troops[k] * (POWER_K_NEW if Duel.ON else POWER_K) * sqrt(maxf(0.0, dmg * surv))
 	return n
 
 
@@ -7859,7 +8006,7 @@ func raw_strength(armies: Array) -> float:
 	for a in armies:
 		for k in a.troops:
 			var st := stats_of(k, a.owner)
-			n += a.troops[k] * st.atk * (hp_of(a, k) / 30.0) / (1 - st.get("red", 0.0))
+			n += a.troops[k] * st.atk * float(st.get("str", 1.0)) * (hp_of(a, k) / 30.0) / (1 - st.get("red", 0.0))
 	return n
 
 
@@ -7873,8 +8020,12 @@ func place_sides(b: Dictionary, sides: Dictionary) -> void:
 	var c := [bc[0], bc[1] - 34]
 	var owners: Array = sides.keys()
 	owners.sort_custom(func(x, y): return x == ME or (y != ME and x < y))
+	var camp: Dictionary = b.get("campOf", {}) if b.get("campOf") is Dictionary else {}
+	var left_camp = camp.get(str(owners[0])) if not owners.is_empty() else null
 	for i in owners.size():
 		var dir := -1 if i == 0 else 1
+		if left_camp != null and camp.has(str(owners[i])):   # (0.43.0: allies stand on the same side)
+			dir = -1 if camp[str(owners[i])] == left_camp else 1
 		var j := 0
 		for a in sides[owners[i]]:
 			a.x = c[0] + dir * 62
@@ -7891,6 +8042,10 @@ func step_battles(now: float) -> void:
 
 ## The second half of stepBattles: every battle fights its round.
 func fight_battles(now: float) -> void:
+	if Duel.ON:   # 0.43.0: soldier by soldier, 12 wide
+		for b in battles.duplicate():
+			Duel.step(self, b, now)
+		return
 	for b in battles.duplicate():
 		var sides := {}
 		for a in units:
@@ -8330,7 +8485,7 @@ func retreat_lock_left(a: Dictionary) -> float:
 
 func retreat_loss(a: Dictionary) -> int:
 	var b = a.get("battle")
-	if b == null:
+	if b == null or Duel.ON:   # (0.43.0: a retreat saves everyone standing; the downed are left behind)
 		return 0
 	var enemy := raw_strength(units.filter(func(v): return v.kind == "army" and is_same(v.get("battle"), b) and v.owner != a.owner and not v.get("retreating", false)))
 	var mine := raw_strength([a])
@@ -8431,6 +8586,8 @@ func retreat(a: Dictionary) -> void:
 		fx.append({"kind": "fall", "prov": a.prov, "owner": a.owner, "unit": k, "t0": t, "r": fx_rand()})
 	var b: Dictionary = a.battle
 	b.lost[a.owner] = b.lost.get(a.owner, 0) + n
+	if Duel.ON:
+		Duel.abandon(self, b, a)
 	if a.owner == ME:
 		b.retreatedMe = true
 	if troop_count(a) <= 0:
@@ -8449,7 +8606,7 @@ func retreat(a: Dictionary) -> void:
 		a.retreatHome = true
 	else:
 		order(a, dest, true)
-	say.call("%s retreats, losing %d soldier%s." % [a.name, n, "" if n == 1 else "s"], false)
+	say.call(("%s retreats." % a.name) if Duel.ON else "%s retreats, losing %d soldier%s." % [a.name, n, "" if n == 1 else "s"], false)
 	compute_income()
 
 
@@ -9299,7 +9456,9 @@ func step_retrofits() -> void:
 			if a.get("battle") != null or a.get("exiting", false) or (a.moving and a.get("final") != w.prov):
 				a.retroWant = null
 			elif not a.moving:
-				if a.prov == w.prov:
+				if a.prov == w.prov and Duel.ON and barracks_ok(a.prov, false) and not near_barracks(a) and not barracks_spot(a.prov).is_empty():
+					go_to_barracks(a)   # (0.43.0: retrofits within 60 of the Barracks)
+				elif a.prov == w.prov:
 					begin_retro(a)
 				else:
 					a.retroWant = null
@@ -9329,20 +9488,71 @@ func step_retrofits() -> void:
 # resting at a Barracks (web: gpc.js GPC15): 5 s for every wounded soldier, back to full health
 const REST_TIME := 5.0
 
+## 0.43.0: an army heals at a Barracks only within 60 of it (one sent to rest walks there), and in its own fort or
+## capital's province anywhere, at a quarter of the Barracks' rate.
+const HEAL_NEAR := 60.0
+const FORT_HEAL := 0.25
+
+func barracks_spot(p: int) -> Array:
+	if not extras.has(p):
+		return []
+	for e in extras[p]:
+		if e.type == "barracks":
+			var c: Array = G.provs[p].ic
+			var o: Array = bslot_of(p, int(e.slot))
+			return [float(c[0]) + float(o[0]), float(c[1]) + float(o[1])]
+	return []
+
+
+func near_barracks(a: Dictionary) -> bool:
+	if not barracks_ok_for(a):
+		return false
+	var sp := barracks_spot(int(a.prov))
+	return not sp.is_empty() and JS.hypot(float(a.x) - float(sp[0]), float(a.y) - float(sp[1])) <= HEAL_NEAR
+
+
+## Walk army a up to the Barracks in its province.
+func go_to_barracks(a: Dictionary) -> void:
+	var sp := barracks_spot(int(a.prov))
+	if sp.is_empty():
+		return
+	var at := Geo.clamp_into(G.provs[a.prov], float(sp[0]), float(sp[1]) + 30.0)
+	a.path = [{"x": at[0], "y": at[1]}]
+	a.final = a.prov
+	a.moving = true
+
+
+func heal_rate(a: Dictionary) -> float:
+	if not Duel.ON:
+		return 1.0 if barracks_ok_for(a) else 0.0
+	if near_barracks(a):
+		return 1.0
+	var p: int = a.prov
+	if buildings.has(p) and int(buildings[p].stage) >= 1 and int(buildings[p].owner) == int(a.owner) and not occ.has(p):
+		return FORT_HEAL
+	return 0.0
+
+
 func step_rest(now: float) -> void:
 	for a in units:
 		if a.kind != "army":
 			continue
-		if a.moving or a.get("battle") != null or a.get("heal") != null or not (a.get("wounds", 0.0) > 0.01) or not barracks_ok_for(a):
+		if Duel.ON and a.get("restGo", false) and not a.moving and a.get("battle") == null and barracks_ok_for(a) and not near_barracks(a):
+			go_to_barracks(a)
+		var rate := heal_rate(a) if not (a.moving or a.get("battle") != null or a.get("heal") != null or not (a.get("wounds", 0.0) > 0.01)) else 0.0
+		if rate <= 0:
 			a.rest = null
 			continue
+		if a.get("rest") != null and float(a.rest.get("rate", 1.0)) != rate:
+			a.rest = null
 		if a.get("rest") == null:
-			a.rest = {"t0": now, "w0": a.wounds, "dur": REST_TIME * troop_count(a)}
+			a.rest = {"t0": now, "w0": a.wounds, "dur": REST_TIME * troop_count(a) / rate, "rate": rate}
 		var f := minf(1.0, (now - a.rest.t0) / a.rest.dur)
 		a.wounds = a.rest.w0 * (1 - f)
 		if f >= 1:
 			a.wounds = 0.0
 			a.rest = null
+			a.restGo = false
 			if a.owner == ME:
 				toast("%s has rested: back to full health." % a.name)
 
@@ -9674,8 +9884,10 @@ func send_to_rest(a: Dictionary) -> void:
 	if p < 0:
 		toast("None of your Barracks can be reached.", true)
 	elif p == a.prov and not a.moving:
+		a.restGo = true
 		toast("%s is resting at the Barracks." % a.name)
 	elif order(a, p, true):
+		a.restGo = true
 		toast("%s marches to the Barracks at %s to rest." % [a.name, prov_name(p)])
 
 
@@ -11289,6 +11501,7 @@ func step_war(now: float) -> void:
 				toast("%s liberated!" % name if goal == ME else "The enemy has retaken %s." % name, goal != ME)
 		else:
 			occ[p] = goal
+			b.gar = 0   # (0.43.0: the garrison is lost)
 			kill_sheltered(p)   # (0.42.0)
 			stop_training_at(p, O)   # 0.39.0: an occupied province's buildings stop training (refunded)
 			var w = war_between(goal, O)
@@ -11648,7 +11861,10 @@ func end_war0(w: Dictionary) -> void:
 	for b in battles.duplicate():
 		if b.get("order") != null and b.order.size() >= 2 and pair.call(b.order[0]) and pair.call(b.order[1]):
 			b.peace = true
-			end_battle(b, -1, {})
+			if Duel.ON:
+				Duel.end(self, b, -1, {})
+			else:
+				end_battle(b, -1, {})
 	truces[pair_key(w.a, w.b)] = t + W("truce")
 	if demand != null and demand.war == w.id:
 		demand = null
@@ -13385,7 +13601,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -14090,6 +14306,11 @@ func _battle_owners(b: Dictionary) -> Array:
 	for a in units:
 		if a.kind == "army" and is_same(a.get("battle"), b) and not a.get("retreating", false) and troop_count(a) > 0 and not os.has(a.owner):
 			os.append(a.owner)
+	if b.get("gar") is Dictionary and not os.has(int(b.gar.owner)):   # (0.43.0: a garrison fighting)
+		os.append(int(b.gar.owner))
+	elif b.get("defender") != null and buildings.has(b.prov) and int(buildings[b.prov].get("gar", 0)) > 0 and int(buildings[b.prov].owner) == int(b.defender) \
+			and not occ.has(b.prov) and not os.has(int(b.defender)) and Duel.ON:
+		os.append(int(b.defender))
 	return os
 
 
@@ -14132,7 +14353,7 @@ func form_battles_near(now: float) -> void:
 				if is_same(v, a):
 					continue
 				var foe := hostile(a.owner, v.owner)
-				if not foe and not (v.owner == a.owner and v.get("battle") != null):
+				if not foe and not ((v.owner == a.owner or (Duel.ON and allied(int(a.owner), int(v.owner)))) and v.get("battle") != null):
 					continue
 				var d := JS.hypot(v.x - a.x, v.y - a.y)
 				if d > reach_of(a, v) or not can_meet(a, v):
@@ -14145,7 +14366,7 @@ func form_battles_near(now: float) -> void:
 					jd = d
 		var b = null
 		if best != null and best.get("battle") != null:
-			if _battle_owners(best.battle).has(a.owner):
+			if _battle_owners(best.battle).has(a.owner) or (Duel.ON and _battle_owners(best.battle).any(func(o): return allied(int(o), int(a.owner)))):
 				b = best.battle
 			elif join == null:
 				continue   # (a third nation waits its turn)
@@ -14180,6 +14401,28 @@ func form_battles_near(now: float) -> void:
 			_join_battle(best, b, now)
 		if not touched.has(b):
 			touched.append(b)
+	if Duel.ON:   # 0.43.0: an army at war standing in a fort or capital province fights its garrison
+		for a in list:
+			if a.get("battle") != null or a.get("_gone", false):
+				continue
+			var p: int = a.prov
+			if not buildings.has(p) or int(buildings[p].stage) < 1 or occ.has(p) or not is_nation(int(a.owner)):
+				continue
+			var X := int(buildings[p].owner)
+			if X == int(a.owner) or not is_nation(X) or not at_war(int(a.owner), X):
+				continue
+			gar_sync(p)
+			if int(buildings[p].get("gar", 0)) <= 0 or battles.any(func(x): return x.prov == p):
+				continue
+			var gb := {"prov": p, "t0": now, "next": now + ROUND, "defender": X, "start": {X: int(buildings[p].gar)}, "lost": {}, "hits": {}}
+			if occ_prog.has(p):
+				gb.prog = occ_prog[p].duplicate()
+			battles.append(gb)
+			_join_battle(a, gb, now)
+			touched.append(gb)
+			if a.owner == ME or X == ME:
+				sfx("bat_loop", p)
+				toast("%s's garrison stands to arms in %s!" % [prov_name(p), terrain_name(p)] if X == ME else "The garrison of %s comes out to fight!" % prov_name(p))
 	if quests_on:   # the Freak Man's Bone Regalia takes the enemy's battle spells
 		for b in touched:
 			Quests.steal_buffs(self, b)

@@ -64,6 +64,22 @@
       "ay": 7.5,
       "scale": 0.8,
       "pixel": true
+    },
+    "side_defend.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 32.0,
+      "scale": 2.4,
+      "pixel": true
+    },
+    "side_attack.png": {
+      "w": 64,
+      "h": 64,
+      "ax": 32.0,
+      "ay": 32.0,
+      "scale": 2.4,
+      "pixel": true
     }
   }
 }
