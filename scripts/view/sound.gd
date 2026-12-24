@@ -7,8 +7,8 @@ extends Node
 
 # web: sound.js SFX_FILES (name -> its own volume)
 const SFX_FILES := {
-	"sel_wayfinder": 0.7, "sel_mason": 0.7, "sel_soldier": 0.7, "sel_mage": 0.7,
-	"mv_wayfinder": 0.5, "mv_mason": 0.55, "mv_army": 0.6, "mv_cavalry": 0.6, "mv_mage": 0.5,
+	"sel_wayfinder": 0.7, "sel_mason": 0.7, "sel_soldier": 0.7, "sel_mage": 0.7, "sel_ogre": 0.7,
+	"mv_wayfinder": 0.5, "mv_mason": 0.55, "mv_army": 0.6, "mv_cavalry": 0.6, "mv_mage": 0.5, "mv_ogre": 0.6,
 	"ui_click": 0.35, "ui_panel": 0.5, "ui_error": 0.45,
 	"bld_work": 0.4, "bld_done": 0.7, "bld_outpost": 0.65,
 	"bat_loop": 0.75, "bat_blades": 0.3, "bat_fall": 0.4, "bat_win": 0.8, "bat_lose": 0.8,
@@ -19,7 +19,7 @@ const SFX_FILES := {
 	"wn_meet": 0.6, "ui_confirm": 0.55, "ui_deny": 0.5}   # (0.19: these three are made by synth(), not files)
 # the smallest gap between two plays of the same sound (seconds); web: SFX_GAP
 const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
-	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25}
+	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25, "sel_ogre": 0.25}
 # stingers keep their pitch; everything else varies a little (web: SFX_STEADY)
 const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
 	"mg_school", "wn_exhaust", "wn_enemy", "wn_ally", "bat_loop"]
@@ -206,11 +206,16 @@ static func kind_of(u) -> String:
 		return "mage"
 	if u.kind == "army" and inst and inst.main and inst.main.game:
 		var cav := 0
+		var ogre := 0
 		var n := 0
 		for k in u.troops:
 			n += u.troops[k]
 			if inst.main.game.DSTATS.get(k, {}).get("cav", false):
 				cav += u.troops[k]
+			if inst.main.game.DSTATS.get(k, {}).get("ogre", false):   # (0.44.7: Ogres have their own voice)
+				ogre += u.troops[k]
+		if ogre * 2 > n:
+			return "ogre"
 		return "cavalry" if cav * 2 > n else "soldier"
 	return ""
 
