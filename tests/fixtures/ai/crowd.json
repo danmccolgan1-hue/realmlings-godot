@@ -382107,7 +382107,7 @@ true,
 "",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 0,
-"a-leather2,charge,setpikes"
+"a-leather2,charge,setpikes,flanking"
 ],
 [
 "magicwell",
@@ -383948,7 +383948,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 10,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "magicwell",
@@ -385792,7 +385792,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 20,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -387648,7 +387648,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 30,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "clearthoughts",
@@ -389504,7 +389504,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 40,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "clearthoughts",
@@ -391390,7 +391390,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 50,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -393256,7 +393256,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 60,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -395147,7 +395147,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 70,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -397019,7 +397019,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 80,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -398921,7 +398921,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 90,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -400815,7 +400815,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 100,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -402709,7 +402709,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 110,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -404600,7 +404600,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 120,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -406518,7 +406518,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 130,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "mindread",
@@ -408422,7 +408422,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 140,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -410360,7 +410360,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 150,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "stasis",
@@ -412255,7 +412255,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 162,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "stasis",
@@ -414146,7 +414146,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 174,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -416007,7 +416007,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 186,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -417877,7 +417877,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 198,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -419760,7 +419760,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 210,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -421629,7 +421629,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 222,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -423529,7 +423529,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 234,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -425416,7 +425416,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 246,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -427323,7 +427323,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 258,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -429233,7 +429233,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 270,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -431158,7 +431158,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 282,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "prison",
@@ -433116,7 +433116,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 294,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -435055,7 +435055,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 306,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "rift",
@@ -437033,7 +437033,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 318,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "rift",
@@ -438984,7 +438984,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 330,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "rift",
@@ -440965,7 +440965,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 342,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -442921,7 +442921,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 354,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -444897,7 +444897,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 366,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -446858,7 +446858,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 378,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -448822,7 +448822,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 390,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -450791,7 +450791,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 402,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -452731,7 +452731,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 414,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -454693,7 +454693,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 426,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -456631,7 +456631,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 438,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -458571,7 +458571,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 450,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -460520,7 +460520,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 462,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "portal",
@@ -462459,7 +462459,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 474,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -464438,7 +464438,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 486,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -466409,7 +466409,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 500,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -468413,7 +468413,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 514,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -470399,7 +470399,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 528,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -472414,7 +472414,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 542,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -474401,7 +474401,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 556,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -476422,7 +476422,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 570,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -478418,7 +478418,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 584,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -480427,7 +480427,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 598,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -482436,7 +482436,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 612,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -484436,7 +484436,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 626,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -486454,7 +486454,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 640,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -488467,7 +488467,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 654,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -490470,7 +490470,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 668,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -492455,7 +492455,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 682,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -494452,7 +494452,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 696,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -496431,7 +496431,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 710,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -498445,7 +498445,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 724,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -500434,7 +500434,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 738,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -502437,7 +502437,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 752,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -504477,7 +504477,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 766,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -506504,7 +506504,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 782,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -508567,7 +508567,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 798,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -510559,7 +510559,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 814,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -512563,7 +512563,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 830,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -514548,7 +514548,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 846,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -516534,7 +516534,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 862,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -518515,7 +518515,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 878,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -520506,7 +520506,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 896,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -522501,7 +522501,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 914,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -524492,7 +524492,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 932,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -526493,7 +526493,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 950,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -528494,7 +528494,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 968,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -530496,7 +530496,7 @@ false,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 986,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",
@@ -532518,7 +532518,7 @@ true,
 "charge",
 "w-bastard,a-chain1,battleforge,s-round,w-pike,w-levercrossbow,w-mace,horse-breeding",
 1004,
-"a-leather2,setpikes"
+"a-leather2,setpikes,flanking"
 ],
 [
 "",

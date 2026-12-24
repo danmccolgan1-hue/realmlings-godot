@@ -1170,6 +1170,18 @@
    "ay": 44,
    "scale": 1,
    "tech": "garrisons"
+  },
+  "tech_flanking.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "id": "rows"
+  },
+  "tech_flanking2.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "id": "rows"
   }
  }
 }

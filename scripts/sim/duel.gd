@@ -401,7 +401,7 @@ static func col(i: int, n: int) -> float:
 
 
 ## The enemy front soldier across from column c (else one on a diagonal), or null.
-static func across(g: Game, c: float, F: Dictionary) -> Variant:
+static func across(g: Game, c: float, F: Dictionary, reach := 1) -> Variant:
 	var best := []
 	var bd := INF
 	var n: int = F.front.size()
@@ -410,9 +410,9 @@ static func across(g: Game, c: float, F: Dictionary) -> Variant:
 		if float(e.s.hp) <= 0:
 			continue
 		var d := absf(col(j, n) - c)
-		if d > 1.5:
+		if d > reach + 0.5:
 			continue
-		var dd := 0.0 if d <= 0.5 else 1.0
+		var dd := maxf(0.0, ceilf(d - 0.5))   # (0 across, 1 a diagonal, 2 and 3 with Flanking)
 		if dd < bd:
 			bd = dd
 			best = [e]
@@ -423,6 +423,13 @@ static func across(g: Game, c: float, F: Dictionary) -> Variant:
 			return F.boss
 		return null
 	return best[mini(best.size() - 1, int(floor(g.battle_rand.call() * best.size())))]
+
+
+## 0.43.5: how many columns to either side a nation's melee soldiers reach: 1, Flanking 2, Enhanced Flanking 3.
+static func reach_of(g: Game, o: int) -> int:
+	if not g.is_nation(o):
+		return 1
+	return 3 if g.tech_of(o, "flanking2") else 2 if g.tech_of(o, "flanking") else 1
 
 
 static func _random(g: Game, list: Array) -> Variant:
@@ -491,7 +498,7 @@ static func _attacks(g: Game, b: Dictionary, C: Dictionary, F: Dictionary, ci: i
 			for t3 in hitl.slice(0, 3):
 				hit(g, b, e, t3, OCRUSH_X, "melee", ci, ctx)
 			continue
-		var t = across(g, c, F)
+		var t = across(g, c, F, reach_of(g, int(e.o)))
 		if t == null:
 			continue
 		if charge:

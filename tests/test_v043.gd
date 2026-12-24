@@ -17,6 +17,7 @@ func run() -> Array:
 	_garrisons(errs)
 	_bosses(errs)
 	_fog(errs)
+	_flanking(errs)
 	Game.QUESTS = keep
 	return errs
 
@@ -318,3 +319,22 @@ func _fog(errs: Array) -> void:
 		errs.append("fog: an army may not enter unclaimed land next to its own")
 	if far >= 0 and g.army_may_explore(far):
 		errs.append("fog: an army may enter unclaimed land far from its nation and its foes")
+
+
+## 0.43.5: Flanking (2 places to either side) and Enhanced Flanking (3).
+func _flanking(errs: Array) -> void:
+	var g := _pr(12)
+	var T: Dictionary = GameData.c("TECH_BY_ID")
+	if not T.has("flanking") or int(T.flanking.cost) != 100 or int(T.flanking.tier) != 1 or not T.has("flanking2") or T.flanking2.req != "flanking" or int(T.flanking2.cost) != 150 or int(T.flanking2.tier) != 2:
+		errs.append("Flanking techs: %s / %s" % [T.get("flanking"), T.get("flanking2")])
+	var mk := func(): return {"s": {"u": 1, "k": "x", "hp": 10.0, "mx": 10.0, "stun": 0}, "a": null, "st": {}, "o": 2}
+	var F := {"front": [mk.call()], "boss": null}   # one enemy, alone in the middle of its line (column 5.5)
+	if Duel.across(g, 3.5, F, 1) != null or Duel.across(g, 3.5, F, 2) == null or Duel.across(g, 2.5, F, 2) != null or Duel.across(g, 2.5, F, 3) == null:
+		errs.append("flanking reach: 2 columns away needs Flanking, 3 Enhanced Flanking")
+	if Duel.reach_of(g, Game.HOST) != 1:
+		errs.append("reach without Flanking: %d" % Duel.reach_of(g, Game.HOST))
+	g.tech.mil.done.append("flanking")
+	var r2 := Duel.reach_of(g, Game.HOST)
+	g.tech.mil.done.append("flanking2")
+	if r2 != 2 or Duel.reach_of(g, Game.HOST) != 3:
+		errs.append("reach: Flanking %d, Enhanced %d (want 2, 3)" % [r2, Duel.reach_of(g, Game.HOST)])

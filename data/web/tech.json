@@ -3665,6 +3665,26 @@
    "race": "swamp",
    "name": "Ogre Crush!",
    "blurb": "Needs Building: Ogre Cave (Government). An army switch: every 5th round each Ogre smashes the soldier across from it and both beside that one, 75% of a blow each."
+  },
+  {
+   "id": "flanking",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 100,
+   "req": null,
+   "race": null,
+   "name": "Flanking",
+   "blurb": "Your melee soldiers strike any enemy up to 2 places to either side of the one across from them, not just the diagonal."
+  },
+  {
+   "id": "flanking2",
+   "tree": "mil",
+   "tier": 2,
+   "cost": 150,
+   "req": "flanking",
+   "race": null,
+   "name": "Enhanced Flanking",
+   "blurb": "Needs Flanking. Your melee soldiers strike any enemy up to 3 places to either side of the one across from them."
   }
  ],
  "TECH_BY_ID": {
@@ -6129,6 +6149,26 @@
    "race": "swamp",
    "name": "Ogre Crush!",
    "blurb": "Needs Building: Ogre Cave (Government). An army switch: every 5th round each Ogre smashes the soldier across from it and both beside that one, 75% of a blow each."
+  },
+  "flanking": {
+   "id": "flanking",
+   "tree": "mil",
+   "tier": 1,
+   "cost": 100,
+   "req": null,
+   "race": null,
+   "name": "Flanking",
+   "blurb": "Your melee soldiers strike any enemy up to 2 places to either side of the one across from them, not just the diagonal."
+  },
+  "flanking2": {
+   "id": "flanking2",
+   "tree": "mil",
+   "tier": 2,
+   "cost": 150,
+   "req": "flanking",
+   "race": null,
+   "name": "Enhanced Flanking",
+   "blurb": "Needs Flanking. Your melee soldiers strike any enemy up to 3 places to either side of the one across from them."
   }
  },
  "TECH_COST": [

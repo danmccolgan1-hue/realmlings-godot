@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.43.5", "date": "December 23, 2026", "items": [
+		["Flanking", "New research for every race. Flanking (Military I, 100): melee soldiers strike any enemy up to 2 places to either side of the one across from them. Enhanced Flanking (Military II, 150, needs Flanking): up to 3. The nearest enemy is still struck first."]]},
 	{"v": "Godot 0.43.4", "date": "December 23, 2026", "items": [
 		["Codex", "A Codex button (an oxblood book) under the Quest Log opens the Codex."]]},
 	{"v": "Godot 0.43.3", "date": "December 22, 2026", "items": [

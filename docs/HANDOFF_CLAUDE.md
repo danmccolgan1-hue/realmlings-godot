@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.43.4)
+# Handoff for a new Claude conversation (2026-12-13, version 0.43.5)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-23: 0.43.5
+- Techs flanking (mil I, 100) and flanking2 (mil II, 150, req flanking), all races. `Duel.reach_of(g, o)` 1/2/3,
+  `Duel.across(..., reach)` (nearest bucket first: ceil(d − 0.5)); melee only (shooters in the front keep 1).
+  Icons: realm tech_flanking(2).png = cmd_rows.png with the red tabards blue / gold (Daniel).
 
 ## 2026-12-23: 0.43.4
 - TopBar `codex_btn` under the Quest Log (140 × 54 like the others), `icons/common/ui_codex.png` (item_callum.png
