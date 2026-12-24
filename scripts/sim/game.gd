@@ -2288,6 +2288,55 @@ func find_path(u: Dictionary, target: int):
 	return find_path_via(u, target, true)
 
 
+## 0.44.4 (Daniel): why an army (or Mason / Mage) finds no way to a province, named: the province itself unexplored or
+## closed to it, or what lies on the way: a gate that won't open, unexplored land, a closed border, or no open border
+## at all (mountains, tree lines, water). It searches again with each of those let through, to see which one blocks.
+func army_no_route(u: Dictionary, target: int) -> String:
+	var nm := prov_name(target)
+	if u.owner == ME and not explored.has(target) and not (u.kind == "army" and army_may_explore(target)):
+		return "%s hasn’t been explored yet. Send a Wayfinder there first." % nm
+	if not nation_ok(u, target):
+		return "The %s doesn’t let your units into %s. You need an alliance, a right of passage or a war." % [player_info(nation_of(target)).name, nm]
+	if _route_with(u, target, false, false, false):
+		return "Something on the way to %s keeps %s out: a monster, bandits or Death Mountain." % [nm, u.name]
+	var why := []
+	for tr in [[true, false, false, "a wall’s gate that won’t open for you"], [false, true, false, "unexplored land"],
+			[false, false, true, "the land of a nation that doesn’t let you in"]]:
+		if _route_with(u, target, tr[0], tr[1], tr[2]):
+			return "The way to %s is blocked by %s." % [nm, tr[3]]
+		why.append(tr[3])
+	if _route_with(u, target, true, true, true):
+		return "The way to %s is blocked by more than one thing: %s, %s and %s." % [nm, why[0], why[1], why[2]]
+	return "No open border leads to %s: mountains, tree lines or water cut it off." % nm
+
+
+func _route_with(u: Dictionary, target: int, gates: bool, fog: bool, border: bool) -> bool:
+	var seen := {u.prov: true}
+	var q := [u.prov]
+	var h := 0
+	while h < q.size():
+		var a: int = q[h]
+		h += 1
+		if a == target:
+			return true
+		var nb: Array = path_nbr(u, a, true)
+		if gates:
+			nb = nb + walls_at(a).map(func(w): return {"q": w.q})
+		for n in nb:
+			var b: int = n.q
+			if seen.has(b):
+				continue
+			if not fog and u.owner == ME and not explored.has(b) and not (u.kind == "army" and army_may_explore(b)) and not u.get("exiting", false):
+				continue
+			if not border and not nation_ok(u, b):
+				continue
+			if b != target and not gates and not fog and not border and (is_death_mtn(b) or boss_block(u, b, target)):
+				continue
+			seen[b] = true
+			q.append(b)
+	return false
+
+
 # web: game.js findPathVia: border crossings from u.prov to target, or null
 func find_path_via(u: Dictionary, target: int, siege: bool):
 	if target == u.prov:
@@ -2539,7 +2588,7 @@ func order0(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
 			if u.kind == WAYFINDER:
 				toast(wayfinder_no_route(u, target), true)
 			else:
-				toast("The %s can only enter explored provinces, and needs an open route." % u.name, true)
+				toast(army_no_route(u, target), true)   # (0.44.4: says what blocks the way)
 		return false
 	if u.build != null:
 		cancel_build(u)

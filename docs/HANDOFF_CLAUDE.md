@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.4)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-24: 0.44.4
+- `army_no_route(u, target)` replaces the catch-all "can only enter explored provinces, and needs an open route":
+  the target unexplored / closed to you, else `_route_with()` searches again letting through gates, fog or closed
+  borders one at a time to name the blocker; nothing helps → mountains, tree lines or water.
 
 ## 2026-12-24: 0.44.3
 - menu_fire.png: the stray brown stroke right of the dwarf's shoulder (frame x 343–370, y 295–340, all 12 frames)

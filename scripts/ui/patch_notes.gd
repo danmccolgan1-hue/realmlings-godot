@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.4", "date": "December 24, 2026", "items": [
+		["Orders", "When an army can't reach a province, the message says why: the province isn't explored, its nation doesn't let you in, a gate won't open for you, unexplored land is in the way, or mountains, tree lines or water cut it off."]]},
 	{"v": "Godot 0.44.3", "date": "December 24, 2026", "items": [
 		["Main menu", "A stray brown smudge beside the dwarf at the campfire is gone."]]},
 	{"v": "Godot 0.44.2", "date": "December 23, 2026", "items": [
