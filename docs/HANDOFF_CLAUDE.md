@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.3)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-24: 0.44.3
+- menu_fire.png: the stray brown stroke right of the dwarf's shoulder (frame x 343–370, y 295–340, all 12 frames)
+  replaced with menu_bg.png's dark background; embers kept. Allied gates checked: an army walks through an ally's
+  capital wall (gate_lets / has_access since 0.44.0). Sound list: project doc claude/sound-effects.md.
 
 ## 2026-12-23: 0.44.2 (small list)
 - peace_check "isolate": "They have no alliances" when the foe has none (grayed). Minimap toggle `ownerShade`

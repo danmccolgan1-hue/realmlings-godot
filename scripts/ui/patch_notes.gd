@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.3", "date": "December 24, 2026", "items": [
+		["Main menu", "A stray brown smudge beside the dwarf at the campfire is gone."]]},
 	{"v": "Godot 0.44.2", "date": "December 23, 2026", "items": [
 		["Peace terms", "Disband Alliances is grayed out when the enemy has no alliances."],
 		["Map", "A new button by the minimap shades every province in its owner's color. Haunted provinces show the Haunt icon with a ring for the time left."],
