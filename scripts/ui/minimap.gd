@@ -33,6 +33,7 @@ var togs: HBoxContainer
 const TOGS := [["res", "Show or hide each province’s resources"], ["names", "Show each province’s name under its resources"],
 	["realm", "Show nation names over their land"], ["miniColor", "Fill the minimap with each nation’s color"],
 	["miniClaimed", "Hide the provinces no nation has claimed on the minimap"],
+	["ownerShade", "Shade every province on the map in its owner’s color"],
 	["search", "Find a province by typing its name (explored provinces only)"]]
 
 
@@ -117,6 +118,16 @@ func _draw_toggle(b: Control, key: String) -> void:
 			var h2: PackedVector2Array = hx.call(c + Vector2(7, 4))
 			for k in 6:
 				b.draw_line(h2[k], h2[k].lerp(h2[k + 1], 0.55), Color(UiKit.INK, mod.a * 0.8), 1.4)
+		"ownerShade":   # 0.44.2: three provinces, each in a nation's color
+			var hx2 := func(o: Vector2) -> PackedVector2Array:
+				var hh := PackedVector2Array()
+				for k in 7:
+					hh.append(o + Vector2(7.0, 0).rotated(TAU * k / 6.0 + PI / 6))
+				return hh
+			for hk in [[Vector2(-6.5, -4), "#2f6fe0"], [Vector2(6.5, -4), "#c7362b"], [Vector2(0, 7), "#4fa83d"]]:
+				var hp: PackedVector2Array = hx2.call(c + hk[0])
+				b.draw_colored_polygon(hp, Color(hk[1]) if on else Color(0.62, 0.62, 0.62, 0.35))
+				b.draw_polyline(hp, Color(UiKit.INK, mod.a), 1.4, true)
 		"search":   # a magnifying glass
 			var ink := Color(UiKit.INK, 1.0 if on else 0.45)
 			b.draw_circle(c + Vector2(-3, -3), 8.0, Color("#bfe3f2", 1.0 if on else 0.4))

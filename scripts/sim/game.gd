@@ -1191,7 +1191,8 @@ func add_start_scouts(total: int, o := ME) -> void:
 
 # web: equip.js designStats + champStats (Swampling dual wielding and Ogres, Woodling Champions and two-handing)
 const OGRE_ARMOR := 0.8
-const CHAMP := {"hp": 70, "speed": 0.72, "armor": 4, "cost": {"gold": 350}, "upkeep": {"food": 4}}   # (0.43.0: 350 gold, was 300)
+const CHAMP := {"hp": 70, "speed": 0.72, "armor": 4, "cost": {"gold": 350}, "upkeep": {"food": 6}}   # (0.43.0: 350 gold, was 300; 0.44.2: 6 food, was 4)
+const OGRE_FOOD := 1   # 0.44.2: an Ogre eats 1 more food than a Rider (5)
 const CAV_GOLD := {"realm": 180, "swamp": 200}   # 0.43.0: a Rider's and an Ogre's base price (was 300)
 const STRENGTH := {"rider": 1.3, "ogre": 1.5, "champ": 1.0}   # 0.43.0: multiplies attack and Army Power
 
@@ -1236,7 +1237,7 @@ func design_stats(d: Dictionary) -> Dictionary:
 		"plate": A.type in GameData.c("PLATE_TYPES"), "fam": W.fam, "atk": float(JS.to_fixed(W.atk + (Off.atk * 0.5 if Off else 0.0) + (H.get("atk", 0) if H else 0), 1)),
 		"hp": B.hp + (H.get("hp", 0) if H else 0) + armor_hp(A), "armor": armor, "shieldArmor": Sh.armor if Sh else 0,
 		"red": armor / (armor + ak), "parry": 0.1 if W.fam == "sword" or W.fam == "thrust" else 0.0, "crit": 0.1 if W.fam == "axe" else 0.0,
-		"speed": speed, "cost": cost, "upkeep": {"food": maxf(0, B.upkeep.food + (H.get("upFood", 0) if H else 0))},
+		"speed": speed, "cost": cost, "upkeep": {"food": maxf(0, B.upkeep.food + (OGRE_FOOD if sw and d.type == "cav" else 0) + (H.get("upFood", 0) if H else 0))},
 		"str": (STRENGTH.ogre if sw else STRENGTH.rider) if d.type == "cav" else 1.0, "tier": int(W.get("tier", 1)), "riposte": W.fam == "thrust" and not W.get("champ", false)}
 	if Sh != null:
 		st.shield = d.shield
@@ -1895,7 +1896,7 @@ func upkeep() -> Dictionary:
 # web: v106.js leaderUpkeepCut(): the Horsemistress' cavalry eat at most 3 food each
 func leader_upkeep_cut(troops: Dictionary, o := ME) -> int:
 	var L = leader_of(o)
-	if L == null or not (L.id in ["hisola", "taal"]):
+	if L == null or not (L.id in ["hisola", "taal", "cerathon"]):   # (0.44.2: 1 less food each, Cerathon's Champions too)
 		return 0
 	var cut := 0
 	for k in troops:
@@ -1903,8 +1904,9 @@ func leader_upkeep_cut(troops: Dictionary, o := ME) -> int:
 		if not n or not unit_defs.has(k) or not unit_defs[k].has("upkeep"):
 			continue
 		var f: int = unit_defs[k].upkeep.get("food", 0)
-		if DSTATS.has(k) and DSTATS[k].get("cav", false) and (L.id == "hisola" or DSTATS[k].get("ogre", false)):
-			cut += maxi(0, f - 3) * n
+		if DSTATS.has(k) and DSTATS[k].get("cav", false) and ((L.id == "hisola" and not DSTATS[k].get("ogre", false) and not DSTATS[k].get("champ", false)) \
+				or (L.id == "taal" and DSTATS[k].get("ogre", false)) or (L.id == "cerathon" and DSTATS[k].get("champ", false))):
+			cut += mini(1, f) * n
 	return cut
 
 
@@ -9280,7 +9282,7 @@ func follow_arrivals() -> void:
 		if T == null:
 			_stop_follow(a)
 			continue
-		if a.prov == T.prov and not a.moving and not T.moving and T.get("battle") == null:
+		if a.prov == T.prov and not a.moving and (not T.moving or T.get("sieging") != null) and T.get("battle") == null:   # (0.44.2: an army at a wall takes them in too)
 			for k in a.troops:
 				T.troops[k] = T.troops.get(k, 0) + a.troops[k]
 			T.grew = t
@@ -11806,6 +11808,8 @@ func peace_check(w, kind: String, provs := []) -> String:
 				return "Research Advanced Warfare"
 			if s < W("total"):
 				return "Needs +%d warscore" % W("total")
+			if kind == "isolate" and allies_of(foe).is_empty():   # (0.44.2)
+				return "They have no alliances"
 			return ""
 		"provs":
 			if s < W("provs"):

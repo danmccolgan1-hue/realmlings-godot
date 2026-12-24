@@ -167,7 +167,7 @@ static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, mo
 		var r := 0 if rf[0] == "dr" else 1
 		if walk.rows[r] != null:
 			var wf := int(t * WALK_FPS + seed) % 8 if moving or sp.get("glide", false) else 0
-			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha, gear.get("tint", Color.TRANSPARENT), rot, gear.get("mod", Color.WHITE))
+			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha, gear.get("tint", Color.TRANSPARENT), rot, gear.get("mod", Color.WHITE), gear.get("risen", false))
 			return WalkArt.top(walk) * size_mul
 	if sp.get("mirror_rows", []).has(rf[0]):   # (2026-12-06: a row drawn facing the other way: the Champion walking
 		rf = [rf[0], not rf[1]]                  # away, the Architect walking toward you)

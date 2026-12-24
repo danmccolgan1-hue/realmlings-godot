@@ -221,7 +221,10 @@ static func build(g: Game, h) -> Array:
 	for k in g.BUILD_DEFS:
 		var d: Dictionary = g.BUILD_DEFS[k]
 		var bt = _sprite_tex("icons", race, "build_%s.png" % k)
-		add.call(str(d.get("name", k)), "Building", str(d.get("blurb", d.get("note", ""))), bt if bt != null else Hud.building_icon(k))
+		var btx := str(d.get("blurb", d.get("note", "")))
+		if btx.strip_edges() == "":   # 0.44.2: the plain buildings had no words: what they make, cost and eat
+			btx = _build_text(k, d)
+		add.call(str(d.get("name", k)), "Building", btx, bt if bt != null else Hud.building_icon(k))
 	# 0.35.0: the settlements, in your race's pictures
 	var st_what := {"outpost": "Claims a province for your nation and can later grow into a fort.",
 		"fort": "A grown outpost; each fort lets your nation hold a few more provinces.", "capital": "Your nation's seat, where it began."}
@@ -288,6 +291,30 @@ static func build(g: Game, h) -> Array:
 		add.call(str(GameData.c("RACE_NAME")[rc]), "Race", rd.get(rc, "A people of the island."), Hud.leader_icon(_first_leader(rc)))
 	out.sort_custom(func(a, b): return a.low < b.low)
 	return out
+
+
+## A building's line from its numbers, when it has no blurb of its own (0.44.2).
+const BUILD_WHAT := {"farm": "Grows food on a province's plot", "lumber": "Cuts wood from a province's plot",
+	"goldmine": "Digs gold from a Hidden Gold Deposit found by surveying"}
+
+static func _resl(d) -> String:
+	var parts := []
+	if d is Dictionary:
+		for r in ["gold", "wood", "food"]:
+			if float(d.get(r, 0)) > 0:
+				parts.append("%d %s" % [int(d[r]), r])
+	return ", ".join(parts)
+
+
+static func _build_text(k: String, d: Dictionary) -> String:
+	var bits := [str(BUILD_WHAT.get(k, "A building for a province's plot"))]
+	if _resl(d.get("gives")) != "":
+		bits.append("makes %s every 10 s" % _resl(d.gives))
+	if _resl(d.get("cost")) != "":
+		bits.append("costs %s" % _resl(d.cost))
+	if _resl(d.get("upkeep")) != "":
+		bits.append("upkeep %s" % _resl(d.upkeep))
+	return "; ".join(bits) + "."
 
 
 static func _first_leader(rc: String) -> String:

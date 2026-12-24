@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,19 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-23: 0.44.2 (small list)
+- peace_check "isolate": "They have no alliances" when the foe has none (grayed). Minimap toggle `ownerShade`
+  (Settings.view): territory fill 0.42 instead of 0.05. Scenario / victory box (`scn_ui.box`) reparented to `scn_low`,
+  just under the first window (armory), so windows cover it. Haunts drawn (map_effects: race tech_haunt icon + ring).
+- Race picker: `_race_chip` (plain button on the race's color: realm blue, wood purple, swamp green, random gold).
+- Upkeep: Champions 6 food, Ogres 5 (`OGRE_FOOD` +1 over the cav base), Riders 4; Hisola / Taal / Cerathon −1 each
+  (`leader_upkeep_cut`).
+- Army Manager joiners (`rallyArmy`): not selectable (`set_selection` filter) and not in the outliner until merged;
+  `follow_arrivals` merges into an army that is battering a wall (moving but `sieging`).
+- Codex: buildings with no blurb get one from their numbers (`_build_text`): Farm, Lumber Mill, Gold Mine.
+- Risen Dead: `rz_` copies of body / hand sheets (tools/art/risen_skin.py: Realmlings forest green, Swamplings and
+  Ogres blackish brown); WalkArt.draw(..., risen) uses them; Woodlings keep the darker mod.
 
 ## 2026-12-23: 0.44.1 (economic spells)
 - Grave Robbing, Interdimensional Trading and the Sacred Pyre: cooldown per caster (`CD_PER_CASTER`, keys

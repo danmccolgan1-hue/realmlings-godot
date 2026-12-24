@@ -356,6 +356,31 @@ func _btn(text: String, col: Color, f: Callable, tip := "") -> Button:
 
 
 ## A pill switch with its words (web: .menu-tog)
+## 0.44.2: the race picker: a plain button, the picked race on its own color (no switch).
+const RACE_HI := {"realm": Color("#3f7fe0"), "wood": Color("#8e5fd0"), "swamp": Color("#3e9b4f")}
+
+func _race_chip(text: String, on: bool, f: Callable, tip: String, col: Color) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = tip
+	b.add_theme_font_size_override("font_size", 17)
+	for st in ["normal", "hover", "pressed"]:
+		var bg: Color = col if on else (Color("#fff7d9") if st == "hover" else CHIP_HI)
+		var sb := _sb(bg, 2 if on else 1, 2, 6)
+		sb.content_margin_left = 16
+		sb.content_margin_right = 16
+		b.add_theme_stylebox_override(st, sb)
+	for st in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(st, Color.WHITE if on else INK)
+	if on:
+		b.add_theme_constant_override("outline_size", 3)
+		b.add_theme_color_override("font_outline_color", Color(INK, 0.6))
+	if f.is_valid():
+		b.pressed.connect(f)
+	return b
+
+
 func _tog(text: String, on: bool, f: Callable, disabled := false, tip := "") -> Button:
 	var b := Button.new()
 	b.text = text
@@ -1782,8 +1807,8 @@ func _refresh_setup() -> void:
 	var rnd: bool = opts.get("random_race", false)
 	for r in [["realm", "Realmlings", "Small, cheerful and sturdy: they start on grassland"], ["swamp", "Swamplings", "Fierce bog folk: they start in a swamp, fight and move better there, and raise Ogres"],
 			["wood", "Woodlings", "Tall forest folk: they start in a forest, are tougher and quicker there, and need no roads"]]:
-		race.add_child(_tog(r[1], not rnd and opts.get("race", "realm") == r[0], _pick_race.bind(r[0]), false, r[2]))
-	race.add_child(_tog("Random", rnd, _pick_random_race, false, "Play a random game: a random race and leader, with a nation name and flag of that race, chosen when the game starts (your color stays yours)"))
+		race.add_child(_race_chip(r[1], not rnd and opts.get("race", "realm") == r[0], _pick_race.bind(r[0]), r[2], RACE_HI[r[0]]))
+	race.add_child(_race_chip("Random", rnd, _pick_random_race, "Play a random game: a random race and leader, with a nation name and flag of that race, chosen when the game starts (your color stays yours)", Color("#c9962a")))
 	_row("Race", race, setup_box)
 	if rnd:
 		var rl := _lbl("Random: a leader of whichever race comes up", 16, MUTED)

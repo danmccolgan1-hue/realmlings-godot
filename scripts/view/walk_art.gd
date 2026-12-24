@@ -169,7 +169,7 @@ static func _row(u: String, r: int, body: String, main: String, off: String, shi
 
 ## Draw a planned soldier: row r (0 toward, 1 away), frame fi, mirrored when flip, its feet on `at`.
 ## tint (0.42.3): the owner's colour over the body's painted parts (`nc_<body>` sheets, tools/art/nation_colors.py).
-static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, flip: bool, size_mul := 1.0, alpha := 1.0, tint := Color.TRANSPARENT, rot := 0.0, mod := Color.WHITE) -> void:
+static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, flip: bool, size_mul := 1.0, alpha := 1.0, tint := Color.TRANSPARENT, rot := 0.0, mod := Color.WHITE, risen := false) -> void:
 	var d: Dictionary = manifest()[p.u]
 	if MIRROR_ROWS.get(p.u, []).has(r):
 		flip = not flip
@@ -178,8 +178,14 @@ static func draw(ci: CanvasItem, p: Dictionary, at: Vector2, r: int, fi: int, fl
 		var t = tex(p.u, n)
 		if t == null:
 			continue
+		var m := mod if str(n).begins_with("body") else Color.WHITE
+		if risen and (str(n).begins_with("body") or str(n).begins_with("hand")):   # 0.44.2: the Risen Dead's own skin
+			var rz = tex(p.u, "rz_" + str(n))   # (tools/art/risen_skin.py: Realmlings green, Swamplings blackish brown)
+			if rz != null:
+				t = rz
+				m = Color.WHITE
 		sp.tex = t
-		Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha, mod if str(n).begins_with("body") else Color.WHITE, rot)
+		Art.draw_frame(ci, sp, at, r, fi % int(d.get("frames", 8)), flip, size_mul, alpha, m, rot)
 		if tint.a > 0 and str(n).begins_with("body"):
 			var nc = tex(p.u, "nc_" + str(n))
 			if nc != null:

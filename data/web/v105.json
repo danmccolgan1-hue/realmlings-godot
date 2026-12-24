@@ -143,7 +143,7 @@
    "start": "stable",
    "like": "cav",
    "emb": "horseshoe",
-   "bonus": "Cavalry have 10% more health. Every kind of cavalry costs only 3 food upkeep, and her starting Stable has no upkeep. Her capital province gives 7 more food.",
+   "bonus": "Cavalry have 10% more health. Every kind of cavalry costs 1 less food upkeep, and her starting Stable has no upkeep. Her capital province gives 7 more food.",
    "id": "hisola",
    "full": "Horsemistress Hisola"
   },
@@ -242,7 +242,7 @@
    "start": "ogres",
    "like": "cav",
    "emb": "club",
-   "bonus": "Ogres deal 10% more damage. Every kind of Ogre costs only 3 food upkeep, and his starting Ogre Cave has no upkeep. His capital province gives 7 more food.",
+   "bonus": "Ogres deal 10% more damage. Every kind of Ogre costs 1 less food upkeep, and his starting Ogre Cave has no upkeep. His capital province gives 7 more food.",
    "id": "taal",
    "full": "Ogre Chief Taal"
   },
@@ -341,7 +341,7 @@
    "start": "champion",
    "like": "cav",
    "emb": "sword",
-   "bonus": "Champions move 20% faster.",
+   "bonus": "Champions move 20% faster and cost 1 less food upkeep.",
    "id": "cerathon",
    "full": "Champion Cerathon"
   },

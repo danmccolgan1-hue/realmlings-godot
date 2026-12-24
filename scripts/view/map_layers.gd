@@ -741,8 +741,9 @@ func _paint_territory(ci: CanvasItem) -> void:
 				fill(m, q, Color.WHITE)
 		var S := Layer.new()
 		S.paint = func(s: CanvasItem):
+			var shade := 0.42 if Settings.view.get("ownerShade", false) else 0.05   # (0.44.2: the owners' colors over their land)
 			for q in T.area:
-				fill(s, q, Color(col, 0.05))
+				fill(s, q, Color(col, shade))
 			for wa in [[maxf(182, 48 * px), 0.08], [maxf(117, 25 * px), 0.11], [64.0, 0.28], [maxf(18, 9 * px), 1.0]]:
 				for ln in lines:
 					s.draw_polyline(ln, Color(col, wa[1]), wa[0], true)
@@ -878,7 +879,7 @@ func refresh() -> void:
 	for p in g.buildings:
 		parts.append("%d:%d" % [p, g.buildings[p].owner])
 	owners_key = ",".join(parts)
-	var tk := "%s|%d" % [owners_key, int(log(cam_zoom()) * 4)]
+	var tk := "%s|%d|%s" % [owners_key, int(log(cam_zoom()) * 4), Settings.view.get("ownerShade", false)]
 	if tk != terr_key:
 		terr_key = tk
 		layers.territory.queue_redraw()

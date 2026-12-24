@@ -78,7 +78,7 @@ func _my_provs() -> Array:
 
 
 func _armies() -> Array:
-	return game.units.filter(func(v): return v.kind == "army" and v.owner == Game.LOCAL)
+	return game.units.filter(func(v): return v.kind == "army" and v.owner == Game.LOCAL and v.get("rallyArmy") == null)   # (0.44.2: not until they join)
 
 
 func status_of(u: Dictionary) -> String:

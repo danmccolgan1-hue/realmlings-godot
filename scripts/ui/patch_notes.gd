@@ -5,6 +5,15 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.2", "date": "December 23, 2026", "items": [
+		["Peace terms", "Disband Alliances is grayed out when the enemy has no alliances."],
+		["Map", "A new button by the minimap shades every province in its owner's color. Haunted provinces show the Haunt icon with a ring for the time left."],
+		["Windows", "The Capture All Crowns line (and the other objectives) no longer shows over the Diplomacy, Quest Log and other windows."],
+		["New game", "The race picker highlights the chosen race: Realmlings blue, Woodlings purple, Swamplings green."],
+		["Upkeep", "Champions eat 6 food, Ogres 5, Riders 4. Hisola, Taal and Cerathon each take 1 off their units' upkeep."],
+		["Army Manager", "Soldiers on their way to join an army aren't in the outliner or selectable until they join, and they join an army battering a wall."],
+		["Codex", "Farm, Lumber Mill and Gold Mine have their entries."],
+		["Risen Dead", "Risen Realmlings have forest-green skin, risen Swamplings and Ogres blackish brown."]]},
 	{"v": "Godot 0.44.1", "date": "December 23, 2026", "items": [
 		["Grave Robbing", "Always called Grave Robbing, with its shovel icon (Death Taxes and Charon's Riches are its upgrades). Each Mage or Warlock has his own 3-minute cooldown."],
 		["Interdimensional Trading", "Each Mage has his own 3-minute cooldown."],

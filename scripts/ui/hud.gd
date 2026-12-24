@@ -200,6 +200,16 @@ func _ready() -> void:
 	add_child(codex)
 	scn_ui = ScenarioHud.new()   # (0.25.0: a scenario's objectives, messages and ending)
 	add_child(scn_ui)
+	# 0.44.2: the objectives / victory box (Capture All Crowns...) stays under the windows: it moves to a layer of its
+	# own, just under the first window, that shows and hides with the scenario's
+	var scn_low := Control.new()
+	scn_low.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scn_low.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(scn_low)
+	move_child(scn_low, armory.get_index())
+	scn_ui.box.reparent(scn_low, false)
+	scn_low.visible = scn_ui.visible
+	scn_ui.visibility_changed.connect(func(): scn_low.visible = scn_ui.visible)
 	requests = RequestBox.new()
 	requests.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	requests.position = Vector2(-260, 70)
@@ -313,7 +323,7 @@ func select_unit(u) -> void:
 
 ## Select these units (web: S.selected = …): the card shows the first kind's commands, with a tab per kind.
 func set_selection(list: Array) -> void:
-	selection = list.filter(func(v): return v != null)
+	selection = list.filter(func(v): return v != null and (not (v is Dictionary) or v.get("rallyArmy") == null))   # (0.44.2: not soldiers on their way to join an army)
 	mason_adv = false   # (a Mason's card opens on its first page)
 	army_spells = false   # (and an army's on its commands, not its spells)
 	if game != null and game.tutorial != null and selection.any(func(v): return v.kind == game.WAYFINDER):

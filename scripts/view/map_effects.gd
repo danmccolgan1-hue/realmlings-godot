@@ -299,8 +299,9 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
 		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
 		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(f.gk) if str(f.get("gk", "")) != "" else str(bl[2]), anim), int(f.o)) if anim != null else {}
-		if f.get("risen", false):   # (0.44.0: the risen dead, grey-green as ghouls)
+		if f.get("risen", false):   # (0.44.0: the risen dead; 0.44.2: green / blackish-brown skin where there's a sheet for it)
 			gear.mod = Color(0.52, 0.62, 0.5)
+			gear.risen = true
 		if anim != null and gear.get("walk") != null:
 			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
 			Art.draw_unit(v, Art.armored(anim, Art.armor_look(g, fk)), Vector2(f.x - f.dir * lunge, f.y), PI / 2 if f.dir < 0 else -PI / 2,
@@ -1035,6 +1036,20 @@ func _race_magic_under(g: Game, t: float) -> void:
 			_oval(em, 16, 10, Color.WHITE, 3.0)
 		v.draw_arc(em, 26, -PI / 2, -PI / 2 + left * TAU, 32, OL, 5.0, true)
 		v.draw_arc(em, 26, -PI / 2, -PI / 2 + left * TAU, 32, Color("#3f9b4b"), 3.0, true)
+	for h in g.haunts:   # 0.44.2: a haunted province: the Haunt icon floats over it, a ring for the minute left
+		if int(h.get("owner", Game.LOCAL)) != Game.LOCAL or float(h.until) <= g.t:
+			continue
+		var hc: Array = g.G.provs[int(h.prov)].ic
+		var hm := Vector2(hc[0] + 80, hc[1] - 90 + sin(t * 2.2) * 6)
+		var hleft := clampf((float(h.until) - g.t) / Game.SEE_TIME, 0.0, 1.0)
+		var hs = Art.get_sprite("icons", g.race(Game.LOCAL), "tech_haunt.png")
+		if hs == null:
+			hs = Art.get_sprite("icons", "realm", "tech_haunt.png")
+		v.draw_circle(hm, 30, Color(0.12, 0.1, 0.16, 0.55))
+		if hs != null:
+			v.draw_texture_rect(hs.tex, Rect2(hm - Vector2(24, 24), Vector2(48, 48)), false, Color(1, 1, 1, 0.8 + sin(t * 3) * 0.2))
+		v.draw_arc(hm, 31, -PI / 2, -PI / 2 + hleft * TAU, 32, OL, 5.0, true)
+		v.draw_arc(hm, 31, -PI / 2, -PI / 2 + hleft * TAU, 32, Color("#a98be0"), 3.0, true)
 	for r in g.wrocks:   # Whispering Rocks on the mountain border
 		if r.until <= g.t or not (g.visible.has(r.a) or g.visible.has(r.b)) or r.edge < 0:
 			continue
