@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.4)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.5)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-24: 0.44.5
+- war_declare.mp3 = Daniel's war horn (jarredgibb, first 7.9 s, fade out, mono 44.1 kHz): plays when a war starts
+  (you declare, are declared on, or a war you're in gains members). The old sound is war_alarm.mp3: pillaging,
+  Fireball, being proclaimed an enemy. Battle sounds unchanged (Daniel kept the old bat_blades).
 
 ## 2026-12-24: 0.44.4
 - `army_no_route(u, target)` replaces the catch-all "can only enter explored provinces, and needs an open route":

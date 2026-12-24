@@ -12,7 +12,7 @@ const SFX_FILES := {
 	"ui_click": 0.35, "ui_panel": 0.5, "ui_error": 0.45,
 	"bld_work": 0.4, "bld_done": 0.7, "bld_outpost": 0.65,
 	"bat_loop": 0.75, "bat_blades": 0.3, "bat_fall": 0.4, "bat_win": 0.8, "bat_lose": 0.8,
-	"war_declare": 0.9, "war_peace": 0.8, "war_fort_win": 0.8, "war_fort_lose": 0.8,
+	"war_declare": 0.9, "war_alarm": 0.9, "war_peace": 0.8, "war_fort_win": 0.8, "war_fort_lose": 0.8,
 	"pr_research": 0.55, "pr_research_magic": 0.6, "pr_trained": 0.55, "pr_survey": 0.5,
 	"mg_life": 0.65, "mg_death": 0.65, "mg_arcane": 0.65, "mg_rift": 0.7, "mg_risen": 0.55, "mg_school": 0.8,
 	"wn_exhaust": 0.85, "wn_unrest": 0.8, "wn_enemy": 0.8, "wn_ally": 0.8,
@@ -21,7 +21,7 @@ const SFX_FILES := {
 const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
 	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25}
 # stingers keep their pitch; everything else varies a little (web: SFX_STEADY)
-const SFX_STEADY := ["war_declare", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
+const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
 	"mg_school", "wn_exhaust", "wn_enemy", "wn_ally", "bat_loop"]
 # web: v102.js MUSIC_TRACKS (the Realmlings, the menus and the tutorial play the tavern piece)
 const MUSIC_TRACKS := {"tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}

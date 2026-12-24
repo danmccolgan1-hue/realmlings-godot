@@ -2440,7 +2440,7 @@ func start_pillage(a: Dictionary) -> bool:
 		return false
 	a.pillage = {"prov": a.prov, "t0": t}
 	toast("%s starts pillaging %s: one minute to tear down a building and carry off its worth." % [a.name, prov_name(a.prov)])
-	sfx("war_declare", a.prov)
+	sfx("war_alarm", a.prov)   # (0.44.5: the old war sound; war_declare is the horn now)
 	return true
 
 
@@ -9033,7 +9033,7 @@ func add_spell_fx(kind: String, c: Dictionary, q: int, edge = null) -> void:
 		to = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0]
 	spell_fx.append({"kind": kind, "t0": t, "prov": c.prov, "to": q, "from": [c.x, c.y - 40], "at": to, "seed": fx_rand() * 100, "o": c.owner})   # (0.35.0 o: whose: a Swampling's Shockwave is the Fireshock)
 	if kind != "quake" and (c.owner == ME or visible.has(c.prov)):
-		sfx("war_declare" if kind == "fireball" else "mg_arcane", c.prov)
+		sfx("war_alarm" if kind == "fireball" else "mg_arcane", c.prov)
 
 
 func step_scouts(now: float) -> void:
@@ -13242,7 +13242,7 @@ func proclaim_enemy(o: int, t2: int) -> void:
 			if h != o and (seats[h].met.has(o) or h == t2):
 				notify(h, "enemy", o, "The %s proclaim %s their enemy!" % [player_info(o).name, "you" if h == t2 else "the " + player_info(t2).name], h == t2)
 	if o == ME:
-		sfx("war_declare", -1, 0.5)
+		sfx("war_alarm", -1, 0.5)
 		toast("You proclaim the %s your enemy: %d opinion with them for as long as it stands. Nations with the same enemy like you more (+%d)." % [player_info(t2).name, DIPL_ENEMY, DIPL_SHARED])
 	elif t2 == ME:
 		sfx("wn_enemy")
