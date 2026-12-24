@@ -32,6 +32,7 @@ var nation_l: Label
 var nation_sw: TextureRect
 var dip_btn: Button
 var quest_btn: Button   # the Quest Log, under Diplomacy (games with quests only)
+var codex_btn: Button   # 0.43.4: the Codex, under the Quest Log
 var war_g: Glyph
 var war_box: VBoxContainer   # 0.19.7: a panel per war under Diplomacy, its warscore and bar (web: v96.js renderDipWars)
 var war_key := ""
@@ -254,10 +255,13 @@ func _ready() -> void:
 	quest_btn = paper_button("", "", "Quest Log (L): your quests, their texts and the relics you still need", func(): hud.quests.toggle(), 54.0)
 	_icon_on(quest_btn, "icons/common/ui_quests.png")
 	left.add_child(quest_btn)
-	for b in [arm, dip_btn, quest_btn]:
+	codex_btn = paper_button("", "", "Codex: look up any technology, building, unit, monster, relic, leader, terrain or race", func(): hud.codex.toggle(), 54.0)
+	_icon_on(codex_btn, "icons/common/ui_codex.png")   # (0.43.4: Lord Callum's Lawbook in oxblood, Daniel's pick)
+	left.add_child(codex_btn)
+	for b in [arm, dip_btn, quest_btn, codex_btn]:
 		b.custom_minimum_size = Vector2(140, 54)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_player_only.append_array([strip, research_btn, arm, dip_btn, war_box, quest_btn])
+	_player_only.append_array([strip, research_btn, arm, dip_btn, war_box, quest_btn, codex_btn])
 
 
 ## An observer's bar (see `observer`), or a player's again.

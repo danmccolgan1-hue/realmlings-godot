@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.43.4", "date": "December 23, 2026", "items": [
+		["Codex", "A Codex button (an oxblood book) under the Quest Log opens the Codex."]]},
 	{"v": "Godot 0.43.3", "date": "December 22, 2026", "items": [
 		["Take Shelter!", "The button works again (it did nothing)."],
 		["Rock Armor", "In battle its stones circle every soldier of the army until it breaks."],
