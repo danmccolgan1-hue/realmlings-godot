@@ -3,26 +3,26 @@
 "scenario": "research",
 "leader": "finn",
 "plan": {
-"cap": 0,
-"q1": 4,
-"q2": 6,
+"cap": 0.0,
+"q1": 4.0,
+"q2": 6.0,
 "ruins": [
-3
+3.0
 ]
 },
-"frames": 2401,
+"frames": 2401.0,
 "snaps": [
 {
-"t": 0,
+"t": 0.0,
 "stock": {
-"gold": 50,
-"wood": 50,
-"food": 50
+"gold": 50.0,
+"wood": 50.0,
+"food": 50.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -247,32 +247,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -283,12 +283,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -513,48 +513,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 2,
+"t": 2.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -779,48 +779,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 3,
+"t": 3.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -1045,48 +1045,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 4,
+"t": 4.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -1311,32 +1311,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -1347,12 +1347,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -1577,32 +1577,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -1613,12 +1613,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -1843,32 +1843,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -1879,12 +1879,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -2109,32 +2109,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -2145,12 +2145,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -2375,32 +2375,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -2411,12 +2411,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -2641,32 +2641,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -2677,12 +2677,12 @@ null
 "stock": {
 "gold": 2000,
 "wood": 2000,
-"food": 550
+"food": 550.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -2907,48 +2907,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 11,
+"t": 11.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -3173,48 +3173,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 12,
+"t": 12.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -3439,48 +3439,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 13,
+"t": 13.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -3705,48 +3705,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 14,
+"t": 14.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -3971,48 +3971,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 15,
+"t": 15.0,
 "stock": {
 "gold": 2000,
 "wood": 2000,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -4237,32 +4237,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -4276,9 +4276,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -4369,7 +4369,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 123,
+"bank": 123.0,
 "done": [
 "forge",
 "advfarms"
@@ -4504,32 +4504,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -4543,9 +4543,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -4636,7 +4636,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 123,
+"bank": 123.0,
 "done": [
 "forge",
 "advfarms"
@@ -4771,32 +4771,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -4810,9 +4810,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -4903,7 +4903,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 123,
+"bank": 123.0,
 "done": [
 "forge",
 "advfarms"
@@ -5038,32 +5038,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5077,9 +5077,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -5170,7 +5170,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 123,
+"bank": 123.0,
 "done": [
 "forge",
 "advfarms"
@@ -5305,32 +5305,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5344,9 +5344,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -5437,7 +5437,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 123,
+"bank": 123.0,
 "done": [
 "forge",
 "advfarms"
@@ -5572,32 +5572,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5611,9 +5611,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -5704,7 +5704,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "forge",
 "advfarms",
@@ -5715,7 +5715,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 424,
+"bank": 424.0,
 "done": [
 "a-chain1"
 ],
@@ -5842,32 +5842,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5881,9 +5881,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -5974,7 +5974,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "forge",
 "advfarms",
@@ -5985,7 +5985,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 424,
+"bank": 424.0,
 "done": [
 "a-chain1"
 ],
@@ -6112,32 +6112,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6151,9 +6151,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -6244,7 +6244,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "forge",
 "advfarms",
@@ -6255,7 +6255,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 424,
+"bank": 424.0,
 "done": [
 "a-chain1"
 ],
@@ -6382,32 +6382,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6421,9 +6421,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -6514,7 +6514,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "forge",
 "advfarms",
@@ -6525,7 +6525,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 424,
+"bank": 424.0,
 "done": [
 "a-chain1"
 ],
@@ -6652,32 +6652,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6691,9 +6691,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -6784,7 +6784,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "forge",
 "advfarms",
@@ -6795,7 +6795,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 424,
+"bank": 424.0,
 "done": [
 "a-chain1"
 ],
@@ -6922,32 +6922,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6961,9 +6961,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -7054,7 +7054,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "forge",
 "advfarms",
@@ -7065,7 +7065,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "a-chain1",
 "a-leather2"
@@ -7193,32 +7193,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7232,9 +7232,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -7324,7 +7324,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 9,
+"prog": 9.0,
 "bank": 0,
 "done": [
 "forge",
@@ -7336,7 +7336,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "a-chain1",
 "a-leather2"
@@ -7464,32 +7464,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7503,9 +7503,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -7595,7 +7595,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 9,
+"prog": 9.0,
 "bank": 0,
 "done": [
 "forge",
@@ -7607,7 +7607,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 506,
+"bank": 506.0,
 "done": [
 "a-chain1",
 "a-leather2"
@@ -7735,32 +7735,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7774,9 +7774,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -7866,7 +7866,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 9,
+"prog": 9.0,
 "bank": 0,
 "done": [
 "forge",
@@ -7878,7 +7878,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 506,
+"bank": 506.0,
 "done": [
 "a-chain1",
 "a-leather2"
@@ -8006,32 +8006,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8045,9 +8045,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -8137,7 +8137,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 9,
+"prog": 9.0,
 "bank": 0,
 "done": [
 "forge",
@@ -8149,7 +8149,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 506,
+"bank": 506.0,
 "done": [
 "a-chain1",
 "a-leather2"
@@ -8277,32 +8277,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8316,9 +8316,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -8408,7 +8408,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -8420,7 +8420,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -8549,32 +8549,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8588,9 +8588,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -8680,7 +8680,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -8692,7 +8692,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -8821,32 +8821,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8860,9 +8860,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -8952,7 +8952,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -8964,7 +8964,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -9093,32 +9093,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9132,9 +9132,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -9224,7 +9224,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -9236,7 +9236,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -9365,32 +9365,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9404,9 +9404,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -9496,7 +9496,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -9508,7 +9508,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -9637,32 +9637,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9671,14 +9671,14 @@ null
 {
 "t": 35.9999999999999,
 "stock": {
-"gold": 1700,
-"wood": 1700,
+"gold": 1700.0,
+"wood": 1700.0,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -9768,7 +9768,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -9780,7 +9780,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -9911,32 +9911,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9945,14 +9945,14 @@ null
 {
 "t": 36.9999999999999,
 "stock": {
-"gold": 1700,
-"wood": 1700,
+"gold": 1700.0,
+"wood": 1700.0,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -10042,7 +10042,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -10054,7 +10054,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -10185,32 +10185,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -10219,14 +10219,14 @@ null
 {
 "t": 37.9999999999999,
 "stock": {
-"gold": 1700,
-"wood": 1700,
+"gold": 1700.0,
+"wood": 1700.0,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -10316,7 +10316,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -10328,7 +10328,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -10459,32 +10459,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -10493,14 +10493,14 @@ null
 {
 "t": 38.9999999999999,
 "stock": {
-"gold": 1700,
-"wood": 1700,
+"gold": 1700.0,
+"wood": 1700.0,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -10590,7 +10590,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -10602,7 +10602,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -10733,32 +10733,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -10767,14 +10767,14 @@ null
 {
 "t": 39.9999999999999,
 "stock": {
-"gold": 1700,
-"wood": 1700,
+"gold": 1700.0,
+"wood": 1700.0,
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -10864,7 +10864,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 12,
+"prog": 12.0,
 "bank": 0,
 "done": [
 "forge",
@@ -10876,7 +10876,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -11007,32 +11007,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11046,9 +11046,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -11138,7 +11138,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -11150,7 +11150,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -11281,32 +11281,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11320,9 +11320,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -11412,7 +11412,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -11424,7 +11424,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -11555,32 +11555,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11594,9 +11594,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -11686,7 +11686,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -11698,7 +11698,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -11829,32 +11829,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11868,9 +11868,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -11960,7 +11960,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -11972,7 +11972,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -12103,32 +12103,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12142,9 +12142,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -12234,7 +12234,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -12246,7 +12246,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -12377,32 +12377,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12416,9 +12416,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -12508,7 +12508,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -12520,7 +12520,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -12651,32 +12651,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12690,9 +12690,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -12782,7 +12782,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -12794,7 +12794,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -12925,32 +12925,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12964,9 +12964,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -13056,7 +13056,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -13068,7 +13068,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -13199,32 +13199,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -13238,9 +13238,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -13330,7 +13330,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -13342,7 +13342,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -13473,32 +13473,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -13512,9 +13512,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -13604,7 +13604,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 15,
+"prog": 15.0,
 "bank": 0,
 "done": [
 "forge",
@@ -13616,7 +13616,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -13747,32 +13747,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -13786,9 +13786,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -13878,7 +13878,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -13890,7 +13890,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -14021,32 +14021,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14060,9 +14060,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -14152,7 +14152,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -14164,7 +14164,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -14295,32 +14295,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14334,9 +14334,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -14426,7 +14426,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -14438,7 +14438,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -14569,32 +14569,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14608,9 +14608,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -14700,7 +14700,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -14712,7 +14712,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -14843,32 +14843,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14882,9 +14882,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -14974,7 +14974,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -14986,7 +14986,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -15117,32 +15117,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15156,9 +15156,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -15248,7 +15248,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -15260,7 +15260,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -15389,32 +15389,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15428,9 +15428,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -15520,7 +15520,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -15532,7 +15532,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -15661,32 +15661,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15700,9 +15700,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -15792,7 +15792,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -15804,7 +15804,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -15933,32 +15933,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15972,9 +15972,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -16064,7 +16064,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -16076,7 +16076,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -16205,32 +16205,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -16244,9 +16244,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -16336,7 +16336,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 18,
+"prog": 18.0,
 "bank": 0,
 "done": [
 "forge",
@@ -16348,7 +16348,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -16477,32 +16477,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -16516,9 +16516,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -16608,7 +16608,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -16620,7 +16620,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -16749,32 +16749,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -16788,9 +16788,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -16880,7 +16880,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -16892,7 +16892,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -17021,32 +17021,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17060,9 +17060,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -17152,7 +17152,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -17164,7 +17164,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -17293,32 +17293,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17332,9 +17332,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -17424,7 +17424,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -17436,7 +17436,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -17565,32 +17565,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17604,9 +17604,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -17696,7 +17696,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -17708,7 +17708,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -17837,32 +17837,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17876,9 +17876,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -17968,7 +17968,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -17980,7 +17980,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -18109,32 +18109,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18148,9 +18148,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -18240,7 +18240,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -18252,7 +18252,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -18381,32 +18381,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18420,9 +18420,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -18512,7 +18512,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -18524,7 +18524,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -18653,32 +18653,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18692,9 +18692,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -18784,7 +18784,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -18796,7 +18796,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -18925,32 +18925,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18964,9 +18964,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -19056,7 +19056,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 21,
+"prog": 21.0,
 "bank": 0,
 "done": [
 "forge",
@@ -19068,7 +19068,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 3006,
+"bank": 3006.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -19197,32 +19197,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -19236,9 +19236,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -19328,7 +19328,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -19340,7 +19340,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -19470,32 +19470,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -19509,9 +19509,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -19601,7 +19601,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -19613,7 +19613,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -19743,32 +19743,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -19782,9 +19782,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -19874,7 +19874,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -19886,7 +19886,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -20016,32 +20016,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20055,9 +20055,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -20147,7 +20147,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -20159,7 +20159,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -20289,32 +20289,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20328,9 +20328,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -20420,7 +20420,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -20432,7 +20432,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -20562,32 +20562,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20601,9 +20601,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -20693,7 +20693,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -20705,7 +20705,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -20835,32 +20835,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20874,9 +20874,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -20966,7 +20966,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -20978,7 +20978,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -21108,32 +21108,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21147,9 +21147,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -21239,7 +21239,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -21251,7 +21251,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -21381,32 +21381,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21420,9 +21420,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -21512,7 +21512,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -21524,7 +21524,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -21654,32 +21654,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21693,9 +21693,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -21785,7 +21785,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 24,
+"prog": 24.0,
 "bank": 0,
 "done": [
 "forge",
@@ -21797,7 +21797,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -21927,32 +21927,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21966,9 +21966,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -22058,7 +22058,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -22070,7 +22070,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -22200,32 +22200,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22239,9 +22239,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -22331,7 +22331,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -22343,7 +22343,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -22473,32 +22473,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22512,9 +22512,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -22604,7 +22604,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -22616,7 +22616,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -22746,32 +22746,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22785,9 +22785,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -22877,7 +22877,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -22889,7 +22889,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -23019,32 +23019,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23058,9 +23058,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -23150,7 +23150,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -23162,7 +23162,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -23292,32 +23292,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23331,9 +23331,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -23423,7 +23423,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -23435,7 +23435,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -23565,32 +23565,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23604,9 +23604,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -23696,7 +23696,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -23708,7 +23708,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -23838,32 +23838,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23877,9 +23877,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -23969,7 +23969,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -23981,7 +23981,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -24111,32 +24111,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24150,9 +24150,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -24242,7 +24242,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -24254,7 +24254,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -24384,32 +24384,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24423,9 +24423,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -24515,7 +24515,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 27,
+"prog": 27.0,
 "bank": 0,
 "done": [
 "forge",
@@ -24527,7 +24527,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -24657,32 +24657,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24696,9 +24696,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -24788,7 +24788,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -24800,7 +24800,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -24930,32 +24930,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24969,9 +24969,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -25061,7 +25061,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -25073,7 +25073,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -25203,32 +25203,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -25242,9 +25242,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -25334,7 +25334,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -25346,7 +25346,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -25476,32 +25476,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -25515,9 +25515,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -25607,7 +25607,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -25619,7 +25619,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -25749,32 +25749,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -25788,9 +25788,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -25880,7 +25880,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -25892,7 +25892,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -26022,32 +26022,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26061,9 +26061,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -26153,7 +26153,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -26165,7 +26165,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -26295,32 +26295,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26334,9 +26334,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -26426,7 +26426,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -26438,7 +26438,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -26568,32 +26568,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26607,9 +26607,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -26699,7 +26699,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -26711,7 +26711,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -26841,32 +26841,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26880,9 +26880,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -26972,7 +26972,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -26984,7 +26984,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -27114,32 +27114,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27153,9 +27153,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -27245,7 +27245,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 30,
+"prog": 30.0,
 "bank": 0,
 "done": [
 "forge",
@@ -27257,7 +27257,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -27387,32 +27387,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27426,9 +27426,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -27518,7 +27518,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -27530,7 +27530,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -27660,32 +27660,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27699,9 +27699,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -27791,7 +27791,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -27803,7 +27803,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -27933,32 +27933,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27972,9 +27972,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -28064,7 +28064,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -28076,7 +28076,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -28206,32 +28206,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28245,9 +28245,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -28337,7 +28337,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -28349,7 +28349,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -28479,32 +28479,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28518,9 +28518,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -28610,7 +28610,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -28622,7 +28622,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -28752,32 +28752,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28791,9 +28791,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -28883,7 +28883,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -28895,7 +28895,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -29025,32 +29025,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29064,9 +29064,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -29156,7 +29156,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -29168,7 +29168,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -29298,32 +29298,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29337,9 +29337,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -29429,7 +29429,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -29441,7 +29441,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -29571,32 +29571,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29610,9 +29610,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -29702,7 +29702,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -29714,7 +29714,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -29844,32 +29844,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29883,9 +29883,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -29975,7 +29975,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 33,
+"prog": 33.0,
 "bank": 0,
 "done": [
 "forge",
@@ -29987,7 +29987,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -30117,32 +30117,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30156,9 +30156,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -30248,7 +30248,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -30260,7 +30260,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -30390,32 +30390,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30429,9 +30429,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -30521,7 +30521,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -30533,7 +30533,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -30663,32 +30663,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30702,9 +30702,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -30794,7 +30794,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -30806,7 +30806,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -30936,32 +30936,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30975,9 +30975,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -31067,7 +31067,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -31079,7 +31079,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -31209,32 +31209,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -31248,9 +31248,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -31340,7 +31340,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -31352,7 +31352,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -31482,32 +31482,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -31521,9 +31521,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -31613,7 +31613,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -31625,7 +31625,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -31755,32 +31755,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -31794,9 +31794,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -31886,7 +31886,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -31898,7 +31898,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -32028,32 +32028,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32067,9 +32067,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -32159,7 +32159,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -32171,7 +32171,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -32301,32 +32301,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32340,9 +32340,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -32432,7 +32432,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -32444,7 +32444,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -32574,32 +32574,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32613,9 +32613,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -32705,7 +32705,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 36,
+"prog": 36.0,
 "bank": 0,
 "done": [
 "forge",
@@ -32717,7 +32717,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -32847,32 +32847,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32886,9 +32886,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -32978,7 +32978,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -32990,7 +32990,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -33120,32 +33120,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33159,9 +33159,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -33251,7 +33251,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -33263,7 +33263,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -33393,32 +33393,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33432,9 +33432,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -33524,7 +33524,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -33536,7 +33536,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -33666,32 +33666,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33705,9 +33705,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -33797,7 +33797,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -33809,7 +33809,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -33939,32 +33939,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33978,9 +33978,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -34070,7 +34070,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -34082,7 +34082,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -34212,32 +34212,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -34251,9 +34251,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -34343,7 +34343,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -34355,7 +34355,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -34485,32 +34485,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -34524,9 +34524,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -34616,7 +34616,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -34628,7 +34628,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -34758,32 +34758,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -34797,9 +34797,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -34889,7 +34889,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -34901,7 +34901,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -35031,32 +35031,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35070,9 +35070,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -35162,7 +35162,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -35174,7 +35174,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -35304,32 +35304,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35343,9 +35343,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -35435,7 +35435,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 39,
+"prog": 39.0,
 "bank": 0,
 "done": [
 "forge",
@@ -35447,7 +35447,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -35577,32 +35577,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35616,9 +35616,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -35708,7 +35708,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -35720,7 +35720,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -35850,32 +35850,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35889,9 +35889,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -35981,7 +35981,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -35993,7 +35993,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -36123,32 +36123,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36162,9 +36162,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -36254,7 +36254,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -36266,7 +36266,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -36396,32 +36396,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36435,9 +36435,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -36527,7 +36527,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -36539,7 +36539,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -36669,32 +36669,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36708,9 +36708,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -36800,7 +36800,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -36812,7 +36812,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -36942,32 +36942,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36981,9 +36981,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -37073,7 +37073,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -37085,7 +37085,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -37215,32 +37215,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -37254,9 +37254,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -37346,7 +37346,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -37358,7 +37358,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -37488,32 +37488,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -37527,9 +37527,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -37619,7 +37619,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -37631,7 +37631,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -37761,32 +37761,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -37800,9 +37800,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -37892,7 +37892,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -37904,7 +37904,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -38034,32 +38034,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38073,9 +38073,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -38165,7 +38165,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 42,
+"prog": 42.0,
 "bank": 0,
 "done": [
 "forge",
@@ -38177,7 +38177,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -38307,32 +38307,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38346,9 +38346,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -38438,7 +38438,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -38450,7 +38450,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -38580,32 +38580,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38619,9 +38619,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -38711,7 +38711,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -38723,7 +38723,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -38853,32 +38853,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38892,9 +38892,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -38984,7 +38984,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -38996,7 +38996,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -39126,32 +39126,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39165,9 +39165,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -39257,7 +39257,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -39269,7 +39269,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -39399,32 +39399,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39438,9 +39438,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -39530,7 +39530,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -39542,7 +39542,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -39672,32 +39672,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39711,9 +39711,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -39803,7 +39803,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -39815,7 +39815,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -39945,32 +39945,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39984,9 +39984,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -40076,7 +40076,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -40088,7 +40088,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -40218,32 +40218,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -40257,9 +40257,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -40349,7 +40349,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -40361,7 +40361,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -40491,32 +40491,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -40530,9 +40530,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -40622,7 +40622,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -40634,7 +40634,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -40764,32 +40764,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -40803,9 +40803,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -40895,7 +40895,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 45,
+"prog": 45.0,
 "bank": 0,
 "done": [
 "forge",
@@ -40907,7 +40907,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -41037,32 +41037,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41076,9 +41076,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -41168,7 +41168,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -41180,7 +41180,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -41310,32 +41310,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41349,9 +41349,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -41441,7 +41441,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -41453,7 +41453,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -41583,32 +41583,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41622,9 +41622,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -41714,7 +41714,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -41726,7 +41726,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -41856,32 +41856,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41895,9 +41895,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -41987,7 +41987,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -41999,7 +41999,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -42129,32 +42129,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42168,9 +42168,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -42260,7 +42260,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -42272,7 +42272,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -42402,32 +42402,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42441,9 +42441,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -42533,7 +42533,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -42545,7 +42545,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -42675,32 +42675,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42714,9 +42714,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -42806,7 +42806,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -42818,7 +42818,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -42948,32 +42948,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42987,9 +42987,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -43079,7 +43079,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -43091,7 +43091,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -43221,32 +43221,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -43260,9 +43260,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -43352,7 +43352,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -43364,7 +43364,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -43494,32 +43494,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -43533,9 +43533,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -43625,7 +43625,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 48,
+"prog": 48.0,
 "bank": 0,
 "done": [
 "forge",
@@ -43637,7 +43637,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -43767,32 +43767,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -43806,9 +43806,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -43898,7 +43898,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -43910,7 +43910,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -44040,32 +44040,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44079,9 +44079,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -44171,7 +44171,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -44183,7 +44183,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -44313,32 +44313,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44352,9 +44352,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -44444,7 +44444,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -44456,7 +44456,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -44586,32 +44586,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44625,9 +44625,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -44717,7 +44717,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -44729,7 +44729,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -44859,32 +44859,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44898,9 +44898,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -44990,7 +44990,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -45002,7 +45002,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -45132,32 +45132,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45171,9 +45171,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -45263,7 +45263,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -45275,7 +45275,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -45405,32 +45405,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45444,9 +45444,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -45536,7 +45536,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -45548,7 +45548,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -45678,32 +45678,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45717,9 +45717,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -45809,7 +45809,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -45821,7 +45821,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -45951,32 +45951,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45990,9 +45990,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -46082,7 +46082,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -46094,7 +46094,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -46224,32 +46224,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -46263,9 +46263,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -46355,7 +46355,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 51,
+"prog": 51.0,
 "bank": 0,
 "done": [
 "forge",
@@ -46367,7 +46367,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -46497,32 +46497,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -46536,9 +46536,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -46628,7 +46628,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -46640,7 +46640,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -46770,32 +46770,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -46809,9 +46809,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -46901,7 +46901,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -46913,7 +46913,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -47043,32 +47043,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47082,9 +47082,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -47174,7 +47174,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -47186,7 +47186,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -47316,32 +47316,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47355,9 +47355,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -47447,7 +47447,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -47459,7 +47459,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -47589,32 +47589,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47628,9 +47628,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -47720,7 +47720,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -47732,7 +47732,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -47862,32 +47862,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47901,9 +47901,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -47993,7 +47993,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -48005,7 +48005,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -48135,32 +48135,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48174,9 +48174,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -48266,7 +48266,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -48278,7 +48278,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -48408,32 +48408,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48447,9 +48447,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -48539,7 +48539,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -48551,7 +48551,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -48681,32 +48681,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48720,9 +48720,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -48812,7 +48812,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -48824,7 +48824,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -48954,32 +48954,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48993,9 +48993,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -49085,7 +49085,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 54,
+"prog": 54.0,
 "bank": 0,
 "done": [
 "forge",
@@ -49097,7 +49097,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -49227,32 +49227,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -49266,9 +49266,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -49358,7 +49358,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -49370,7 +49370,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -49500,32 +49500,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -49539,9 +49539,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -49631,7 +49631,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -49643,7 +49643,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -49773,32 +49773,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -49812,9 +49812,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -49904,7 +49904,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -49916,7 +49916,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -50046,32 +50046,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50085,9 +50085,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -50177,7 +50177,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -50189,7 +50189,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -50319,32 +50319,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50358,9 +50358,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -50450,7 +50450,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -50462,7 +50462,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -50592,32 +50592,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50631,9 +50631,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -50723,7 +50723,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -50735,7 +50735,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -50865,32 +50865,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50904,9 +50904,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -50996,7 +50996,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -51008,7 +51008,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -51138,32 +51138,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51177,9 +51177,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -51269,7 +51269,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -51281,7 +51281,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -51411,32 +51411,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51450,9 +51450,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -51542,7 +51542,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -51554,7 +51554,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -51684,32 +51684,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51723,9 +51723,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -51815,7 +51815,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 57,
+"prog": 57.0,
 "bank": 0,
 "done": [
 "forge",
@@ -51827,7 +51827,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -51957,32 +51957,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51996,9 +51996,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -52088,7 +52088,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -52100,7 +52100,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -52230,32 +52230,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -52269,9 +52269,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -52361,7 +52361,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -52373,7 +52373,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -52503,32 +52503,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -52542,9 +52542,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -52634,7 +52634,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -52646,7 +52646,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -52776,32 +52776,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -52815,9 +52815,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -52907,7 +52907,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -52919,7 +52919,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -53049,32 +53049,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53088,9 +53088,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -53180,7 +53180,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -53192,7 +53192,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -53322,32 +53322,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53361,9 +53361,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -53453,7 +53453,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -53465,7 +53465,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -53595,32 +53595,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53634,9 +53634,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -53726,7 +53726,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -53738,7 +53738,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -53868,32 +53868,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53907,9 +53907,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -53999,7 +53999,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -54011,7 +54011,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -54141,32 +54141,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54180,9 +54180,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -54272,7 +54272,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -54284,7 +54284,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -54414,32 +54414,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54453,9 +54453,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -54545,7 +54545,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 60,
+"prog": 60.0,
 "bank": 0,
 "done": [
 "forge",
@@ -54557,7 +54557,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -54687,32 +54687,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54726,9 +54726,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -54818,7 +54818,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -54830,7 +54830,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -54960,32 +54960,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54999,9 +54999,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -55091,7 +55091,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -55103,7 +55103,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -55233,32 +55233,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -55272,9 +55272,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -55364,7 +55364,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -55376,7 +55376,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -55506,32 +55506,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -55545,9 +55545,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -55637,7 +55637,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -55649,7 +55649,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -55779,32 +55779,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -55818,9 +55818,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -55910,7 +55910,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -55922,7 +55922,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -56052,32 +56052,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56091,9 +56091,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -56183,7 +56183,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -56195,7 +56195,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -56325,32 +56325,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56364,9 +56364,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -56456,7 +56456,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -56468,7 +56468,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -56598,32 +56598,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56637,9 +56637,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -56729,7 +56729,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -56741,7 +56741,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -56871,32 +56871,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56910,9 +56910,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -57002,7 +57002,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -57014,7 +57014,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -57144,32 +57144,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -57183,9 +57183,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -57275,7 +57275,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 63,
+"prog": 63.0,
 "bank": 0,
 "done": [
 "forge",
@@ -57287,7 +57287,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -57417,32 +57417,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -57456,9 +57456,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -57548,7 +57548,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -57560,7 +57560,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -57690,32 +57690,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -57729,9 +57729,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -57821,7 +57821,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -57833,7 +57833,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -57963,32 +57963,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58002,9 +58002,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -58094,7 +58094,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -58106,7 +58106,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -58236,32 +58236,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58275,9 +58275,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -58367,7 +58367,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -58379,7 +58379,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -58509,32 +58509,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58548,9 +58548,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -58640,7 +58640,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -58652,7 +58652,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -58782,32 +58782,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58821,9 +58821,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -58913,7 +58913,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -58925,7 +58925,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -59055,32 +59055,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59094,9 +59094,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -59186,7 +59186,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -59198,7 +59198,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -59328,32 +59328,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59367,9 +59367,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -59459,7 +59459,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -59471,7 +59471,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -59601,32 +59601,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59640,9 +59640,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -59732,7 +59732,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -59744,7 +59744,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -59874,32 +59874,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59913,9 +59913,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -60005,7 +60005,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 66,
+"prog": 66.0,
 "bank": 0,
 "done": [
 "forge",
@@ -60017,7 +60017,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -60147,32 +60147,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -60186,9 +60186,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -60278,7 +60278,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -60290,7 +60290,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -60420,32 +60420,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -60459,9 +60459,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -60551,7 +60551,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -60563,7 +60563,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -60693,32 +60693,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -60732,9 +60732,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -60824,7 +60824,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -60836,7 +60836,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -60966,32 +60966,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61005,9 +61005,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -61097,7 +61097,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -61109,7 +61109,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -61239,32 +61239,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61278,9 +61278,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -61370,7 +61370,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -61382,7 +61382,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -61512,32 +61512,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61551,9 +61551,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -61643,7 +61643,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -61655,7 +61655,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -61785,32 +61785,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61824,9 +61824,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -61916,7 +61916,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -61928,7 +61928,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -62058,32 +62058,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62097,9 +62097,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -62189,7 +62189,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -62201,7 +62201,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -62331,32 +62331,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62370,9 +62370,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -62462,7 +62462,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -62474,7 +62474,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -62604,32 +62604,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62643,9 +62643,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -62735,7 +62735,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 69,
+"prog": 69.0,
 "bank": 0,
 "done": [
 "forge",
@@ -62747,7 +62747,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -62877,32 +62877,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62916,9 +62916,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -63008,7 +63008,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -63020,7 +63020,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -63150,32 +63150,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -63189,9 +63189,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -63281,7 +63281,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -63293,7 +63293,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -63423,32 +63423,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -63462,9 +63462,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -63554,7 +63554,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -63566,7 +63566,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -63696,32 +63696,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -63735,9 +63735,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -63827,7 +63827,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -63839,7 +63839,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -63969,32 +63969,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64008,9 +64008,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -64100,7 +64100,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -64112,7 +64112,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -64242,32 +64242,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64281,9 +64281,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -64373,7 +64373,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -64385,7 +64385,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -64515,32 +64515,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64554,9 +64554,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -64646,7 +64646,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -64658,7 +64658,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -64788,32 +64788,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64827,9 +64827,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -64919,7 +64919,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -64931,7 +64931,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -65061,32 +65061,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -65100,9 +65100,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -65192,7 +65192,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -65204,7 +65204,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -65334,32 +65334,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -65373,9 +65373,9 @@ null
 "food": 550
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 0
+"gold": 6.0,
+"wood": 7.0,
+"food": 0.0
 },
 "units": [
 {
@@ -65465,7 +65465,7 @@ null
 "tech": {
 "gov": {
 "cur": "advmines",
-"prog": 72,
+"prog": 72.0,
 "bank": 0,
 "done": [
 "forge",
@@ -65477,7 +65477,7 @@ null
 "mil": {
 "cur": null,
 "prog": 0,
-"bank": 12,
+"bank": 12.0,
 "done": [
 "a-chain1",
 "a-leather2",
@@ -65607,32 +65607,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -65685,9 +65685,9 @@ null
 {
 "t": 0.5,
 "a": "give",
-"gold": 3000,
-"wood": 3000,
-"food": 500
+"gold": 3000.0,
+"wood": 3000.0,
+"food": 500.0
 },
 {
 "t": 0.5,
@@ -65702,61 +65702,61 @@ null
 "id": "a-chain1"
 },
 {
-"t": 15,
+"t": 15.0,
 "a": "points",
 "tree": "gov",
-"n": 200
+"n": 200.0
 },
 {
-"t": 20,
+"t": 20.0,
 "a": "pick",
 "tree": "gov",
 "id": "advmills"
 },
 {
-"t": 20,
+"t": 20.0,
 "a": "points",
 "tree": "mil",
-"n": 500
+"n": 500.0
 },
 {
-"t": 25,
+"t": 25.0,
 "a": "pick",
 "tree": "mil",
 "id": "a-leather2"
 },
 {
-"t": 26,
+"t": 26.0,
 "a": "pick",
 "tree": "gov",
 "id": "advmines"
 },
 {
-"t": 27,
+"t": 27.0,
 "a": "points",
 "tree": "mil",
-"n": 500
+"n": 500.0
 },
 {
-"t": 30,
+"t": 30.0,
 "a": "pick",
 "tree": "mil",
 "id": "battleforge"
 },
 {
-"t": 31,
+"t": 31.0,
 "a": "points",
 "tree": "mil",
-"n": 3000
+"n": 3000.0
 },
 {
-"t": 35,
+"t": 35.0,
 "a": "xup",
-"p": 0,
+"p": 0.0,
 "type": "forge"
 },
 {
-"t": 70,
+"t": 70.0,
 "a": "pick",
 "tree": "mil",
 "id": "a-chain2"

@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,14 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-23: 0.44.1 (economic spells)
+- Grave Robbing, Interdimensional Trading and the Sacred Pyre: cooldown per caster (`CD_PER_CASTER`, keys
+  "graverob<id>" etc., flat 180 s, not divided by Mages in an army); several may cast at once. Grave Robbing's button
+  always shows tech_graverob (the shovel) and keeps its name. AI: per-unit `resT` instead of the nation's spellT.
+- Harvest: several casters at once; `harvest_gold()` = Farms × HARVEST_GOLD[lvl] (3/4/5) × casters, added in
+  compute_income; the food bonus does not stack. AI: one caster's worth of gold. Daniel will buff other economy
+  bonuses to make up for it.
 
 ## 2026-12-23: 0.44.0 (Daniel's 26-item list)
 - Rivers: `map_layers.river_dry` — the ink edge is drawn only between the river's first and last real vertex

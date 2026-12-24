@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.1", "date": "December 23, 2026", "items": [
+		["Grave Robbing", "Always called Grave Robbing, with its shovel icon (Death Taxes and Charon's Riches are its upgrades). Each Mage or Warlock has his own 3-minute cooldown."],
+		["Interdimensional Trading", "Each Mage has his own 3-minute cooldown."],
+		["Sacred Pyre", "Each Warlock has his own 3-minute cooldown."],
+		["Harvest", "While it is channeled, every Farm also gives 3, 4 or 5 gold (by its level). Several Mages or Druids may channel it at once, each adding that gold again."]]},
 	{"v": "Godot 0.44.0", "date": "December 23, 2026", "items": [
 		["Map", "Rivers flow into lakes and the sea with no black edge; a lake is one water, no lines between its parts. Tree lines with a Forest Path in them stay after loading a game."],
 		["Mana", "The Mana button shows the mana icon, the mana in blue under it, and a cooldown sweep until mana is full."],

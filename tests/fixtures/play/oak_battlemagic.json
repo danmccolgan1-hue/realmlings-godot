@@ -3,26 +3,26 @@
 "scenario": "battlemagic",
 "leader": "havva",
 "plan": {
-"cap": 0,
-"q1": 3,
-"q2": 6,
+"cap": 0.0,
+"q1": 3.0,
+"q2": 6.0,
 "ruins": [
-8
+8.0
 ]
 },
-"frames": 2401,
+"frames": 2401.0,
 "snaps": [
 {
-"t": 0,
+"t": 0.0,
 "stock": {
-"gold": 250,
-"wood": 250,
-"food": 250
+"gold": 250.0,
+"wood": 250.0,
+"food": 250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -140,7 +140,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -244,32 +244,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -279,13 +279,13 @@ null
 "t": 0.999999999999999,
 "stock": {
 "gold": 2000,
-"wood": 1250,
-"food": 1250
+"wood": 1250.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -406,7 +406,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -510,48 +510,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 2,
+"t": 2.0,
 "stock": {
 "gold": 2000,
-"wood": 1250,
-"food": 1250
+"wood": 1250.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -672,7 +672,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -776,48 +776,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 3,
+"t": 3.0,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -938,7 +938,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -1042,48 +1042,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 4,
+"t": 4.0,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -1204,7 +1204,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -1308,32 +1308,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -1342,14 +1342,14 @@ null
 {
 "t": 4.99999999999999,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -1470,7 +1470,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -1574,32 +1574,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -1608,14 +1608,14 @@ null
 {
 "t": 5.99999999999999,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -1736,7 +1736,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -1840,32 +1840,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -1874,14 +1874,14 @@ null
 {
 "t": 6.99999999999999,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -2002,7 +2002,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -2106,32 +2106,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -2140,14 +2140,14 @@ null
 {
 "t": 7.99999999999998,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -2268,7 +2268,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -2372,32 +2372,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -2406,14 +2406,14 @@ null
 {
 "t": 8.99999999999998,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -2534,7 +2534,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -2638,32 +2638,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -2672,14 +2672,14 @@ null
 {
 "t": 9.99999999999997,
 "stock": {
-"gold": 1900,
-"wood": 950,
-"food": 1250
+"gold": 1900.0,
+"wood": 950.0,
+"food": 1250.0
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -2800,7 +2800,7 @@ null
 "mana": [
 null,
 null,
-25
+25.0
 ],
 "casts": [
 null,
@@ -2904,48 +2904,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 11,
+"t": 11.0,
 "stock": {
 "gold": 1906,
 "wood": 957,
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -3041,7 +3041,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -3055,7 +3055,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -3066,7 +3066,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -3170,48 +3170,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 12,
+"t": 12.0,
 "stock": {
 "gold": 1906,
 "wood": 957,
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -3307,7 +3307,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -3321,7 +3321,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -3332,7 +3332,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -3436,48 +3436,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 13,
+"t": 13.0,
 "stock": {
 "gold": 1906,
 "wood": 957,
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -3573,7 +3573,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -3587,7 +3587,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -3598,7 +3598,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -3702,48 +3702,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 14,
+"t": 14.0,
 "stock": {
 "gold": 1906,
 "wood": 957,
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -3839,7 +3839,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -3853,7 +3853,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -3864,7 +3864,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -3968,48 +3968,48 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
 ]
 },
 {
-"t": 15,
+"t": 15.0,
 "stock": {
 "gold": 1906,
 "wood": 957,
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -4105,7 +4105,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -4119,7 +4119,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -4130,7 +4130,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -4234,32 +4234,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -4273,9 +4273,9 @@ null
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -4371,7 +4371,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -4385,7 +4385,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -4396,7 +4396,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -4500,32 +4500,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -4539,9 +4539,9 @@ null
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -4637,7 +4637,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -4651,7 +4651,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -4662,7 +4662,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -4766,32 +4766,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -4805,9 +4805,9 @@ null
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -4903,7 +4903,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -4917,7 +4917,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -4928,7 +4928,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -5032,32 +5032,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5071,9 +5071,9 @@ null
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -5169,7 +5169,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -5183,7 +5183,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -5194,7 +5194,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -5298,32 +5298,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5337,9 +5337,9 @@ null
 "food": 1254
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -5435,7 +5435,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [],
 "tier": 1
 },
@@ -5449,7 +5449,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 3,
+"bank": 3.0,
 "done": [
 "school-life",
 "skin"
@@ -5460,7 +5460,7 @@ null
 "mana": [
 null,
 null,
-30
+30.0
 ],
 "casts": [
 null,
@@ -5564,32 +5564,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5603,9 +5603,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -5701,7 +5701,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -5715,7 +5715,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -5726,7 +5726,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -5830,32 +5830,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -5869,9 +5869,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -5967,7 +5967,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -5981,7 +5981,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -5992,7 +5992,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -6096,32 +6096,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6135,9 +6135,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -6233,7 +6233,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -6247,7 +6247,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -6258,7 +6258,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -6362,32 +6362,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6401,9 +6401,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -6499,7 +6499,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -6513,7 +6513,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -6524,7 +6524,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -6628,32 +6628,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6667,9 +6667,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -6765,7 +6765,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -6779,7 +6779,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -6790,7 +6790,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -6894,32 +6894,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -6933,9 +6933,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -7031,7 +7031,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -7045,7 +7045,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -7056,7 +7056,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -7160,32 +7160,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7199,9 +7199,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -7297,7 +7297,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -7311,7 +7311,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -7322,7 +7322,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -7426,32 +7426,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7465,9 +7465,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -7563,7 +7563,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -7577,7 +7577,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -7588,7 +7588,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -7692,32 +7692,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7731,9 +7731,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -7829,7 +7829,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -7843,7 +7843,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -7854,7 +7854,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -7958,32 +7958,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -7997,9 +7997,9 @@ null
 "food": 1258
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -8095,7 +8095,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [],
 "tier": 1
 },
@@ -8109,7 +8109,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 6,
+"bank": 6.0,
 "done": [
 "school-life",
 "skin"
@@ -8120,7 +8120,7 @@ null
 "mana": [
 null,
 null,
-35
+35.0
 ],
 "casts": [
 null,
@@ -8224,32 +8224,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8263,9 +8263,9 @@ null
 "food": 1262
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -8361,7 +8361,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -8375,7 +8375,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -8386,7 +8386,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -8490,32 +8490,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8529,9 +8529,9 @@ null
 "food": 1262
 },
 "income": {
-"gold": 6,
-"wood": 7,
-"food": 4
+"gold": 6.0,
+"wood": 7.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -8627,7 +8627,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -8641,7 +8641,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -8652,7 +8652,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -8756,32 +8756,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -8790,14 +8790,14 @@ null
 {
 "t": 32.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -8923,7 +8923,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -8937,7 +8937,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -8948,7 +8948,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -9053,32 +9053,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9087,14 +9087,14 @@ null
 {
 "t": 33.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -9220,7 +9220,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -9234,7 +9234,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -9245,7 +9245,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -9350,32 +9350,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9384,14 +9384,14 @@ null
 {
 "t": 34.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -9517,7 +9517,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -9531,7 +9531,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -9542,7 +9542,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -9647,32 +9647,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9681,14 +9681,14 @@ null
 {
 "t": 35.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -9814,7 +9814,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -9828,7 +9828,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -9839,7 +9839,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -9944,32 +9944,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -9978,14 +9978,14 @@ null
 {
 "t": 36.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -10111,7 +10111,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -10125,7 +10125,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -10136,7 +10136,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -10241,32 +10241,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -10275,14 +10275,14 @@ null
 {
 "t": 37.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -10408,7 +10408,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -10422,7 +10422,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -10433,7 +10433,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -10538,32 +10538,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -10572,14 +10572,14 @@ null
 {
 "t": 38.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -10705,7 +10705,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -10719,7 +10719,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -10730,7 +10730,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -10835,32 +10835,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -10869,14 +10869,14 @@ null
 {
 "t": 39.9999999999999,
 "stock": {
-"gold": 1518,
-"wood": 961,
+"gold": 1518.0,
+"wood": 961.0,
 "food": 1162
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -11002,7 +11002,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -11016,7 +11016,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -11027,7 +11027,7 @@ null
 "mana": [
 null,
 null,
-40
+40.0
 ],
 "casts": [
 null,
@@ -11132,32 +11132,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11171,9 +11171,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -11299,7 +11299,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -11313,7 +11313,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -11324,7 +11324,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -11429,32 +11429,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11468,9 +11468,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -11596,7 +11596,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -11610,7 +11610,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -11621,7 +11621,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -11726,32 +11726,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -11765,9 +11765,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -11893,7 +11893,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -11907,7 +11907,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -11918,7 +11918,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -12023,32 +12023,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12062,9 +12062,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -12190,7 +12190,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -12204,7 +12204,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -12215,7 +12215,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -12320,32 +12320,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12359,9 +12359,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -12487,7 +12487,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -12501,7 +12501,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -12512,7 +12512,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -12617,32 +12617,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12656,9 +12656,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -12784,7 +12784,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -12798,7 +12798,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -12809,7 +12809,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -12914,32 +12914,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -12953,9 +12953,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -13081,7 +13081,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -13095,7 +13095,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -13106,7 +13106,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -13211,32 +13211,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -13250,9 +13250,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -13378,7 +13378,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -13392,7 +13392,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -13403,7 +13403,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -13508,32 +13508,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -13547,9 +13547,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -13675,7 +13675,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -13689,7 +13689,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -13700,7 +13700,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -13805,32 +13805,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -13844,9 +13844,9 @@ null
 "food": 1166
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -13972,7 +13972,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -13986,7 +13986,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -13997,7 +13997,7 @@ null
 "mana": [
 null,
 null,
-45
+45.0
 ],
 "casts": [
 null,
@@ -14102,32 +14102,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14141,9 +14141,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -14266,7 +14266,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -14280,7 +14280,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -14291,7 +14291,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -14396,32 +14396,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14435,9 +14435,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -14560,7 +14560,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -14574,7 +14574,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -14585,7 +14585,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -14690,32 +14690,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -14729,9 +14729,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -14854,7 +14854,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -14868,7 +14868,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -14879,7 +14879,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -14984,32 +14984,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15023,9 +15023,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -15148,7 +15148,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -15162,7 +15162,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -15173,7 +15173,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -15278,32 +15278,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15317,9 +15317,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -15442,7 +15442,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -15456,7 +15456,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -15467,7 +15467,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -15572,32 +15572,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15611,9 +15611,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -15736,7 +15736,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -15750,7 +15750,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -15761,7 +15761,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -15866,32 +15866,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -15905,9 +15905,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -16030,7 +16030,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -16044,7 +16044,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -16055,7 +16055,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -16160,32 +16160,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -16199,9 +16199,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -16324,7 +16324,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -16338,7 +16338,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -16349,7 +16349,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -16454,32 +16454,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -16493,9 +16493,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -16618,7 +16618,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -16632,7 +16632,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -16643,7 +16643,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -16748,32 +16748,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -16787,9 +16787,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -16912,7 +16912,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -16926,7 +16926,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -16937,7 +16937,7 @@ null
 "mana": [
 null,
 null,
-50
+50.0
 ],
 "casts": [
 null,
@@ -17042,32 +17042,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17081,9 +17081,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -17206,7 +17206,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -17220,7 +17220,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -17231,7 +17231,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -17336,32 +17336,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17375,9 +17375,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -17500,7 +17500,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -17514,7 +17514,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -17525,7 +17525,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -17630,32 +17630,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17669,9 +17669,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -17794,7 +17794,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -17808,7 +17808,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -17819,7 +17819,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -17924,32 +17924,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -17963,9 +17963,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -18088,7 +18088,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -18102,7 +18102,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -18113,7 +18113,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -18218,32 +18218,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18257,9 +18257,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -18382,7 +18382,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -18396,7 +18396,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -18407,7 +18407,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -18512,32 +18512,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18551,9 +18551,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -18676,7 +18676,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -18690,7 +18690,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -18701,7 +18701,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -18806,32 +18806,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -18845,9 +18845,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -18970,7 +18970,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -18984,7 +18984,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -18995,7 +18995,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -19100,32 +19100,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -19139,9 +19139,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 2
+"gold": 6.0,
+"wood": 3.0,
+"food": 2.0
 },
 "battles": [],
 "wounds": [
@@ -19264,7 +19264,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -19278,7 +19278,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -19289,7 +19289,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -19394,32 +19394,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -19433,9 +19433,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -19554,7 +19554,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -19568,7 +19568,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -19579,7 +19579,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -19684,32 +19684,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -19723,9 +19723,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -19844,7 +19844,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -19858,7 +19858,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -19869,7 +19869,7 @@ null
 "mana": [
 null,
 null,
-55
+55.0
 ],
 "casts": [
 null,
@@ -19974,32 +19974,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20013,9 +20013,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -20134,7 +20134,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -20148,7 +20148,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -20159,7 +20159,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -20264,32 +20264,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20303,9 +20303,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -20424,7 +20424,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -20438,7 +20438,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -20449,7 +20449,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -20554,32 +20554,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20593,9 +20593,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -20714,7 +20714,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -20728,7 +20728,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -20739,7 +20739,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -20844,32 +20844,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -20883,9 +20883,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -21004,7 +21004,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -21018,7 +21018,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -21029,7 +21029,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -21134,32 +21134,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21173,9 +21173,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -21294,7 +21294,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -21308,7 +21308,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -21319,7 +21319,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -21424,32 +21424,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21463,9 +21463,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -21584,7 +21584,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -21598,7 +21598,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -21609,7 +21609,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -21714,32 +21714,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -21753,9 +21753,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -21874,7 +21874,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -21888,7 +21888,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -21899,7 +21899,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -22004,32 +22004,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22043,9 +22043,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -22164,7 +22164,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -22178,7 +22178,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -22189,7 +22189,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -22294,32 +22294,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22333,9 +22333,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -22454,7 +22454,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -22468,7 +22468,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -22479,7 +22479,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -22584,32 +22584,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22623,9 +22623,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -22744,7 +22744,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -22758,7 +22758,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -22769,7 +22769,7 @@ null
 "mana": [
 null,
 null,
-60
+60.0
 ],
 "casts": [
 null,
@@ -22874,32 +22874,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -22913,9 +22913,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -23034,7 +23034,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -23048,7 +23048,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -23059,7 +23059,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -23164,32 +23164,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23203,9 +23203,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -23324,7 +23324,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -23338,7 +23338,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -23349,7 +23349,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -23454,32 +23454,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23493,9 +23493,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -23614,7 +23614,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -23628,7 +23628,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -23639,7 +23639,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -23744,32 +23744,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -23783,9 +23783,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -23904,7 +23904,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -23918,7 +23918,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -23929,7 +23929,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -24034,32 +24034,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24073,9 +24073,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -24194,7 +24194,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -24208,7 +24208,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -24219,7 +24219,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -24324,32 +24324,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24363,9 +24363,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 0
+"gold": 6.0,
+"wood": 3.0,
+"food": 0.0
 },
 "battles": [],
 "wounds": [
@@ -24484,7 +24484,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -24498,7 +24498,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -24509,7 +24509,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -24614,32 +24614,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24653,9 +24653,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -24771,7 +24771,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -24785,7 +24785,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -24796,7 +24796,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -24901,32 +24901,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -24940,9 +24940,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -25058,7 +25058,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -25072,7 +25072,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -25083,7 +25083,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -25188,32 +25188,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -25227,9 +25227,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -25345,7 +25345,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -25359,7 +25359,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -25370,7 +25370,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -25475,32 +25475,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -25514,9 +25514,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -25632,7 +25632,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -25646,7 +25646,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -25657,7 +25657,7 @@ null
 "mana": [
 null,
 null,
-65
+65.0
 ],
 "casts": [
 null,
@@ -25762,32 +25762,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -25801,9 +25801,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -25919,7 +25919,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -25933,7 +25933,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -25944,7 +25944,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -26049,32 +26049,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26088,9 +26088,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -26206,7 +26206,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -26220,7 +26220,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -26231,7 +26231,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -26336,32 +26336,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26375,9 +26375,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -26493,7 +26493,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -26507,7 +26507,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -26518,7 +26518,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -26623,32 +26623,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26662,9 +26662,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -26780,7 +26780,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -26794,7 +26794,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -26805,7 +26805,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -26910,32 +26910,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -26949,9 +26949,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -27067,7 +27067,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -27081,7 +27081,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -27092,7 +27092,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -27197,32 +27197,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27236,9 +27236,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -27354,7 +27354,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -27368,7 +27368,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -27379,7 +27379,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -27484,32 +27484,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27523,9 +27523,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -27641,7 +27641,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -27655,7 +27655,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -27666,7 +27666,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -27771,32 +27771,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -27810,9 +27810,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -27928,7 +27928,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -27942,7 +27942,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -27953,7 +27953,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -28058,32 +28058,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28097,9 +28097,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -28215,7 +28215,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -28229,7 +28229,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -28240,7 +28240,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -28345,32 +28345,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28384,9 +28384,9 @@ null
 "food": 1170
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -28502,7 +28502,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -28516,7 +28516,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -28527,7 +28527,7 @@ null
 "mana": [
 null,
 null,
-70
+70.0
 ],
 "casts": [
 null,
@@ -28632,32 +28632,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28671,9 +28671,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -28789,7 +28789,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -28803,7 +28803,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -28814,7 +28814,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -28919,32 +28919,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -28958,9 +28958,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -29076,7 +29076,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -29090,7 +29090,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -29101,7 +29101,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -29206,32 +29206,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29245,9 +29245,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -29363,7 +29363,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -29377,7 +29377,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -29388,7 +29388,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -29493,32 +29493,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29532,9 +29532,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -2
+"gold": 6.0,
+"wood": 3.0,
+"food": -2.0
 },
 "battles": [],
 "wounds": [
@@ -29650,7 +29650,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -29664,7 +29664,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -29675,7 +29675,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -29780,32 +29780,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -29819,9 +29819,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -29934,7 +29934,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -29948,7 +29948,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -29959,7 +29959,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -30064,32 +30064,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30103,9 +30103,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -30218,7 +30218,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -30232,7 +30232,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -30243,7 +30243,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -30348,32 +30348,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30387,9 +30387,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -30502,7 +30502,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -30516,7 +30516,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -30527,7 +30527,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -30632,32 +30632,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30671,9 +30671,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -30786,7 +30786,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -30800,7 +30800,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -30811,7 +30811,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -30916,32 +30916,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -30955,9 +30955,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -31070,7 +31070,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -31084,7 +31084,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -31095,7 +31095,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -31200,32 +31200,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -31239,9 +31239,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -31354,7 +31354,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -31368,7 +31368,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -31379,7 +31379,7 @@ null
 "mana": [
 null,
 null,
-75
+75.0
 ],
 "casts": [
 null,
@@ -31484,32 +31484,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -31523,9 +31523,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -31656,7 +31656,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -31670,7 +31670,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -31681,7 +31681,7 @@ null
 "mana": [
 null,
 null,
-80,
+80.0,
 null
 ],
 "casts": [
@@ -31790,32 +31790,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -31829,9 +31829,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -31962,7 +31962,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -31976,7 +31976,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -31987,7 +31987,7 @@ null
 "mana": [
 null,
 null,
-100,
+100.0,
 null
 ],
 "casts": [
@@ -32096,32 +32096,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32135,9 +32135,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -32268,7 +32268,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -32282,7 +32282,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -32293,7 +32293,7 @@ null
 "mana": [
 null,
 null,
-100,
+100.0,
 null
 ],
 "casts": [
@@ -32402,32 +32402,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32441,9 +32441,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [],
 "wounds": [
@@ -32574,7 +32574,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -32588,7 +32588,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -32599,7 +32599,7 @@ null
 "mana": [
 null,
 null,
-100,
+100.0,
 null
 ],
 "casts": [
@@ -32708,32 +32708,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -32747,9 +32747,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -32761,8 +32761,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -32887,7 +32887,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -32901,7 +32901,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -32912,7 +32912,7 @@ null,
 "mana": [
 null,
 null,
-50,
+50.0,
 null
 ],
 "casts": [
@@ -33021,32 +33021,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33060,9 +33060,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -33074,8 +33074,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -33200,7 +33200,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -33214,7 +33214,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -33225,7 +33225,7 @@ null,
 "mana": [
 null,
 null,
-50,
+50.0,
 null
 ],
 "casts": [
@@ -33334,32 +33334,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33373,9 +33373,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -33387,8 +33387,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -33513,7 +33513,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -33527,7 +33527,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -33538,7 +33538,7 @@ null,
 "mana": [
 null,
 null,
-50,
+50.0,
 null
 ],
 "casts": [
@@ -33647,32 +33647,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33686,9 +33686,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -33700,8 +33700,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -33826,7 +33826,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -33840,7 +33840,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -33851,7 +33851,7 @@ null,
 "mana": [
 null,
 null,
-50,
+50.0,
 null
 ],
 "casts": [
@@ -33960,32 +33960,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -33999,9 +33999,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -34013,8 +34013,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -34139,7 +34139,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -34153,7 +34153,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -34164,7 +34164,7 @@ null,
 "mana": [
 null,
 null,
-50,
+50.0,
 null
 ],
 "casts": [
@@ -34273,32 +34273,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -34312,9 +34312,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -34326,8 +34326,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -34452,7 +34452,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -34466,7 +34466,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -34477,7 +34477,7 @@ null,
 "mana": [
 null,
 null,
-50,
+50.0,
 null
 ],
 "casts": [
@@ -34586,32 +34586,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -34625,9 +34625,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -34639,8 +34639,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -34765,7 +34765,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -34779,7 +34779,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -34790,7 +34790,7 @@ null,
 "mana": [
 null,
 null,
-55,
+55.0,
 null
 ],
 "casts": [
@@ -34899,32 +34899,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -34938,9 +34938,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -4
+"gold": 6.0,
+"wood": 3.0,
+"food": -4.0
 },
 "battles": [
 [
@@ -34952,8 +34952,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0
+0.0,
+0.0
 ],
 "units": [
 {
@@ -35078,7 +35078,7 @@ null,
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -35092,7 +35092,7 @@ null,
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -35103,7 +35103,7 @@ null,
 "mana": [
 null,
 null,
-55,
+55.0,
 null
 ],
 "casts": [
@@ -35212,32 +35212,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35251,9 +35251,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -35265,8 +35265,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -35404,7 +35404,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -35418,7 +35418,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -35429,7 +35429,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -35542,32 +35542,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35581,9 +35581,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -35595,8 +35595,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -35734,7 +35734,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -35748,7 +35748,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -35759,7 +35759,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -35872,32 +35872,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -35911,9 +35911,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -35925,8 +35925,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -36064,7 +36064,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -36078,7 +36078,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -36089,7 +36089,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -36202,32 +36202,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36241,9 +36241,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -36257,8 +36257,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -36396,7 +36396,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -36410,7 +36410,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -36421,7 +36421,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -36534,32 +36534,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36573,9 +36573,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -36589,8 +36589,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -36728,7 +36728,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -36742,7 +36742,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -36753,7 +36753,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -36866,32 +36866,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -36905,9 +36905,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -36921,8 +36921,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -37060,7 +37060,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -37074,7 +37074,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -37085,7 +37085,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -37198,32 +37198,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -37237,9 +37237,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -37253,8 +37253,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -37392,7 +37392,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -37406,7 +37406,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -37417,7 +37417,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -37530,32 +37530,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -37569,9 +37569,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -37585,8 +37585,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -37724,7 +37724,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -37738,7 +37738,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -37749,7 +37749,7 @@ null
 "mana": [
 null,
 null,
-55,
+55.0,
 null,
 null
 ],
@@ -37862,32 +37862,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -37901,9 +37901,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -37918,8 +37918,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -38056,7 +38056,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -38070,7 +38070,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -38081,7 +38081,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -38194,32 +38194,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38233,9 +38233,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -38250,8 +38250,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -38388,7 +38388,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -38402,7 +38402,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -38413,7 +38413,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -38526,32 +38526,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38565,9 +38565,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -38582,8 +38582,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -38720,7 +38720,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -38734,7 +38734,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -38745,7 +38745,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -38858,32 +38858,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -38897,9 +38897,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -38914,8 +38914,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -39052,7 +39052,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -39066,7 +39066,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -39077,7 +39077,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -39190,32 +39190,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39229,9 +39229,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -39246,8 +39246,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -39384,7 +39384,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -39398,7 +39398,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -39409,7 +39409,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -39522,32 +39522,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39561,9 +39561,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -39578,8 +39578,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -39716,7 +39716,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -39730,7 +39730,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -39741,7 +39741,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -39854,32 +39854,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -39893,9 +39893,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -39910,8 +39910,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -40047,7 +40047,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -40061,7 +40061,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -40072,7 +40072,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -40185,32 +40185,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -40224,9 +40224,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -40241,8 +40241,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -40378,7 +40378,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -40392,7 +40392,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -40403,7 +40403,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -40516,32 +40516,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -40555,9 +40555,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -40572,8 +40572,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -40708,7 +40708,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -40722,7 +40722,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -40733,7 +40733,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -40846,32 +40846,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -40885,9 +40885,9 @@ null
 "food": 1154
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -40902,8 +40902,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -41038,7 +41038,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -41052,7 +41052,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -41063,7 +41063,7 @@ null
 "mana": [
 null,
 null,
-60,
+60.0,
 null,
 null
 ],
@@ -41176,32 +41176,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41215,9 +41215,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -41232,8 +41232,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -41368,7 +41368,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -41382,7 +41382,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -41393,7 +41393,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -41506,32 +41506,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41545,9 +41545,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -41562,8 +41562,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -41698,7 +41698,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -41712,7 +41712,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -41723,7 +41723,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -41836,32 +41836,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -41875,9 +41875,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -41892,8 +41892,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -42028,7 +42028,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -42042,7 +42042,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -42053,7 +42053,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -42166,32 +42166,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42205,9 +42205,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -42222,8 +42222,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -42358,7 +42358,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -42372,7 +42372,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -42383,7 +42383,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -42496,32 +42496,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42535,9 +42535,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -42552,8 +42552,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -42688,7 +42688,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -42702,7 +42702,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -42713,7 +42713,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -42826,32 +42826,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -42865,9 +42865,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -42882,8 +42882,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -43018,7 +43018,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -43032,7 +43032,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -43043,7 +43043,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -43156,32 +43156,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -43195,9 +43195,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": -6
+"gold": 6.0,
+"wood": 3.0,
+"food": -6.0
 },
 "battles": [
 [
@@ -43212,8 +43212,8 @@ null
 "wounds": [
 null,
 null,
-0,
-0,
+0.0,
+0.0,
 null
 ],
 "units": [
@@ -43348,7 +43348,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -43362,7 +43362,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -43373,7 +43373,7 @@ null
 "mana": [
 null,
 null,
-65,
+65.0,
 null,
 null
 ],
@@ -43486,32 +43486,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -43525,9 +43525,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -43650,7 +43650,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -43664,7 +43664,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -43784,32 +43784,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -43823,9 +43823,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -43948,7 +43948,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -43962,7 +43962,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -44082,32 +44082,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44121,9 +44121,9 @@ null
 "food": 1148
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -44246,7 +44246,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -44260,7 +44260,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -44380,32 +44380,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44419,9 +44419,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -44544,7 +44544,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -44558,7 +44558,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -44678,32 +44678,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -44717,9 +44717,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -44842,7 +44842,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -44856,7 +44856,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -44976,32 +44976,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45015,9 +45015,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -45140,7 +45140,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -45154,7 +45154,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -45274,32 +45274,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45313,9 +45313,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -45438,7 +45438,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -45452,7 +45452,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -45572,32 +45572,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45611,9 +45611,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -45736,7 +45736,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -45750,7 +45750,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -45870,32 +45870,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -45909,9 +45909,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -46034,7 +46034,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -46048,7 +46048,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -46168,32 +46168,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -46207,9 +46207,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -46332,7 +46332,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -46346,7 +46346,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -46466,32 +46466,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -46505,9 +46505,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -46630,7 +46630,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -46644,7 +46644,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -46764,32 +46764,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -46803,9 +46803,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -46928,7 +46928,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -46942,7 +46942,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -47062,32 +47062,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47101,9 +47101,9 @@ null
 "food": 1152
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -47226,7 +47226,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -47240,7 +47240,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -47360,32 +47360,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47399,9 +47399,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -47524,7 +47524,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -47538,7 +47538,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -47658,32 +47658,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47697,9 +47697,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -47822,7 +47822,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -47836,7 +47836,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -47956,32 +47956,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -47995,9 +47995,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -48120,7 +48120,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -48134,7 +48134,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -48254,32 +48254,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48293,9 +48293,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -48418,7 +48418,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -48432,7 +48432,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -48552,32 +48552,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48591,9 +48591,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -48716,7 +48716,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -48730,7 +48730,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -48850,32 +48850,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -48889,9 +48889,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -49014,7 +49014,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -49028,7 +49028,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -49148,32 +49148,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -49187,9 +49187,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -49312,7 +49312,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -49326,7 +49326,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -49446,32 +49446,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -49485,9 +49485,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -49610,7 +49610,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -49624,7 +49624,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -49744,32 +49744,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -49783,9 +49783,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -49908,7 +49908,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -49922,7 +49922,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -50042,32 +50042,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50081,9 +50081,9 @@ null
 "food": 1156
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -50206,7 +50206,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -50220,7 +50220,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -50340,32 +50340,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50379,9 +50379,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -50504,7 +50504,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -50518,7 +50518,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -50638,32 +50638,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50677,9 +50677,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -50802,7 +50802,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -50816,7 +50816,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -50936,32 +50936,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -50975,9 +50975,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -51100,7 +51100,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -51114,7 +51114,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -51234,32 +51234,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51273,9 +51273,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -51398,7 +51398,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -51412,7 +51412,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -51532,32 +51532,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51571,9 +51571,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -51696,7 +51696,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -51710,7 +51710,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -51830,32 +51830,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -51869,9 +51869,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -51994,7 +51994,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -52008,7 +52008,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -52128,32 +52128,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -52167,9 +52167,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -52292,7 +52292,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -52306,7 +52306,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -52426,32 +52426,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -52465,9 +52465,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -52590,7 +52590,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -52604,7 +52604,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -52724,32 +52724,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -52763,9 +52763,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -52888,7 +52888,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -52902,7 +52902,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -53022,32 +53022,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53061,9 +53061,9 @@ null
 "food": 1160
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -53186,7 +53186,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -53200,7 +53200,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -53320,32 +53320,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53359,9 +53359,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -53484,7 +53484,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -53498,7 +53498,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -53618,32 +53618,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53657,9 +53657,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -53782,7 +53782,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -53796,7 +53796,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -53916,32 +53916,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -53955,9 +53955,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -54080,7 +54080,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -54094,7 +54094,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -54214,32 +54214,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54253,9 +54253,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -54378,7 +54378,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -54392,7 +54392,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -54512,32 +54512,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54551,9 +54551,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -54676,7 +54676,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -54690,7 +54690,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -54810,32 +54810,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -54849,9 +54849,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -54974,7 +54974,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -54988,7 +54988,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -55108,32 +55108,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -55147,9 +55147,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -55272,7 +55272,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -55286,7 +55286,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -55406,32 +55406,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -55445,9 +55445,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -55570,7 +55570,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -55584,7 +55584,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -55704,32 +55704,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -55743,9 +55743,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -55868,7 +55868,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -55882,7 +55882,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -56002,32 +56002,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56041,9 +56041,9 @@ null
 "food": 1164
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -56166,7 +56166,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -56180,7 +56180,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -56300,32 +56300,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56339,9 +56339,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -56464,7 +56464,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -56478,7 +56478,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -56598,32 +56598,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56637,9 +56637,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -56762,7 +56762,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -56776,7 +56776,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -56896,32 +56896,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -56935,9 +56935,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -57060,7 +57060,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -57074,7 +57074,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -57194,32 +57194,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -57233,9 +57233,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -57358,7 +57358,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -57372,7 +57372,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -57492,32 +57492,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -57531,9 +57531,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -57656,7 +57656,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -57670,7 +57670,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -57790,32 +57790,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -57829,9 +57829,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -57954,7 +57954,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -57968,7 +57968,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -58088,32 +58088,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58127,9 +58127,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -58252,7 +58252,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -58266,7 +58266,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -58386,32 +58386,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58425,9 +58425,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -58550,7 +58550,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -58564,7 +58564,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -58684,32 +58684,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -58723,9 +58723,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -58848,7 +58848,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -58862,7 +58862,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -58982,32 +58982,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59021,9 +59021,9 @@ null
 "food": 1168
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -59146,7 +59146,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -59160,7 +59160,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -59280,32 +59280,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59319,9 +59319,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -59444,7 +59444,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -59458,7 +59458,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -59578,32 +59578,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59617,9 +59617,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -59742,7 +59742,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -59756,7 +59756,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -59876,32 +59876,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -59915,9 +59915,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -60040,7 +60040,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -60054,7 +60054,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -60174,32 +60174,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -60213,9 +60213,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -60338,7 +60338,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -60352,7 +60352,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -60472,32 +60472,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -60511,9 +60511,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -60636,7 +60636,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -60650,7 +60650,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -60770,32 +60770,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -60809,9 +60809,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -60934,7 +60934,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -60948,7 +60948,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -61068,32 +61068,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61107,9 +61107,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -61232,7 +61232,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -61246,7 +61246,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -61366,32 +61366,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61405,9 +61405,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -61530,7 +61530,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -61544,7 +61544,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -61664,32 +61664,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -61703,9 +61703,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -61828,7 +61828,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -61842,7 +61842,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -61962,32 +61962,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62001,9 +62001,9 @@ null
 "food": 1172
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -62126,7 +62126,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -62140,7 +62140,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -62260,32 +62260,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62299,9 +62299,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -62424,7 +62424,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -62438,7 +62438,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -62558,32 +62558,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62597,9 +62597,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -62722,7 +62722,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -62736,7 +62736,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -62856,32 +62856,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -62895,9 +62895,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -63020,7 +63020,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -63034,7 +63034,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -63154,32 +63154,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -63193,9 +63193,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -63318,7 +63318,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -63332,7 +63332,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -63452,32 +63452,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -63491,9 +63491,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -63616,7 +63616,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -63630,7 +63630,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -63750,32 +63750,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -63789,9 +63789,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -63914,7 +63914,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -63928,7 +63928,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -64048,32 +64048,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64087,9 +64087,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -64212,7 +64212,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -64226,7 +64226,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -64346,32 +64346,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64385,9 +64385,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -64510,7 +64510,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -64524,7 +64524,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -64644,32 +64644,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64683,9 +64683,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -64808,7 +64808,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -64822,7 +64822,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -64942,32 +64942,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -64981,9 +64981,9 @@ null
 "food": 1176
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -65106,7 +65106,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -65120,7 +65120,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -65240,32 +65240,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -65279,9 +65279,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -65404,7 +65404,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -65418,7 +65418,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -65538,32 +65538,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -65577,9 +65577,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -65702,7 +65702,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -65716,7 +65716,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -65836,32 +65836,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -65875,9 +65875,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -66000,7 +66000,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -66014,7 +66014,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -66134,32 +66134,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -66173,9 +66173,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -66298,7 +66298,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -66312,7 +66312,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -66432,32 +66432,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -66471,9 +66471,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -66596,7 +66596,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -66610,7 +66610,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -66730,32 +66730,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -66769,9 +66769,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -66894,7 +66894,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -66908,7 +66908,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -67028,32 +67028,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -67067,9 +67067,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -67192,7 +67192,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -67206,7 +67206,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -67326,32 +67326,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -67365,9 +67365,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -67490,7 +67490,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -67504,7 +67504,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -67624,32 +67624,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -67663,9 +67663,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -67788,7 +67788,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -67802,7 +67802,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -67922,32 +67922,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -67961,9 +67961,9 @@ null
 "food": 1180
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -68086,7 +68086,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -68100,7 +68100,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -68220,32 +68220,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -68259,9 +68259,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -68384,7 +68384,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -68398,7 +68398,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -68518,32 +68518,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -68557,9 +68557,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -68682,7 +68682,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -68696,7 +68696,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -68816,32 +68816,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -68855,9 +68855,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -68980,7 +68980,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -68994,7 +68994,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -69114,32 +69114,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -69153,9 +69153,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -69278,7 +69278,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -69292,7 +69292,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -69412,32 +69412,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -69451,9 +69451,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -69576,7 +69576,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -69590,7 +69590,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -69710,32 +69710,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -69749,9 +69749,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -69874,7 +69874,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -69888,7 +69888,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -70008,32 +70008,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -70047,9 +70047,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -70172,7 +70172,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -70186,7 +70186,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -70306,32 +70306,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -70345,9 +70345,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -70470,7 +70470,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -70484,7 +70484,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -70604,32 +70604,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -70643,9 +70643,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -70768,7 +70768,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -70782,7 +70782,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -70902,32 +70902,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -70941,9 +70941,9 @@ null
 "food": 1184
 },
 "income": {
-"gold": 6,
-"wood": 3,
-"food": 4
+"gold": 6.0,
+"wood": 3.0,
+"food": 4.0
 },
 "battles": [],
 "wounds": [
@@ -71066,7 +71066,7 @@ null
 "gov": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [],
 "tier": 1
 },
@@ -71080,7 +71080,7 @@ null
 "mag": {
 "cur": null,
 "prog": 0,
-"bank": 9,
+"bank": 9.0,
 "done": [
 "school-life",
 "skin"
@@ -71200,32 +71200,32 @@ null
 [
 "d-spear",
 "Spearman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-sword",
 "Footman",
-6,
-30,
+6.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-club",
 "Clubman",
-5,
-30,
+5.0,
+30.0,
 0.076923077,
 0.83
 ],
 [
 "d-rider",
 "Rider",
-6,
-50,
+6.0,
+50.0,
 0.076923077,
 1.54
 ]
@@ -71290,7 +71290,7 @@ null
 "2nd Army: Hardened Skin (+5% health)."
 ],
 [
-123,
+123.0,
 "Footman is ready and formed 3rd Army."
 ],
 [
@@ -71312,70 +71312,70 @@ null
 {
 "t": 0.5,
 "a": "give",
-"gold": 3000,
-"wood": 1000,
-"food": 1000
+"gold": 3000.0,
+"wood": 1000.0,
+"food": 1000.0
 },
 {
 "t": 0.6,
 "a": "build",
 "u": "mason",
-"p": 0,
+"p": 0.0,
 "type": "barracks"
 },
 {
-"t": 32,
+"t": 32.0,
 "a": "train",
 "src": "barracks",
-"p": 0,
+"p": 0.0,
 "kind": "d-sword"
 },
 {
-"t": 32,
+"t": 32.0,
 "a": "train",
 "src": "barracks",
-"p": 0,
+"p": 0.0,
 "kind": "d-sword"
 },
 {
-"t": 32,
+"t": 32.0,
 "a": "train",
 "src": "barracks",
-"p": 0,
+"p": 0.0,
 "kind": "d-spear"
 },
 {
-"t": 32,
+"t": 32.0,
 "a": "train",
 "src": "barracks",
-"p": 0,
+"p": 0.0,
 "kind": "d-club"
 },
 {
-"t": 32,
+"t": 32.0,
 "a": "train",
 "src": "barracks",
-"p": 0,
+"p": 0.0,
 "kind": "d-sword"
 },
 {
-"t": 110,
+"t": 110.0,
 "a": "spawn",
-"p": 3,
+"p": 3.0,
 "troops": {
-"d-sword": 7
+"d-sword": 7.0
 }
 },
 {
-"t": 111,
+"t": 111.0,
 "a": "mana",
-"n": 100
+"n": 100.0
 },
 {
-"t": 112,
+"t": 112.0,
 "a": "order",
 "u": "army",
-"p": 3
+"p": 3.0
 }
 ]
 }

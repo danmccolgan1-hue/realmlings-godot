@@ -18,3 +18,4 @@ tests/_*
 
 *.x86_64
 *.patch
+__pycache__/

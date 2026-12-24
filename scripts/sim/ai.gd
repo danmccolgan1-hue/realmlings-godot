@@ -504,6 +504,11 @@ static func income(g: Game, N: Dictionary) -> Dictionary:
 		var pct: float = Game.HARVEST_PCT[harvest_lv] + 0.02 * rep(N, "rep-harvest")
 		inc.food += int(JS.round_js(cfood * pct)) - int(JS.round_js(all * st.get("food", 0) * pct))
 		inc.gold += int(JS.round_js(cgold * pct))
+		var farms := 0   # 0.44.1: 3 / 4 / 5 gold from every Farm (a computer nation keeps one Mage channeling)
+		for pe in extra_list(g, N):
+			if pe[1].type == "farm" and not g.occ.has(pe[0]):
+				farms += 1
+		inc.gold += farms * Game.HARVEST_GOLD[harvest_lv]
 	# v105: leaders
 	var lid := leader_id(g, N.id)
 	if lid == "ultanitous":
@@ -658,15 +663,14 @@ static func spells(g: Game, N: Dictionary) -> void:
 	var sp: String = "graverob" if N.school == "death" else "trading" if N.school == "arcane" else ""
 	if sp == "" or not has(g, N, sp):
 		return
-	N.spellT += g.TICK
-	if N.spellT < Game.RES_CD:
-		return
-	var cs := g.units.filter(func(v): return v.owner == N.id and g.mages_in(v) > 0 and v.get("battle") == null and not v.get("quake"))
+	# 0.44.1: each Mage keeps his own 3-minute cooldown (c.resT: when he cast it last)
+	var cs := g.units.filter(func(v): return v.owner == N.id and g.mages_in(v) > 0 and v.get("battle") == null and not v.get("quake") \
+		and g.t - float(v.get("resT", -INF)) >= Game.RES_CD)
 	cs = JS.stable_sort(cs, func(x, y): return Game.mana_of(y) - Game.mana_of(x))
 	if cs.is_empty() or Game.mana_of(cs[0]) < 60:
 		return
 	var c: Dictionary = cs[0]
-	N.spellT = 0
+	c.resT = g.t
 	var b0: Dictionary = N.stock.duplicate()
 	var L := 0
 	for id in (["graverob", "deathtax", "charon"] if sp == "graverob" else ["trading", "stockmarket", "planar"]):

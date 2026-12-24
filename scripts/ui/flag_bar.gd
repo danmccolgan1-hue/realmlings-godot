@@ -71,9 +71,7 @@ func flag_list() -> Array:
 	var sc = g.current_school()
 	if sc != null:
 		for F in SPELL_FLAGS:
-			if sc != F.school or not g.lvl(F.k) or g.cd_left(F.k) > 0:
-				continue
-			if g.units.any(func(v): return v.get("cast") != null and v.cast.spell == "q:" + F.k):
+			if sc != F.school or not g.lvl(F.k):   # (0.44.1: each caster has his own cooldown: ready_caster checks it)
 				continue
 			var full := func(k): return g.stock[k] >= g.storage_cap(k)
 			if (F.k == "graverob" and full.call("gold")) or (F.k == "trading" and Game.RES.all(full)):

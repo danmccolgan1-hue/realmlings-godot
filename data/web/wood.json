@@ -547,15 +547,15 @@
    ],
    "harvest": [
     "Harvest",
-    "A Mage channels it for as long as he stands still: every Farm you own gives 10% more food. It drains 1 mana a second, and he regains none while channeling. One Mage casts it at a time."
+    "A Mage channels it for as long as he stands still: every Farm you own gives 10% more food and 3 gold. It drains 1 mana a second, and he regains none while channeling. Several Mages may channel it at once: each adds 3 gold from every Farm."
    ],
    "bountiful": [
     "Bountiful Harvest",
-    "Harvest makes Farms give 20% more food."
+    "Harvest makes Farms give 20% more food and 4 gold for each caster."
    ],
    "magnificent": [
     "Magnificent Harvest",
-    "Harvest makes Farms give 30% more food."
+    "Harvest makes Farms give 30% more food and 5 gold for each caster."
    ],
    "apprentice": [
     "Apprentice",
@@ -647,7 +647,7 @@
    ],
    "graverob": [
     "Grave Robbing",
-    "A 3-second cast that spends all of the Mage’s mana: 1 gold for every point. Then the nation waits 3 minutes."
+    "A 3-second cast that spends all of the Mage’s mana: 1 gold for every point. Then that Mage waits 3 minutes (each Mage has his own cooldown)."
    ],
    "deathtax": [
     "Death Taxes",
@@ -675,7 +675,7 @@
    ],
    "trading": [
     "Interdimensional Trading",
-    "A 3-second cast that spends all of the Mage’s mana: 1 food, 1 gold and 1 wood for every 3 points. Then the nation waits 3 minutes."
+    "A 3-second cast that spends all of the Mage’s mana: 1 food, 1 gold and 1 wood for every 3 points. Then that Mage waits 3 minutes (each Mage has his own cooldown)."
    ],
    "stockmarket": [
     "Interdimensional Stockmarket",
@@ -755,7 +755,7 @@
    ],
    "sacredpyre": [
     "Sacred Pyre",
-    "A Warlock standing in one of your provinces raises a Sacred Pyre there (3 seconds of casting, 100 mana and 200 wood). For 1 minute that province makes 110 more gold every 10 s. Then the nation waits 3 minutes."
+    "A Warlock standing in one of your provinces raises a Sacred Pyre there (3 seconds of casting, 100 mana and 200 wood). For 1 minute that province makes 110 more gold every 10 s. Then that Warlock waits 3 minutes (each Warlock has his own cooldown)."
    ],
    "pathfire": [
     "Path of Fire",

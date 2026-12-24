@@ -1938,7 +1938,7 @@ func compute_income() -> void:
 						food += g.get("food", 0)
 						gold += g.get("gold", 0)
 		gross.food += int(JS.round_js(food * pct))
-		gross.gold += int(JS.round_js(gold * pct))
+		gross.gold += int(JS.round_js(gold * pct)) + harvest_gold()
 	gross.wood += lumber_bonus()   # Sawyer Guilds
 	income = {}
 	for k in RES:
@@ -6510,6 +6510,7 @@ const SPYRE := {"dur": 60.0, "cd": 60.0}
 const PATH_CD := 60.0
 const SACRED := {"dur": 60.0, "gold": 110, "wood": 200, "cd": 180.0}
 const HARVEST_PCT := [0, 0.1, 0.2, 0.3]
+const HARVEST_GOLD := [0, 3, 4, 5]   # 0.44.1: gold from every Farm, per caster, while Harvest is channeled
 const MEND := [{}, {"dur": 60, "cd": 180}, {"dur": 30, "cd": 120}, {"dur": 0, "cd": 0}]
 const RES_SPELL := {"graverob": "gold", "trading": "all"}
 const RES_CD := 180.0
@@ -6568,7 +6569,7 @@ func spell_name(line: String) -> String:
 
 ## The tech whose icon a spell's button shows.
 func spell_icon_tech(line: String) -> String:
-	return LINES[line][0] if line == "trading" else line_tech(line)
+	return LINES[line][0] if line in ["trading", "graverob"] else line_tech(line)   # (0.44.1: Grave Robbing keeps its shovel)
 
 
 func mages_in(u: Dictionary) -> int:
@@ -6611,6 +6612,28 @@ func mana_need(k: String) -> int:
 	return 1 if (m is String) else m
 
 
+## 0.44.1: how many of this nation's Mages / Druids are channeling Harvest now.
+func harvest_casters() -> int:
+	var n := 0
+	for v in units:
+		if v.owner == ME and v.get("cast") != null and v.cast.spell == "harvest":
+			n += 1
+	return n
+
+
+## 0.44.1: the gold Harvest brings in every 10 s: 3 / 4 / 5 from every Farm for each caster.
+func harvest_gold() -> int:
+	if harvest_by == null or not lvl("harvest"):
+		return 0
+	var farms := 0
+	for p in extras:
+		if owned(p) and not occ.has(p):
+			for e in extras[p]:
+				if e.type == "farm":
+					farms += 1
+	return farms * HARVEST_GOLD[lvl("harvest")] * maxi(1, harvest_casters())
+
+
 func harvest_pct() -> float:
 	var L := lvl("harvest")
 	if not L:
@@ -6639,7 +6662,7 @@ func cd_left(k: String) -> float:
 	return maxf(0.0, cd.get(k, 0.0) - t)
 
 
-const CD_PER_CASTER := {"spyre": "spyre", "tportal": "tportal", "gelem": "gelem", "pfire": "pfire"}
+const CD_PER_CASTER := {"spyre": "spyre", "tportal": "tportal", "gelem": "gelem", "pfire": "pfire", "graverob": "graverob", "trading": "trading", "sacred": "sacred"}   # (0.44.1: Grave Robbing, Trading and the Sacred Pyre per Mage / Warlock)
 
 ## 0.42.9: how much of cooldown k is still to run, 1 (just used) .. 0, or null when it is ready: the command
 ## card's sweep. c: the caster, for the spells whose cooldown is per caster. View only (reads, never writes).
@@ -6704,8 +6727,12 @@ func cancel_cast(c: Dictionary, why := "") -> void:
 	c.cast = null
 	if sp == "q:fspirit":
 		compute_income()
-	if sp == "harvest":
+	if sp == "harvest":   # (0.44.1: another caster may still be channeling it)
 		harvest_by = null
+		for v in units:
+			if v.owner == c.owner and v.get("cast") != null and v.cast.spell == "harvest":
+				harvest_by = v.id
+				break
 		compute_income()
 	if why != "":
 		toast(why)
@@ -6773,12 +6800,8 @@ func barrier_why(p: int, by: int) -> String:
 
 func _spell_why(c: Dictionary, k: String):
 	match k:
-		"harvest":
-			return "Another Mage is already casting this" if _others_casting(c, "harvest") else null
 		"mending":
 			return "No army of yours here to heal" if mending_target(c) == null else null
-		"graverob", "trading":
-			return "Another Mage is already casting this" if _others_casting(c, "q:" + k) else null
 		"stasis":
 			return "A trap is already set" if trap != null else null
 		"haunt":
@@ -6831,8 +6854,8 @@ func cast_why(c: Dictionary, k: String):
 		return null
 	if c.moving:
 		return "Stop moving first"
-	if cd_left(k) > 0:
-		return "Ready in %d s" % ceili(cd_left(k))
+	if cd_left_of(k, c) > 0:
+		return "Ready in %d s" % ceili(cd_left_of(k, c))
 	var w = _spell_why(c, k)
 	if w != null:
 		return w
@@ -6859,7 +6882,7 @@ func cast_spell(c: Dictionary, k: String, target := -1) -> bool:
 			start_cast(c, "harvest", INF)
 			harvest_by = c.id
 			compute_income()
-			toast(str(Races.words("Harvest: your Farms give %d%% more food while %s keeps casting. Moving stops it.", race())) % [JS.round_js(harvest_pct() * 100), c.name])
+			toast(str(Races.words("Harvest: your Farms give %d%% more food and %d gold each while %s keeps casting. Moving stops it.", race())) % [JS.round_js(harvest_pct() * 100), HARVEST_GOLD[lvl("harvest")], c.name])
 		"mending":
 			spend_mana(c, SPELL_MANA.mending)
 			var a: Dictionary = mending_target(c)
@@ -7032,7 +7055,7 @@ func _finish_q(c: Dictionary, k: String, cs: Dictionary, now: float) -> void:
 			var g := int(JS.round_js(n * GRAVE_RATE[lvl("graverob")] * (1 + 0.02 * rep_lv("rep-graverob"))))
 			spend_mana(c, n)
 			stock.gold += g
-			cd["graverob"] = now + RES_CD
+			cd["graverob%d" % c.id] = now + RES_CD
 			toast("Grave Robbing: %d mana became %d gold." % [n, g])
 			sfx("mg_death", c.prov)
 			if leader == "niall" and g > 0:
@@ -7044,7 +7067,7 @@ func _finish_q(c: Dictionary, k: String, cs: Dictionary, now: float) -> void:
 			spend_mana(c, n)
 			for r in RES:
 				stock[r] += each
-			cd["trading"] = now + RES_CD
+			cd["trading%d" % c.id] = now + RES_CD
 			toast("Trading across worlds: %d mana became %d of each resource." % [n, each])
 			sfx("mg_arcane", c.prov)
 			if leader == "alma" and each > 0:
@@ -7121,7 +7144,7 @@ func _finish_q(c: Dictionary, k: String, cs: Dictionary, now: float) -> void:
 				toast("Sacred Pyre: it can't burn there (wood refunded).", true)
 				return
 			sacreds.append({"prov": p, "owner": ME, "t0": now, "until": now + SACRED.dur})
-			cd["sacred"] = now + SACRED.cd
+			cd["sacred%d" % c.id] = now + SACRED.cd
 			compute_income()
 			toast("A Sacred Pyre burns in %s: +%d gold every 10 s there for 1 minute." % [prov_name(p), SACRED.gold])
 		"eyes":
