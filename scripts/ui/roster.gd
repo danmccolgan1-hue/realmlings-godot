@@ -121,7 +121,7 @@ func _process(_dt: float) -> void:
 
 func _sig(tab: String) -> String:
 	var sel = hud.unit if hud else null
-	var out := "%d:%d:%d|" % [_workers().size(), _my_provs().size(), _armies().size()]
+	var out := "%d:%d:%d|sel%s|" % [_workers().size(), _my_provs().size(), _armies().size(), ",".join(PackedStringArray(hud.selection.map(func(v): return str(v.get("id", ""))) if hud else []))]
 	if tab == "units":
 		out += "sh%d|" % game.sheltered.size()
 		for u in _workers():
@@ -194,7 +194,7 @@ func _rebuild(tab: String) -> void:
 				for u in us:
 					var st := status_of(u)
 					_row(hud.unit_icon(u.kind), u.name, st, st != "idle", "%s · %s" % [st, game.prov_name(u.prov) if game.explored.has(u.prov) else "fog"],
-						is_same(u, hud.unit), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to")
+						hud.is_selected(u), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to")
 				for u in game.sheltered.filter(func(v): return v.owner == Game.LOCAL and v.kind == kind):   # 0.42.0
 					var sp := int(u.shelter)
 					_row(hud.unit_icon(u.kind), u.name, "sheltering", true, "sheltering · %s" % game.prov_name(sp), false,
@@ -416,7 +416,7 @@ func _armies_tab() -> void:
 			var small := "%d%s%s · %s · %s" % [game.troop_count(a) - m, (" + %d %s" % [m, MN + ("s" if m > 1 else "")]) if m else "",
 				(" (mana %d/%d)" % [int(Game.mana_of(a)), game.mana_cap()]) if m else "",   # (0.41.0: its caster's mana)
 				army_status(a), game.prov_name(a.prov) if game.explored.has(a.prov) else "fog"]
-			_row(hud.unit_icon(pk), a.name, "", not inb, small, is_same(a, hud.unit), _pick_unit.bind(a), _go_unit.bind(a), "Click to select, double-click to go to",
+			_row(hud.unit_icon(pk), a.name, "", not inb, small, hud.is_selected(a), _pick_unit.bind(a), _go_unit.bind(a), "Click to select, double-click to go to",
 				Color("#c7362b") if inb else Color.TRANSPARENT, "⚔ " + UiKit.num(maxf(1, roundf(game.power_of([a]) * 10))))
 	var mages := game.units.filter(func(v): return v.kind == game.MAGE and v.owner == Game.LOCAL)
 	var in_armies := 0
@@ -427,7 +427,7 @@ func _armies_tab() -> void:
 	if _head("mages", MN + "s", "%d/%d" % [total, cap], "%ss you have, counting those in armies and in training, out of the %s limit." % [MN, MN], total >= cap):
 		for u in mages:
 			var st := "casting" if u.get("cast") != null else "walking" if u.moving else "idle"
-			_row(hud.unit_icon(game.MAGE), u.name, st, st != "idle", "%s · %s" % [st, game.prov_name(u.prov) if game.explored.has(u.prov) else "fog"], is_same(u, hud.unit), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to",
+			_row(hud.unit_icon(game.MAGE), u.name, st, st != "idle", "%s · %s" % [st, game.prov_name(u.prov) if game.explored.has(u.prov) else "fog"], hud.is_selected(u), _pick_unit.bind(u), _go_unit.bind(u), "Click to select, double-click to go to",
 				Color.TRANSPARENT, "%d/%d" % [int(Game.mana_of(u)), game.mana_cap()])   # (0.41.0: mana, where an army's power goes)
 		if in_armies:
 			_none("%d in armies" % in_armies)
@@ -465,6 +465,11 @@ func _armies_tab() -> void:
 
 
 func _pick_unit(u: Dictionary) -> void:
+	if Input.is_key_pressed(KEY_SHIFT) and u.get("owner") == Game.LOCAL:   # (0.44.0: Shift-click adds to or takes from the selection)
+		hud.set_selection(hud.selection.filter(func(v): return not is_same(v, u)) if hud.is_selected(u) else hud.selection + [u])
+		if hud.map:
+			hud.map.selected_prov = u.prov
+		return
 	hud.select_unit(u)
 	if hud.map:
 		hud.map.selected_unit = u

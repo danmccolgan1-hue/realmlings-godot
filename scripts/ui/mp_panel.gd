@@ -20,13 +20,21 @@ func _init() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	add_child(v)
+	var hrow := HBoxContainer.new()
 	var head := Label.new()
 	head.text = "Players"
 	head.add_theme_font_size_override("font_size", 17)
 	head.add_theme_color_override("font_color", INK)
-	v.add_child(head)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hrow.add_child(head)
+	var x := UiKit.close_button(func():   # 0.44.0: close it (Settings, Players box, turns it back on)
+		Settings.view.players = false
+		Settings.save_all())
+	x.tooltip_text = "Hide the players box (Settings: Players box shows it again)"
+	hrow.add_child(x)
+	v.add_child(hrow)
 	UiKit.draggable(self, head, "players")   # 0.19: drag it by its title
-	heads = [head]
+	heads = [hrow]
 	rows = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)
 	v.add_child(rows)

@@ -156,7 +156,7 @@ func flag_list() -> Array:
 	if not rooms.is_empty():
 		var free := 0
 		for d in rooms:
-			free += g.den_cap(Game.LOCAL) - int(d.e.get("thugs", 0))
+			free += int(d.room)
 		out.append({"id": "denroom", "img": "denroom", "label": "Thug Den has room",
 			"tip": "%s room for %d more Thug%s. Left-click to select it, right-click to dismiss" % ["%d Thug Dens have" % rooms.size() if rooms.size() > 1 else "A Thug Den has", free, "s" if free > 1 else ""]})
 	return out
@@ -172,9 +172,18 @@ static func den_rooms(g: Game) -> Array:
 	for p in ps:
 		if not g.buildings.has(p) or g.buildings[p].owner != Game.LOCAL or g.occ.has(p):
 			continue
+		var coming := 0   # (0.44.0: Thugs in training here fill the room first: no flag for room that is spoken for)
+		for q in g.queues.get("market:%d" % p, []):
+			if q.kind == Game.THUG:
+				coming += 1
 		for e in g.extras[p]:
-			if e.type == "market" and int(e.get("thugs", 0)) < g.den_cap(Game.LOCAL):
-				out.append({"p": p, "e": e})
+			if e.type != "market":
+				continue
+			var room: int = g.den_cap(Game.LOCAL) - int(e.get("thugs", 0))
+			var taken := mini(room, coming)
+			coming -= taken
+			if room - taken > 0:
+				out.append({"p": p, "e": e, "room": room - taken})
 	return out
 
 

@@ -1003,7 +1003,8 @@ func _army(u: Dictionary) -> void:
 		if anim != null:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
 			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
-			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, dk)), Vector2(sp_.x, sp_.y + bob_a), army_th, walking,
+			var hit_off := _siege_lunge(u, Vector2(sp_.x, sp_.y), t, sp_.i, K)   # (0.44.0: swinging at the wall)
+			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, dk)), Vector2(sp_.x, sp_.y + bob_a) + hit_off, army_th, walking,
 				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(dk) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.in_colors(game, Art.unit_gear(game, str(bl[2]), anim), int(u.owner)))
 			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
@@ -1039,8 +1040,47 @@ func _army(u: Dictionary) -> void:
 		_bar(base + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
 	if u.get("sieging") != null:
 		_badge(Vector2(base.x - half_w - 14, top), "⚒")
+		_siege_fx(u, base, K, t)
 	if u.get("pillage") != null:   # 0.19.7: pillaging: torches wave, embers and smoke rise, loot flies (like digging)
 		_pillage_fx(u, base, half_w, top, t, K)
+
+
+## 0.44.0: a soldier of an army at a wall lunges at it, each a little out of step with the next.
+func _siege_lunge(u: Dictionary, at: Vector2, t: float, i: int, K: float) -> Vector2:
+	if u.get("sieging") == null or int(u.sieging) < 0 or int(u.sieging) >= game.world.edges.size():
+		return Vector2.ZERO
+	var V: Array = game.world.vertices
+	var e: Dictionary = game.world.edges[int(u.sieging)]
+	var spot := Geometry2D.get_closest_point_to_segment(at, Vector2(V[e.v[0]][0], V[e.v[0]][1]), Vector2(V[e.v[1]][0], V[e.v[1]][1]))
+	var swing := pow(maxf(0, sin(t * 3.3 + i * 1.7 + float(u.id))), 6)
+	return (spot - at).normalized() * swing * 6 * K
+
+
+## 0.44.0: an army battering a wall: blows land on the wall in time with the sound, sparks and chips fly.
+func _siege_fx(u: Dictionary, base: Vector2, K: float, t: float) -> void:
+	var i := int(u.sieging)
+	if i < 0 or i >= game.world.edges.size():
+		return
+	var V: Array = game.world.vertices
+	var e: Dictionary = game.world.edges[i]
+	var a := Vector2(V[e.v[0]][0], V[e.v[0]][1])
+	var b := Vector2(V[e.v[1]][0], V[e.v[1]][1])
+	var spot := Geometry2D.get_closest_point_to_segment(base, a, b)
+	var dir := (spot - base).normalized()
+	for k in 3:   # three blows, out of step, along the wall near the army
+		var ph := fposmod(t * 1.1 + k / 3.0 + float(u.id) * 0.21, 1.0)
+		var along := (b - a).normalized() * (k - 1) * 22 * K
+		var at := spot + along - dir * 6 * K
+		if ph < 0.35:
+			var f := int(ph / 0.35 * 6)
+			if not Art.fx(self, "hit", at, f, 26 * K, Color(1, 1, 1, 1.0 - ph * 2), dir.x < 0):
+				draw_circle(at, (6 - ph * 10) * K, Color("#fff3a6", 1.0 - ph * 2))
+			for c in 3:   # chips of the wall
+				var ang := dir.angle() + PI + (c - 1) * 0.7
+				var d := ph / 0.35 * 18 * K
+				draw_circle(at + Vector2.from_angle(ang) * d - Vector2(0, sin(ph / 0.35 * PI) * 8 * K), 1.8 * K, Color("#8a7a66", 1.0 - ph * 2.4))
+		elif ph < 0.5 and Art.fx_info("slash") != null:
+			Art.fx(self, "slash", at - dir * 10 * K, int((ph - 0.35) / 0.15 * 4), 30 * K, Color(1, 1, 1, 0.8), dir.x < 0, dir.angle())
 
 
 ## A pillaging army (0.19.7): embers and smoke rise around it, a sack or plank flies now and then, and a bar fills
@@ -1176,6 +1216,10 @@ func _army_health(u: Dictionary, x: float, y: float, w: float, K: float) -> void
 		if u.troops[k] > 0:
 			full += u.troops[k] * game.hp_of(u, k)
 	var cur := maxf(0.0, full - u.get("wounds", 0.0))
+	if u.get("sol") is Array:   # (0.44.0: in battle each soldier carries his own wounds)
+		cur = 0.0
+		for s2 in u.sol:
+			cur += maxf(0.0, float(s2.hp))
 	var f := clampf(cur / maxf(full, 1.0), 0.0, 1.0)
 	var h := 4.2 * sqrt(K)
 	draw_rect(Rect2(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3), OL)

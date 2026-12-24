@@ -28282,8 +28282,8 @@ null
 {
 "t": 104.999999999998,
 "stock": {
-"gold": 1882,
-"wood": 1783,
+"gold": 1982,
+"wood": 1933,
 "food": 809
 },
 "income": {
@@ -28317,7 +28317,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -28560,8 +28560,8 @@ null
 {
 "t": 105.999999999998,
 "stock": {
-"gold": 1882,
-"wood": 1783,
+"gold": 1982,
+"wood": 1933,
 "food": 809
 },
 "income": {
@@ -28595,7 +28595,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -28838,8 +28838,8 @@ null
 {
 "t": 106.999999999997,
 "stock": {
-"gold": 1882,
-"wood": 1783,
+"gold": 1982,
+"wood": 1933,
 "food": 809
 },
 "income": {
@@ -28873,7 +28873,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -29116,8 +29116,8 @@ null
 {
 "t": 107.999999999997,
 "stock": {
-"gold": 1882,
-"wood": 1783,
+"gold": 1982,
+"wood": 1933,
 "food": 809
 },
 "income": {
@@ -29151,7 +29151,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -29394,8 +29394,8 @@ null
 {
 "t": 108.999999999997,
 "stock": {
-"gold": 1882,
-"wood": 1783,
+"gold": 1982,
+"wood": 1933,
 "food": 809
 },
 "income": {
@@ -29429,7 +29429,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -29672,8 +29672,8 @@ null
 {
 "t": 109.999999999997,
 "stock": {
-"gold": 1882,
-"wood": 1783,
+"gold": 1982,
+"wood": 1933,
 "food": 809
 },
 "income": {
@@ -29707,7 +29707,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -29950,8 +29950,8 @@ null
 {
 "t": 110.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -29985,7 +29985,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -30228,8 +30228,8 @@ null
 {
 "t": 111.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -30263,7 +30263,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -30506,8 +30506,8 @@ null
 {
 "t": 112.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -30541,7 +30541,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -30784,8 +30784,8 @@ null
 {
 "t": 113.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -30819,7 +30819,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -31062,8 +31062,8 @@ null
 {
 "t": 114.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -31097,7 +31097,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -31340,8 +31340,8 @@ null
 {
 "t": 115.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -31375,7 +31375,7 @@ null
 "slot": 1,
 "scouting": null,
 "survey": false,
-"build": "wall",
+"build": null,
 "pending": null,
 "queue": 0,
 "troops": null
@@ -31618,8 +31618,8 @@ null
 {
 "t": 116.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -31679,6 +31679,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -31749,7 +31750,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -31896,8 +31896,8 @@ null
 {
 "t": 117.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -31957,6 +31957,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -32027,7 +32028,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -32174,8 +32174,8 @@ null
 {
 "t": 118.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -32235,6 +32235,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -32305,7 +32306,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -32452,8 +32452,8 @@ null
 {
 "t": 119.999999999997,
 "stock": {
-"gold": 1889,
-"wood": 1791,
+"gold": 1989,
+"wood": 1941,
 "food": 817
 },
 "income": {
@@ -32513,6 +32513,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -32583,7 +32584,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -32730,8 +32730,8 @@ null
 {
 "t": 120.999999999997,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -32791,6 +32791,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -32861,7 +32862,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -33008,8 +33008,8 @@ null
 {
 "t": 121.999999999997,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -33069,6 +33069,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -33139,7 +33140,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -33286,8 +33286,8 @@ null
 {
 "t": 122.999999999997,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -33347,6 +33347,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -33417,7 +33418,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -33564,8 +33564,8 @@ null
 {
 "t": 123.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -33625,6 +33625,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -33695,7 +33696,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -33842,8 +33842,8 @@ null
 {
 "t": 124.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -33903,6 +33903,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -33973,7 +33974,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -34120,8 +34120,8 @@ null
 {
 "t": 125.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -34181,6 +34181,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -34251,7 +34252,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -34398,8 +34398,8 @@ null
 {
 "t": 126.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -34459,6 +34459,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -34529,7 +34530,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -34676,8 +34676,8 @@ null
 {
 "t": 127.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -34737,6 +34737,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -34807,7 +34808,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -34954,8 +34954,8 @@ null
 {
 "t": 128.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -35015,6 +35015,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -35085,7 +35086,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -35232,8 +35232,8 @@ null
 {
 "t": 129.999999999996,
 "stock": {
-"gold": 1896,
-"wood": 1799,
+"gold": 1996,
+"wood": 1949,
 "food": 825
 },
 "income": {
@@ -35293,6 +35293,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -35363,7 +35364,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -35510,8 +35510,8 @@ null
 {
 "t": 130.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -35571,6 +35571,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -35641,7 +35642,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -35788,8 +35788,8 @@ null
 {
 "t": 131.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -35849,6 +35849,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -35919,7 +35920,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -36066,8 +36066,8 @@ null
 {
 "t": 132.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -36127,6 +36127,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -36197,7 +36198,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -36344,8 +36344,8 @@ null
 {
 "t": 133.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -36405,6 +36405,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -36475,7 +36476,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -36622,8 +36622,8 @@ null
 {
 "t": 134.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -36683,6 +36683,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -36753,7 +36754,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -36900,8 +36900,8 @@ null
 {
 "t": 135.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -36961,6 +36961,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -37031,7 +37032,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -37178,8 +37178,8 @@ null
 {
 "t": 136.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -37239,6 +37239,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -37309,7 +37310,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -37456,8 +37456,8 @@ null
 {
 "t": 137.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -37517,6 +37517,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -37587,7 +37588,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -37734,8 +37734,8 @@ null
 {
 "t": 138.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -37795,6 +37795,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -37865,7 +37866,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -38012,8 +38012,8 @@ null
 {
 "t": 139.999999999996,
 "stock": {
-"gold": 1903,
-"wood": 1807,
+"gold": 2000,
+"wood": 1957,
 "food": 833
 },
 "income": {
@@ -38073,6 +38073,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -38143,7 +38144,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -38290,8 +38290,8 @@ null
 {
 "t": 140.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -38351,6 +38351,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -38421,7 +38422,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -38568,8 +38568,8 @@ null
 {
 "t": 141.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -38629,6 +38629,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -38699,7 +38700,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -38846,8 +38846,8 @@ null
 {
 "t": 142.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -38907,6 +38907,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -38977,7 +38978,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -39124,8 +39124,8 @@ null
 {
 "t": 143.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -39185,6 +39185,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -39255,7 +39256,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -39402,8 +39402,8 @@ null
 {
 "t": 144.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -39463,6 +39463,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -39533,7 +39534,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -39680,8 +39680,8 @@ null
 {
 "t": 145.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -39741,6 +39741,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -39811,7 +39812,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -39958,8 +39958,8 @@ null
 {
 "t": 146.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -40019,6 +40019,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -40089,7 +40090,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -40236,8 +40236,8 @@ null
 {
 "t": 147.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -40297,6 +40297,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -40367,7 +40368,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -40514,8 +40514,8 @@ null
 {
 "t": 148.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -40575,6 +40575,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -40645,7 +40646,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -40792,8 +40792,8 @@ null
 {
 "t": 149.999999999995,
 "stock": {
-"gold": 1910,
-"wood": 1815,
+"gold": 2000,
+"wood": 1965,
 "food": 841
 },
 "income": {
@@ -40853,6 +40853,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -40923,7 +40924,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -41070,8 +41070,8 @@ null
 {
 "t": 150.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -41131,6 +41131,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -41201,7 +41202,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -41348,8 +41348,8 @@ null
 {
 "t": 151.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -41409,6 +41409,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -41479,7 +41480,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -41626,8 +41626,8 @@ null
 {
 "t": 152.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -41687,6 +41687,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -41757,7 +41758,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -41904,8 +41904,8 @@ null
 {
 "t": 153.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -41965,6 +41965,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -42035,7 +42036,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -42182,8 +42182,8 @@ null
 {
 "t": 154.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -42243,6 +42243,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -42313,7 +42314,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -42460,8 +42460,8 @@ null
 {
 "t": 155.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -42521,6 +42521,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -42591,7 +42592,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -42738,8 +42738,8 @@ null
 {
 "t": 156.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -42799,6 +42799,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -42869,7 +42870,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -43016,8 +43016,8 @@ null
 {
 "t": 157.999999999995,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -43077,6 +43077,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -43147,7 +43148,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -43294,8 +43294,8 @@ null
 {
 "t": 158.999999999994,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -43355,6 +43355,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -43425,7 +43426,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -43572,8 +43572,8 @@ null
 {
 "t": 159.999999999994,
 "stock": {
-"gold": 1917,
-"wood": 1823,
+"gold": 2000,
+"wood": 1973,
 "food": 849
 },
 "income": {
@@ -43633,6 +43633,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -43703,7 +43704,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -43850,8 +43850,8 @@ null
 {
 "t": 160.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -43911,6 +43911,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -43981,7 +43982,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -44128,8 +44128,8 @@ null
 {
 "t": 161.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -44189,6 +44189,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -44259,7 +44260,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -44406,8 +44406,8 @@ null
 {
 "t": 162.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -44467,6 +44467,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -44537,7 +44538,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -44684,8 +44684,8 @@ null
 {
 "t": 163.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -44745,6 +44745,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -44815,7 +44816,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -44962,8 +44962,8 @@ null
 {
 "t": 164.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -45023,6 +45023,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -45093,7 +45094,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -45240,8 +45240,8 @@ null
 {
 "t": 165.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -45301,6 +45301,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -45371,7 +45372,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -45518,8 +45518,8 @@ null
 {
 "t": 166.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -45579,6 +45579,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -45649,7 +45650,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -45796,8 +45796,8 @@ null
 {
 "t": 167.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -45857,6 +45857,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -45927,7 +45928,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -46074,8 +46074,8 @@ null
 {
 "t": 168.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -46135,6 +46135,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -46205,7 +46206,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -46352,8 +46352,8 @@ null
 {
 "t": 169.999999999994,
 "stock": {
-"gold": 1924,
-"wood": 1831,
+"gold": 2000,
+"wood": 1981,
 "food": 857
 },
 "income": {
@@ -46413,6 +46413,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -46483,7 +46484,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -46630,8 +46630,8 @@ null
 {
 "t": 170.999999999994,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -46691,6 +46691,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -46761,7 +46762,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -46908,8 +46908,8 @@ null
 {
 "t": 171.999999999994,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -46969,6 +46969,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -47039,7 +47040,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -47186,8 +47186,8 @@ null
 {
 "t": 172.999999999994,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -47247,6 +47247,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -47317,7 +47318,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -47464,8 +47464,8 @@ null
 {
 "t": 173.999999999994,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -47525,6 +47525,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -47595,7 +47596,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -47742,8 +47742,8 @@ null
 {
 "t": 174.999999999994,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -47803,6 +47803,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -47873,7 +47874,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -48020,8 +48020,8 @@ null
 {
 "t": 175.999999999993,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -48081,6 +48081,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -48151,7 +48152,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -48298,8 +48298,8 @@ null
 {
 "t": 176.999999999993,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -48359,6 +48359,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -48429,7 +48430,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -48576,8 +48576,8 @@ null
 {
 "t": 177.999999999993,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -48637,6 +48637,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -48707,7 +48708,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -48854,8 +48854,8 @@ null
 {
 "t": 178.999999999993,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -48915,6 +48915,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -48985,7 +48986,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -49132,8 +49132,8 @@ null
 {
 "t": 179.999999999993,
 "stock": {
-"gold": 1931,
-"wood": 1839,
+"gold": 2000,
+"wood": 1989,
 "food": 865
 },
 "income": {
@@ -49193,6 +49193,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -49263,7 +49264,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -49410,8 +49410,8 @@ null
 {
 "t": 180.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -49471,6 +49471,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -49541,7 +49542,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -49688,8 +49688,8 @@ null
 {
 "t": 181.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -49749,6 +49749,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -49819,7 +49820,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -49966,8 +49966,8 @@ null
 {
 "t": 182.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -50027,6 +50027,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -50097,7 +50098,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -50244,8 +50244,8 @@ null
 {
 "t": 183.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -50305,6 +50305,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -50375,7 +50376,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -50522,8 +50522,8 @@ null
 {
 "t": 184.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -50583,6 +50583,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -50653,7 +50654,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -50800,8 +50800,8 @@ null
 {
 "t": 185.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -50861,6 +50861,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -50931,7 +50932,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -51078,8 +51078,8 @@ null
 {
 "t": 186.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -51139,6 +51139,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -51209,7 +51210,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -51356,8 +51356,8 @@ null
 {
 "t": 187.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -51417,6 +51417,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -51487,7 +51488,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -51634,8 +51634,8 @@ null
 {
 "t": 188.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -51695,6 +51695,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -51765,7 +51766,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -51912,8 +51912,8 @@ null
 {
 "t": 189.999999999993,
 "stock": {
-"gold": 1938,
-"wood": 1847,
+"gold": 2000,
+"wood": 1997,
 "food": 873
 },
 "income": {
@@ -51973,6 +51973,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -52043,7 +52044,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -52190,8 +52190,8 @@ null
 {
 "t": 190.999999999993,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -52251,6 +52251,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -52321,7 +52322,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -52468,8 +52468,8 @@ null
 {
 "t": 191.999999999993,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -52529,6 +52529,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -52599,7 +52600,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -52746,8 +52746,8 @@ null
 {
 "t": 192.999999999993,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -52807,6 +52807,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -52877,7 +52878,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -53024,8 +53024,8 @@ null
 {
 "t": 193.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -53085,6 +53085,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -53155,7 +53156,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -53302,8 +53302,8 @@ null
 {
 "t": 194.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -53363,6 +53363,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -53433,7 +53434,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -53580,8 +53580,8 @@ null
 {
 "t": 195.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -53641,6 +53641,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -53711,7 +53712,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -53858,8 +53858,8 @@ null
 {
 "t": 196.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -53919,6 +53919,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -53989,7 +53990,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -54136,8 +54136,8 @@ null
 {
 "t": 197.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -54197,6 +54197,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -54267,7 +54268,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -54414,8 +54414,8 @@ null
 {
 "t": 198.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -54475,6 +54475,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -54545,7 +54546,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -54692,8 +54692,8 @@ null
 {
 "t": 199.999999999992,
 "stock": {
-"gold": 1945,
-"wood": 1855,
+"gold": 2000,
+"wood": 2000,
 "food": 881
 },
 "income": {
@@ -54753,6 +54753,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -54823,7 +54824,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -54970,8 +54970,8 @@ null
 {
 "t": 200.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -55031,6 +55031,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -55101,7 +55102,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -55248,8 +55248,8 @@ null
 {
 "t": 201.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -55309,6 +55309,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -55379,7 +55380,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -55526,8 +55526,8 @@ null
 {
 "t": 202.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -55587,6 +55587,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -55657,7 +55658,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -55804,8 +55804,8 @@ null
 {
 "t": 203.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -55865,6 +55865,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -55935,7 +55936,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -56082,8 +56082,8 @@ null
 {
 "t": 204.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -56143,6 +56143,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -56213,7 +56214,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -56360,8 +56360,8 @@ null
 {
 "t": 205.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -56421,6 +56421,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -56491,7 +56492,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -56638,8 +56638,8 @@ null
 {
 "t": 206.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -56699,6 +56699,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -56769,7 +56770,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -56916,8 +56916,8 @@ null
 {
 "t": 207.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -56977,6 +56977,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -57047,7 +57048,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -57194,8 +57194,8 @@ null
 {
 "t": 208.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -57255,6 +57255,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -57325,7 +57326,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -57472,8 +57472,8 @@ null
 {
 "t": 209.999999999992,
 "stock": {
-"gold": 1952,
-"wood": 1863,
+"gold": 2000,
+"wood": 2000,
 "food": 889
 },
 "income": {
@@ -57533,6 +57533,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -57603,7 +57604,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -57750,8 +57750,8 @@ null
 {
 "t": 210.999999999992,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -57811,6 +57811,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -57881,7 +57882,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -58028,8 +58028,8 @@ null
 {
 "t": 211.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -58089,6 +58089,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -58159,7 +58160,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -58306,8 +58306,8 @@ null
 {
 "t": 212.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -58367,6 +58367,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -58437,7 +58438,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -58584,8 +58584,8 @@ null
 {
 "t": 213.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -58645,6 +58645,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -58715,7 +58716,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -58862,8 +58862,8 @@ null
 {
 "t": 214.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -58923,6 +58923,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -58993,7 +58994,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -59140,8 +59140,8 @@ null
 {
 "t": 215.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -59201,6 +59201,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -59271,7 +59272,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -59418,8 +59418,8 @@ null
 {
 "t": 216.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -59479,6 +59479,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -59549,7 +59550,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -59696,8 +59696,8 @@ null
 {
 "t": 217.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -59757,6 +59757,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -59827,7 +59828,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -59974,8 +59974,8 @@ null
 {
 "t": 218.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -60035,6 +60035,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -60105,7 +60106,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -60252,8 +60252,8 @@ null
 {
 "t": 219.999999999991,
 "stock": {
-"gold": 1959,
-"wood": 1871,
+"gold": 2000,
+"wood": 2000,
 "food": 897
 },
 "income": {
@@ -60313,6 +60313,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -60383,7 +60384,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -60530,8 +60530,8 @@ null
 {
 "t": 220.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -60591,6 +60591,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -60661,7 +60662,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -60808,8 +60808,8 @@ null
 {
 "t": 221.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -60869,6 +60869,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -60939,7 +60940,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -61086,8 +61086,8 @@ null
 {
 "t": 222.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -61147,6 +61147,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -61217,7 +61218,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -61364,8 +61364,8 @@ null
 {
 "t": 223.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -61425,6 +61425,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -61495,7 +61496,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -61642,8 +61642,8 @@ null
 {
 "t": 224.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -61703,6 +61703,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -61773,7 +61774,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -61920,8 +61920,8 @@ null
 {
 "t": 225.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -61981,6 +61981,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -62051,7 +62052,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -62198,8 +62198,8 @@ null
 {
 "t": 226.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -62259,6 +62259,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -62329,7 +62330,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -62476,8 +62476,8 @@ null
 {
 "t": 227.999999999991,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -62537,6 +62537,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -62607,7 +62608,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -62754,8 +62754,8 @@ null
 {
 "t": 228.99999999999,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -62815,6 +62815,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -62885,7 +62886,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -63032,8 +63032,8 @@ null
 {
 "t": 229.99999999999,
 "stock": {
-"gold": 1966,
-"wood": 1879,
+"gold": 2000,
+"wood": 2000,
 "food": 905
 },
 "income": {
@@ -63093,6 +63093,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -63163,7 +63164,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -63310,8 +63310,8 @@ null
 {
 "t": 230.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -63371,6 +63371,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -63441,7 +63442,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -63588,8 +63588,8 @@ null
 {
 "t": 231.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -63649,6 +63649,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -63719,7 +63720,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -63866,8 +63866,8 @@ null
 {
 "t": 232.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -63927,6 +63927,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -63997,7 +63998,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -64144,8 +64144,8 @@ null
 {
 "t": 233.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -64205,6 +64205,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -64275,7 +64276,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -64422,8 +64422,8 @@ null
 {
 "t": 234.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -64483,6 +64483,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -64553,7 +64554,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -64700,8 +64700,8 @@ null
 {
 "t": 235.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -64761,6 +64761,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -64831,7 +64832,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -64978,8 +64978,8 @@ null
 {
 "t": 236.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -65039,6 +65039,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -65109,7 +65110,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -65256,8 +65256,8 @@ null
 {
 "t": 237.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -65317,6 +65317,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -65387,7 +65388,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -65534,8 +65534,8 @@ null
 {
 "t": 238.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -65595,6 +65595,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -65665,7 +65666,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],
@@ -65812,8 +65812,8 @@ null
 {
 "t": 239.99999999999,
 "stock": {
-"gold": 1973,
-"wood": 1887,
+"gold": 2000,
+"wood": 2000,
 "food": 913
 },
 "income": {
@@ -65873,6 +65873,7 @@ null
 "queues": [],
 "explored": [
 0,
+3,
 4
 ],
 "visible": [
@@ -65943,7 +65944,6 @@ null
 ],
 "walls": [
 5,
-6,
 9,
 14
 ],

@@ -287,7 +287,7 @@ func _cell_insides(c: Dictionary, rr: Rect2, off: bool, font: Font, i: int) -> v
 		var cw: float = font.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		var cb := rr.position + Vector2((CELL - cw) / 2, CELL - 7)
 		draw_string_outline(font, cb, ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
-		draw_string(font, cb, ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		draw_string(font, cb, ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c.get("count_color", Color.WHITE))
 	# the hotkey, the queue number, a progress bar
 	if not c.get("q", false):
 		var kr := Rect2(rr.position + Vector2(2, 2), Vector2(14, 14))

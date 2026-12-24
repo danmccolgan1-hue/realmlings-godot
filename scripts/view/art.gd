@@ -167,7 +167,7 @@ static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, mo
 		var r := 0 if rf[0] == "dr" else 1
 		if walk.rows[r] != null:
 			var wf := int(t * WALK_FPS + seed) % 8 if moving or sp.get("glide", false) else 0
-			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha, gear.get("tint", Color.TRANSPARENT), rot)
+			WalkArt.draw(ci, walk, at, r, wf, rf[1], size_mul, alpha, gear.get("tint", Color.TRANSPARENT), rot, gear.get("mod", Color.WHITE))
 			return WalkArt.top(walk) * size_mul
 	if sp.get("mirror_rows", []).has(rf[0]):   # (2026-12-06: a row drawn facing the other way: the Champion walking
 		rf = [rf[0], not rf[1]]                  # away, the Architect walking toward you)
@@ -183,7 +183,7 @@ static func draw_unit(ci: CanvasItem, sp: Dictionary, at: Vector2, th: float, mo
 	for w in held:
 		if w.behind:
 			_draw_held(ci, sp, at, rf[1], size_mul, alpha, w)
-	draw_frame(ci, sp, at, maxi(0, row), fi, rf[1], size_mul, alpha, Color.WHITE, rot)
+	draw_frame(ci, sp, at, maxi(0, row), fi, rf[1], size_mul, alpha, gear.get("mod", Color.WHITE), rot)   # (mod 0.44.0: the risen dead, darker)
 	var tint: Color = gear.get("tint", Color.TRANSPARENT)
 	if tint.a > 0:   # (0.42.3: the parts Daniel painted in the nation's colour)
 		var nc = nc_tex(sp)
@@ -229,6 +229,18 @@ static func _wpic(id: String):
 ## What a unit kind holds: {main, off, shield} weapon ids (its Armory design's gear, else the sheet's own), and
 ## 0.34.0 `walk`: its hand-drawn walk (WalkArt.plan), when there are sheets for it.
 static func unit_gear(game, kind: String, sp: Dictionary) -> Dictionary:
+	if kind.begins_with("gar:") and game != null:   # 0.44.0: a garrison soldier in his nation's best gear
+		var o := int(kind.substr(4))
+		var gd: Dictionary = game.garrison_design(o)
+		var gst: Dictionary = game.garrison_stats(o)
+		var gw = WalkArt.plan({"race": str(gd.race), "cav": false, "main": str(gd.weapon), "off": "", "shield": str(gd.shield) if gd.shield != null else "",
+			"horse": "", "look": int(gst.get("look", 0))})
+		var go := {"main": str(gd.weapon)}
+		if gw != null:
+			go.walk = gw
+		if gd.shield != null and str(gd.shield) != "sham":
+			go.shield = "shield_" + str(gd.shield)
+		return go
 	var d = _design(game, kind)
 	var out := {}
 	var walk = walk_plan(game, kind, d, sp)

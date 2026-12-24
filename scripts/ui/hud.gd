@@ -463,6 +463,12 @@ func _star_tick() -> void:
 			if p >= 0:
 				look_at_prov(p)
 				star_banner.queue_free())
+		var sx := UiKit.close_button(func(): if is_instance_valid(star_banner): star_banner.queue_free())   # (0.44.0: an X to dismiss it)
+		sx.tooltip_text = "Dismiss"
+		star_banner.add_child(sx)
+		sx.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
+		for sn in ["normal", "hover", "pressed"]:
+			star_banner.get_theme_stylebox(sn).content_margin_right = 44
 		banners.add_child(star_banner)
 		star_count = game.stars_fallen
 		_trim_banners()
@@ -564,6 +570,13 @@ func commands_of(u) -> Array:
 			for k in Quests.SPELLS:
 				if game.quest_unlocks.has(Quests.SPELLS[k].unlock):
 					spells.append(_qspell_cmd(u, k))
+		if army and game.lvl("risen"):   # 0.44.0: Risen Dead / Army of Death can be switched off (it costs mana each battle)
+			var ron: bool = u.get("auto") == null or not (u.auto is Dictionary) or u.auto.get("risen", true) != false
+			var rn: String = str(game.TECH_BY_ID[game.line_tech("risen")].name)
+			spells.append({"id": "autospell:risen", "label": "%s\n%s" % [rn, "ON" if ron else "off"], "why": null, "name": "%s: %s" % [rn, "On" if ron else "Off"],
+				"icon_path": "icons/realm/tech_%s.png" % game.line_tech("risen"), "bg": ACTIVE_BG if ron else null, "glow": ron,
+				"desc": "When on, the fallen of this army rise again in its next battle (%d of them), for %d mana, once the spell is ready. Off keeps the mana." % [Game.RISEN_N[maxi(1, game.lvl("risen"))], Game.AUTO_MANA],
+				"ok": "Click to switch it off" if ron else "Click to switch it on"})
 		var pc = _path_cmd(u)
 		if pc != null:
 			if army:
@@ -736,7 +749,9 @@ func commands_of(u) -> Array:
 				best = v
 		for cell in [15, 14, 10, 9, 13, 3]:
 			if out[cell] == null:
-				out[cell] = {"id": "noop", "label": "Mana\n%d/%d" % [int(Game.mana_of(best)), game.mana_cap()], "why": null,
+				var mf: float = clampf(Game.mana_of(best) / maxf(1.0, float(game.mana_cap())), 0.0, 1.0)   # 0.44.0: the mana glyph, swept until full
+				out[cell] = {"id": "noop", "label": "Mana\n%d/%d" % [int(Game.mana_of(best)), game.mana_cap()], "why": null, "icon_path": "ui/glyph_mana.png",
+					"count": str(int(Game.mana_of(best))), "count_color": Color("#6cb8ff"), "cd": (1.0 - mf) if mf < 1.0 else null,
 					"name": "Mana %d of %d" % [int(Game.mana_of(best)), game.mana_cap()] + ((" (%s, the most of those selected)" % best.name) if selection.size() > 1 else ""),
 					"desc": "Spells cost mana; it refills over time, up to %d (more with Wells of Magic and Abundance)." % game.mana_cap(), "ok": ""}
 				break
@@ -874,6 +889,13 @@ func _spell_cmd(u: Dictionary, k: String) -> Dictionary:
 		"cd": null if casting else game.cd_frac(k, u)}
 
 
+func _paused_text() -> String:
+	if not game.paused or game.paused_by == 0 or game.seats.size() <= 1:
+		return "Paused"
+	var who := str(game.seat_names.get(game.paused_by, "")).strip_edges()
+	return "Paused by %s" % (who if who != "" else "a player")
+
+
 ## 0.43.0: a fort's or capital's garrison: its soldier, "X/Y" over the bottom, the sweep counting to the next one.
 func _garrison_cmd(p: int) -> Dictionary:
 	game.gar_sync(p)
@@ -949,8 +971,9 @@ func _path_cmd(u: Dictionary):
 	var why = "Stop moving first" if u.moving else "Not during battle" if u.get("battle") != null else null
 	var picking: bool = aim != null and aim.spell == "path" and is_same(aim.unit, u)
 	var what := "path or tunnel" if f and tn else "forest path" if f else "tunnel"
-	return {"id": "xpath", "label": "Open a\n" + what, "why": why, "name": "Pick a province…" if picking else "Open a path", "mana": _mana_txt(game.mc(Game.PATHS_MANA)),
-		"desc": "Click this, then a neighboring province. If the border between is %s, the %s starts opening a %s (%d mana); otherwise the order is cancelled. Ctrl+right-click a neighbor to close one again." % ["trees or mountains" if f and tn else "trees" if f else "mountains", game.unit_defs[game.MAGE].name, what, Game.PATHS_MANA],
+	return {"id": "xpath", "label": "Open a\n" + what, "why": why, "name": "Pick a province…" if picking else "Open a path", "mana": _mana_txt(game.mc(game.paths_mana("forest" if f else "tunnel"))),
+		"desc": "Click this, then a neighboring province. If the border between is %s, the %s starts opening a %s (%s mana); otherwise the order is cancelled. Ctrl+right-click a neighbor to close one again." % ["trees or mountains" if f and tn else "trees" if f else "mountains", game.unit_defs[game.MAGE].name, what,
+			("%d for a forest path, %d for a tunnel" % [game.paths_mana("forest"), game.paths_mana("tunnel")]) if f and tn else str(game.paths_mana("forest" if f else "tunnel"))],
 		"ok": "Click, then pick a neighboring province"}
 
 
@@ -1065,6 +1088,9 @@ func press(i: int) -> void:
 		return
 	if not game.units.any(func(v): return is_same(v, unit)):
 		return
+	if unit.get("owner") != Game.LOCAL:   # (0.44.0: someone else's unit: its card is only to look at)
+		add_toast("That isn't yours to command.", true)
+		return
 	if c.why != null:
 		add_toast(str(c.why), true)
 		return
@@ -1103,6 +1129,13 @@ func press(i: int) -> void:
 			return
 		game.do("cancel_build", [unit])
 		add_toast("Construction cancelled. Resources refunded.")
+	elif id.begins_with("autospell:"):
+		var ks := id.substr(10)
+		var arms3: Array = selection.filter(func(v): return v.kind == "army" and v.owner == Game.LOCAL)
+		if arms3.is_empty():
+			arms3 = [unit]
+		var cur: bool = unit.get("auto") == null or not (unit.auto is Dictionary) or unit.auto.get(ks, true) != false
+		game.do("set_auto_spell", [arms3, ks, not cur])
 	elif id.begins_with("switch:"):
 		var k := id.substr(7)
 		var arms2: Array = selection.filter(func(v): return v.kind == "army" and v.owner == Game.LOCAL)
@@ -1244,8 +1277,9 @@ func _process(_delta: float) -> void:
 	_star_tick()
 	_join_tick()
 	_plot_menu_tick()
+	_retro_menu_tick()
 	if observer:   # (the map, the minimap, the tooltip and the toasts; nothing of a nation's)
-		paused_label.text = "Paused by %s" % game.seat_names.get(game.paused_by, "a player") if game.paused and game.paused_by != 0 else "Paused"
+		paused_label.text = _paused_text()   # (0.44.0: no "Paused by " with an empty name)
 		_hover_tip()
 		minimap.position = Vector2(16, topbar.size.y - Minimap.SIZE.y - 16)
 		paused_label.position.y = topbar.bottom() + 8.0
@@ -1256,7 +1290,7 @@ func _process(_delta: float) -> void:
 	if not dialog.visible and not dialog_queue.is_empty():
 		var dq: Array = dialog_queue.pop_front()
 		dialog.ask(dq[0], dq[1], dq[2], dq[3] if dq[3].is_valid() else func(_id): pass, dq[4])
-	paused_label.text = "Paused by %s" % game.seat_names.get(game.paused_by, "a player") if game.paused and game.paused_by != 0 and game.seats.size() > 1 else "Paused"
+	paused_label.text = _paused_text()   # (0.44.0: no "Paused by " with an empty name)
 	if game.school_popup:
 		game.do("close_school_popup")
 		school.open()
@@ -1314,8 +1348,24 @@ func _show_retrofit(a: Dictionary) -> void:
 	if items.is_empty():
 		add_toast("No other design of the same kind to retrofit to. Make one in the Armory (G).", true)
 		return
-	pick.open("Retrofit " + str(a.name), "", items, card.global_position - Vector2(420, 60),
+	var at: Vector2 = _retro_menu[1] if not _retro_menu.is_empty() and is_same(_retro_menu[0], a) else card.global_position - Vector2(420, 60)
+	pick.open("Retrofit " + str(a.name), "", items, at,
 		"Re-equip the soldiers with another design of the same kind; you pay the difference in gear cost. It takes %d s per soldier at a Barracks (cavalry: with a Stable); the army marches to the nearest one by itself." % int(Game.RETRO_TIME))
+	pick.set_meta("retro", true)
+	_retro_menu = [a, at, game.next_tick]
+
+
+## 0.44.0: an open Retrofit menu is made again every payday (what you can afford changes), as the plot menu is.
+var _retro_menu := []
+
+func _retro_menu_tick() -> void:
+	if _retro_menu.is_empty():
+		return
+	if not pick.visible or pick.get_meta("retro", false) == false or not game.units.any(func(v): return is_same(v, _retro_menu[0])):
+		_retro_menu = []
+		return
+	if game.next_tick != _retro_menu[2]:
+		_show_retrofit(_retro_menu[0])
 
 
 func _show_inspect(a: Dictionary) -> void:
@@ -1665,8 +1715,11 @@ func _decorate(c: Dictionary) -> void:
 		tex = unit_icon(id.substr(6))
 	elif id == "spell:gelem":   # (2026-12-04: the Grand Elemental itself)
 		tex = icon("icons/common/cmd_gelem.png")
-	elif id.begins_with("spell:"):
-		tex = icon("icons/realm/tech_%s.png" % game.spell_icon_tech(id.substr(6)))
+	elif id.begins_with("spell:"):   # (0.44.0: the player's race's picture first: the Sacred Pyre's is the Swamplings' only)
+		var tid: String = game.spell_icon_tech(id.substr(6))
+		tex = icon("icons/%s/tech_%s.png" % [game.race(), tid])
+		if tex == null:
+			tex = icon("icons/realm/tech_%s.png" % tid)
 	elif id.begins_with("spell2:"):
 		tex = icon("icons/common/cmd_%s.png" % id.substr(7))
 	elif id == "fly":
@@ -1677,8 +1730,13 @@ func _decorate(c: Dictionary) -> void:
 		tex = icon("icons/common/cmd_destroy.png")
 	elif id == "develop":
 		tex = icon("icons/common/ui_dev.png")
-	elif id == "xpath":
-		tex = icon("icons/common/cmd_path.png")
+	elif id == "xpath":   # (0.44.0: the forest path shows its research's picture, Speak with the Forest)
+		var rc := game.race() if game != null else "realm"
+		tex = icon("icons/%s/tech_forest.png" % rc) if game != null and game.lvl("forest") else null
+		if tex == null and game != null and game.lvl("forest"):
+			tex = icon("icons/realm/tech_forest.png")
+		if tex == null:
+			tex = icon("icons/common/cmd_path.png")
 	else:
 		tex = icon("icons/common/cmd_%s.png" % id)
 	c.icon = tex

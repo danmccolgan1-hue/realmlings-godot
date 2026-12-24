@@ -2470,6 +2470,8 @@ func step_dig_at(u: Dictionary) -> void:
 
 
 func order(u: Dictionary, target: int, quiet := false, pt = null) -> bool:
+	if u.has("restGo"):   # (0.44.0: any new order; send_to_rest sets it again after)
+		u.restGo = false
 	if u.kind == WAYFINDER and nations.has(u.owner):   # 2026-12-06: a computer's Wayfinder walks round danger (Ai.scout_danger)
 		var avoid := Ai.scout_danger(self, nations[u.owner])
 		if not avoid.has(u.prov):
@@ -5328,7 +5330,7 @@ func path_nbr0(u: Dictionary, a: int, siege := false) -> Array:
 
 ## 0.40.0: a gate opens for its own nation and for a nation it has a truce with.
 func gate_lets(ctl: int, o: int) -> bool:
-	return ctl == o or (ctl != 0 and is_nation(ctl) and is_nation(o) and truce_left(ctl, o) > 0)
+	return ctl == o or (ctl != 0 and is_nation(ctl) and is_nation(o) and (truce_left(ctl, o) > 0 or allied(ctl, o)))   # (0.44.0: allies too)
 
 
 # web: govtech.js wallsAt(a): the walls touching each province, rebuilt whenever a wall goes up or comes down
@@ -5669,6 +5671,9 @@ func step_quakes(now: float) -> void:
 
 
 # web: v102.js stepSiege: ten or more soldiers at a wall take 1 health a second off it (Spiked Walls come with Swamplings)
+var _siege_snd := {}   # wall -> when its last blow was heard (not saved)
+
+
 func step_siege(dt: float) -> void:
 	if not dt:
 		return
@@ -5688,6 +5693,9 @@ func step_siege(dt: float) -> void:
 		for a in alive:
 			n += troop_count(a)
 		if n >= SIEGE_MIN:   # (Siegebreaker Runeplate: 20% faster)
+			if t - float(_siege_snd.get(i, -9.0)) >= 0.9:   # (0.44.0: blows on the wall are heard)
+				_siege_snd[i] = t
+				sfx("bat_blades", alive[0].prov)
 			damage_wall(i, dt * (Quests.SIEGE_MUL if quests_on and alive.any(func(a): return Quests.wears(self, a, "armor:siegebreaker")) else 1.0), alive[0])
 
 
@@ -5799,6 +5807,10 @@ func step_rewalls(now: float) -> void:
 		sfx("bld_done", p)
 
 
+func _my_fort(p: int) -> bool:
+	return buildings.has(p) and int(buildings[p].stage) >= 1 and int(buildings[p].owner) == ME and not occ.has(p)
+
+
 func walled_own(p: int, q: int) -> bool:
 	return not open_between(p, q) and wall_between(p, q) != null and owned(p) and owned(q)
 
@@ -5823,8 +5835,7 @@ func bridge_why(m: Dictionary, q: int):
 		return "The %s must stand next door" % mason_word()
 	if river_edge(p, q) < 0:
 		return "There is no river between them"
-	if not explored.has(q):
-		return "Explore it first"
+	# (0.44.0, Daniel: a bridge may lead into unexplored land)
 	if not owned(p) and not owned(q):
 		return "One side must be your land"
 	if m.moving:
@@ -5862,6 +5873,8 @@ func link_why(type: String, m: Dictionary, q: int):
 		return "Research Dirt Roads first"
 	if type == "wall" and not has_tech("walls"):
 		return "Research Wooden Walls first"
+	if type == "wall" and not (_my_fort(p) or _my_fort(q)):   # (0.44.0, Daniel: walls only round a fort or capital)
+		return "Walls go only on the borders of a province with your fort or capital"
 	if p == q:
 		return "Pick a neighboring province"
 	if not all_nbr[p].has(q):
@@ -6509,6 +6522,10 @@ const MANA_REGEN := [0, 1, 2, 3]
 const SPELL_MANA := {"harvest": "drain", "mending": 25, "graverob": "all", "haunt": 25, "trading": "all", "mind": 50, "stasis": 50, "rift": 100, "eyes": 25,
 	"spyre": 25, "ftrap": 50, "pfire": 50, "sacred": 100, "wrocks": 25, "tportal": 100, "fspirit": "drain", "gelem": 100}
 const PATHS_MANA := 200
+const FOREST_PATH_MANA := 100   # (0.44.0, Daniel: a forest path 100 mana; a tunnel stays 200)
+
+func paths_mana(kind: String) -> int:
+	return FOREST_PATH_MANA if kind == "forest" else PATHS_MANA
 const CAST_TIME := 3.0
 const GRAVE_RATE := [0, 1, 2, 3]
 const TRADE_RATE := [0, 1.0 / 3, 2.0 / 3, 1]
@@ -6663,7 +6680,7 @@ func cd_left_of(k: String, c = null) -> float:
 
 func start_cast(c: Dictionary, spell: String, dur: float, data := {}) -> void:
 	if spell == "pathopen" or spell == "pathclose":
-		spend_mana(c, PATHS_MANA)
+		spend_mana(c, paths_mana(str(data.get("kind", "tunnel"))))
 	var m: float = STAVE_CAST.get(mage_gear.weapon, 1.0)
 	if is_finite(dur) and m != 1.0:
 		dur = JS.round_js(dur * m * 10) / 10.0
@@ -6946,8 +6963,8 @@ func path_why(c: Dictionary, q: int, kind: String, close: bool):
 	if c.moving:
 		return "Stop moving first"
 	# (0.40.0: from any province the caster stands in, whoever holds it; 0.39.0 allowed occupied and unclaimed ones)
-	if mana_of(c) < mc(PATHS_MANA):
-		return "Not enough mana (%d/%d)" % [int(floor(mana_of(c))), mc(PATHS_MANA)]
+	if mana_of(c) < mc(paths_mana(kind)):
+		return "Not enough mana (%d/%d)" % [int(floor(mana_of(c))), mc(paths_mana(kind))]
 	return null
 
 
@@ -7499,6 +7516,7 @@ const ROUND := 0.8
 const DMG_RATE := 0.22
 const RETREAT_LOSS := 0.6
 const RETREAT_LOCK19 := 5.0   # (2026-12-06: an army may retreat 5 s into a battle, not 10)
+const RETREAT_LOCK43 := 15.0   # (0.44.0, Daniel: the new battles are slower; 15 s before a retreat)
 const MEET_DIST := 60.0
 const ROW_MIN := 6
 const BACK_DEAL := 0.5
@@ -8454,6 +8472,17 @@ func on_battle_join(a: Dictionary, now: float) -> void:
 		a.curse += 0.1
 
 
+## 0.44.0: a battle spell an army's casters use by themselves, on or off (Risen Dead / Army of Death).
+func set_auto_spell(list: Array, k: String, on: bool) -> void:
+	for a in list:
+		if a is Dictionary and a.get("kind") == "army" and a.owner == ME:
+			if not (a.get("auto") is Dictionary):
+				a.auto = {}
+			a.auto[k] = on
+	if not list.is_empty():
+		toast("%s: %s %s." % [str(list[0].name) if list.size() == 1 else "Your armies", str(TECH_BY_ID[line_tech(k)].name), "on" if on else "off"])
+
+
 func _auto_on(c: Dictionary, k: String) -> bool:
 	return c.get("auto") == null or not (c.auto is Dictionary) or c.auto.get(k, true) != false
 
@@ -8505,7 +8534,7 @@ func ghoul_fall(a: Dictionary, k: String) -> void:
 # --- retreat (game.js retreat / retreatLoss / retreatTo, gpc.js retreatHome) ---
 
 func retreat_lock_left(a: Dictionary) -> float:
-	return maxf(0.0, RETREAT_LOCK19 - (t - a.battle.t0)) if a.get("battle") != null else 0.0
+	return maxf(0.0, (RETREAT_LOCK43 if Duel.ON else RETREAT_LOCK19) - (t - a.battle.t0)) if a.get("battle") != null else 0.0
 
 
 func retreat_loss(a: Dictionary) -> int:
@@ -9564,6 +9593,8 @@ func step_rest(now: float) -> void:
 	for a in units:
 		if a.kind != "army":
 			continue
+		if a.get("restGo", false) and not a.moving and (a.prov != a.get("restAt", a.prov) or not (a.get("wounds", 0.0) > 0.01)):
+			a.restGo = false   # (0.44.0: sent somewhere else, or healed: it no longer walks back to the Barracks)
 		if Duel.ON and a.get("restGo", false) and not a.moving and a.get("battle") == null and barracks_ok_for(a) and not near_barracks(a):
 			go_to_barracks(a)
 		var rate := heal_rate(a) if not (a.moving or a.get("battle") != null or a.get("heal") != null or not (a.get("wounds", 0.0) > 0.01)) else 0.0
@@ -9912,9 +9943,11 @@ func send_to_rest(a: Dictionary) -> void:
 		toast("None of your Barracks can be reached.", true)
 	elif p == a.prov and not a.moving:
 		a.restGo = true
+		a.restAt = p
 		toast("%s is resting at the Barracks." % a.name)
 	elif order(a, p, true):
 		a.restGo = true
+		a.restAt = p
 		toast("%s marches to the Barracks at %s to rest." % [a.name, prov_name(p)])
 
 
@@ -13628,7 +13661,13 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide"]
+
+## Orders whose first argument is the unit (or units) given the order: only their owner may give them.
+const UNIT_FIRST_CMDS := ["order", "order_group", "order_build", "cancel_build", "queue_survey", "queue_survey_on", "start_link", "cast_spell",
+	"start_spell2", "end_quake", "start_path", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest", "retreat",
+	"retreat_to", "fly_army", "thugs_enter", "thug_out", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "start_pillage", "stop_pillage",
+	"set_row_order", "split_kind", "set_stealth", "rename_unit", "set_crush", "set_switch", "set_auto_spell", "take_shelter", "riptide", "dig_at"]
 
 ## Multiplayer: hands a command to the network instead of applying it here (it comes back through apply()).
 var on_command: Callable
@@ -13679,6 +13718,10 @@ func apply(cmd: Dictionary):
 				if w is Dictionary and w.get("kind") == WAYFINDER and w.get("owner") == o and str(w.get("amode", "")) != "":
 					w.amode = ""
 					w.autoWalk = null
+	if type in UNIT_FIRST_CMDS and not args.is_empty():   # (0.44.0: an order to someone else's unit is ignored: an enemy Wright built walls)
+		for w in (args[0] if args[0] is Array else [args[0]]):
+			if w is Dictionary and w.has("owner") and w.has("kind") and int(w.owner) != o:
+				return null
 	var r = null
 	if args.has(null) and type in ["order", "order_build", "cancel_build", "queue_survey", "cast_spell", "start_spell2",
 			"end_quake", "start_path", "split_army", "dismiss", "send_to_rest", "retreat", "retreat_to", "fly_army",

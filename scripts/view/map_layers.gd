@@ -105,6 +105,7 @@ var surf := []                  # [radius, [PackedVector2Array]] grown island ou
 var coast_segs := []            # [[a, b]] vertex pairs
 var terrain_tex: Texture2D
 var terrain_at := Rect2()
+var river_dry := []   # per river: [first land point, last land point, ends in a lake]
 var river_lines := []
 var layers := {}
 var fog_vp: SubViewport
@@ -122,7 +123,16 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 	for c in get_children():
 		c.queue_free()
 	layers.clear()
+	var reopen := []   # (0.44.0: a forest path or tunnel opened before a saved game was loaded keeps its trees or rocks)
+	if view.game != null:
+		for i in view.game.paths:
+			var ei := int(str(i))
+			if ei < w.edges.size() and w.edges[ei].open and str(view.game.paths[i]) != "bridge":
+				w.edges[ei].open = false
+				reopen.append(ei)
 	D = MapDecor.build(w, G)
+	for i in reopen:
+		w.edges[i].open = true
 	if view.game != null and not view.game.variant.is_empty():
 		MapDecor.add_variants(D, w, G, view.game.variant, view.game.uq_skip())
 	var V: Array = w.vertices
@@ -138,6 +148,25 @@ func setup(v: MapView, world: Dictionary, prep: Dictionary) -> void:
 			coast_segs.append(c)
 	_build_island()
 	river_lines = w.get("rivers", []).map(func(rv): return MapDecor.river_points(w, rv))
+	river_dry = []   # (0.44.0: where each river is on land: its ink edge stops at the coast and the lake shore)
+	var rvs: Array = w.get("rivers", [])
+	for i in rvs.size():
+		var pts: PackedVector2Array = river_lines[i]
+		var VV: Array = w.vertices
+		var a0 := Vector2(VV[rvs[i].verts[0]][0], VV[rvs[i].verts[0]][1])
+		var a1 := Vector2(VV[rvs[i].verts[rvs[i].verts.size() - 1]][0], VV[rvs[i].verts[rvs[i].verts.size() - 1]][1])
+		var i0 := 0
+		var i1 := pts.size() - 1
+		var d0 := INF
+		var d1 := INF
+		for j in pts.size():
+			if pts[j].distance_to(a0) < d0:
+				d0 = pts[j].distance_to(a0)
+				i0 = j
+			if pts[j].distance_to(a1) < d1:
+				d1 = pts[j].distance_to(a1)
+				i1 = j
+		river_dry.append([i0, i1 if rvs[i].get("lake") != null else pts.size() - 1, rvs[i].get("lake") != null])
 	t0 = Time.get_ticks_msec() / 1000.0
 	_add("sea", -20, _paint_sea, true)
 	_add("shore", -19, _paint_shore, true)
@@ -441,13 +470,35 @@ func _pixel_ground() -> void:
 		layers[pair[0]].material = wm
 
 
+## Polygons that touch, merged into their outlines (a lake's cells into one lake).
+static func merge_cells(cells: Array) -> Array:
+	var out: Array = cells.duplicate()
+	var changed := true
+	while changed:
+		changed = false
+		for i in out.size():
+			for j in range(i + 1, out.size()):
+				var m := Geometry2D.merge_polygons(Geometry2D.offset_polygon(out[i], 0.5)[0], Geometry2D.offset_polygon(out[j], 0.5)[0])
+				if m.size() == 1:
+					out[i] = m[0]
+					out.remove_at(j)
+					changed = true
+					break
+			if changed:
+				break
+	return out
+
+
 func _paint_lakes(ci: CanvasItem) -> void:
 	var V: Array = w.vertices
 	for l in w.get("lakes", []):
+		var cells := []
 		for poly in l.polys:
-			var pts := PackedVector2Array()
+			var pts0 := PackedVector2Array()
 			for v in poly:
-				pts.append(_v(V, v))
+				pts0.append(_v(V, v))
+			cells.append(pts0)
+		for pts in merge_cells(cells):   # (0.44.0: one water, no ink line between a lake's cells)
 			# a pale rim inside, a band of foam at the shore, deep water in the middle, an ink edge
 			fill(ci, pts, FOAM)
 			for q in Geometry2D.offset_polygon(pts, -7.0, Geometry2D.JOIN_ROUND):
@@ -631,10 +682,14 @@ func _paint_rivers(ci: CanvasItem) -> void:
 	if river_lines.is_empty():
 		return
 	var ow := maxf(24.0, 18 + 3 / cam_zoom())
-	for pts in river_lines:
-		ci.draw_polyline(pts, OL, ow, true)
-		ci.draw_circle(pts[0], ow / 2, OL)
-		ci.draw_circle(pts[pts.size() - 1], ow / 2, OL)
+	for i in river_lines.size():   # (0.44.0: the ink edge only on land; the water flows on into the sea and the lakes)
+		var pts: PackedVector2Array = river_lines[i]
+		var dr: Array = river_dry[i] if i < river_dry.size() else [0, pts.size() - 1, false]
+		var land := pts.slice(int(dr[0]), int(dr[1]) + 1)
+		if land.size() >= 2:
+			ci.draw_polyline(land, OL, ow, true)
+		if not dr[2]:   # (its source, inland)
+			ci.draw_circle(pts[pts.size() - 1], ow / 2, OL)
 	for pts in river_lines:
 		ci.draw_polyline(pts, Color("#45a8e4"), 17.0, true)
 		ci.draw_circle(pts[0], 8.5, Color("#45a8e4"))

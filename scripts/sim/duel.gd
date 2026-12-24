@@ -527,6 +527,8 @@ static func _colof(e: Dictionary, F: Dictionary) -> float:
 static func hit(g: Game, b: Dictionary, e: Dictionary, t: Dictionary, mult: float, kind: String, ci: int, ctx: Dictionary, counter := false, base := -1.0) -> float:
 	if float(t.s.hp) <= 0:
 		return 0.0
+	if kind != "pure" and not is_same(e, t):
+		e.s.at = g.t   # (0.44.0: when he last struck: the view's lunge)
 	if kind == "kill":
 		t.s.hp = 0.0
 		return 0.0
@@ -743,6 +745,7 @@ static func _falls(g: Game, b: Dictionary, C: Dictionary, _F: Dictionary, now: f
 			continue
 		if g.risen_rise(a, k, b, now):   # the fallen rise again
 			e.s.hp = float(e.s.mx)
+			e.s.risen = true   # (0.44.0: drawn darker, a ghoul)
 			continue
 		g.ghoul_fall(a, k)
 		g.fx.append({"kind": "fall", "prov": b.prov, "owner": a.owner, "unit": k, "t0": now, "r": g.fx_rand()})

@@ -298,7 +298,9 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		# 0.39.0: soldiers fight in their hand-drawn walk art (standing, with a small lunge on each blow), as armies
 		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
 		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
-		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(bl[2]), anim), int(f.o)) if anim != null else {}
+		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(f.gk) if str(f.get("gk", "")) != "" else str(bl[2]), anim), int(f.o)) if anim != null else {}
+		if f.get("risen", false):   # (0.44.0: the risen dead, grey-green as ghouls)
+			gear.mod = Color(0.52, 0.62, 0.5)
 		if anim != null and gear.get("walk") != null:
 			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
 			Art.draw_unit(v, Art.armored(anim, Art.armor_look(g, fk)), Vector2(f.x - f.dir * lunge, f.y), PI / 2 if f.dir < 0 else -PI / 2,
@@ -390,10 +392,11 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 				var xx := cx + dir * (18 + row * 30) * sqrt(UKK)
 				var ph := j * 1.37 + o * 2.1
 				j += 1
-				var swing := pow(maxf(0, sin(t * 3.2 + ph)), 6) if row == 0 else 0.0
+				var age: float = g.t - float(sd.get("at", -9.0))   # (0.44.0: a lunge only when he really strikes)
+				var swing := sin(PI * age / 0.45) if age >= 0 and age < 0.45 else 0.0
 				var hit_age: float = g.t - float(b.get("hits", {}).get(o, -9.0))
 				var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
-				out.append({"k": k, "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
+				out.append({"risen": sd.get("risen", false), "k": k, "gk": ("gar:%d" % o) if sd.k == "gar" else "", "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
 					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0,
 					"hp": clampf(float(sd.hp) / maxf(1.0, float(sd.mx)), 0.0, 1.0)})
 	return out
@@ -1069,11 +1072,19 @@ func _race_magic_over(g: Game, t: float) -> void:
 		if g.visible.has(P.prov) and P.until > g.t:
 			var c: Array = g.G.provs[P.prov].ic
 			var at := Vector2(c[0] + 34 * UKK, c[1] + 20 * UKK)
-			for k in 7:
-				var q := TAU * k / 7
-				_disc(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, Color("#9c968c"))
-				_oval(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, OL, 1.5)
-			_bonfire(at, t, 1.25, maxf(0, (P.until - g.t) / Game.SACRED.dur), P.owner == Game.LOCAL)
+			var psp = Art.race_sprite("buildings", "swamp", "pyre_lv2.png")   # (0.44.0: Daniel's Grand Pyre art, burning)
+			if psp != null:
+				Art.draw(v, psp, at, 0.8)
+				var fl := 1 + sin(t * 11) * 0.12
+				_glow(at + Vector2(0, -60), 46, 1.0, [Color(1, 0.59, 0.24, 0.35 * fl)], 1.0)
+				if P.owner == Game.LOCAL:
+					_oval(at + Vector2(0, -98), 9, 9, Color("#ff7a2c"), 4.0, -PI / 2, -PI / 2 + maxf(0, (P.until - g.t) / Game.SACRED.dur) * TAU)
+			else:
+				for k in 7:
+					var q := TAU * k / 7
+					_disc(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, Color("#9c968c"))
+					_oval(at + Vector2(cos(q) * 22, sin(q) * 9 - 4), 6, 4, OL, 1.5)
+				_bonfire(at, t, 1.25, maxf(0, (P.until - g.t) / Game.SACRED.dur), P.owner == Game.LOCAL)
 	for b in g.trap_booms:   # a fire trap goes off
 		if not g.visible.has(b.prov):
 			continue

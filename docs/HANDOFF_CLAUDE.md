@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.43.5)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,26 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-23: 0.44.0 (Daniel's 26-item list)
+- Rivers: `map_layers.river_dry` — the ink edge is drawn only between the river's first and last real vertex
+  (mouth extension into the sea / lake has no outline, no end cap); lakes: `merge_cells` merges a lake's cell
+  polygons before the ink edge. Forest paths / tunnels: `setup()` closes their edges while `MapDecor.build` runs so a
+  loaded game keeps the tree / rock line (bridges stay open).
+- Mana cell: ui/glyph_mana.png, blue count, sweep = 1 − mana/cap. Forest Path 100 mana (`paths_mana`), its icon =
+  the race's tech_forest.
+- Enemy units' command cards no longer work (hud press owner check + `apply()` UNIT_FIRST_CMDS owner check).
+- Walls: masons only on borders where one side is their own fort (`_my_fort`). Gates let allies through.
+- Bridges may be built into unexplored provinces. Dungeon ransoms skip allies.
+- restGo cleared when the army leaves / is healed / gets new orders (armies were pulled back to the barracks).
+- Retreat lock 15 s with the new combat (`RETREAT_LOCK43`).
+- Battles: a lunge only when the soldier really struck (`sd.at`), garrison soldiers drawn with their design's gear
+  ("gar:<o>"), Risen Dead darker (gear.mod), auto-cast toggle `set_auto_spell` on the spell page, bear health bar.
+- Siege: blows heard (`bat_blades`, ≤ 1 per 0.9 s per wall, `_siege_snd` not saved), hit/chips fx on the wall,
+  figures lunge at it (`_siege_lunge`).
+- Sacred Pyre spell drawn with buildings/swamp pyre_lv2.png. Retrofit menu refreshes each payday. Thug Den "has room"
+  counts Thugs in training. Star-fell banner and Players box have an X. Shift-click in the outliner adds armies.
+- "Paused" with no name no longer shows "Paused by ".
 
 ## 2026-12-23: 0.43.5
 - Techs flanking (mil I, 100) and flanking2 (mil II, 150, req flanking), all races. `Duel.reach_of(g, o)` 1/2/3,

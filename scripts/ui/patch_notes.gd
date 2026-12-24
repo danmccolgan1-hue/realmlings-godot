@@ -5,6 +5,14 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.0", "date": "December 23, 2026", "items": [
+		["Map", "Rivers flow into lakes and the sea with no black edge; a lake is one water, no lines between its parts. Tree lines with a Forest Path in them stay after loading a game."],
+		["Mana", "The Mana button shows the mana icon, the mana in blue under it, and a cooldown sweep until mana is full."],
+		["Forest Path", "Costs 100 mana and shows its research picture."],
+		["Walls and gates", "Masons build walls only on the borders of their own forts. Allies may pass through your gates. Enemy workers can no longer be given orders."],
+		["Armies", "Armies may build bridges into unexplored land. Armies are no longer pulled back to the barracks. Retreat opens after 15 seconds of battle. Shift-click armies in the outliner to select several."],
+		["Battles", "Soldiers lunge only when they strike. Garrison soldiers wear their own gear. Risen Dead look like ghouls and Army of Death / Risen Dead can be turned on or off. The bear's health bar is back. Armies at a wall are seen and heard hitting it."],
+		["Other", "Sacred Pyre has its pyre art. The Retrofit menu updates each payday. The Thug Den notice counts Thugs in training. Dungeon ransoms skip allies. The star-fell notice and the Players box have a close X. No more \"Paused \" with nothing after it."]]},
 	{"v": "Godot 0.43.5", "date": "December 23, 2026", "items": [
 		["Flanking", "New research for every race. Flanking (Military I, 100): melee soldiers strike any enemy up to 2 places to either side of the one across from them. Enhanced Flanking (Military II, 150, needs Flanking): up to 3. The nearest enemy is still struck first."]]},
 	{"v": "Godot 0.43.4", "date": "December 23, 2026", "items": [

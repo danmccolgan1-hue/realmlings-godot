@@ -209,7 +209,7 @@ static func events_payday(g) -> void:
 		for x in ids:
 			if g.seats[x].fallen or dungeons(g, x).is_empty():
 				continue
-			var ys: Array = ids.filter(func(y): return y != x and not g.seats[y].fallen and g.seats[x].met.has(y))
+			var ys: Array = ids.filter(func(y): return y != x and not g.seats[y].fallen and g.seats[x].met.has(y) and not g.allied(x, y))   # (0.44.0: never an ally)
 			if ys.is_empty():
 				continue
 			var r := Mulberry32.from_string("%s:envoy:%d:%d" % [str(g.world.seed), n, x])
