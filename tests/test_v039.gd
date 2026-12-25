@@ -29,8 +29,8 @@ func run() -> Array:
 	wf.x = boss.x + 20
 	wf.y = boss.y
 	g.step_scouts(g.t)
-	if g.units.has(wf):
-		errs.append("a Wayfinder beside a boss survived")
+	if not g.units.has(wf):   # (0.44.18, Daniel: yours explore a boss's province and run back: they get away now)
+		errs.append("a Wayfinder of yours running from a boss was killed")
 	g.units.erase(gang)
 	g.units.erase(boss)
 	# --- capitals: a computer's capital on foreign ground turns it and its 3 nearest provinces to its home terrain

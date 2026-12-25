@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.18", "date": "December 25, 2026", "items": [
+		["Exploring", "Wayfinders, Striders and Scouts may be sent into a province with bandits or a monster: they explore it and run straight back."]]},
 	{"v": "Godot 0.44.17", "date": "December 25, 2026", "items": [
 		["Voices", "A Druid, Mage or Warlock travelling on its own (like Eliwen's first Druid) now speaks with its own voice, not the infantry's."]]},
 	{"v": "Godot 0.44.16", "date": "December 25, 2026", "items": [

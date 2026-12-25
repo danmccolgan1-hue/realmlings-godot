@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.17)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.18)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-25: 0.44.18
+- Your Wayfinders / Striders / Scouts may be sent into a province with seen bandits or a boss (not through one:
+  can_enter / boss_block keep q != tgt): bandit_flee now covers bosses, the province counts as explored (wf) and he
+  runs back; a fleeing one of yours escapes a boss too (step_scouts). Death Mountain still shut. tests/test_v044.gd.
 
 ## 2026-12-25: 0.44.17
 - Sound.kind_of: an army that is at least half Mages (Eliwen's starting Druid is an army holding one) is "mage", so

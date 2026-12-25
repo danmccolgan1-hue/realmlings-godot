@@ -2212,8 +2212,8 @@ func can_enter(u: Dictionary, q: int, tgt: int, seen := {}) -> bool:
 		ok = not wars.is_empty() and nation_of(q) != 0 and hostile(ME, nation_of(q))
 	if not ok:
 		return false
-	if u.kind == WAYFINDER and u.owner == ME and (seen.bandits.has(q) if not seen.is_empty() else bandits_seen_in(q)):
-		return false
+	if u.kind == WAYFINDER and u.owner == ME and q != tgt and (seen.bandits.has(q) if not seen.is_empty() else bandits_seen_in(q)):
+		return false   # (0.44.18: he may still be sent into one: he explores it and runs back; he won't walk through one)
 	if u.kind == MASON and (seen.danger.has(q) if not seen.is_empty() else mason_danger(u, q)):
 		return false
 	if not nation_ok(u, q):
@@ -2258,7 +2258,7 @@ func wayfinder_no_route(u: Dictionary, target: int) -> String:
 	if not known and not all_nbr[target].any(func(n): return explored.has(n)):
 		return "He can only explore a province next to land you know. Explore the land in between first."
 	var why_at := func(q: int) -> String:
-		if bandits_seen_in(q):
+		if q != target and bandits_seen_in(q):   # (0.44.18: he may be sent into one, not through one)
 			return "bandits were seen in %s" % prov_name(q)
 		if boss_block(u, q, target):
 			return "a monster guards %s" % prov_name(q)
@@ -2728,12 +2728,12 @@ func step_unit(u: Dictionary, dt: float) -> void:
 					if u.get("retreating", false) and hostiles_in(u.prov, u.owner).is_empty():
 						u.retreating = false
 					u.scouting = wp.enter if (u.kind == WAYFINDER and u.owner == ME and not explored.has(wp.enter)) else null
-					if u.kind == WAYFINDER and boss_in(u.prov) != null:   # 0.39.0: a Wayfinder who walks into a boss's province dies
+					if u.kind == WAYFINDER and u.owner != ME and boss_in(u.prov) != null:   # 0.39.0: a Wayfinder who walks into a boss's province dies
 						u.path = []
 						u.moving = false
 						civ_killed(u, boss_in(u.prov), t, u.owner == ME)
 						return
-					if u.kind == WAYFINDER and u.owner == ME and bandit_flee(u):
+					if u.kind == WAYFINDER and u.owner == ME and bandit_flee(u):   # (0.44.18: a boss too: he explores and runs back)
 						time = 0
 						continue
 					if u.scouting != null:
@@ -8939,9 +8939,13 @@ func step_patrols(now: float, dt: float) -> void:
 # web: content.js banditFlee(u): a Wayfinder stepping into a gang's province sees them and runs back
 func bandit_flee(u: Dictionary) -> bool:
 	var p: int = u.prov
-	if not bandits_in(p) or not u.has("lastProv"):
+	var boss = boss_in(p)
+	if (not bandits_in(p) and boss == null) or not u.has("lastProv"):
 		return false
 	var what := "a Bandit Gang"   # 0.40.0: what scared him off (a monster by its name)
+	if boss != null:   # 0.44.18: a boss: he sees it, the province is explored, and he runs back
+		boss.seen = true
+		what = str(boss.get("name", "a monster"))
 	for v in units:
 		if v.get("bandit", false) and v.prov == p:
 			v.seen = true
@@ -8971,7 +8975,7 @@ func bandit_flee(u: Dictionary) -> bool:
 	else:
 		u.fleeing = true
 	if u.owner == ME:
-		toast(str(Races.words("%s ran into %s and is scurrying back, unharmed. Wayfinders can't go there until it is gone.", race(u.owner))) % [u.name, what], true)
+		toast(str(Races.words("%s explored %s, ran into %s and is scurrying back, unharmed.", race(u.owner))) % [u.name, prov_name(p), what], true)
 		sfx("wn_enemy")
 	return true
 
@@ -9049,8 +9053,8 @@ func step_scouts(now: float) -> void:
 			continue
 		# 0.19.7: a Wayfinder or Mason within reach of an enemy army or a monster is killed
 		var killer = near_foe(u, at)
-		if killer != null and u.kind == WAYFINDER and u.get("fleeing", false) and killer.get("bandit", false) and killer.get("boss") == null:
-			killer = null   # 0.39.0: a Wayfinder escaping a monster or a bandit gang gets away (a boss still kills)
+		if killer != null and u.kind == WAYFINDER and u.get("fleeing", false) and killer.get("bandit", false) and (killer.get("boss") == null or mine):
+			killer = null   # 0.39.0: a Wayfinder escaping a monster or a bandit gang gets away (0.44.18: yours from a boss too)
 		if killer != null:
 			civ_killed(u, killer, now, mine)
 			continue
@@ -10107,7 +10111,7 @@ func boss_in(p: int):
 
 ## nobody enters Death Mountain; computer nations only walk into a boss's province on purpose
 func boss_block(u: Dictionary, q: int, tgt: int) -> bool:
-	return is_death_mtn(q) or (nations.has(u.owner) and q != tgt and boss_in(q) != null)
+	return is_death_mtn(q) or ((nations.has(u.owner) or (u.kind == WAYFINDER and u.owner == ME)) and q != tgt and boss_in(q) != null)
 
 
 func spawn_bosses() -> void:
