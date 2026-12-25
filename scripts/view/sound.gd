@@ -12,7 +12,7 @@ const SFX_FILES := {
 	"mv_wayfinder": 1.00, "mv_mason": 0.53, "mv_army": 1.00, "mv_cavalry": 1.00, "mv_mage": 0.63, "mv_ogre": 0.64,
 	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
 	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
-	"bat_loop": 0.56, "bat_blades": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
+	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
 	"war_declare": 0.60, "war_alarm": 0.56, "war_peace": 0.67, "war_fort_win": 0.78, "war_fort_lose": 0.68,
 	"pr_research": 0.50, "pr_research_magic": 0.60, "pr_trained": 0.51, "pr_survey": 0.84,
 	"mg_life": 0.48, "mg_death": 0.56, "mg_arcane": 0.41, "mg_rift": 0.62, "mg_risen": 1.00, "mg_school": 0.58,
@@ -354,7 +354,7 @@ func _battle_loop(g) -> void:
 			s.loop = true
 		loop.stream = s
 		loop.volume_db = linear_to_db(0.0001)
-		loop.play()
+		loop.play(randf() * maxf(0.0, s.get_length() - 5.0))   # (0.44.13: Daniel's long battle; each fight starts somewhere new)
 
 
 # web: sound.js sndWatch: a hostile army stepping into your land
