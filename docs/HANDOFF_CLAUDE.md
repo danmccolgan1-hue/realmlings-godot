@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.8)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.9)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,10 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-25: 0.44.9
+- A magical note under every Mage / Warlock / Druid take (tools/art/voice_magic_note.py, run after
+  cut_voice_lines.py: four rising bell notes and a shimmer, Mage bright, Warlock low, Druid airy, at ~22%).
 
 ## 2026-12-25: 0.44.8
 - Daniel's voice lines (Documents\Realmlings\voice lines, one WAV per unit and action, several takes each): cut
