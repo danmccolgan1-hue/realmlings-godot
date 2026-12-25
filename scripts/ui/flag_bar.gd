@@ -67,20 +67,8 @@ func flag_list() -> Array:
 			out.append({"id": "peace100:%d" % w.id, "img": "peace", "label": "Call for peace", "tip": ("Warscore +100 against the %s: call for peace and take what you want. Left-click to open Diplomacy" if s > 0 else "Warscore −100 against the %s: call for peace (surrender) before they take more. Left-click to open Diplomacy") % g.player_info(o).name})
 		if left <= WAR_TIMER_SHOW and left > 0 and w.get("parent") == null and not Victory.crowns_on(g):   # (0.32.0: none in Capture All Crowns)
 			out.append({"id": "wpt:%d" % w.id, "img": "wptimer", "warn": true, "n": ceili(left), "label": "White peace", "tip": "The war with the %s ends in white peace in %d s unless a peace deal is made. Left-click to open Diplomacy" % [g.player_info(o).name, ceili(left)]})
-	# v98: economic spells ready (v102 #27: not while there is no room for what they bring in)
-	var sc = g.current_school()
-	if sc != null:
-		for F in SPELL_FLAGS:
-			if sc != F.school or not g.lvl(F.k):   # (0.44.1: each caster has his own cooldown: ready_caster checks it)
-				continue
-			var full := func(k): return g.stock[k] >= g.storage_cap(k)
-			if (F.k == "graverob" and full.call("gold")) or (F.k == "trading" and Game.RES.all(full)):
-				continue
-			var c = g.ready_caster(F.k, F.mana)
-			if c == null:
-				continue
-			var nm: String = g.spell_name(F.k)
-			out.append({"id": "spell:" + F.k, "img": F.img, "tip": "%s is ready and %s can cast it. Left-click to select him, right-click to dismiss" % [nm, c.name]})
+	# (0.44.15, Daniel: no "ready" flags for Grave Robbing, Interdimensional Trading or the Sacred Pyre: each caster
+	# has his own cooldown now)
 	# v102: right-clicked flags stay hidden until their reason goes away, or a new place for them turns up
 	var ids := {}
 	for f in out:
