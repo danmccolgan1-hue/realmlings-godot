@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.13)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.14)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-25: 0.44.14
+- Champion / Protector select takes 1-3 say "Milord", 4-6 "Milady" (pocketsphinx, checked by ear by Daniel's
+  recording order); Sound.TAKE_SEX plays only those fitting the owner's leader (`sex_of`). Their move lines say
+  neither, so all play.
 
 ## 2026-12-25: 0.44.13
 - bat_blades.mp3 = Daniel's 4:42 battle recording (voice lines\Bat_blades.wav): the sound looped under a battle of

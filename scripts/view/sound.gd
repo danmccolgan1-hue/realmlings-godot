@@ -54,6 +54,9 @@ const VOICE_SETS := {
 	"ogre": {"swamp": "ogre"}}
 const VOICE_DIR := "res://assets/audio/voice_lines/"
 const VOICE_ALIAS := {"rider_sel": "infantry_sel"}   # (0.44.11: a Rider answers like a Footman; its horse sets off)
+# 0.44.14 (Daniel): Champions and Protectors answer "Milord" or "Milady": takes 1-3 say "Milord", 4-6 "Milady"
+# (heard by speech recognition); only those for the leader's sex play (leaders' "sex" in data/web/v105.json).
+const TAKE_SEX := {"champion_sel": ["m", "m", "m", "f", "f", "f"], "protector_sel": ["m", "m", "m", "f", "f", "f"]}
 const VOICE_LEVEL := 0.71   # (0.44.10: all sounds evened out; the voices about -22 LUFS in play)
 
 static var inst: Sound
@@ -292,9 +295,16 @@ func say(u, k: String, act: String) -> bool:
 	if set_name == "" or not takes.has(key):
 		return false
 	var list: Array = takes[key]
-	var i := randi() % list.size()
-	if list.size() > 1 and i == int(last_take.get(key, -1)):
-		i = (i + 1 + randi() % (list.size() - 1)) % list.size()
+	var pick := range(list.size())
+	if TAKE_SEX.has(key):   # (Milord for a lord, Milady for a lady)
+		var sx = main.game.sex_of(u.owner)
+		var fit := pick.filter(func(j): return j < TAKE_SEX[key].size() and TAKE_SEX[key][j] == sx)
+		if not fit.is_empty():
+			pick = fit
+	var i: int = pick[randi() % pick.size()]
+	if pick.size() > 1 and i == int(last_take.get(key, -1)):
+		var others := pick.filter(func(j): return j != i)
+		i = others[randi() % others.size()]
 	last_take[key] = i
 	unit_voice.stop()
 	unit_voice.stream = list[i]
