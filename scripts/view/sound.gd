@@ -267,6 +267,8 @@ static func kind_of(u) -> String:
 				cav += u.troops[k]
 			if inst.main.game.DSTATS.get(k, {}).get("ogre", false):   # (0.44.7: Ogres have their own voice)
 				ogre += u.troops[k]
+		if inst.main.game.mages_in(u) * 2 >= n:   # (0.44.17: a Mage / Druid / Warlock travelling as an army speaks as one)
+			return "mage"
 		if ogre * 2 > n:
 			return "ogre"
 		return "cavalry" if cav * 2 > n else "soldier"
