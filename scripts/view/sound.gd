@@ -26,6 +26,17 @@ const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "w
 # web: v102.js MUSIC_TRACKS (the Realmlings, the menus and the tutorial play the tavern piece)
 const MUSIC_TRACKS := {"tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
 const VOICES := 12
+# 0.44.8: Daniel's voice lines (assets/audio/voice_lines/<set>_<sel|mv>_<n>.mp3, one file per take): which set speaks
+# for a kind of unit of each race. A kind or race with none keeps the old sound.
+const VOICE_SETS := {
+	"wayfinder": {"realm": "wayfinder", "swamp": "strider", "wood": "scout"},
+	"mason": {"realm": "mason", "swamp": "wright"},
+	"mage": {"realm": "mage", "swamp": "warlock", "wood": "druid"},
+	"soldier": {"realm": "infantry", "swamp": "berserker", "wood": "protector"},
+	"cavalry": {"wood": "champion"},
+	"ogre": {"swamp": "ogre"}}
+const VOICE_DIR := "res://assets/audio/voice_lines/"
+const VOICE_LEVEL := 0.8
 
 static var inst: Sound
 
@@ -41,6 +52,9 @@ var music_vol := 0.0      # the music's current level (0..1), faded toward music
 var track := ""
 var swap_t := -1.0         # fading out to change track
 var voice: AudioStreamPlayer
+var takes := {}            # "<set>_<sel|mv>" -> its takes (0.44.8)
+var last_take := {}        # the take played last for each, so the next one is another
+var unit_voice: AudioStreamPlayer   # a new line cuts off the one before
 var campfire: AudioStreamPlayer
 var campfire_vol := 0.0
 const CAMPFIRE := "res://assets/audio/menu_campfire.ogg"   # (a 30-second loop)
@@ -80,6 +94,19 @@ func _ready() -> void:
 		campfire.stream = cf
 	voice = AudioStreamPlayer.new()
 	add_child(voice)
+	unit_voice = AudioStreamPlayer.new()
+	add_child(unit_voice)
+	for kind in VOICE_SETS:
+		for rc in VOICE_SETS[kind]:
+			for act in ["sel", "mv"]:
+				var key: String = VOICE_SETS[kind][rc] + "_" + act
+				var list := []
+				var n := 1
+				while ResourceLoader.exists("%s%s_%d.mp3" % [VOICE_DIR, key, n]):
+					list.append(load("%s%s_%d.mp3" % [VOICE_DIR, key, n]))
+					n += 1
+				if not list.is_empty():
+					takes[key] = list
 	# every button gives the paper tick (web: the document click listener)
 	get_tree().node_added.connect(_on_node)
 	_hook(get_tree().root)
@@ -220,13 +247,35 @@ static func kind_of(u) -> String:
 	return ""
 
 
-## Units set off: their footsteps. web: sound.js sndMove
+## Units set off: their footsteps. web: sound.js sndMove. 0.44.8: and one of their voice lines, the footsteps softer.
 static func move(units: Array) -> void:
 	if units.is_empty():
 		return
 	var k := kind_of(units[0])
 	if k != "":
-		play("mv_" + ("army" if k == "soldier" else k))
+		var spoke := inst != null and inst.say(units[0], k, "mv")
+		play("mv_" + ("army" if k == "soldier" else k), -1, 0.5 if spoke else 1.0)
+
+
+## 0.44.8: one of a unit's takes for an action ("sel" or "mv"), picked at random (never the same twice running).
+## False when its race has no voice lines for that kind of unit.
+func say(u, k: String, act: String) -> bool:
+	if not Settings.sfx_on or main == null or main.game == null:
+		return false
+	var set_name: String = VOICE_SETS.get(k, {}).get(main.game.race(u.owner), "")
+	var key := set_name + "_" + act
+	if set_name == "" or not takes.has(key):
+		return false
+	var list: Array = takes[key]
+	var i := randi() % list.size()
+	if list.size() > 1 and i == int(last_take.get(key, -1)):
+		i = (i + 1 + randi() % (list.size() - 1)) % list.size()
+	last_take[key] = i
+	unit_voice.stop()
+	unit_voice.stream = list[i]
+	unit_voice.volume_db = linear_to_db(maxf(0.0001, VOICE_LEVEL * Settings.sfx_vol))
+	unit_voice.play()
+	return true
 
 
 ## A warning shown soon after a click or key press: the error thunk (web: ui_error on a refused order).
@@ -311,7 +360,7 @@ func _selection() -> void:
 	if was != "" and key.begins_with(was) and key.length() > was.length():
 		return
 	var k := kind_of(hud.selection[0])
-	if k != "":
+	if k != "" and not say(hud.selection[0], k, "sel"):   # (0.44.8: their voice lines, else the old sound)
 		sfx("sel_" + ("soldier" if k == "cavalry" else k))
 
 

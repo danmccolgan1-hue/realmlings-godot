@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.7)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.8)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,13 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-25: 0.44.8
+- Daniel's voice lines (Documents\Realmlings\voice lines, one WAV per unit and action, several takes each): cut
+  at the silences into one MP3 per take (tools/art/cut_voice_lines.py: the takes found, padded, loudness evened)
+  in assets/audio/voice_lines/<set>_<sel|mv>_<n>.mp3. Sound.VOICE_SETS picks the set by kind and race; `say()`
+  plays a random take (never the same twice running) on `unit_voice` (a new line cuts the last). Selecting: the
+  voice instead of sel_*; moving: the voice plus the footsteps at half volume. No lines (Architect, Rider): old.
 
 ## 2026-12-24: 0.44.7
 - Ogres' own sounds (sihil ogre1.wav): mv_ogre = its 1st grunt (0–1.0 s), sel_ogre = its 3rd (3.17–4.01 s).
