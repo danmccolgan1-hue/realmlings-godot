@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.9)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.10)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,14 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-25: 0.44.10
+- The magical note redone to Daniel's picks, "barely there" (LEVEL 0.055): Mage a soft sparkle swell, Warlock a
+  bubbling swamp brew, Druid one airy flute note (voice_magic_note.py; re-run cut_voice_lines.py first).
+- All sounds evened out: SFX_FILES volumes set from each file's loudness (ebur128) so in play stingers (war_, wn_,
+  bat_win / lose, research, school) ≈ −21 LUFS, spells −22, unit / building sounds and the battle loop −24,
+  clashes / falls / hammering −28; files too quiet for that were raised (bld_outpost +5.3 dB, mv_army, mv_cavalry,
+  mv_wayfinder, bld_done). Voices VOICE_LEVEL 0.71 (≈ −22). A new file: measure it and set its volume the same way.
 
 ## 2026-12-25: 0.44.9
 - A magical note under every Mage / Warlock / Druid take (tools/art/voice_magic_note.py, run after

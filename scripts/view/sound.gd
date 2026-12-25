@@ -5,17 +5,18 @@ extends Node
 ## tutorial.js (TUT_AUDIO: a voice line per tutorial step, when one exists).
 ## The rules only name the sounds (Game.sfx); this node plays them. Switches and volumes live in Settings.
 
-# web: sound.js SFX_FILES (name -> its own volume)
+# web: sound.js SFX_FILES (name -> its own volume). 0.44.10: evened out from each file's loudness (LUFS): stingers
+# -21 in play, spells -22, unit sounds and building -24, the battle loop -24, clashes / falls / hammering -28
 const SFX_FILES := {
-	"sel_wayfinder": 0.7, "sel_mason": 0.7, "sel_soldier": 0.7, "sel_mage": 0.7, "sel_ogre": 0.7,
-	"mv_wayfinder": 0.5, "mv_mason": 0.55, "mv_army": 0.6, "mv_cavalry": 0.6, "mv_mage": 0.5, "mv_ogre": 0.6,
-	"ui_click": 0.35, "ui_panel": 0.5, "ui_error": 0.45,
-	"bld_work": 0.4, "bld_done": 0.7, "bld_outpost": 0.65,
-	"bat_loop": 0.75, "bat_blades": 0.3, "bat_fall": 0.4, "bat_win": 0.8, "bat_lose": 0.8,
-	"war_declare": 0.9, "war_alarm": 0.9, "war_peace": 0.8, "war_fort_win": 0.8, "war_fort_lose": 0.8,
-	"pr_research": 0.55, "pr_research_magic": 0.6, "pr_trained": 0.55, "pr_survey": 0.5,
-	"mg_life": 0.65, "mg_death": 0.65, "mg_arcane": 0.65, "mg_rift": 0.7, "mg_risen": 0.55, "mg_school": 0.8,
-	"wn_exhaust": 0.85, "wn_unrest": 0.8, "wn_enemy": 0.8, "wn_ally": 0.8,
+	"sel_wayfinder": 0.56, "sel_mason": 0.62, "sel_soldier": 0.72, "sel_mage": 0.50, "sel_ogre": 0.71,
+	"mv_wayfinder": 1.00, "mv_mason": 0.53, "mv_army": 1.00, "mv_cavalry": 1.00, "mv_mage": 0.63, "mv_ogre": 0.64,
+	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
+	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
+	"bat_loop": 0.56, "bat_blades": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
+	"war_declare": 0.60, "war_alarm": 0.56, "war_peace": 0.67, "war_fort_win": 0.78, "war_fort_lose": 0.68,
+	"pr_research": 0.50, "pr_research_magic": 0.60, "pr_trained": 0.51, "pr_survey": 0.84,
+	"mg_life": 0.48, "mg_death": 0.56, "mg_arcane": 0.41, "mg_rift": 0.62, "mg_risen": 1.00, "mg_school": 0.58,
+	"wn_exhaust": 0.66, "wn_unrest": 0.82, "wn_enemy": 0.54, "wn_ally": 0.48,
 	"wn_meet": 0.6, "ui_confirm": 0.55, "ui_deny": 0.5}   # (0.19: these three are made by synth(), not files)
 # the smallest gap between two plays of the same sound (seconds); web: SFX_GAP
 const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
@@ -36,7 +37,7 @@ const VOICE_SETS := {
 	"cavalry": {"wood": "champion"},
 	"ogre": {"swamp": "ogre"}}
 const VOICE_DIR := "res://assets/audio/voice_lines/"
-const VOICE_LEVEL := 0.8
+const VOICE_LEVEL := 0.71   # (0.44.10: all sounds evened out; the voices about -22 LUFS in play)
 
 static var inst: Sound
 

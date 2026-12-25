@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.44.10", "date": "December 25, 2026", "items": [
+		["Voices", "The magical note is fainter: a soft sparkle for Mages, a bubbling brew for Warlocks, a flute note for Druids."],
+		["Sound", "All sound effects and voices evened out, so none is much louder than the rest: alarms and fanfares a little above unit sounds, battle clashes and hammering below."]]},
 	{"v": "Godot 0.44.9", "date": "December 25, 2026", "items": [
 		["Voices", "Mages, Warlocks and Druids speak over a magical note."]]},
 	{"v": "Godot 0.44.8", "date": "December 25, 2026", "items": [
