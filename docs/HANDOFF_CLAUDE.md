@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.10)
+# Handoff for a new Claude conversation (2026-12-13, version 0.44.11)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,10 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-25: 0.44.11
+- Architect voice lines (3 move, 4 select). Realm Riders: move = one of four 1.6 s stretches of the galloping horse
+  (rider_mv_1..4, no footsteps on top), select = the Footmen's takes (VOICE_ALIAS rider_sel -> infantry_sel).
 
 ## 2026-12-25: 0.44.10
 - The magical note redone to Daniel's picks, "barely there" (LEVEL 0.055): Mage a soft sparkle swell, Warlock a

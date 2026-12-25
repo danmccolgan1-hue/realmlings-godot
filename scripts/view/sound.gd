@@ -31,12 +31,13 @@ const VOICES := 12
 # for a kind of unit of each race. A kind or race with none keeps the old sound.
 const VOICE_SETS := {
 	"wayfinder": {"realm": "wayfinder", "swamp": "strider", "wood": "scout"},
-	"mason": {"realm": "mason", "swamp": "wright"},
+	"mason": {"realm": "mason", "swamp": "wright", "wood": "architect"},
 	"mage": {"realm": "mage", "swamp": "warlock", "wood": "druid"},
 	"soldier": {"realm": "infantry", "swamp": "berserker", "wood": "protector"},
-	"cavalry": {"wood": "champion"},
+	"cavalry": {"realm": "rider", "wood": "champion"},
 	"ogre": {"swamp": "ogre"}}
 const VOICE_DIR := "res://assets/audio/voice_lines/"
+const VOICE_ALIAS := {"rider_sel": "infantry_sel"}   # (0.44.11: a Rider answers like a Footman; its horse sets off)
 const VOICE_LEVEL := 0.71   # (0.44.10: all sounds evened out; the voices about -22 LUFS in play)
 
 static var inst: Sound
@@ -255,6 +256,8 @@ static func move(units: Array) -> void:
 	var k := kind_of(units[0])
 	if k != "":
 		var spoke := inst != null and inst.say(units[0], k, "mv")
+		if spoke and k == "cavalry" and inst.main.game.race(units[0].owner) == "realm":
+			return   # (0.44.11: the Rider's take is its horse already)
 		play("mv_" + ("army" if k == "soldier" else k), -1, 0.5 if spoke else 1.0)
 
 
@@ -264,7 +267,7 @@ func say(u, k: String, act: String) -> bool:
 	if not Settings.sfx_on or main == null or main.game == null:
 		return false
 	var set_name: String = VOICE_SETS.get(k, {}).get(main.game.race(u.owner), "")
-	var key := set_name + "_" + act
+	var key: String = VOICE_ALIAS.get(set_name + "_" + act, set_name + "_" + act)
 	if set_name == "" or not takes.has(key):
 		return false
 	var list: Array = takes[key]
