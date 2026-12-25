@@ -282,7 +282,8 @@ static func move(units: Array) -> void:
 		var spoke := inst != null and inst.say(units[0], k, "mv")
 		if spoke and k == "cavalry" and inst.main.game.race(units[0].owner) == "realm":
 			return   # (0.44.11: the Rider's take is its horse already)
-		play("mv_" + ("army" if k == "soldier" else k), -1, 0.5 if spoke else 1.0)
+		var under := "army" if k == "soldier" or (spoke and k in ["cavalry", "ogre"]) else k   # (0.44.16: Champions and Ogres march like infantry under their voice)
+		play("mv_" + under, -1, 0.5 if spoke else 1.0)
 
 
 ## 0.44.8: one of a unit's takes for an action ("sel" or "mv"), picked at random (never the same twice running).
