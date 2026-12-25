@@ -27,6 +27,22 @@ const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "w
 # web: v102.js MUSIC_TRACKS (the Realmlings, the menus and the tutorial play the tavern piece)
 const MUSIC_TRACKS := {"tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
 const VOICES := 12
+# 0.44.12 (Daniel): the sounds as they were before the new ones (0.44.4) are kept in assets/audio/sfx_original. Set
+# CLASSIC to true to play those again, with their old volumes and no voice lines.
+const CLASSIC := false
+const CLASSIC_DIR := "res://assets/audio/sfx_original/"
+const CLASSIC_FILES := {   # their volumes then
+	"sel_wayfinder": 0.7, "sel_mason": 0.7, "sel_soldier": 0.7, "sel_mage": 0.7,
+	"mv_wayfinder": 0.5, "mv_mason": 0.55, "mv_army": 0.6, "mv_cavalry": 0.6, "mv_mage": 0.5,
+	"ui_click": 0.35, "ui_panel": 0.5, "ui_error": 0.45,
+	"bld_work": 0.4, "bld_done": 0.7, "bld_outpost": 0.65,
+	"bat_loop": 0.75, "bat_blades": 0.3, "bat_fall": 0.4, "bat_win": 0.8, "bat_lose": 0.8,
+	"war_declare": 0.9, "war_peace": 0.8, "war_fort_win": 0.8, "war_fort_lose": 0.8,
+	"pr_research": 0.55, "pr_research_magic": 0.6, "pr_trained": 0.55, "pr_survey": 0.5,
+	"mg_life": 0.65, "mg_death": 0.65, "mg_arcane": 0.65, "mg_rift": 0.7, "mg_risen": 0.55, "mg_school": 0.8,
+	"wn_exhaust": 0.85, "wn_unrest": 0.8, "wn_enemy": 0.8, "wn_ally": 0.8,
+	"wn_meet": 0.6, "ui_confirm": 0.55, "ui_deny": 0.5}   # (0.19: these three are made by synth(), not files)
+
 # 0.44.8: Daniel's voice lines (assets/audio/voice_lines/<set>_<sel|mv>_<n>.mp3, one file per take): which set speaks
 # for a kind of unit of each race. A kind or race with none keeps the old sound.
 const VOICE_SETS := {
@@ -72,8 +88,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for k in SFX_FILES:
 		var path := "res://assets/audio/sfx/%s.mp3" % k
+		if CLASSIC and ResourceLoader.exists(CLASSIC_DIR + k + ".mp3"):
+			path = CLASSIC_DIR + k + ".mp3"
 		if ResourceLoader.exists(path):
 			buf[k] = load(path)
+	if CLASSIC and buf.has("war_declare"):
+		buf["war_alarm"] = buf["war_declare"]   # (one war sound then)
 	# 0.19: a fanfare for meeting a nation, a confirming knock for orders that start a building or an upgrade, and
 	# a low buzz for a refused road; made here (no files to import)
 	buf["wn_meet"] = synth([[523.25, 0.0, 0.32], [659.25, 0.16, 0.32], [783.99, 0.32, 0.6], [1046.5, 0.32, 0.6]], 0.42)
@@ -205,7 +225,8 @@ func sfx(name: String, prov := -1, vol := 1.0) -> void:
 				p = q
 	p.stream = buf[name]
 	p.pitch_scale = 1.0 if SFX_STEADY.has(name) else randf_range(0.95, 1.05)
-	p.volume_db = linear_to_db(maxf(0.0001, SFX_FILES[name] * near * vol * Settings.sfx_vol))
+	var lv: float = CLASSIC_FILES.get(name, SFX_FILES[name]) if CLASSIC else SFX_FILES[name]
+	p.volume_db = linear_to_db(maxf(0.0001, lv * near * vol * Settings.sfx_vol))
 	p.play()
 
 
@@ -264,7 +285,7 @@ static func move(units: Array) -> void:
 ## 0.44.8: one of a unit's takes for an action ("sel" or "mv"), picked at random (never the same twice running).
 ## False when its race has no voice lines for that kind of unit.
 func say(u, k: String, act: String) -> bool:
-	if not Settings.sfx_on or main == null or main.game == null:
+	if CLASSIC or not Settings.sfx_on or main == null or main.game == null:
 		return false
 	var set_name: String = VOICE_SETS.get(k, {}).get(main.game.race(u.owner), "")
 	var key: String = VOICE_ALIAS.get(set_name + "_" + act, set_name + "_" + act)
