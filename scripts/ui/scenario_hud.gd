@@ -145,17 +145,27 @@ func _on_event(ev: Dictionary) -> void:
 			_show_end(str(ev.result))
 
 
+## 0.45.4: the color a speaker's words come in, by race (a leader's own "say" color comes first).
+const SAY_COLOR := {"realm": "#5aa0ff", "swamp": "#8fd16a", "wood": "#c79bf2"}
+
 ## A trigger's message: its speaker and the quests, the game paused until it is closed.
 func _notify(ev: Dictionary) -> void:
 	var pics := []
 	var text := str(ev.text)
+	var speech := {}
 	var L = GameData.c("LEADERS").get(str(ev.speaker))
 	if L != null:
 		pics.append(Hud.leader_icon(str(ev.speaker)))
-		text = "%s the %s:\n%s" % [L.name, L.title, text]
+		# (0.45.4: the speaker's words come one at a time, bold in the speaker's color with a thin black outline)
+		speech = {"name": str(L.full) if L.get("campaign", false) else "%s the %s" % [L.name, L.title], "words": text,
+			"color": Color(str(L.get("say", SAY_COLOR.get(str(L.race), "#5aa0ff"))))}
 	var Q := Scenario.shown_quests(game).filter(func(q): return q.status == "active")
+	var rest := ""
 	if not Q.is_empty():
-		text += "\n\n" + "\n".join(Q.map(func(q): return "• %s%s" % [q.title, (": " + q.text) if q.text != "" else ""]))
+		rest = "\n\n" + "\n".join(Q.map(func(q): return "• %s%s" % [q.title, (": " + q.text) if q.text != "" else ""]))
+		text += rest
+	if not speech.is_empty():
+		speech.rest = rest
 	pauses += 1
 	game.paused = true
 	var close := func(_id):
@@ -166,9 +176,9 @@ func _notify(ev: Dictionary) -> void:
 	var title := str(ev.title) if str(ev.title) != "" else str(game.scn.get("title", ""))
 	var choices := [{"id": "ok", "label": "Continue", "why": null}]
 	if hud.dialog.visible:
-		hud.dialog_queue.append([title, text, choices, close, pics])
+		hud.dialog_queue.append([title, text, choices, close, pics, speech])
 	else:
-		hud.dialog.ask(title, text, choices, close, pics)
+		hud.dialog.ask(title, text, choices, close, pics, speech)
 
 
 ## Victory or Defeat: the art, the stats, Continue or End Game (the game waits, paused).

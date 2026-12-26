@@ -187,19 +187,43 @@ func _site_rows(sites: Array) -> Control:
 	return v
 
 
+## 0.45.4: the scenario's own quests (main and side), as Player 1 sees them, by id.
+func _scn_quests() -> Dictionary:
+	var out := {}
+	if not game.scn.is_empty():
+		for q in Scenario.shown_quests(game):
+			out["scn:" + str(q.id)] = q
+	return out
+
+
 func _refresh() -> void:
 	var ids := entries(game)
 	var sites := _sites()
-	if sel != "" and not game.quest_log.has(sel):
+	var SQ := _scn_quests()
+	if sel != "" and not game.quest_log.has(sel) and not SQ.has(sel):
 		sel = ""
-	var k := str(ids) + sel + str(sites) + str(ids.map(func(id): return [game.quest_log[id], Quests.icon_slots(game, game.ME, id)]))
+	var k := str(ids) + sel + str(sites) + str(SQ) + str(ids.map(func(id): return [game.quest_log[id], Quests.icon_slots(game, game.ME, id)]))
 	if k == key:
 		return
 	key = k
 	UiKit.clear(win.body)
 	if not sites.is_empty():
 		win.body.add_child(_site_rows(sites))
-	if ids.is_empty():
+	for kind in ["main", "side"]:   # (0.45.4: the scenario's main and side quests, above the relics' quests)
+		var these := SQ.keys().filter(func(x): return SQ[x].kind == kind)
+		if these.is_empty():
+			continue
+		var hd := UiKit.ink(17)
+		hd.text = "Main quests" if kind == "main" else "Side quests"
+		win.body.add_child(hd)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 6)
+		for x in these:
+			cv.add_child(_scn_row(x, SQ[x]))
+		win.body.add_child(cv)
+	if ids.is_empty() and not SQ.is_empty():
+		pass
+	elif ids.is_empty():
 		var l := UiKit.rich(16, 420)
 		l.text = Quests.words(game, game.ME, "No quests yet. Your Wayfinders find relics by surveying and digging; picking one up starts its quest.")
 		win.body.add_child(l)
@@ -264,10 +288,65 @@ func _row(qid: String) -> Control:
 	return pc
 
 
+## 0.45.4: a scenario quest's row: its title in its state's color, and how it stands; click it for its page.
+const SCN_STATE := {"active": "", "completed": "Complete", "failed": "Failed"}
+
+func _scn_row(id: String, q: Dictionary) -> Control:
+	var on := sel == id
+	var colr: Color = DONE if q.status == "completed" else FAILED if q.status == "failed" else ACTIVE
+	var pc := PanelContainer.new()
+	var bx := UiKit.box(Color("#fff1b8") if on else Color("#fbf6e8"), 6, 2 if on else 1, UiKit.INK if on else Color(UiKit.INK, 0.35))
+	bx.set_content_margin_all(0)
+	pc.add_theme_stylebox_override("panel", bx)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(430, 44)
+	b.pressed.connect(func():
+		sel = "" if sel == id else id
+		key = "")
+	pc.add_child(b)
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 10
+	h.offset_right = -12
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	var chev := UiKit.ink(18)
+	chev.text = "◂" if on else "▸"
+	chev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(chev)
+	var nm := UiKit.ink(17)
+	nm.text = str(q.title)
+	nm.add_theme_color_override("font_color", colr)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nm.clip_text = true
+	h.add_child(nm)
+	var right := UiKit.ink(14)
+	right.text = str(SCN_STATE.get(q.status, ""))
+	right.add_theme_color_override("font_color", colr)
+	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(right)
+	return pc
+
+
 ## 0.41.0: the open quest's page: its relics (with their marks) and all its texts.
 func _detail() -> void:
 	if sel == "":
 		det.panel.hide()
+		return
+	if sel.begins_with("scn:"):   # (0.45.4: a scenario quest: its title and text)
+		var SQ := _scn_quests()
+		var q0: Dictionary = SQ.get(sel, {})
+		det.title.text = str(q0.get("title", "")) + (("   " + str(SCN_STATE.get(q0.get("status", ""), ""))) if SCN_STATE.get(q0.get("status", ""), "") != "" else "")
+		UiKit.clear(det.body)
+		var bt := UiKit.rich(15, 560)
+		bt.text = ("Main quest" if q0.get("kind", "main") == "main" else "Side quest") + "\n\n" + str(q0.get("text", ""))
+		det.body.add_child(bt)
+		det.panel.show()
+		_layout.call_deferred()
 		return
 	var st: Dictionary = game.quest_log[sel]
 	var q: Dictionary = Quests.quest(sel)

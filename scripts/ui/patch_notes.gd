@@ -5,6 +5,10 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.4", "date": "December 26, 2026", "items": [
+		["Clouds", "On a smaller map the drifting clouds come only as far out as they would on a full 199-province map."],
+		["Quest Log", "A scenario's Main quests and Side quests are listed in the Quest Log; click one for its text."],
+		["Dialog", "A speaker's words come one word at a time, bold in their own color (Ensign and Captain Martin blue, Captain Anders orange) with a thin black outline. A click shows the rest at once."]]},
 	{"v": "Godot 0.45.3", "date": "December 26, 2026", "items": [
 		["Bandits", "A scenario's Bandit Gangs look like the soldiers chosen for them."]]},
 	{"v": "Godot 0.45.2", "date": "December 26, 2026", "items": [

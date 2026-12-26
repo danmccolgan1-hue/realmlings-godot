@@ -8,6 +8,11 @@ var text: RichTextLabel
 var row: VBoxContainer
 var pics: HBoxContainer
 var on_pick: Callable
+var typing := 0.0     # 0.45.4: a speaker's words appear one at a time (characters shown so far, as a float)
+var type_to := -1     # how many characters the words end at (-1: nothing typing)
+var word_ends := []   # where each word ends, in visible characters
+const WORDS_PER_S := 4.5
+signal speaking(on: bool)   # (for a portrait that talks while the words come; Daniel's art later)
 
 
 func _ready() -> void:
@@ -34,9 +39,30 @@ func _ready() -> void:
 
 ## choices: [{id, label, why}]; `f(id)` is called with the pick ("close" when closed without one). A label's
 ## bracketed end ("Rob them (+120 gold)") goes on its own line, without the brackets. images: shown above the text.
-func ask(title: String, body: String, choices: Array, f: Callable, images := []) -> void:
+func ask(title: String, body: String, choices: Array, f: Callable, images := [], speech := {}) -> void:
 	win.title.text = title
 	text.text = body
+	type_to = -1
+	text.visible_characters = -1
+	if not speech.is_empty():   # 0.45.4: {"name", "words", "color", "rest"}: the speaker's words, bold in their color with a thin black outline, one word at a time
+		var col: String = Color(speech.get("color", Color("#5aa0ff"))).to_html(false)
+		var head := "[outline_size=4][outline_color=#1d1a22][b][color=#%s]%s:[/color][/b][/outline_color][/outline_size]\n" % [col, str(speech.get("name", ""))]
+		var words := "[outline_size=4][outline_color=#1d1a22][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [col, str(speech.words).replace("[", "[lb]")]
+		text.text = head + words + str(speech.get("rest", ""))
+		var start := str(speech.get("name", "")).length() + 2
+		word_ends = []
+		var w := str(speech.words)
+		var i := 0
+		while i < w.length():
+			while i < w.length() and w[i] != " " and w[i] != "\n":
+				i += 1
+			word_ends.append(start + i)
+			while i < w.length() and (w[i] == " " or w[i] == "\n"):
+				i += 1
+		type_to = start + w.length()
+		typing = 0.0
+		text.visible_characters = int(word_ends[0]) if not word_ends.is_empty() else -1
+		speaking.emit(true)
 	on_pick = f
 	UiKit.clear(pics)
 	for tex in images:
@@ -73,7 +99,29 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [])
 	UiKit.center.call_deferred(win.panel)
 
 
+func _process(dt: float) -> void:
+	if type_to < 0 or not visible:
+		return
+	typing += dt * WORDS_PER_S   # (in words)
+	var n := int(floor(typing)) + 1
+	if n >= word_ends.size():
+		finish_typing()
+		return
+	text.visible_characters = int(word_ends[n - 1])
+
+
+## Shows the rest of the words at once (a click while they are still coming).
+func finish_typing() -> void:
+	if type_to >= 0:
+		text.visible_characters = -1
+		type_to = -1
+		speaking.emit(false)
+
+
 func pick(id: String) -> void:
+	if type_to >= 0 and id != "close":   # (the first click finishes the words; the next one picks)
+		finish_typing()
+		return
 	hide()
 	var f := on_pick
 	on_pick = Callable()

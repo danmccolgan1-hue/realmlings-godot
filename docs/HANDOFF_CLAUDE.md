@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.4)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.4
+- map_layers._paint_clouds: on maps under 199 provinces the fade uses fit_zoom * sqrt(n/199), so the drifting clouds come at the zoom a 199-province map would show them.
+- quest_log.gd: Scenario.shown_quests(g) listed as "Main quests" / "Side quests" (ids "scn:<id>"), page with the quest's text.
+- DialogBox.ask(..., speech := {name, words, color, rest}): bold colored outlined words, typed per word (WORDS_PER_S 4.5, visible_characters at word ends); first click finishes, signal speaking(on) for a future talking portrait. scenario_hud._notify passes speech; color = LEADERS[id].say (Martins #5aa0ff, Anders #ff9f43) else SAY_COLOR by race. hud dialog_queue entries carry a 6th element.
 
 ## 2026-12-26: 0.45.3
 - A gang a scenario placed (`a.placed`) is drawn as the soldiers chosen (Art.bandit_look skips the random-race

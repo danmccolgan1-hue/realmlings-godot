@@ -403,7 +403,8 @@
    "campaign": true,
    "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
    "id": "ensign_martin",
-   "full": "Ensign Martin"
+   "full": "Ensign Martin",
+   "say": "#5aa0ff"
   },
   "captain_martin": {
    "race": "realm",
@@ -415,7 +416,8 @@
    "campaign": true,
    "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
    "id": "captain_martin",
-   "full": "Captain Martin"
+   "full": "Captain Martin",
+   "say": "#5aa0ff"
   },
   "captain_anders": {
    "race": "realm",
@@ -427,7 +429,8 @@
    "campaign": true,
    "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
    "id": "captain_anders",
-   "full": "Captain Anders"
+   "full": "Captain Anders",
+   "say": "#ff9f43"
   }
  },
  "LUMBER_LEADERS": [

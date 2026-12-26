@@ -895,6 +895,11 @@ func _paint_clouds(ci: CanvasItem) -> void:
 	if view.no_clouds:   # (0.23.0: the scenario editor)
 		return
 	var fit := view.fit_zoom()
+	# (0.45.4: on a smaller map, the clouds come at the zoom they would on a full 199-province one, not at its own
+	# "whole map" zoom, which is much closer in)
+	var n: int = maxi(1, view.world.get("provinces", []).size())
+	if n < 199:
+		fit *= sqrt(float(n) / 199.0)
 	var ca := clampf(0.8 - (cam_zoom() / fit - 1) * 0.45, 0, 0.8)
 	if ca <= 0.02:
 		return

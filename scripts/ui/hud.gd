@@ -1299,7 +1299,7 @@ func _process(_delta: float) -> void:
 		return
 	if not dialog.visible and not dialog_queue.is_empty():
 		var dq: Array = dialog_queue.pop_front()
-		dialog.ask(dq[0], dq[1], dq[2], dq[3] if dq[3].is_valid() else func(_id): pass, dq[4])
+		dialog.ask(dq[0], dq[1], dq[2], dq[3] if dq[3].is_valid() else func(_id): pass, dq[4], dq[5] if dq.size() > 5 else {})
 	paused_label.text = _paused_text()   # (0.44.0: no "Paused by " with an empty name)
 	if game.school_popup:
 		game.do("close_school_popup")
