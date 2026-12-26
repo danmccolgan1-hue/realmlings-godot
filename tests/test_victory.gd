@@ -148,7 +148,7 @@ func _boss(errs: Array) -> void:
 func _treasure(errs: Array) -> void:
 	var g := _game("treasure")
 	var pieces := g.digs.values().filter(func(d): return str(d.item) == "trmap").size()
-	if g.quest_pick != ["treasure"] or pieces != 17 or g.digs.values().any(func(d): return str(d.item) != "trmap") or g.star_next >= 0:
+	if g.quest_pick != ["treasure"] or pieces != 17 or g.digs.values().any(func(d): return str(d.item) != "trmap" and not d.get("cache", false)) or g.star_next >= 0:
 		errs.append("treasure: quests %s, %d pieces, stars %s" % [g.quest_pick, pieces, g.star_next])
 	if Quests.icon_of("trmap") != "jmap" or QuestLogWindow.item_tex("trmap") == null:
 		errs.append("treasure: the map piece's icon")

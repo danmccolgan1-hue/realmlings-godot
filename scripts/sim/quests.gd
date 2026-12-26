@@ -124,6 +124,27 @@ static func place_digs(g, picked: Array) -> void:
 				g.digs[pool.pop_back()] = {"item": id, "shown": false, "star": false}
 
 
+## 0.45.8: every full-map game buries resource caches: 20 on a 199-province map (fewer on a smaller one), each
+## 50, 100 or 250 gold, wood or food, found by surveying and dug up like a common relic. (Scenarios place their own.)
+const CACHES := 20
+const CACHE_SIZES := [50, 100, 250]
+const CACHE_KINDS := ["gold", "wood", "food"]
+
+static func place_caches(g) -> void:
+	var ban := dig_ban(g)
+	var pool := []
+	for i in g.world.provinces.size():
+		if not ban.has(i) and not g.digs.has(i) and not g.world.provinces[i].get("lake", false) and not g.unique_ban(i):
+			pool.append(i)
+	var r := Mulberry32.from_string(str(g.world.seed) + ":caches")
+	r.shuffle(pool)
+	var n := mini(pool.size(), maxi(3, int(round(CACHES * g.world.provinces.size() / 199.0))))
+	for k in n:
+		var kind: String = CACHE_KINDS[int(floor(r.next() * 3))]
+		var amt: int = CACHE_SIZES[int(floor(r.next() * 3))]
+		g.digs[pool[k]] = {"item": "", "shown": false, "star": false, "reward": {kind: amt}, "cache": true}
+
+
 ## A new full-map game's quests: chosen, buried, and the Reliquary on every human nation's build lists.
 ## sw: a scenario's switches (0.22.0): relics (the Lost Armaments' dig sites), monsters (the beasts), stars.
 static func setup(g, sw: Dictionary = {}) -> void:
@@ -658,6 +679,14 @@ static func _dig_reward(g, u: Dictionary, p: int, rw: Dictionary, alone: bool) -
 		tell(g, o, "%s dug up %s in %s!" % [u.name, " and ".join(got) if not got.is_empty() else "nothing", g.prov_name(p)])
 		if g.seats.has(o):
 			g.in_seat(o, func(): g.sfx("wn_ally", p))
+	var res := []   # 0.45.8: a cache of resources: a pop-up for the player who dug it up
+	for k in ["gold", "wood", "food"]:
+		if int(rw.get(k, 0)) > 0:
+			res.append("%d %s" % [int(rw[k]), k])
+	if not res.is_empty() and g.seats.has(o):
+		g.in_seat(o, func():
+			if g.on_dialog.is_valid() and g.ME == g.view_seat:
+				g.on_dialog.call("A Cache Found", "We have discovered a cache of %s!" % " and ".join(res), [{"id": "ok", "label": "Splendid", "why": null}], func(_x): pass))
 
 
 ## 0.45.1: a Bandit Gang a scenario gave something to carry (`drop`) is wiped out: it goes to the nation that beat it

@@ -12,7 +12,8 @@ var on_pick: Callable
 var typing := 0.0     # 0.45.4: a speaker's words appear one at a time (characters shown so far, as a float)
 var type_to := -1     # how many characters the words end at (-1: nothing typing)
 var word_ends := []   # where each word ends, in visible characters
-const WORDS_PER_S := 4.5
+var _first_len := 0
+const LETTER_S := 0.05   # 0.45.8: one letter every 0.05 s
 signal speaking(on: bool)   # (for a portrait that talks while the words come; Daniel's art later)
 
 
@@ -84,7 +85,8 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 				i += 1
 		type_to = start + w.length()
 		typing = 0.0
-		text.visible_characters = int(word_ends[0]) if not word_ends.is_empty() else -1
+		_first_len = int(word_ends[0]) - start if not word_ends.is_empty() else 0
+		text.visible_characters = start
 		speaking.emit(true)
 	on_pick = f
 	UiKit.clear(pics)
@@ -134,15 +136,14 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 func _process(dt: float) -> void:
 	if type_to < 0 or not visible:
 		return
-	typing += dt * WORDS_PER_S   # (in words)
-	var n := int(floor(typing)) + 1
-	if n >= word_ends.size():
+	typing += dt / LETTER_S   # (in letters)
+	var n := int(word_ends[0]) - _first_len + int(floor(typing)) + 1
+	if n >= type_to:
 		finish_typing()
 		return
-	text.visible_characters = int(word_ends[n - 1])
+	text.visible_characters = n
 
 
-## Shows the rest of the words at once (a click while they are still coming).
 func finish_typing() -> void:
 	if type_to >= 0:
 		text.visible_characters = -1

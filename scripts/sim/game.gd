@@ -3260,12 +3260,7 @@ func survey_finds(u: Dictionary) -> void:
 		sfx("wn_ally")
 		if on_dialog.is_valid() and ME == view_seat:
 			on_dialog.call("Intact Ruins", "%s has found intact ruins of an ancient temple in %s! Our findings here will give us a leap forward!\n\n%s" % [u.name, prov_name(p), note], [{"id": "ok", "label": "Splendid", "why": null}], func(_x): pass)
-	if world.provinces[p].terrain == "desert" and not finds.has(p) and not treasure_rolled.has(p):
-		treasure_rolled[p] = true
-		if Mulberry32.from_string(str(world.seed) + ":treasure:" + str(p)).next() < GameData.c("TREASURE_CHANCE"):
-			finds[p] = {"id": "treasure", "done": true}
-			stock.gold += TREASURE_GOLD
-			toast("%s has found a forgotten treasure in the sand: +%d gold." % [u.name, TREASURE_GOLD])
+	# (0.45.8: no more Forgotten Treasure in the deserts: the resource caches buried at the start take its place)
 
 
 # web: tech.js reqMet() for Realmlings (reqOf: `req`; `reqSw` is for the other races). The tech trees come in step 7.
@@ -3970,6 +3965,17 @@ func compute_fog() -> void:
 			vis[p] = true
 	for p in vis:
 		exp[p] = true
+	# 0.45.8: a province newly explored (a building or tower going up beside it, anything) shows the gangs and
+	# monsters standing in it, as a Wayfinder finding them would
+	var fresh := {}
+	for p in exp:
+		if not explored.has(p):
+			fresh[p] = true
+	if not fresh.is_empty():
+		for u in units:
+			if u.get("bandit", false) and fresh.has(u.prov) and not u.get("moving", false):
+				u.seen = true
+				u.seenAt = u.prov
 	visible = vis
 	explored = exp
 
@@ -10412,6 +10418,8 @@ static func new_world(seed: String, leader_id := "", slots := [], start := "cent
 		Quests.setup(g, sw)
 	if scenario.is_empty():
 		Victory.after_quests(g)
+		if QUESTS:
+			Quests.place_caches(g)   # (0.45.8: resource caches to dig up)
 	g.assign_leader(leader_id)
 	for o in g.seat_ids():
 		if o != HOST:

@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.8", "date": "December 26, 2026", "items": [
+		["Bandits", "A province explored by a building or tower going up beside it shows the Bandit Gangs and monsters in it, in every game."],
+		["Caches", "Every game buries about 20 caches of 50, 100 or 250 gold, wood or food (fewer on smaller maps). Survey to find one and dig it up with a scouting unit. Digging one up shows \"We have discovered a cache of ...\"."],
+		["Treasure", "Surveying a desert no longer turns up Forgotten Treasure: the caches take its place."],
+		["Dialog", "A speaker's words come one letter at a time, one every 0.05 seconds."]]},
 	{"v": "Godot 0.45.7", "date": "December 26, 2026", "items": [
 		["Dialog", "A speaker's words are in the color of the nation they lead (black for a black nation, teal for a teal one); a very dark color gets a light outline so it can be read. A leader who leads no nation in the level keeps their own color."]]},
 	{"v": "Godot 0.45.6", "date": "December 26, 2026", "items": [

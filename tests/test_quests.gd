@@ -89,11 +89,19 @@ func _map(g: Game, errs: Array) -> void:
 		if str(it.quest) in g.quest_pick:
 			want += int(it.sites)
 	var free: int = g.world.provinces.size() - Quests.dig_ban(g).size()
-	if g.digs.size() != mini(want, free):
-		errs.append("map: %d dig sites, want %d" % [g.digs.size(), mini(want, free)])
+	var relic_digs := g.digs.keys().filter(func(p): return not g.digs[p].get("cache", false))   # (0.45.8: the resource caches apart)
+	if relic_digs.size() != mini(want, free):
+		errs.append("map: %d dig sites, want %d" % [relic_digs.size(), mini(want, free)])
+	var caches := g.digs.values().filter(func(d): return d.get("cache", false))
+	if caches.size() != 20 or caches.any(func(d): return d.shown or d.reward.size() != 1 or not (int(d.reward.values()[0]) in Quests.CACHE_SIZES)):
+		errs.append("map: %d resource caches %s" % [caches.size(), caches.slice(0, 3)])
 	var ban := Quests.dig_ban(g)
 	for p in g.digs:
 		var d: Dictionary = g.digs[p]
+		if d.get("cache", false):
+			if ban.has(p):
+				errs.append("map: a cache at %d, where nothing may be buried" % p)
+			continue
 		if ban.has(p):
 			errs.append("map: a dig site at %d, where nothing may be buried" % p)
 		if d.shown or d.star or not (str(Quests.item(d.item).quest) in g.quest_pick):
