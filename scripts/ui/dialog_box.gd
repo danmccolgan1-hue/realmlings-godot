@@ -65,9 +65,12 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 	type_to = -1
 	text.visible_characters = -1
 	if not speech.is_empty():   # 0.45.4: {"name", "words", "color", "rest"}: the speaker's words, bold in their color with a thin black outline, one word at a time
-		var col: String = Color(speech.get("color", Color("#5aa0ff"))).to_html(false)
-		var head := "[outline_size=9][outline_color=#000000][b][color=#%s]%s:[/color][/b][/outline_color][/outline_size]\n" % [col, str(speech.get("name", ""))]
-		var words := "[outline_size=9][outline_color=#000000][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [col, str(speech.words).replace("[", "[lb]")]
+		var c0 := Color(speech.get("color", Color("#5aa0ff")))
+		var col: String = c0.to_html(false)
+		# (0.45.7: a dark nation color, black or near it, gets a light outline instead, so it can still be read)
+		var ol := "#f3ead2" if c0.get_luminance() < 0.22 else "#000000"
+		var head := "[outline_size=9][outline_color=%s][b][color=#%s]%s:[/color][/b][/outline_color][/outline_size]\n" % [ol, col, str(speech.get("name", ""))]
+		var words := "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, col, str(speech.words).replace("[", "[lb]")]
 		text.text = head + words + str(speech.get("rest", ""))
 		var start := str(speech.get("name", "")).length() + 2
 		word_ends = []

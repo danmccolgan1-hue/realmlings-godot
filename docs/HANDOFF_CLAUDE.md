@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.6)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.7)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.7
+- scenario_hud._say_color: the speaker's nation color (player_info of the seat/nation whose leader is the speaker), else LEADERS.say, else SAY_COLOR by race. DialogBox: luminance < 0.22 → outline #f3ead2 instead of black.
 
 ## 2026-12-26: 0.45.6
 - captain_anders say color red #e8413a.

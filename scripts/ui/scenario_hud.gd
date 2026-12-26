@@ -148,6 +148,25 @@ func _on_event(ev: Dictionary) -> void:
 ## 0.45.4: the color a speaker's words come in, by race (a leader's own "say" color comes first).
 const SAY_COLOR := {"realm": "#5aa0ff", "swamp": "#8fd16a", "wood": "#c79bf2"}
 
+## 0.45.7: a speaker talks in the color of the nation they lead in this game; a leader who leads none uses their
+## own "say" color, else their race's.
+func _say_color(id: String, L: Dictionary) -> Color:
+	var who := []
+	if game.leader == id:
+		who.append(game.ME)
+	for o in game.nations:
+		if str(game.nations[o].get("leader", "")) == id:
+			who.append(o)
+	for o in game.seat_ids():
+		if o != game.ME and game.in_seat(o, func(): return game.leader) == id:
+			who.append(o)
+	if not who.is_empty():
+		var pi = game.player_info(who[0])
+		if pi != null and str(pi.get("color", "")) != "":
+			return Color(str(pi.color))
+	return Color(str(L.get("say", SAY_COLOR.get(str(L.race), "#5aa0ff"))))
+
+
 ## A trigger's message: its speaker and the quests, the game paused until it is closed.
 func _notify(ev: Dictionary) -> void:
 	var pics := []
@@ -158,7 +177,7 @@ func _notify(ev: Dictionary) -> void:
 		pics.append(Hud.leader_icon(str(ev.speaker)))
 		# (0.45.4: the speaker's words come one at a time, bold in the speaker's color with a thin black outline)
 		speech = {"name": str(L.full) if L.get("campaign", false) else "%s the %s" % [L.name, L.title], "words": text,
-			"color": Color(str(L.get("say", SAY_COLOR.get(str(L.race), "#5aa0ff"))))}
+			"color": _say_color(str(ev.speaker), L)}
 	var Q := Scenario.shown_quests(game).filter(func(q): return q.status == "active")
 	var rest := ""
 	if not Q.is_empty():
