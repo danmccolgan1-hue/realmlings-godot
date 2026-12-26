@@ -476,6 +476,7 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 		if gg.prov >= 0 and gg.prov < g.G.provs.size() and not gg.troops.is_empty():
 			var a := g.spawn_bandit(gg.prov)
 			a.troops = gg.troops.duplicate()
+			a.placed = true   # (drawn as the soldiers chosen, not as a gang of a random race)
 			if gg.drop != "":
 				a.drop = gg.drop
 				used[gg.drop] = true

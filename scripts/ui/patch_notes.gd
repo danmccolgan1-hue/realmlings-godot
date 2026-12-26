@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.3", "date": "December 26, 2026", "items": [
+		["Bandits", "A scenario's Bandit Gangs look like the soldiers chosen for them."]]},
 	{"v": "Godot 0.45.2", "date": "December 26, 2026", "items": [
 		["Bandits", "Bandit Gangs of any race's soldiers look like them (no more black dots). An army that beats a gang carrying a relic picks it up when no Reliquary has room."],
 		["Scenario editor", "Hidden Gold Deposits can be placed, with or without the game's own."]]},

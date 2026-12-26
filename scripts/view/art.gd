@@ -96,8 +96,8 @@ static func bandit_look(u: Dictionary, race: String, kind: String) -> Array:
 			return ["swamp", kind, kind]
 		if kind.begins_with("d-wd-"):
 			return ["wood", kind, kind]
-	if not u.get("bandit", false) or u.get("monster") != null or u.get("race") == null:
-		return [race, kind, kind]
+	if not u.get("bandit", false) or u.get("monster") != null or u.get("race") == null or u.get("placed", false):
+		return [race, kind, kind]   # (0.45.3: a gang a scenario placed looks like the soldiers chosen: Footmen are Footmen)
 	var r := str(u.race)
 	if kind == "d-sword" and BANDIT_LOOK.has(r):
 		return [r, BANDIT_LOOK[r][0], BANDIT_LOOK[r][1]]
