@@ -91,6 +91,11 @@ const BANDIT_GEAR := {"d-bandit-swamp": {"id": "d-bandit-swamp", "race": "swamp"
 	"d-bandit-wood": {"id": "d-bandit-wood", "race": "wood", "weapon": "rapier", "base": "d-wd-sword"}}
 
 static func bandit_look(u: Dictionary, race: String, kind: String) -> Array:
+	if u.get("bandit", false) and u.get("monster") == null:   # (0.45.2: a gang a scenario made of any race's soldiers)
+		if kind.begins_with("d-sw-"):
+			return ["swamp", kind, kind]
+		if kind.begins_with("d-wd-"):
+			return ["wood", kind, kind]
 	if not u.get("bandit", false) or u.get("monster") != null or u.get("race") == null:
 		return [race, kind, kind]
 	var r := str(u.race)

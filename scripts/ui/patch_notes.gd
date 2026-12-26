@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.2", "date": "December 26, 2026", "items": [
+		["Bandits", "Bandit Gangs of any race's soldiers look like them (no more black dots). An army that beats a gang carrying a relic picks it up when no Reliquary has room."],
+		["Scenario editor", "Hidden Gold Deposits can be placed, with or without the game's own."]]},
 	{"v": "Godot 0.45.1", "date": "December 26, 2026", "items": [
 		["Scenario editor", "All research on one screen, with buttons to shut away or give whole groups (Military, each school of magic). Bandit Gangs can be placed with the soldiers you choose and something to drop. Dig sites can be placed, holding a relic, resources or research."],
 		["Campaign", "A first campaign quest: the Bandits' Map, in three pieces carried by bandits, leading to a hoard of 1000 gold."]]},

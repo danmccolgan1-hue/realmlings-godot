@@ -20,6 +20,7 @@ extends RefCounted
 ##              "gangs": [{"prov", "troops": {kind: n}, "drop": item id or ""}] (0.45.1: Bandit Gangs that stay put),
 ##              "digs": [{"prov", "item": relic id or "", "gold", "wood", "food", "tech": id or "", "shown": bool}]
 ##              (0.45.1: dig sites; a quest's prize site stays hidden until its quest shows it),
+##              "deposits": [prov] (0.45.2: Hidden Gold Deposits), "deposits_only": bool (no others at random),
 ##              "wars": [[a, b]], "alliances": [[a, b]]},
 ##   "triggers": [], "quests": []   (step 5)
 ## }
@@ -143,6 +144,8 @@ static func normalize(d: Dictionary) -> Dictionary:
 		for k in gg.get("troops", {}):
 			tr[str(k)] = int(gg.troops[k])
 		out.gangs.append({"prov": int(gg.prov), "troops": tr, "drop": str(gg.get("drop", ""))})
+	out.deposits = R.get("deposits", []).map(func(x): return int(x))
+	out.deposits_only = bool(R.get("deposits_only", false))
 	out.digs = R.get("digs", []).map(func(x): return {"prov": int(x.prov), "item": str(x.get("item", "")), "gold": int(x.get("gold", 0)),
 		"wood": int(x.get("wood", 0)), "food": int(x.get("food", 0)), "tech": str(x.get("tech", "")), "shown": bool(x.get("shown", false))})
 	out.explored = _by_player(R.get("explored", {}), func(v): return v.map(func(x): return int(x)))
@@ -461,6 +464,13 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 	for pr in R.wars:
 		if ok.call(pr[0], 0) and ok.call(pr[1], 0) and pr[0] != pr[1]:
 			g.new_war(ids[pr[0]], ids[pr[1]], null)
+	if R.get("deposits_only", false):   # (0.45.2: Hidden Gold Deposits as placed: none of the game's own)
+		g.scn.deposits_only = true
+		for y in g.yields:
+			y.deposit = false
+	for p in R.get("deposits", []):
+		if p >= 0 and p < g.yields.size():
+			g.yields[p].deposit = true
 	var used := {}   # (0.45.1: the relics the gangs and dig sites hold: their campaign quests join the game)
 	for gg in R.get("gangs", []):
 		if gg.prov >= 0 and gg.prov < g.G.provs.size() and not gg.troops.is_empty():

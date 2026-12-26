@@ -677,8 +677,22 @@ static func gang_dropped(g, a: Dictionary, b: Dictionary) -> void:
 	if not winner:
 		drop(g, int(b.prov), [id])
 		return
-	var where := give(g, winner, id, null, int(b.prov))
-	tell(g, winner, "%s is beaten and drops %s! %s" % [str(a.name), item_name(id), "It goes into your Reliquary." if where == "reliquary" else "No Reliquary has room: it lies in a chest where they fell."])
+	if deposit(g, winner, id):
+		tell(g, winner, "%s is beaten and drops %s! It goes into your Reliquary." % [str(a.name), item_name(id)])
+		check(g, winner)
+		return
+	# (0.45.2: no Reliquary with room: the army that won carries it, and it goes in once one has room)
+	var carrier = null
+	for v in g.units:
+		if v.owner == winner and v.kind == "army" and int(v.prov) == int(b.prov) and not v.get("_gone", false):
+			carrier = v
+			break
+	if carrier != null:
+		bag(carrier).append(id)
+		tell(g, winner, "%s is beaten and drops %s! %s carries it until a Reliquary of yours has room." % [str(a.name), item_name(id), str(carrier.name)])
+	else:
+		drop(g, int(b.prov), [id])
+		tell(g, winner, "%s is beaten and drops %s in a chest where they fell: send a Wayfinder to pick it up." % [str(a.name), item_name(id)])
 	check(g, winner)
 
 

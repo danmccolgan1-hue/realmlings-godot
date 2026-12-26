@@ -6502,7 +6502,7 @@ func finish_develop(p: int) -> void:
 		y[r.luck[L]] += 1
 		r.add[r.luck[L]] += 1
 	var deep := false
-	if not r.deep and dev_rand.call() < DEV.deep:
+	if not r.deep and dev_rand.call() < DEV.deep and not scn.get("deposits_only", false):   # (0.45.2: a scenario's own deposits only)
 		r.deep = true
 		deep = true
 		y.deposit = true
@@ -8287,6 +8287,17 @@ func pure_damage(a: Dictionary, dmg: float) -> int:
 
 func remove_army(a: Dictionary) -> void:
 	a._gone = true
+	if a.get("bag") is Array and not a.bag.is_empty():   # (0.45.2: a relic an army carried: to another army there, else a chest)
+		var next = null
+		for v in units:
+			if v.owner == a.owner and v.kind == "army" and v.prov == a.prov and not is_same(v, a) and not v.get("_gone", false):
+				next = v
+				break
+		if next != null:
+			Quests.bag(next).append_array(a.bag)
+			a.bag.clear()
+		else:
+			Quests.unit_lost(self, a)
 	units = units.filter(func(v): return not is_same(v, a))
 	if a.owner == ME:
 		compute_income()

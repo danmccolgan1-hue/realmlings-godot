@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,12 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.2
+- Gangs of other races' soldiers drew as black dots: `Art.bandit_look` takes the race from a d-sw- / d-wd- design.
+- A beaten gang's relic with no Reliquary room goes in the winning army's bag (deposited when a Reliquary has room,
+  counted as carried); `remove_army` hands a bag to another army there, else drops it in a chest.
+- Editor tool "Gold deposit" (`preset.deposits`, `deposits_only`: none at random, and no deep-survey ones either).
 
 ## 2026-12-26: 0.45.1 (editor: research picker, Bandit Gangs, dig sites; the Bandits' Map)
 - Setup tab: "Choose research…" opens a full-screen picker (`_open_research`): columns Government, Military, Magic

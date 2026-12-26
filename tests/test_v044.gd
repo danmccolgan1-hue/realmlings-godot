@@ -121,9 +121,17 @@ func _bandit_map(errs: Array) -> void:
 	sc.preset.gangs = [{"prov": far, "troops": {"d-sword": 6}, "drop": "bmap"}]
 	sc.preset.digs = [{"prov": far - 1, "item": "bmap_hoard", "gold": 0, "wood": 0, "food": 0, "tech": "", "shown": false},
 		{"prov": far - 2, "item": "", "gold": 300, "wood": 0, "food": 0, "tech": "", "shown": true}]
+	sc.preset.deposits = [far - 3]
+	sc.preset.deposits_only = true
 	var keep := Game.QUESTS
 	Game.QUESTS = true
 	var g := Scenario.start(Scenario.normalize(sc), "cormac")
+	var deps := []
+	for p in g.yields.size():
+		if g.yields[p].deposit:
+			deps.append(p)
+	if deps != [far - 3]:
+		errs.append("gold deposits: %s, want only %d" % [deps, far - 3])
 	Game.QUESTS = keep
 	var gangs := g.units.filter(func(u): return u.get("bandit", false) and u.prov == far and u.get("monster") == null)
 	if gangs.is_empty() or int(gangs[0].troops.get("d-sword", 0)) != 6 or str(gangs[0].get("drop", "")) != "bmap":
@@ -135,9 +143,12 @@ func _bandit_map(errs: Array) -> void:
 	elif g.in_seat(Game.HOST, func(): return Quests.dig_seen(g, far - 1)):
 		errs.append("bandit map: the hidden site can be seen")
 	if gangs.size() > 0:
+		var win = g.in_seat(Game.HOST, func(): return g.new_army(far, {"d-sword": 5}))
 		Quests.gang_dropped(g, gangs[0], {"start": {Game.HOST: 1}, "prov": far})
-		if Quests.carried(g, Game.HOST, "bmap") + Quests.count(g, Game.HOST, "bmap") == 0 and not g.chests.has(far):
-			errs.append("bandit map: the beaten gang dropped nothing")
+		if Quests.carried(g, Game.HOST, "bmap") + Quests.count(g, Game.HOST, "bmap") == 0:
+			errs.append("bandit map: the army that beat the gang isn't carrying its piece")
+		elif not (win.get("bag", []) as Array).has("bmap"):
+			errs.append("bandit map: the piece isn't in the winning army's bag")
 	Quests.acquire(g, Game.HOST, "banditmap")
 	Quests.advance(g, Game.HOST, "banditmap")
 	if g.digs.get(far - 1, {}).get("hidden", true):

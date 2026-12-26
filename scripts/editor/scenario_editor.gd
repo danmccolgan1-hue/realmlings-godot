@@ -788,9 +788,16 @@ func _fill_setup() -> void:
 	cs.toggled.connect(func(on): t_dig.shown = on)
 	dr3.add_child(cs)
 	v.add_child(dr3)
+	var dp := _tool_row(v, "deposit", "Gold deposit", "Click a province to hide a Gold Deposit there (again to take it away): surveying finds it, and a Gold Mine can be built on it")
+	var only := _check("No others at random", 13)
+	only.button_pressed = sc.preset.get("deposits_only", false)
+	only.tooltip_text = "On: only the deposits placed here exist. Off: the game also hides its own (1 in 20 provinces, 1 in 4 deserts)"
+	only.toggled.connect(func(on): _change(func(): sc.preset.deposits_only = on, false))
+	dp.add_child(only)
 	var nd: int = sc.preset.get("digs", []).size()
 	var ng: int = sc.preset.get("gangs", []).size()
-	v.add_child(_label("%d Bandit Gang%s and %d dig site%s placed. Bandits that drop a quest's relic start that quest (the Quests switch must be on)." % [ng, "" if ng == 1 else "s", nd, "" if nd == 1 else "s"], 13))
+	var ndp: int = sc.preset.get("deposits", []).size()
+	v.add_child(_label("%d Bandit Gang%s, %d dig site%s and %d Gold Deposit%s placed. Bandits that drop a quest's relic start that quest (the Quests switch must be on)." % [ng, "" if ng == 1 else "s", nd, "" if nd == 1 else "s", ndp, "" if ndp == 1 else "s"], 13))
 	_head(v, "Wars and alliances at the start", 19)
 	for a in range(1, players + 1):
 		for b in range(a + 1, players + 1):
@@ -1324,10 +1331,22 @@ func _use_tool(p: int, at: Vector2) -> void:
 					var D: Dictionary = t_dig.duplicate()
 					D.prov = p
 					sc.preset.digs.append(D))
+		"deposit":
+			if P.get("lake", false):
+				_say("Not in a lake.")
+				return
+			_change(func():
+				var D: Array = sc.preset.get("deposits", [])
+				if D.has(p):
+					D.erase(p)
+				else:
+					D.append(p)
+				sc.preset.deposits = D)
 		"erase":
 			_change(func():
 				var R: Dictionary = sc.preset
 				R.gangs = R.get("gangs", []).filter(func(x): return x.prov != p)
+				R.deposits = R.get("deposits", []).filter(func(x): return x != p)
 				R.digs = R.get("digs", []).filter(func(x): return x.prov != p)
 				R.settlements = R.settlements.filter(func(s): return s.prov != p)
 				R.buildings = R.buildings.filter(func(b): return b.prov != p)
@@ -1492,6 +1511,12 @@ func _draw_overlay() -> void:
 			overlay.draw_line(c - Vector2(mk, -mk), c + Vector2(mk, -mk), Color(0, 0, 0, 0.8), mk * 0.6)
 			overlay.draw_line(c - Vector2(mk, mk), c + Vector2(mk, mk), col, mk * 0.35)
 			overlay.draw_line(c - Vector2(mk, -mk), c + Vector2(mk, -mk), col, mk * 0.35)
+	for dp in sc.preset.get("deposits", []):   # (0.45.2: Gold Deposits: a gold coin)
+		if dp >= 0 and dp < G.provs.size():
+			var c3: Vector2 = Vector2(G.provs[dp].ic[0], G.provs[dp].ic[1]) + Vector2(0, 70)
+			overlay.draw_circle(c3, mk * 1.1, Color(0, 0, 0, 0.8))
+			overlay.draw_circle(c3, mk * 0.9, Color("#f2c14e"))
+			overlay.draw_string(font, c3 + Vector2(-mk * 0.5, mk * 0.4), "$", HORIZONTAL_ALIGNMENT_CENTER, mk, int(mk * 1.2), Color("#6b4a12"))
 	for gg in sc.preset.get("gangs", []):
 		if gg.prov >= 0 and gg.prov < G.provs.size():
 			var c2: Vector2 = Vector2(G.provs[gg.prov].ic[0], G.provs[gg.prov].ic[1]) + Vector2(60, 40)
