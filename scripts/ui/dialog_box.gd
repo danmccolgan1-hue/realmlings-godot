@@ -7,6 +7,7 @@ var win: Dictionary
 var text: RichTextLabel
 var row: VBoxContainer
 var pics: HBoxContainer
+var side: TextureRect   # 0.45.5: a speaker's portrait, down the whole left side of the box
 var on_pick: Callable
 var typing := 0.0     # 0.45.4: a speaker's words appear one at a time (characters shown so far, as a float)
 var type_to := -1     # how many characters the words end at (-1: nothing typing)
@@ -24,16 +25,35 @@ func _ready() -> void:
 	win = UiKit.window("", 640, func(): pick("close"))
 	add_child(win.panel)
 	win.panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 16)
+	win.body.add_child(split)
+	side = TextureRect.new()
+	side.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	side.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	side.custom_minimum_size = Vector2(190, 0)
+	side.size_flags_vertical = Control.SIZE_FILL
+	Hud.frame_portrait(side)
+	side.hide()
+	split.add_child(side)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	split.add_child(col)
+	col.resized.connect(func():   # (square art: as wide as the box is tall, so all of him shows)
+		var w := clampf(col.size.y, 150, 340)
+		if absf(side.custom_minimum_size.x - w) > 1:
+			side.custom_minimum_size.x = w
+			UiKit.center.call_deferred(win.panel))
 	pics = HBoxContainer.new()
 	pics.alignment = BoxContainer.ALIGNMENT_CENTER
 	pics.add_theme_constant_override("separation", 16)
-	win.body.add_child(pics)
+	col.add_child(pics)
 	text = UiKit.rich(19, 600)
-	win.body.add_child(text)
+	col.add_child(text)
 	row = VBoxContainer.new()   # the choices, one above the other, centered
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 10)
-	win.body.add_child(row)
+	col.add_child(row)
 	hide()
 
 
@@ -46,8 +66,8 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 	text.visible_characters = -1
 	if not speech.is_empty():   # 0.45.4: {"name", "words", "color", "rest"}: the speaker's words, bold in their color with a thin black outline, one word at a time
 		var col: String = Color(speech.get("color", Color("#5aa0ff"))).to_html(false)
-		var head := "[outline_size=4][outline_color=#1d1a22][b][color=#%s]%s:[/color][/b][/outline_color][/outline_size]\n" % [col, str(speech.get("name", ""))]
-		var words := "[outline_size=4][outline_color=#1d1a22][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [col, str(speech.words).replace("[", "[lb]")]
+		var head := "[outline_size=9][outline_color=#000000][b][color=#%s]%s:[/color][/b][/outline_color][/outline_size]\n" % [col, str(speech.get("name", ""))]
+		var words := "[outline_size=9][outline_color=#000000][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [col, str(speech.words).replace("[", "[lb]")]
 		text.text = head + words + str(speech.get("rest", ""))
 		var start := str(speech.get("name", "")).length() + 2
 		word_ends = []
@@ -65,7 +85,16 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 		speaking.emit(true)
 	on_pick = f
 	UiKit.clear(pics)
+	side.hide()
+	text.custom_minimum_size.x = 600
 	for tex in images:
+		if tex is Texture2D and not speech.is_empty() and tex.has_meta("leader") and not side.visible:
+			side.texture = tex   # (0.45.5: the speaker stands down the left side, the box's full height)
+			if tex.has_meta("pixel"):
+				Hud.pixel_rect(side)
+			side.show()
+			text.custom_minimum_size.x = 560
+			continue
 		if tex is Texture2D:
 			var tr := TextureRect.new()
 			tr.texture = tex
