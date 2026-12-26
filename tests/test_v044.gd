@@ -12,6 +12,7 @@ func run() -> Array:
 			_scout(errs, kind, ld)
 	_banned(errs)
 	_campaign_leaders(errs)
+	_bandit_map(errs)
 	Game.QUESTS = keep
 	return errs
 
@@ -105,3 +106,52 @@ func _scout(errs: Array, kind: String, ld: String) -> void:
 		errs.append("%s: the Wayfinder stayed in the province" % kind)
 	elif w.prov != home:
 		errs.append("%s: the Wayfinder ran to %d, not back home %d" % [kind, w.prov, home])
+
+
+
+## 0.45.1: Bandit Gangs placed by hand (they drop the Bandits' Map), a hidden prize site, a dig of gold.
+func _bandit_map(errs: Array) -> void:
+	var sc := Scenario.make("t-map", "bmap", 40)
+	sc.player.start = 5
+	var far := -1
+	for p in range(sc.map.provinces.size() - 1, 0, -1):
+		if not sc.map.provinces[p].get("lake", false) and p != 5:
+			far = p
+			break
+	sc.preset.gangs = [{"prov": far, "troops": {"d-sword": 6}, "drop": "bmap"}]
+	sc.preset.digs = [{"prov": far - 1, "item": "bmap_hoard", "gold": 0, "wood": 0, "food": 0, "tech": "", "shown": false},
+		{"prov": far - 2, "item": "", "gold": 300, "wood": 0, "food": 0, "tech": "", "shown": true}]
+	var keep := Game.QUESTS
+	Game.QUESTS = true
+	var g := Scenario.start(Scenario.normalize(sc), "cormac")
+	Game.QUESTS = keep
+	var gangs := g.units.filter(func(u): return u.get("bandit", false) and u.prov == far and u.get("monster") == null)
+	if gangs.is_empty() or int(gangs[0].troops.get("d-sword", 0)) != 6 or str(gangs[0].get("drop", "")) != "bmap":
+		errs.append("bandit map: the gang wasn't placed as set (%s)" % [gangs])
+	if not g.quest_pick.has("banditmap"):
+		errs.append("bandit map: the quest didn't join the game")
+	if not g.digs.has(far - 1) or not g.digs[far - 1].get("hidden", false):
+		errs.append("bandit map: the hoard's site isn't hidden")
+	elif g.in_seat(Game.HOST, func(): return Quests.dig_seen(g, far - 1)):
+		errs.append("bandit map: the hidden site can be seen")
+	if gangs.size() > 0:
+		Quests.gang_dropped(g, gangs[0], {"start": {Game.HOST: 1}, "prov": far})
+		if Quests.carried(g, Game.HOST, "bmap") + Quests.count(g, Game.HOST, "bmap") == 0 and not g.chests.has(far):
+			errs.append("bandit map: the beaten gang dropped nothing")
+	Quests.acquire(g, Game.HOST, "banditmap")
+	Quests.advance(g, Game.HOST, "banditmap")
+	if g.digs.get(far - 1, {}).get("hidden", true):
+		errs.append("bandit map: the whole map didn't show the hoard's site")
+	var gold0: float = g.stock.gold
+	Quests.complete(g, Game.HOST, "banditmap")
+	if int(g.stock.gold - gold0) != 1000:
+		errs.append("bandit map: the hoard gave %d gold, not 1000" % int(g.stock.gold - gold0))
+	var w = null
+	for u in g.units:
+		if u.owner == Game.HOST and u.kind == g.WAYFINDER:
+			w = u
+	if w != null:
+		var g1: float = g.stock.gold
+		Quests.dug_up(g, w, far - 2)
+		if int(g.stock.gold - g1) != 300 or g.digs.has(far - 2):
+			errs.append("dig of gold: gave %d (want 300)" % int(g.stock.gold - g1))

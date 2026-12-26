@@ -256,6 +256,8 @@ static func build(g: Game, h) -> Array:
 	for id in items:
 		var I: Dictionary = items[id]
 		var q: Dictionary = quests.get(str(I.get("quest", "")), {})
+		if str(q.get("group", "")) == "campaign":   # (0.45.1: the campaign's own relics)
+			continue
 		add.call(str(I.get("name", id)), "Relic", ("A relic for the quest %s." % str(q.title)) if q.has("title") else "A relic from the old world.", Hud.icon("icons/common/item_%s.png" % Quests.icon_of(str(id))))
 	for s in GameData.c("SCHOOLS"):
 		var S: Dictionary = GameData.c("SCHOOLS")[s]

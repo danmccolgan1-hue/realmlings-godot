@@ -489,9 +489,11 @@ static func dig_seen(g, p: int) -> bool:
 		return false
 	if d.get("only") != null and int(d.only) != g.ME:
 		return false
+	if d.get("hidden", false):   # (0.45.1: a scenario's quest prize, until its quest shows it)
+		return g.reveal_all and g.scn.is_empty()
 	if g.reveal_all:
 		return true
-	if not g.surveyed.has(p):
+	if not g.surveyed.has(p) and d.get("only") == null:   # (a prize shown to its nation needs no survey)
 		return false
 	return d.get("star", false) or d.get("shown", false)
 
@@ -509,7 +511,7 @@ static func chest_seen(g, p: int) -> bool:
 static func uncover(g, u: Dictionary) -> void:
 	var p: int = u.prov
 	var d = g.digs.get(p)
-	if d == null or (d.get("only") != null and int(d.only) != int(u.owner)):
+	if d == null or d.get("hidden", false) or (d.get("only") != null and int(d.only) != int(u.owner)):
 		return
 	d["shown"] = true   # (0.19.7: each nation finds a site by its own survey, so each is told)
 	notice(g, u.owner, "%s found %s in %s! Select a %s there and press Dig." % [u.name, "a Fallen Star" if d.get("star", false) else "a dig site", g.prov_name(p), _scout_word(g, u.owner)], p)
@@ -524,7 +526,7 @@ static func dig_why(g, u: Dictionary) -> String:
 	if not is_scout(g, u):
 		return "Only scouting units dig"
 	var d = g.digs.get(u.prov)
-	if d == null or not (d.get("shown", false) or d.get("star", false)) or (d.get("only") != null and int(d.only) != int(u.owner)):
+	if d == null or d.get("hidden", false) or not (d.get("shown", false) or d.get("star", false)) or (d.get("only") != null and int(d.only) != int(u.owner)):
 		return "No dig site here"
 	if g.seats.has(u.owner) and not g.in_seat(u.owner, func(): return dig_seen(g, u.prov)):   # (0.19.7: found by surveying)
 		return "No dig site found here: survey the province first"
@@ -571,6 +573,15 @@ static func dig_chance(id: String, done: int) -> float:
 	return ch
 
 
+## A dig site with no relic (0.45.1: a scenario's buried resources or research): its chance by a rarity.
+static func chance_by(rar: String, done: int) -> float:
+	var ch := float(c("RARITY_CHANCE").get(rar, 0.2))
+	for step in c("DIG_FAILSAFE"):
+		if done >= int(step[0]):
+			ch = maxf(ch, float(step[1]))
+	return ch
+
+
 static func chance_of(id: String) -> float:
 	var it = item(id)
 	var rar := str(it.rarity) if it != null else "rare"
@@ -590,12 +601,21 @@ static func dig_payday(g) -> void:
 			continue
 		var done := int(dg.n)   # cycles already dug before this roll
 		dg.n = done + 1
-		if dig_roll(str(g.world.seed), p, int(u.id), int(dg.n), dig_chance(str(d.item), done)):
+		if dig_roll(str(g.world.seed), p, int(u.id), int(dg.n), dig_chance(str(d.get("item", "")), done) if str(d.get("item", "")) != "" else chance_by(str(d.get("rarity", "common")), done)):
 			dug_up(g, u, p)
 
 
 static func dug_up(g, u: Dictionary, p: int) -> void:
-	var id := str(g.digs[p].item)
+	var D: Dictionary = g.digs[p]
+	var id := str(D.get("item", ""))
+	if D.has("reward"):   # 0.45.1: a scenario's dig site: resources and research for the nation that digs it up
+		_dig_reward(g, u, p, D.reward, id == "")
+	if id == "":
+		g.digs.erase(p)
+		for v in g.units:
+			if v.get("dig") != null and int(v.dig.prov) == p:
+				v["dig"] = null
+		return
 	g.digs.erase(p)
 	for v in g.units:
 		if v.get("dig") != null and int(v.dig.prov) == p:
@@ -619,6 +639,47 @@ static func dug_up(g, u: Dictionary, p: int) -> void:
 		notice(g, o, words(g, o, "%s found for your quest %s%s%s" % [item_name(id), str(q.title), line, "." if st is Dictionary and st.get("state") == "active" else ": quest complete!"]), p)
 	if g.seats.has(u.owner):
 		g.in_seat(u.owner, func(): g.sfx("wn_ally", p))
+
+
+## 0.45.1: what a scenario's dig site holds besides a relic: {gold, wood, food, tech}.
+static func _dig_reward(g, u: Dictionary, p: int, rw: Dictionary, alone: bool) -> void:
+	var o: int = u.owner
+	var st: Dictionary = g.stock_of(o)
+	var got := []
+	for k in ["gold", "wood", "food"]:
+		if int(rw.get(k, 0)) > 0:
+			st[k] = float(st.get(k, 0)) + int(rw[k])
+			got.append("%d %s" % [int(rw[k]), k])
+	var tid := str(rw.get("tech", ""))
+	if tid != "" and g.TECH_BY_ID.has(tid):
+		g.add_start_tech(tid, o)
+		got.append(str(g.TECH_BY_ID[tid].name))
+	if alone or not got.is_empty():
+		tell(g, o, "%s dug up %s in %s!" % [u.name, " and ".join(got) if not got.is_empty() else "nothing", g.prov_name(p)])
+		if g.seats.has(o):
+			g.in_seat(o, func(): g.sfx("wn_ally", p))
+
+
+## 0.45.1: a Bandit Gang a scenario gave something to carry (`drop`) is wiped out: it goes to the nation that beat it
+## (into its Reliquary, else a chest where the gang fell).
+static func gang_dropped(g, a: Dictionary, b: Dictionary) -> void:
+	var id := str(a.get("drop", ""))
+	if id == "" or item(id) == null:
+		return
+	a.drop = ""
+	var winner := 0
+	var ks: Array = b.get("start", {}).keys().map(func(x): return int(x))
+	ks.sort()
+	for o in ks:
+		if g.seats.has(o) or g.is_nation(o):
+			winner = o
+			break
+	if not winner:
+		drop(g, int(b.prov), [id])
+		return
+	var where := give(g, winner, id, null, int(b.prov))
+	tell(g, winner, "%s is beaten and drops %s! %s" % [str(a.name), item_name(id), "It goes into your Reliquary." if where == "reliquary" else "No Reliquary has room: it lies in a chest where they fell."])
+	check(g, winner)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -793,6 +854,12 @@ static func advance(g, o: int, qid: String) -> void:
 
 ## The prize's dig site: a random province of nation o's without one (its own stream), seen only by o.
 static func place_prize(g, o: int, id: String) -> int:
+	for p0 in g.digs:   # 0.45.1: a scenario put this prize's site somewhere (hidden till now): it shows there
+		if str(g.digs[p0].item) == id and g.digs[p0].get("hidden", false):
+			g.digs[p0].hidden = false
+			g.digs[p0].shown = true
+			g.digs[p0].only = o
+			return int(p0)
 	var pool: Array = g.provs_of(o).filter(func(p): return not g.digs.has(p))
 	pool.sort()
 	if pool.is_empty():
@@ -824,6 +891,10 @@ static func complete(g, o: int, qid: String) -> void:
 		var U: Array = g.seats[o]["quest_unlocks"]
 		if not U.has(str(rw.unlock)):
 			U.append(str(rw.unlock))
+	for k in ["gold", "wood", "food"]:   # (0.45.1: the campaign's quests pay in resources too)
+		if int(rw.get(k, 0)) > 0:
+			var st2: Dictionary = g.stock_of(o)
+			st2[k] = float(st2.get(k, 0)) + int(rw[k])
 	if rw.get("victory", false):   # (0.29.0: Treasure Hunt: the game's card says it)
 		Victory.treasure_found(g, o)
 		return

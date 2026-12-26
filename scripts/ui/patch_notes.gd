@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.1", "date": "December 26, 2026", "items": [
+		["Scenario editor", "All research on one screen, with buttons to shut away or give whole groups (Military, each school of magic). Bandit Gangs can be placed with the soldiers you choose and something to drop. Dig sites can be placed, holding a relic, resources or research."],
+		["Campaign", "A first campaign quest: the Bandits' Map, in three pieces carried by bandits, leading to a hoard of 1000 gold."]]},
 	{"v": "Godot 0.45.0", "date": "December 26, 2026", "items": [
 		["Scenario editor", "A scenario can shut research away from a player, schools of magic included. Nations' emblem colors can be chosen."],
 		["Campaign", "Three campaign leaders for the Realmlings: Ensign Martin, Captain Martin and Captain Anders."]]},

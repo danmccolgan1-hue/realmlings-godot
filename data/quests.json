@@ -742,6 +742,40 @@
     "victory": true
    },
    "reward_text": "You win the Treasure Hunt."
+  },
+  "banditmap": {
+   "group": "campaign",
+   "title": "The Bandits' Map",
+   "trigger": {
+    "items": [
+     "bmap"
+    ],
+    "tower": false
+   },
+   "text": "A torn piece of a map, taken from bandits. Three pieces together would show where something is buried. Bring all three to your Reliquary.",
+   "goals": [
+    {
+     "item": "bmap",
+     "n": 3,
+     "label": "Find the Bandits' Map pieces"
+    }
+   ],
+   "part2": {
+    "site": "bmap_hoard",
+    "text": "The three pieces fit together! The map shows where the bandits buried their hoard.",
+    "goals": [
+     {
+      "item": "bmap_hoard",
+      "n": 1,
+      "label": "Dig up the bandits' hoard"
+     }
+    ]
+   },
+   "done_text": "The bandits' hoard is yours: chests of stolen coin.",
+   "reward": {
+    "gold": 1000
+   },
+   "reward_text": "+1000 gold"
   }
  },
  "ITEMS": {
@@ -1147,6 +1181,30 @@
    "rarity": "uncommon",
    "sites": 0,
    "quest": "treasure",
+   "icon": "treasure",
+   "look": {
+    "shape": "coin",
+    "c": "#f2c14e"
+   }
+  },
+  "bmap": {
+   "name": "Bandits' Map Piece",
+   "plural": "Bandits' Map Pieces",
+   "rarity": "common",
+   "sites": 0,
+   "quest": "banditmap",
+   "icon": "jmap",
+   "look": {
+    "shape": "map",
+    "c": "#d9b77a"
+   }
+  },
+  "bmap_hoard": {
+   "name": "The Bandits' Hoard",
+   "plural": "The Bandits' Hoard",
+   "rarity": "common",
+   "sites": 0,
+   "quest": "banditmap",
    "icon": "treasure",
    "look": {
     "shape": "coin",

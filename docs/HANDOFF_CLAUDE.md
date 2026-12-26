@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,20 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.1 (editor: research picker, Bandit Gangs, dig sites; the Bandits' Map)
+- Setup tab: "Choose research…" opens a full-screen picker (`_open_research`): columns Government, Military, Magic
+  (any school) and one per school; a click marks "Shut away" or "Researched at the start" (`r_mode`); each column has
+  Shut all / All at start / Clear; one Undo per click (`_r_set`). (`_set_techs` / `_set_banned` are left unused.)
+- Tools "Bandit Gang" (design × count, Drops: a relic) and "Dig site" (relic, gold / wood / food, research, seen from
+  the start) -> `preset.gangs` / `preset.digs`; Erase clears them; markers on the editor map (red ring + count, X).
+  Scenario._set_up spawns them (`spawn_bandit` then its troops; `a.drop`); a dig site's extras go in `reward`.
+  A relic that is a quest's part-2 site (`Scenario.is_prize`) is `hidden` until `Quests.place_prize` shows it there.
+  Any relic used this way brings its quest into `quest_pick` (the Quests switch must be on).
+- Quests: `gang_dropped` (a gang with `drop` wiped out: Reliquary / chest; hooked in game.gd and duel.gd beside
+  `beast_fell`), `_dig_reward`, `chance_by` (a dig site with no relic), rewards in gold / wood / food. quests.json:
+  group "campaign" (never picked at random, not in the Codex): `banditmap` (3 × `bmap` -> the `bmap_hoard` site ->
+  +1000 gold). tests/test_v044.gd `_bandit_map`.
 
 ## 2026-12-26: 0.45.0 (editor: shut research, campaign leaders, emblem color)
 - Scenario `preset.banned` {player: [tech ids]} (editor Setup tab: "Research this player can never take", schools

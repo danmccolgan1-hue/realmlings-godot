@@ -8398,6 +8398,8 @@ func apply_damage0(b: Dictionary, armies: Array, dmg: float, now: float, pierce 
 				monster_loot(a, k, b)
 				if a.get("primal", false) and quests_on:   # (quests: its hide, for the victors)
 					Quests.beast_fell(self, a, b)
+			if str(a.get("drop", "")) != "" and troop_count(a) <= 0:   # (0.45.1: a scenario's gang drops what it carried)
+				Quests.gang_dropped(self, a, b)
 			if a.has("fallen"):
 				a.fallen[k] = a.fallen.get(k, 0) + 1
 			b.lost[owner] = b.lost.get(owner, 0) + 1

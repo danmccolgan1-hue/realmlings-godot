@@ -42,8 +42,10 @@ func run() -> Array:
 func _catalog(errs: Array) -> void:
 	var Q: Dictionary = Quests.data().QUESTS
 	var I: Dictionary = Quests.data().ITEMS
-	if Q.size() != 21 or I.size() != 36:
-		errs.append("catalog: %d quests and %d relics, want 21 (19, Jailbreak and the Treasure Hunt) and 36" % [Q.size(), I.size()])
+	var nq := Q.keys().filter(func(k): return str(Q[k].get("group", "")) != "campaign").size()   # (0.45.1: the campaign's own aside)
+	var ni := I.keys().filter(func(k): return str(Q.get(str(I[k].get("quest", "")), {}).get("group", "")) != "campaign").size()
+	if nq != 21 or ni != 36:
+		errs.append("catalog: %d quests and %d relics, want 21 (19, Jailbreak and the Treasure Hunt) and 36" % [nq, ni])
 	for id in Q:
 		var q: Dictionary = Q[id]
 		var goals: Array = q.goals + (q.part2.goals if q.has("part2") else [])

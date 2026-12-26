@@ -17,6 +17,9 @@ extends RefCounted
 ##              "units": [{"prov", "owner", "troops": {kind: n}} | {"prov", "owner", "kind": "mason" | "wayfinder"}],
 ##              "stock": {player: {gold, wood, food}}, "techs": {player: [id]}, "explored": {player: [prov]},
 ##              "banned": {player: [id]} (0.45.0: research that player can never take, schools of magic too),
+##              "gangs": [{"prov", "troops": {kind: n}, "drop": item id or ""}] (0.45.1: Bandit Gangs that stay put),
+##              "digs": [{"prov", "item": relic id or "", "gold", "wood", "food", "tech": id or "", "shown": bool}]
+##              (0.45.1: dig sites; a quest's prize site stays hidden until its quest shows it),
 ##              "wars": [[a, b]], "alliances": [[a, b]]},
 ##   "triggers": [], "quests": []   (step 5)
 ## }
@@ -134,6 +137,14 @@ static func normalize(d: Dictionary) -> Dictionary:
 		return s)
 	out.techs = _by_player(R.get("techs", {}), func(v): return v.map(func(x): return str(x)))
 	out.banned = _by_player(R.get("banned", {}), func(v): return v.map(func(x): return str(x)))
+	out.gangs = []
+	for gg in R.get("gangs", []):
+		var tr := {}
+		for k in gg.get("troops", {}):
+			tr[str(k)] = int(gg.troops[k])
+		out.gangs.append({"prov": int(gg.prov), "troops": tr, "drop": str(gg.get("drop", ""))})
+	out.digs = R.get("digs", []).map(func(x): return {"prov": int(x.prov), "item": str(x.get("item", "")), "gold": int(x.get("gold", 0)),
+		"wood": int(x.get("wood", 0)), "food": int(x.get("food", 0)), "tech": str(x.get("tech", "")), "shown": bool(x.get("shown", false))})
 	out.explored = _by_player(R.get("explored", {}), func(v): return v.map(func(x): return int(x)))
 	out.wars = R.get("wars", []).map(func(w): return [int(w[0]), int(w[1])])
 	out.alliances = R.get("alliances", []).map(func(w): return [int(w[0]), int(w[1])])
@@ -450,6 +461,44 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 	for pr in R.wars:
 		if ok.call(pr[0], 0) and ok.call(pr[1], 0) and pr[0] != pr[1]:
 			g.new_war(ids[pr[0]], ids[pr[1]], null)
+	var used := {}   # (0.45.1: the relics the gangs and dig sites hold: their campaign quests join the game)
+	for gg in R.get("gangs", []):
+		if gg.prov >= 0 and gg.prov < g.G.provs.size() and not gg.troops.is_empty():
+			var a := g.spawn_bandit(gg.prov)
+			a.troops = gg.troops.duplicate()
+			if gg.drop != "":
+				a.drop = gg.drop
+				used[gg.drop] = true
+	for dg in R.get("digs", []):
+		if dg.prov < 0 or dg.prov >= g.G.provs.size():
+			continue
+		var D := {"item": dg.item, "shown": dg.shown, "star": false}
+		var rw := {}
+		for k in ["gold", "wood", "food"]:
+			if int(dg.get(k, 0)) > 0:
+				rw[k] = int(dg[k])
+		if dg.tech != "":
+			rw.tech = dg.tech
+		if not rw.is_empty():
+			D.reward = rw
+		if dg.item != "":
+			used[dg.item] = true
+			if is_prize(dg.item):
+				D.hidden = true
+				D.shown = false
+		g.digs[dg.prov] = D
+	for id in used:
+		var it = Quests.item(id)
+		if it != null and Quests.quest(str(it.quest)) != null and not g.quest_pick.has(str(it.quest)):
+			g.quest_pick.append(str(it.quest))
+
+
+## 0.45.1: whether relic id is a quest's prize (its part 2's dig site): such a site stays hidden until the quest shows it.
+static func is_prize(id: String) -> bool:
+	for k in Quests.data().QUESTS:
+		if str(Quests.data().QUESTS[k].get("part2", {}).get("site", "")) == id:
+			return true
+	return false
 
 
 # --- putting things on the map (the setup, and the triggers' Spawn effects) ---

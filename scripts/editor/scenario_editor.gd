@@ -56,6 +56,13 @@ var t_building := "farm"
 var t_design := "d-sword"
 var t_count := 5
 var t_civ := "mason"
+var t_gang_design := "d-sword"   # 0.45.1: a Bandit Gang placed by hand: its soldiers, how many, what it drops
+var t_gang_count := 4
+var t_gang_drop := ""
+var t_dig := {"item": "", "gold": 0, "wood": 0, "food": 0, "tech": "", "shown": false}   # a dig site placed by hand
+var research_win: Control = null   # the full-screen research picker
+var r_mode := "shut"               # what a click there marks: "shut" (never) or "start" (researched at the start)
+var r_btns := {}                   # tech id -> its button there
 
 var map: MapView
 var overlay: Node2D
@@ -134,6 +141,8 @@ func _ready() -> void:
 			tabs.current_tab = int(a.substr(6))
 		if a.begins_with("--tool="):
 			_set_tool(a.substr(7))
+		if a == "--research":   # (pictures: the research picker)
+			_open_research.call_deferred()
 		if a.begins_with("--shot="):
 			_shot.call_deferred(a.substr(7))
 
@@ -679,7 +688,7 @@ func _remove_computer(i: int) -> void:
 			R[k] = R[k].filter(func(x): return keep.call(x.owner))
 			for x in R[k]:
 				x.owner = shift.call(x.owner)
-		for k in ["stock", "techs", "explored"]:
+		for k in ["stock", "techs", "explored", "banned"]:
 			var out := {}
 			for o in R[k]:
 				if keep.call(o):
@@ -733,34 +742,55 @@ func _fill_setup() -> void:
 		sp.value_changed.connect(func(x): _set_stock(res, int(x)))
 		sr.add_child(sp)
 	v.add_child(sr)
-	_head(v, "Research done at the start", 19)
-	var il := ItemList.new()
-	il.select_mode = ItemList.SELECT_MULTI
-	il.custom_minimum_size = Vector2(330, 220)
-	var have: Array = sc.preset.techs.get(for_player, [])
-	for t in Scenario.techs_of(rc):
-		il.add_item("%s  (%s)" % [t[1], t[2]])
-		il.set_item_metadata(il.item_count - 1, t[0])
-		if have.has(t[0]):
-			il.select(il.item_count - 1, false)
-	il.multi_selected.connect(func(_i, _on): _set_techs(il))
-	v.add_child(il)
-	# 0.45.0 (Daniel): research this player can never take; a school of magic shuts that whole branch
-	_head(v, "Research this player can never take", 19)
-	v.add_child(_label("Schools of magic are here too: shutting one keeps its whole branch away.", 13))
-	var bl2 := ItemList.new()
-	bl2.select_mode = ItemList.SELECT_MULTI
-	bl2.custom_minimum_size = Vector2(330, 220)
-	var shut: Array = sc.preset.get("banned", {}).get(for_player, [])
-	var techs := Scenario.techs_of(rc)
-	techs.sort_custom(func(a, b): return (0 if str(a[0]).begins_with("school-") else 1) < (0 if str(b[0]).begins_with("school-") else 1))
-	for t in techs:
-		bl2.add_item(str(t[1]) if str(t[0]).begins_with("school-") else "%s  (%s)" % [t[1], t[2]])
-		bl2.set_item_metadata(bl2.item_count - 1, t[0])
-		if shut.has(t[0]):
-			bl2.select(bl2.item_count - 1, false)
-	bl2.multi_selected.connect(func(_i, _on): _set_banned(bl2))
-	v.add_child(bl2)
+	_head(v, "Research", 19)   # 0.45.1: the full-screen picker
+	var have_n: int = sc.preset.techs.get(for_player, []).size()
+	var shut_n: int = sc.preset.get("banned", {}).get(for_player, []).size()
+	v.add_child(_label("%s: %d researched at the start, %d shut away." % [_player_name(for_player), have_n, shut_n], 14))
+	v.add_child(_button("Choose research…", func(): _open_research(), "Every technology on one screen: what this player starts with and what they can never take"))
+	_head(v, "Bandits and dig sites (no player's)", 19)
+	var all_designs := []
+	for r2 in Scenario.RACES:
+		for d2 in Scenario.designs_of(r2):
+			if not all_designs.any(func(x): return x[0] == d2[0]):
+				all_designs.append(d2)
+	var gr := _tool_row(v, "gang", "Bandit Gang", "Click a province to put a Bandit Gang there that stays put (again adds these soldiers to it)")
+	gr.add_child(_options(all_designs, t_gang_design, func(k): t_gang_design = k))
+	var gc := _spin(1, 99, t_gang_count)
+	gc.custom_minimum_size = Vector2(70, 0)
+	gc.value_changed.connect(func(x): t_gang_count = int(x))
+	gr.add_child(gc)
+	var items := [["", "Drops nothing"]]
+	for id in Quests.data().ITEMS:
+		if not Scenario.is_prize(str(id)):
+			items.append([str(id), "Drops: " + str(Quests.data().ITEMS[id].name)])
+	var gd := HBoxContainer.new()
+	gd.add_child(_label("     ", 14))
+	gd.add_child(_options(items, t_gang_drop, func(k): t_gang_drop = k))
+	v.add_child(gd)
+	var dr := _tool_row(v, "dig", "Dig site", "Click a province to bury this there (again to take it away). A quest's prize stays hidden until its quest shows it")
+	var relics := [["", "No relic"]]
+	for id in Quests.data().ITEMS:
+		relics.append([str(id), str(Quests.data().ITEMS[id].name) + (" (a quest's prize: hidden)" if Scenario.is_prize(str(id)) else "")])
+	dr.add_child(_options(relics, t_dig.item, func(k): t_dig.item = k))
+	var dr2 := HBoxContainer.new()
+	for res in ["gold", "wood", "food"]:
+		dr2.add_child(_label(res.capitalize(), 14))
+		var sp2 := _spin(0, 99999, int(t_dig[res]))
+		sp2.custom_minimum_size = Vector2(70, 0)
+		sp2.value_changed.connect(func(x): t_dig[res] = int(x))
+		dr2.add_child(sp2)
+	v.add_child(dr2)
+	var dr3 := HBoxContainer.new()
+	dr3.add_child(_options([["", "No research"]] + Scenario.techs_of(rc).map(func(t): return [t[0], "Research: " + str(t[1])]), t_dig.tech, func(k): t_dig.tech = k))
+	var cs := _check("Seen from the start", 13)
+	cs.button_pressed = t_dig.shown
+	cs.tooltip_text = "Off: found by surveying, like any dig site"
+	cs.toggled.connect(func(on): t_dig.shown = on)
+	dr3.add_child(cs)
+	v.add_child(dr3)
+	var nd: int = sc.preset.get("digs", []).size()
+	var ng: int = sc.preset.get("gangs", []).size()
+	v.add_child(_label("%d Bandit Gang%s and %d dig site%s placed. Bandits that drop a quest's relic start that quest (the Quests switch must be on)." % [ng, "" if ng == 1 else "s", nd, "" if nd == 1 else "s"], 13))
 	_head(v, "Wars and alliances at the start", 19)
 	for a in range(1, players + 1):
 		for b in range(a + 1, players + 1):
@@ -794,6 +824,153 @@ func _set_techs(il: ItemList) -> void:
 			sc.preset.techs.erase(for_player)
 		else:
 			sc.preset.techs[for_player] = ids, true)
+
+
+# --- the research picker (0.45.1): every technology of the player's race on one screen ---
+
+const R_COLORS := {"start": Color("#3f8f4a"), "shut": Color("#9b2f2a"), "": Color("#2a3346")}
+
+func _open_research() -> void:
+	if research_win != null:
+		research_win.queue_free()
+	var rc := _race(for_player)
+	var T := Scenario.tables_of(rc)
+	var win := PanelContainer.new()
+	win.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.07, 0.08, 0.12, 0.97)
+	bg.set_content_margin_all(16)
+	win.add_theme_stylebox_override("panel", bg)
+	ui.add_child(win)
+	research_win = win
+	r_btns = {}
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	win.add_child(col)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	col.add_child(top)
+	var title := _label("Research for %s" % _player_name(for_player), 24)
+	title.add_theme_color_override("font_color", Color("#f6d97b"))
+	top.add_child(title)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	top.add_child(_label("A click marks:", 16))
+	var g2 := ButtonGroup.new()
+	for m in [["shut", "Shut away (never)"], ["start", "Researched at the start"]]:
+		var mb := Button.new()
+		mb.text = m[1]
+		mb.toggle_mode = true
+		mb.button_group = g2
+		mb.button_pressed = r_mode == m[0]
+		mb.focus_mode = Control.FOCUS_NONE
+		var mm: String = m[0]
+		mb.pressed.connect(func(): r_mode = mm)
+		top.add_child(mb)
+	top.add_child(_button("Clear everything", func(): _r_set(r_btns.keys(), ""), "Nothing at the start, nothing shut away"))
+	top.add_child(_button("Done", func():
+		research_win.queue_free()
+		research_win = null
+		_queue_fill(), "Back to the editor"))
+	var key := HBoxContainer.new()
+	key.add_theme_constant_override("separation", 14)
+	for k2 in [["start", "researched at the start"], ["shut", "shut away: never offered (a school: its whole branch)"], ["", "as usual"]]:
+		var sw := ColorRect.new()
+		sw.color = R_COLORS[k2[0]]
+		sw.custom_minimum_size = Vector2(18, 18)
+		key.add_child(sw)
+		key.add_child(_label(k2[1], 14))
+	col.add_child(key)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(scroll)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 14)
+	scroll.add_child(cols)
+	var groups := [["Government", func(x): return x.tree == "gov"], ["Military", func(x): return x.tree == "mil"],
+		["Magic (any school)", func(x): return x.tree == "mag" and not str(x.id).begins_with("school-") and (x.get("school") == null or x.get("school") == "*")]]
+	var SC: Dictionary = GameData.c("SCHOOLS")
+	for s in SC:
+		if not Races.race_is(SC[s].get("race"), rc) or not T.TECH_BY_ID.has("school-" + s):
+			continue
+		var s2: String = s
+		groups.append([str(SC[s].name), func(x): return x.tree == "mag" and (str(x.id) == "school-" + s2 or str(x.get("school", "")) == s2)])
+	for gp in groups:
+		var list: Array = T.TECHS.filter(func(x): return Races.race_is(x.get("race"), rc) and gp[1].call(x))
+		if list.is_empty():
+			continue
+		list.sort_custom(func(a, b): return [str(a.id).begins_with("school-") == false, int(a.get("tier", 0)), str(a.name)] < [str(b.id).begins_with("school-") == false, int(b.get("tier", 0)), str(b.name)])
+		var ids: Array = list.map(func(x): return str(x.id))
+		var cv := VBoxContainer.new()
+		cv.custom_minimum_size = Vector2(300, 0)
+		cv.add_theme_constant_override("separation", 4)
+		cols.add_child(cv)
+		_head(cv, "%s (%d)" % [gp[0], list.size()], 19)
+		var gb := HBoxContainer.new()
+		gb.add_child(_button("Shut all", func(): _r_set(ids, "shut"), "Shut this whole group away"))
+		gb.add_child(_button("All at start", func(): _r_set(ids, "start"), "The whole group researched at the start"))
+		gb.add_child(_button("Clear", func(): _r_set(ids, ""), "Back to as usual"))
+		cv.add_child(gb)
+		for x in list:
+			var b := Button.new()
+			b.text = ("%s  · T%d" % [x.name, int(x.get("tier", 0))]) if not str(x.id).begins_with("school-") else str(x.name)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.focus_mode = Control.FOCUS_NONE
+			b.tooltip_text = str(x.get("blurb", x.get("desc", "")))
+			b.clip_text = true
+			var id: String = str(x.id)
+			b.pressed.connect(func(): _r_set([id], "" if _r_state(id) == r_mode else r_mode))
+			r_btns[id] = b
+			cv.add_child(b)
+	_r_paint()
+
+
+func _r_state(id: String) -> String:
+	if sc.preset.techs.get(for_player, []).has(id):
+		return "start"
+	if sc.preset.get("banned", {}).get(for_player, []).has(id):
+		return "shut"
+	return ""
+
+
+## Marks techs ids st ("start", "shut" or "": as usual) for the player picked, one change (one Undo).
+func _r_set(ids: Array, st: String) -> void:
+	_change(func():
+		if not sc.preset.has("banned"):
+			sc.preset.banned = {}
+		var A: Array = sc.preset.techs.get(for_player, [])
+		var B: Array = sc.preset.banned.get(for_player, [])
+		for id in ids:
+			A.erase(id)
+			B.erase(id)
+			if st == "start":
+				A.append(id)
+			elif st == "shut":
+				B.append(id)
+		if A.is_empty():
+			sc.preset.techs.erase(for_player)
+		else:
+			sc.preset.techs[for_player] = A
+		if B.is_empty():
+			sc.preset.banned.erase(for_player)
+		else:
+			sc.preset.banned[for_player] = B, false)
+	_r_paint()
+
+
+func _r_paint() -> void:
+	for id in r_btns:
+		var b: Button = r_btns[id]
+		var st := _r_state(id)
+		for k in ["normal", "hover", "pressed"]:
+			var bx := StyleBoxFlat.new()
+			bx.bg_color = R_COLORS[st].lightened(0.12 if k == "hover" else 0.0)
+			bx.set_corner_radius_all(4)
+			bx.set_content_margin_all(5)
+			b.add_theme_stylebox_override(k, bx)
+		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(k, Color("#faf1dc"))
 
 
 func _set_banned(il: ItemList) -> void:
@@ -1116,9 +1293,42 @@ func _use_tool(p: int, at: Vector2) -> void:
 				else:
 					E.append(p)
 				sc.preset.explored[1] = E)
+		"gang":
+			if P.get("lake", false):
+				_say("Not in a lake.")
+				return
+			_change(func():
+				if not sc.preset.has("gangs"):
+					sc.preset.gangs = []
+				for gg in sc.preset.gangs:
+					if gg.prov == p:
+						gg.troops[t_gang_design] = int(gg.troops.get(t_gang_design, 0)) + t_gang_count
+						if t_gang_drop != "":
+							gg.drop = t_gang_drop
+						return
+				sc.preset.gangs.append({"prov": p, "troops": {t_gang_design: t_gang_count}, "drop": t_gang_drop}))
+		"dig":
+			if P.get("lake", false):
+				_say("Not in a lake.")
+				return
+			if t_dig.item == "" and t_dig.tech == "" and t_dig.gold + t_dig.wood + t_dig.food <= 0:
+				if not sc.preset.get("digs", []).any(func(d): return d.prov == p):
+					_say("Choose what is buried first: a relic, resources or research.")
+					return
+			_change(func():
+				if not sc.preset.has("digs"):
+					sc.preset.digs = []
+				var had: bool = sc.preset.digs.any(func(d): return d.prov == p)
+				sc.preset.digs = sc.preset.digs.filter(func(d): return d.prov != p)
+				if not had:
+					var D: Dictionary = t_dig.duplicate()
+					D.prov = p
+					sc.preset.digs.append(D))
 		"erase":
 			_change(func():
 				var R: Dictionary = sc.preset
+				R.gangs = R.get("gangs", []).filter(func(x): return x.prov != p)
+				R.digs = R.get("digs", []).filter(func(x): return x.prov != p)
 				R.settlements = R.settlements.filter(func(s): return s.prov != p)
 				R.buildings = R.buildings.filter(func(b): return b.prov != p)
 				R.units = R.units.filter(func(u): return u.prov != p)
@@ -1273,6 +1483,26 @@ func _draw_overlay() -> void:
 	if tool == "explore":
 		for p in sc.preset.explored.get(1, []):
 			overlay.draw_colored_polygon(PackedVector2Array(G.provs[p].pts), Color(1, 0.9, 0.3, 0.3))
+	var mk := 14.0 / cam.zoom.x   # 0.45.1: the dig sites (an X) and Bandit Gangs (a red ring, how many) placed by hand
+	for d in sc.preset.get("digs", []):
+		if d.prov >= 0 and d.prov < G.provs.size():
+			var c: Vector2 = Vector2(G.provs[d.prov].ic[0], G.provs[d.prov].ic[1]) + Vector2(-60, 40)
+			var col := Color("#c9a0ff") if Scenario.is_prize(str(d.item)) else Color("#ffe066")
+			overlay.draw_line(c - Vector2(mk, mk), c + Vector2(mk, mk), Color(0, 0, 0, 0.8), mk * 0.6)
+			overlay.draw_line(c - Vector2(mk, -mk), c + Vector2(mk, -mk), Color(0, 0, 0, 0.8), mk * 0.6)
+			overlay.draw_line(c - Vector2(mk, mk), c + Vector2(mk, mk), col, mk * 0.35)
+			overlay.draw_line(c - Vector2(mk, -mk), c + Vector2(mk, -mk), col, mk * 0.35)
+	for gg in sc.preset.get("gangs", []):
+		if gg.prov >= 0 and gg.prov < G.provs.size():
+			var c2: Vector2 = Vector2(G.provs[gg.prov].ic[0], G.provs[gg.prov].ic[1]) + Vector2(60, 40)
+			var n := 0
+			for k in gg.troops:
+				n += int(gg.troops[k])
+			overlay.draw_circle(c2, mk * 1.3, Color("#7a1f1f", 0.85))
+			overlay.draw_arc(c2, mk * 1.3, 0, TAU, 24, Color("#ff8c7a"), mk * 0.2)
+			overlay.draw_string(font, c2 + Vector2(-mk * 0.8, mk * 0.45), str(n), HORIZONTAL_ALIGNMENT_CENTER, mk * 1.6, int(mk * 1.3), Color.WHITE)
+			if str(gg.get("drop", "")) != "":
+				overlay.draw_circle(c2 + Vector2(mk, -mk), mk * 0.45, Color("#ffe066"))
 	if selected >= 0 and selected < G.provs.size():
 		var pts := PackedVector2Array(G.provs[selected].pts)
 		pts.append(pts[0])

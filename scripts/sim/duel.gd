@@ -761,6 +761,8 @@ static func _falls(g: Game, b: Dictionary, C: Dictionary, _F: Dictionary, now: f
 			g.monster_loot(a, k, b)
 			if a.get("primal", false) and g.quests_on:
 				Quests.beast_fell(g, a, b)
+		if str(a.get("drop", "")) != "" and g.troop_count(a) <= 0:   # (0.45.1: a scenario's gang drops what it carried)
+			Quests.gang_dropped(g, a, b)
 		if a.has("fallen"):
 			a.fallen[k] = a.fallen.get(k, 0) + 1
 		if e.s.get("of") == null and a.get("monster") == null and a.get("boss") == null and not a.get("bandit", false) and k != g.MAGE:
