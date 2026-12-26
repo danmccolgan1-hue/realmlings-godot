@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.6", "date": "December 26, 2026", "items": [
+		["Dialog", "Captain Anders speaks in red."]]},
 	{"v": "Godot 0.45.5", "date": "December 26, 2026", "items": [
 		["Dialog", "A speaker's portrait stands down the left side of the box, its full height, and their words have a heavier black outline."]]},
 	{"v": "Godot 0.45.4", "date": "December 26, 2026", "items": [
