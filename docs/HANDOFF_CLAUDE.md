@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.44.18)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,16 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.0 (editor: shut research, campaign leaders, emblem color)
+- Scenario `preset.banned` {player: [tech ids]} (editor Setup tab: "Research this player can never take", schools
+  first: `school-<k>` shuts a branch). Scenario.start puts it in `g.scn.banned` by game player id; `Game.scn_banned`
+  is checked by `tech_for` (the player) and by Ai's research and school picks.
+- Campaign leaders in v105 LEADERS (`campaign: true`, start "none": the capital alone, no bonus): ensign_martin,
+  captain_martin, captain_anders (realm, male). Never chosen at random, not on the New Game page, not in the Codex;
+  a scenario allowing "any" leader leaves them out. Placeholder portraits (gray Cormac / Finn, manifest
+  `placeholder: true`) until Daniel's art.
+- Editor nation rows: "Emblem color" (Races.EMBLEM_COLORS; the nation's `secondary`). tests/test_v044.gd.
 
 ## 2026-12-25: 0.44.18
 - Your Wayfinders / Striders / Scouts may be sent into a province with seen bandits or a boss (not through one:

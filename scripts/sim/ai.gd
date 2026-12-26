@@ -786,12 +786,12 @@ static func techs_left(g: Game, N: Dictionary, tree: String) -> int:
 	var n := 0
 	if tree == "mil":
 		for x in g.TECHS:
-			if x.tree == "mil" and not x.get("rep", false) and not x.get("playerOnly", false) and tech_for(x, N.race) and not st.done.has(x.id) and not over_cap(N, x.id):
+			if x.tree == "mil" and not x.get("rep", false) and not x.get("playerOnly", false) and tech_for(x, N.race) and not g.scn_banned(x.id, int(N.id)) and not st.done.has(x.id) and not over_cap(N, x.id):
 				n += 1
 		return n
 	var sc = N.school if tree == "mag" else null
 	for x in g.TECHS:
-		if x.tree != tree or x.get("rep", false) or x.get("playerOnly", false) or not tech_for(x, N.race) or st.done.has(x.id) or x.id == "abandon":
+		if x.tree != tree or x.get("rep", false) or x.get("playerOnly", false) or not tech_for(x, N.race) or g.scn_banned(x.id, int(N.id)) or st.done.has(x.id) or x.id == "abandon":
 			continue
 		if tree == "mag":
 			if x.id.begins_with("school-"):
@@ -817,7 +817,7 @@ static func draw_options(g: Game, N: Dictionary, tree: String) -> void:
 	var rep_ok := techs_left(g, N, tree) < Game.REP_LEFT
 	var avail := []
 	for x in g.TECHS:
-		if x.tree == tree and x.tier <= T and tech_for(x, N.race) and not st.done.has(x.id) and x.id != st.cur and req_met(N, x, st) and g.forge_ready(x, st) and (not x.get("rep", false) or rep_ok) and x.id != "abandon" and not x.get("playerOnly", false):
+		if x.tree == tree and x.tier <= T and tech_for(x, N.race) and not g.scn_banned(x.id, int(N.id)) and not st.done.has(x.id) and x.id != st.cur and req_met(N, x, st) and g.forge_ready(x, st) and (not x.get("rep", false) or rep_ok) and x.id != "abandon" and not x.get("playerOnly", false):
 			avail.append(x)
 	if tree == "mag":
 		if N.school != null:
@@ -902,7 +902,7 @@ static func over_cap(N: Dictionary, id: String) -> bool:
 static func tech_open(g: Game, N: Dictionary, tree: String, id: String) -> bool:
 	var x = g.TECH_BY_ID.get(id)
 	var st: Dictionary = N.tech[tree]
-	return x != null and x.tree == tree and x.tier <= tier(g, N, tree) and tech_for(x, N.race) and not st.done.has(id) and st.cur != id and req_met(N, x, st) and g.forge_ready(x, st) and not x.get("playerOnly", false) and not over_cap(N, id) and not Game.rep_closed(id, rep(N, id), fort_limit(g, N) - g.conquered_capitals(int(N.id))) and (not x.get("rep", false) or techs_left(g, N, tree) < Game.REP_LEFT)
+	return x != null and x.tree == tree and x.tier <= tier(g, N, tree) and tech_for(x, N.race) and not g.scn_banned(x.id, int(N.id)) and not st.done.has(id) and st.cur != id and req_met(N, x, st) and g.forge_ready(x, st) and not x.get("playerOnly", false) and not over_cap(N, id) and not Game.rep_closed(id, rep(N, id), fort_limit(g, N) - g.conquered_capitals(int(N.id))) and (not x.get("rep", false) or techs_left(g, N, tree) < Game.REP_LEFT)
 
 
 # web: v103.js aiPriorityTechs + v104.js (Threatened: walls and battle magic first)
@@ -1116,7 +1116,7 @@ static func dynamic_school(g: Game, N: Dictionary):
 	if lk != null:
 		return lk
 	var L := land_score(g, N)
-	var ok := func(s): return GameData.c("SCHOOLS").has(s) and (s in ["life", "death", "arcane"])
+	var ok := func(s): return GameData.c("SCHOOLS").has(s) and (s in ["life", "death", "arcane"]) and not g.scn_banned("school-" + s, int(N.id))
 	var poor: bool = L.gold < AI_SCHOOL_GOLD
 	var woody: bool = L.wood >= AI_SCHOOL_WOOD
 	var pk: String

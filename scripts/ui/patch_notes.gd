@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.0", "date": "December 26, 2026", "items": [
+		["Scenario editor", "A scenario can shut research away from a player, schools of magic included. Nations' emblem colors can be chosen."],
+		["Campaign", "Three campaign leaders for the Realmlings: Ensign Martin, Captain Martin and Captain Anders."]]},
 	{"v": "Godot 0.44.18", "date": "December 25, 2026", "items": [
 		["Exploring", "Wayfinders, Striders and Scouts may be sent into a province with bandits or a monster: they explore it and run straight back."]]},
 	{"v": "Godot 0.44.17", "date": "December 25, 2026", "items": [

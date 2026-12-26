@@ -16,6 +16,7 @@ extends RefCounted
 ##   "preset": {"settlements": [{"prov", "owner", "stage"}], "buildings": [{"prov", "owner", "type"}],
 ##              "units": [{"prov", "owner", "troops": {kind: n}} | {"prov", "owner", "kind": "mason" | "wayfinder"}],
 ##              "stock": {player: {gold, wood, food}}, "techs": {player: [id]}, "explored": {player: [prov]},
+##              "banned": {player: [id]} (0.45.0: research that player can never take, schools of magic too),
 ##              "wars": [[a, b]], "alliances": [[a, b]]},
 ##   "triggers": [], "quests": []   (step 5)
 ## }
@@ -132,6 +133,7 @@ static func normalize(d: Dictionary) -> Dictionary:
 			s[str(k)] = int(v[k])
 		return s)
 	out.techs = _by_player(R.get("techs", {}), func(v): return v.map(func(x): return str(x)))
+	out.banned = _by_player(R.get("banned", {}), func(v): return v.map(func(x): return str(x)))
 	out.explored = _by_player(R.get("explored", {}), func(v): return v.map(func(x): return int(x)))
 	out.wars = R.get("wars", []).map(func(w): return [int(w[0]), int(w[1])])
 	out.alliances = R.get("alliances", []).map(func(w): return [int(w[0]), int(w[1])])
@@ -203,7 +205,7 @@ static func leaders_of(rc: String) -> Array:
 	var LD: Dictionary = GameData.c("LEADERS")
 	for k in LD:
 		if LD[k].race == rc:
-			out.append([k, "%s the %s" % [LD[k].name, LD[k].title]])
+			out.append([k, ("%s (campaign)" % LD[k].full) if LD[k].get("campaign", false) else "%s the %s" % [LD[k].name, LD[k].title]])
 	return out
 
 
@@ -376,7 +378,10 @@ static func start(sc: Dictionary, leader := "") -> Game:
 	for i in sc.computers.size():
 		ids[i + 2] = int(GameData.c("AI_IDS")[i])
 	g.scn = {"id": sc.id, "version": sc.version, "title": sc.title, "switches": sc.switches.duplicate(), "slots": ids,
-		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true)}
+		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true), "banned": {}}
+	for pl in sc.preset.get("banned", {}):   # (0.45.0: by the game's own player ids)
+		if ids.has(pl):
+			g.scn.banned[ids[pl]] = sc.preset.banned[pl].duplicate()
 	g.scn_run = new_run(sc)
 	_set_up(g, sc, ids)
 	g.prov_names = []   # (made again with the locked names)

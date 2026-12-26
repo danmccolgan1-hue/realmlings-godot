@@ -392,6 +392,42 @@
    "bonus": "Archers deal +2 damage.",
    "id": "zariel",
    "full": "Ranger Zariel"
+  },
+  "ensign_martin": {
+   "race": "realm",
+   "sex": "m",
+   "title": "Ensign",
+   "name": "Martin",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
+   "id": "ensign_martin",
+   "full": "Ensign Martin"
+  },
+  "captain_martin": {
+   "race": "realm",
+   "sex": "m",
+   "title": "Captain",
+   "name": "Martin",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
+   "id": "captain_martin",
+   "full": "Captain Martin"
+  },
+  "captain_anders": {
+   "race": "realm",
+   "sex": "m",
+   "title": "Captain",
+   "name": "Anders",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
+   "id": "captain_anders",
+   "full": "Captain Anders"
   }
  },
  "LUMBER_LEADERS": [

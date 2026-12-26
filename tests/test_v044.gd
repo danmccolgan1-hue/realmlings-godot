@@ -1,5 +1,6 @@
 extends RefCounted
 ## 0.44.18 (Daniel): a Wayfinder may be sent into a province with bandits or a boss: he explores it and runs back.
+## 0.45.0: a scenario's research a player can never take; the campaign leaders.
 
 
 func run() -> Array:
@@ -9,8 +10,54 @@ func run() -> Array:
 	for ld in ["finn", "taal", "cerathon"]:   # (a Wayfinder, a Strider, a Scout)
 		for kind in ["bandits", "boss"]:
 			_scout(errs, kind, ld)
+	_banned(errs)
+	_campaign_leaders(errs)
 	Game.QUESTS = keep
 	return errs
+
+
+func _banned(errs: Array) -> void:
+	var sc := Scenario.make("t-banned", "banned", 40)
+	sc.player.start = 5
+	sc.preset.banned = {1: ["school-death", "forge"]}
+	var g := Scenario.start(sc, "cormac")
+	if g.tech_for(g.TECH_BY_ID["school-death"]) or g.tech_for(g.TECH_BY_ID["forge"]):
+		errs.append("banned: a shut technology is still open to the player")
+	if not g.tech_for(g.TECH_BY_ID["school-life"]):
+		errs.append("banned: a school that wasn't shut is closed")
+	if g.pick_school("death"):
+		errs.append("banned: the player could pick Necromancy")
+	g.tech.gov.done.clear()
+	for tr in ["gov", "mil"]:
+		for i in 30:
+			g.draw_options(tr)
+			if g.tech[tr].opts.has("forge"):
+				errs.append("banned: the Forge was offered")
+				break
+
+
+func _campaign_leaders(errs: Array) -> void:
+	var LD: Dictionary = GameData.c("LEADERS")
+	for id in ["ensign_martin", "captain_martin", "captain_anders"]:
+		if not LD.has(id) or LD[id].race != "realm" or not LD[id].get("campaign", false):
+			errs.append("campaign leader %s missing" % id)
+	var g := Game.new_world("camp", "random", ["moderate"], "coast", {}, {})
+	for i in 40:
+		g.assign_leader0("random")
+		if LD[g.leader].get("campaign", false):
+			errs.append("a random leader was a campaign one (%s)" % g.leader)
+			break
+	var sc := Scenario.make("t-camp", "camp", 40)
+	sc.player.start = 5
+	sc.player.leaders = ["captain_anders"]
+	var h := Scenario.start(sc, "captain_anders")
+	if h.leader != "captain_anders":
+		errs.append("the scenario's campaign leader wasn't used (%s)" % h.leader)
+	var mine := h.units.filter(func(u): return u.owner == Game.HOST)
+	if not mine.is_empty():
+		errs.append("a campaign leader started with units: %s" % [mine.map(func(u): return u.kind)])
+	if not h.buildings.has(h.capital):
+		errs.append("a campaign leader started without a capital")
 
 
 var clock := 1.0

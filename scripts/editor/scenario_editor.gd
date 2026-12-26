@@ -630,6 +630,22 @@ func _nation_rows(v: VBoxContainer, N: Dictionary, rc: String, set: Callable) ->
 		else:
 			n.color = i - 1))
 	_row(v, "Color", cols)
+	var secs := OptionButton.new()   # 0.45.0: the flag's second color (its emblem), as on the New Game page
+	var SEC := []
+	for column in Races.EMBLEM_COLORS:
+		SEC.append_array(column)
+	secs.add_item("Any")
+	for k in SEC.size():
+		var img2 := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		img2.fill(Color(SEC[k]))
+		secs.add_icon_item(ImageTexture.create_from_image(img2), str(SEC[k]))
+	secs.select(SEC.find(str(N.get("secondary", "")).to_lower()) + 1)
+	secs.item_selected.connect(func(i): set.call(func(n):
+		if i == 0:
+			n.erase("secondary")
+		else:
+			n.secondary = SEC[i - 1]))
+	_row(v, "Emblem color", secs)
 	_row(v, "Flag", _options([["", "Any"]] + Races.EMBLEMS[rc].map(func(e): return [e, e.capitalize()]), str(N.get("emblem", "")), func(e): set.call(func(n):
 		if e == "":
 			n.erase("emblem")
@@ -729,6 +745,22 @@ func _fill_setup() -> void:
 			il.select(il.item_count - 1, false)
 	il.multi_selected.connect(func(_i, _on): _set_techs(il))
 	v.add_child(il)
+	# 0.45.0 (Daniel): research this player can never take; a school of magic shuts that whole branch
+	_head(v, "Research this player can never take", 19)
+	v.add_child(_label("Schools of magic are here too: shutting one keeps its whole branch away.", 13))
+	var bl2 := ItemList.new()
+	bl2.select_mode = ItemList.SELECT_MULTI
+	bl2.custom_minimum_size = Vector2(330, 220)
+	var shut: Array = sc.preset.get("banned", {}).get(for_player, [])
+	var techs := Scenario.techs_of(rc)
+	techs.sort_custom(func(a, b): return (0 if str(a[0]).begins_with("school-") else 1) < (0 if str(b[0]).begins_with("school-") else 1))
+	for t in techs:
+		bl2.add_item(str(t[1]) if str(t[0]).begins_with("school-") else "%s  (%s)" % [t[1], t[2]])
+		bl2.set_item_metadata(bl2.item_count - 1, t[0])
+		if shut.has(t[0]):
+			bl2.select(bl2.item_count - 1, false)
+	bl2.multi_selected.connect(func(_i, _on): _set_banned(bl2))
+	v.add_child(bl2)
 	_head(v, "Wars and alliances at the start", 19)
 	for a in range(1, players + 1):
 		for b in range(a + 1, players + 1):
@@ -762,6 +794,19 @@ func _set_techs(il: ItemList) -> void:
 			sc.preset.techs.erase(for_player)
 		else:
 			sc.preset.techs[for_player] = ids, true)
+
+
+func _set_banned(il: ItemList) -> void:
+	var ids := []
+	for i in il.get_selected_items():
+		ids.append(il.get_item_metadata(i))
+	_change(func():
+		if not sc.preset.has("banned"):
+			sc.preset.banned = {}
+		if ids.is_empty():
+			sc.preset.banned.erase(for_player)
+		else:
+			sc.preset.banned[for_player] = ids, false)
 
 
 func _set_diplo(a: int, b: int, k: String) -> void:

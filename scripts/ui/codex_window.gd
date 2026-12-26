@@ -263,6 +263,8 @@ static func build(g: Game, h) -> Array:
 		add.call(str(S.name), "Magic", "A school of magic: " + str(S.get("blurb", "")), stx if stx != null else UiSkin.tex("glyph_rp_mag"))
 	for id in GameData.c("LEADERS"):
 		var L: Dictionary = GameData.c("LEADERS")[id]
+		if L.get("campaign", false):   # (0.45.0: the campaign's own leaders meet the player in the missions)
+			continue
 		add.call(str(L.get("full", L.name)), "Leader", "A %s leader: %s" % [str(GameData.c("RACE_NAME").get(str(L.race), "")).trim_suffix("s"), str(L.get("bonus", ""))], Hud.leader_icon(id))
 	var tm: Dictionary = GameData.c("TERRAIN_MOD")
 	for t in ["grassland", "forest", "swamp", "desert"]:
@@ -319,6 +321,6 @@ static func _build_text(k: String, d: Dictionary) -> String:
 
 static func _first_leader(rc: String) -> String:
 	for id in GameData.c("LEADERS"):
-		if str(GameData.c("LEADERS")[id].race) == rc:
+		if str(GameData.c("LEADERS")[id].race) == rc and not GameData.c("LEADERS")[id].get("campaign", false):
 			return id
 	return ""

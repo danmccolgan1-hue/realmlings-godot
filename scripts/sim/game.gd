@@ -952,7 +952,7 @@ func assign_leader0(id: String) -> void:
 		return
 	var pool := []
 	for k in LEADERS:
-		if LEADERS[k].race == race():
+		if LEADERS[k].race == race() and not LEADERS[k].get("campaign", false):   # (0.45.0: never a campaign leader by chance)
 			pool.append(k)
 	leader = pool[rng.randi() % pool.size()]
 
@@ -977,7 +977,7 @@ func pick_leader(o: int, taken: Dictionary) -> String:
 	if o != ME and seats.has(o):   # another human nation: the same, with its own fields
 		return in_seat(o, func(): return pick_leader(o, taken))
 	var sc = null if o == ME else nations[o].school
-	var ok := LEADERS.keys().filter(func(k): return LEADERS[k].race == race(o) and (LEADERS[k].get("school") == null or sc == null or LEADERS[k].school == sc))
+	var ok := LEADERS.keys().filter(func(k): return LEADERS[k].race == race(o) and not LEADERS[k].get("campaign", false) and (LEADERS[k].get("school") == null or sc == null or LEADERS[k].school == sc))
 	var fresh := ok.filter(func(k): return not taken.has(k))
 	var pool: Array = fresh if not fresh.is_empty() else ok
 	return dx_shuffle(pool)[0]
@@ -1019,6 +1019,8 @@ func apply_leader_start0(o := ME) -> void:
 	if L == null or cap < 0:
 		return
 	match L.start:
+		"none":   # 0.45.0: the campaign leaders start with their capital alone (each mission sets up the rest)
+			units = units.filter(func(v): return v.owner != o)
 		"mage":
 			add_start_extra(cap, "magetower")
 			set_start_army({GameData.c("MAGE"): 1}, o)
@@ -4377,7 +4379,16 @@ const REP_LEFT := 5
 
 
 func tech_for(x: Dictionary) -> bool:
-	return Races.race_is(x.get("race"), race())
+	return Races.race_is(x.get("race"), race()) and not scn_banned(str(x.get("id", "")))
+
+
+## 0.45.0: research a scenario keeps from a player (the editor's Setup tab: schools of magic too).
+func scn_banned(id: String, o := ME) -> bool:
+	var B = scn.get("banned", {})
+	if not (B is Dictionary) or B.is_empty():
+		return false
+	var L = B.get(o, B.get(str(o), []))
+	return L is Array and L.has(id)
 
 
 # web: game.js levelsOf(type)

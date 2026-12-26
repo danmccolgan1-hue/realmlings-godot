@@ -763,6 +763,8 @@ func _fill_scenarios(kind: String) -> void:
 			var lds: Array = Scenario.leaders_of(h.race)
 			if not h.leaders.is_empty():
 				lds = lds.filter(func(x): return h.leaders.has(x[0]))
+			else:   # (0.45.0: "any" means any of the usual ones)
+				lds = lds.filter(func(x): return not GameData.c("LEADERS")[x[0]].get("campaign", false))
 			var pick: OptionButton = null
 			if lds.size() > 1:
 				pick = OptionButton.new()
@@ -2131,7 +2133,7 @@ func _leader_pick() -> Control:
 	var L: Dictionary = GameData.c("LEADERS")
 	var ids := ["random"]
 	for id in L:
-		if L[id].race == opts.get("race", "realm"):
+		if L[id].race == opts.get("race", "realm") and not L[id].get("campaign", false):   # (0.45.0: campaign leaders only in missions)
 			ids.append(id)
 	var taken: Dictionary = _mp_taken().leaders
 	for id in ids:
