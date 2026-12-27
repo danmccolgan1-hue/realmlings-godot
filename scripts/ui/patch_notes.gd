@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.1", "date": "December 27, 2026", "items": [
+		["Campaigns", "A campaign's page has only its name and flags on top, the flags on either side of the name's box. Mission buttons are small, with the name on the left, and the back arrow is at the bottom left."],
+		["Custom Game", "Only the race you pick wears its colors; the others are plain."]]},
 	{"v": "Godot 0.47.0", "date": "December 27, 2026", "items": [
 		["Campaigns", "The Campaign page shows a campaign for each race: Flight from Aeternus (Realmlings), The Blackmurk Consolidation (Swamplings) and Our Lady of Victory (Woodlings); the last two come later."],
 		["Flight from Aeternus", "The Realmling campaign has its own page: a button for each mission with its name, and a click plays it. The next mission's name stays hidden until the one before it is won."],

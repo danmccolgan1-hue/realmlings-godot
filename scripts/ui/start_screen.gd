@@ -385,15 +385,22 @@ func _race_btn(text: String, rc: String, f: Callable, font := 24, pad_y := 12, d
 	return b
 
 
-## 0.47.0: the New Game page's race picker: the race's button; the picked one is lit with a bright frame, the others
-## are darker until the mouse is over them.
+## 0.47.0: the New Game page's race picker. 0.47.1: only the picked race wears its colors (in a gold frame); the others
+## are plain beige with dark letters, as Random.
 func _race_pick(text: String, rc: String, on: bool, f: Callable, tip: String) -> Button:
 	var b := _race_btn(text, rc, f, 18, 7)
 	b.tooltip_text = tip
 	if on:
 		b.draw.connect(func(): b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), SUN, false, 4.0))
-	else:
-		b.add_theme_stylebox_override("normal", UiSkin.box(RACE_BTN[rc][0] + "_disabled", 20, 7))
+		return b
+	for st in ["normal", "hover", "pressed", "hover_pressed"]:
+		var sb := _sb(Color("#fff7d9") if st == "hover" else CHIP_HI, 1, 2, 7)
+		sb.content_margin_left = 20
+		sb.content_margin_right = 20
+		b.add_theme_stylebox_override(st, sb)
+	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(st, INK)
+	b.add_theme_constant_override("outline_size", 0)
 	return b
 
 
@@ -838,7 +845,7 @@ func _back_arrow(f: Callable) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(58, 46)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # (0.47.1: at the bottom left of its page)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.tooltip_text = "Back"
 	b.draw.connect(func():   # (drawn: the fonts have no arrow of this size)
@@ -853,64 +860,56 @@ func _back_arrow(f: Callable) -> Button:
 func _build_campaigns() -> void:
 	var v: VBoxContainer = screens.campaign
 	v.custom_minimum_size = Vector2(700, 0)
-	var h := HBoxContainer.new()
-	h.add_child(_back_arrow(func(): show_screen("single")))
 	var t := _lbl("Campaign", 34, Color("#f2b632"))
 	Fonts.title(t)
 	t.add_theme_color_override("font_outline_color", Color("#7a4a12"))
 	t.add_theme_constant_override("outline_size", 6)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(t)
-	var pad := Control.new()   # (the title in the middle of the card)
-	pad.custom_minimum_size = Vector2(58, 0)
-	h.add_child(pad)
-	v.add_child(h)
+	v.add_child(t)
 	for c in CAMPAIGNS:
 		var page_of := "camp_" + str(c[0])
 		var b := _race_btn(c[1], c[0], func(): show_screen(page_of), 24, 18, not c[3])
 		if not c[3]:
 			b.tooltip_text = "Coming later"
 		v.add_child(b)
+	v.add_child(_back_arrow(func(): show_screen("single")))
 
 
-## Race rc's campaign: its name between two of its flags, and its missions.
+## Race rc's campaign. The rule for every campaign's page (Daniel, 0.47.1): on top only the campaign's name in a box of
+## the race's color with a flag outside the box on each side; the missions' buttons small, all as wide as the longest
+## name shown, their words to the left; the back arrow at the bottom left. (A new campaign: open it in CAMPAIGNS, give it
+## a CAMPAIGN_FLAG, and build "camp_<race>" in _build_all.)
 func _build_campaign(rc: String) -> void:
 	var v: VBoxContainer = screens["camp_" + rc]
-	v.custom_minimum_size = Vector2(780, 0)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	h.add_child(_back_arrow(func(): show_screen("campaign")))
-	var banner := PanelContainer.new()
-	banner.add_theme_stylebox_override("panel", UiSkin.box(RACE_BTN[rc][0] + "_normal", 18, 12))
-	banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(banner)
 	var row := HBoxContainer.new()
-	banner.add_child(row)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
 	var F: Array = CAMPAIGN_FLAG[rc]
 	var flag := func() -> TextureRect:
 		var r := TextureRect.new()
 		r.texture = Art.flag_texture(str(F[0]).trim_prefix("#"), F[1], F[2])
-		r.custom_minimum_size = Vector2(84, 60)
+		r.custom_minimum_size = Vector2(100, 72)
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		return r
-	row.add_child(flag.call())
+	var banner := PanelContainer.new()
+	banner.add_theme_stylebox_override("panel", UiSkin.box(RACE_BTN[rc][0] + "_normal", 28, 12))
 	var t := _lbl(str(CAMPAIGNS.filter(func(c): return c[0] == rc)[0][2]), 34, RACE_BTN[rc][1])
 	Fonts.title(t)
 	if RACE_BTN[rc][2] != null:
 		t.add_theme_color_override("font_outline_color", RACE_BTN[rc][2])
 		t.add_theme_constant_override("outline_size", 6)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(t)
+	banner.add_child(t)
 	row.add_child(flag.call())
-	v.add_child(h)
+	row.add_child(banner)
+	row.add_child(flag.call())
+	v.add_child(row)
 	scn_lists[rc] = VBoxContainer.new()
-	scn_lists[rc].add_theme_constant_override("separation", 10)
+	scn_lists[rc].add_theme_constant_override("separation", 8)
+	scn_lists[rc].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # (as wide as its longest name)
 	v.add_child(scn_lists[rc])
+	v.add_child(_back_arrow(func(): show_screen("campaign")))
 
 
 ## Its missions (the campaign scenarios played as race rc), a button each with only the name: a click plays it. The
@@ -926,10 +925,17 @@ func _fill_campaign(rc: String) -> void:
 	for h in all:
 		if prog.won.has(h.id) or Progress.locked_why(h, all, prog) == "":
 			var path: String = h.path
-			box.add_child(_race_btn(h.title, rc, func(): main.play_scenario(path)))
+			box.add_child(_mission_btn(h.title, rc, func(): main.play_scenario(path)))
 		elif not hid:
 			hid = true
-			box.add_child(_race_btn("???", rc, Callable(), 24, 12, true))
+			box.add_child(_mission_btn("???", rc, Callable(), true))
+
+
+## 0.47.1: a mission's button: small, its name to the left.
+func _mission_btn(text: String, rc: String, f: Callable, disabled := false) -> Button:
+	var b := _race_btn(text, rc, f, 20, 6, disabled)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return b
 
 
 ## 0.28.1: Single Player: the Campaign, a Custom Game (the New Game pages), the Challenges, the Tutorial and (0.28.2)
