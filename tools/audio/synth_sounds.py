@@ -57,12 +57,12 @@ def peak(y,f,q,g):
 def space(y,rt,wet,lo=150,hi=4200,seed=5):
     r=np.random.default_rng(seed); L=int(rt*SR); ir=r.standard_normal((L,2))*np.exp(-np.arange(L)/SR*6.9/rt)[:,None]; ir=bp(ir,lo,hi); ir/=np.sqrt((ir**2).sum(0)); y=np.atleast_2d(y.T).T
     y=y if y.shape[1]==2 else np.repeat(y,2,1); return y+wet*np.stack([fftconvolve(y[:,c],ir[:,c])[:len(y)] for c in(0,1)],1)
-# the war horn: a great horn with a rough edge, two calls, the second longer
-y=np.zeros(int(8*SR))
-for t0,d,f,g in [(.05,1.25,82.4,.85),(1.55,3.3,110,1.)]:
+# the war horn: a great horn with a rough edge
+y=np.zeros(int(4*SR))
+for t0,d,f,g in [(.05,3.8,82.4,.85)]:   # (0.47.5, Daniel: the first call's tone alone, held; the clip ends at 4 s)
     for k,(m,gg) in enumerate([(1,1),(1.004,.6),(.5,.45),(1.5,.12)]):
-        w=wind(f*m,d,g*gg,5.5,.13,.5,.003,.05,.10,26,40+k,-.03); w*=1+.16*np.sin(2*np.pi*27*np.arange(len(w))/SR); i=int(t0*SR); y[i:i+len(w)]+=w
-y=peak(peak(lp(y,1500),330,2.5,1.0),620,3,.5); y=np.tanh(y/np.abs(y).max()*1.6); save(space(y,3.0,.5).mean(1),'war horn',-16.5,1.2)
+        w=wind(f*m,d,g*gg,5.5,.13,.5,.003,.05,.10,26,40+k,-.03); w*=1+.16*np.sin(2*np.pi*27*np.arange(len(w))/SR); i=int(t0*SR); w=w[:len(y)-i]; y[i:i+len(w)]+=w
+y=peak(peak(lp(y,1500),330,2.5,1.0),620,3,.5); y=np.tanh(y/np.abs(y).max()*1.6); save(space(y,3.0,.5).mean(1),'war horn',-16.5,.25)
 # ---------------------------------------------------------------- the victory pieces' players
 N=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']
 def midi(s): return N.index(s[:-1].replace('F#','Gb').replace('C#','Db').replace('G#','Ab'))+12*(int(s[-1])+1)
@@ -104,11 +104,12 @@ def samp(i,m,dur):
     return cache[k]
 PL=('orchestral_harp','acoustic_guitar_nylon','dulcimer','timpani','taiko_drum','melodic_tom','tubular_bells')
 class Cue:
+    oct=0
     def __init__(s,L): s.d=np.zeros((int(L*SR),2))
     def add(s,i,notes,t,dur,g=.5,pan=0.,*a):
         for x in notes.split():
             for det in ((-1,1) if i in('trumpet','french_horn','trombone','brass_section') else (0,)):
-                y=samp(i,midi(x),dur).copy()
+                y=samp(i,midi(x)+(s.oct if i not in('tuba','timpani') else 0),dur).copy()
                 if i in PL and i not in('timpani','taiko_drum','melodic_tom','tubular_bells'):
                     c=int((dur+.35)*SR)
                     if len(y)>c: y=y[:c]; q=int(.3*SR); y[-q:]*=np.linspace(1,0,q)
@@ -132,6 +133,17 @@ for ch,mel,lo,dt,du in [('D4 F#4','D5','D3 A3',0,.62),('D4 G4','B4','G2 D3',.68,
     c.add('french_horn',' '.join(ch.split()[:2]),T0+dt,du*.95,.36,-.35); c.add('trombone',lo.split()[-1],T0+dt,du,.42,.3); c.add('tuba',lo.split()[0],T0+dt,du,.5); c.add('timpani',lo.split()[0],T0+dt,.6,.8)
 c.cym(T0,1.4,.10); c.roll('A2',T0+2.72,.66,.3,.9); c.cym(T0+3.4,2.6,.16,.5); c.add('string_ensemble_1','D3 A3 D4 F#4',T0+3.4,2.2,.2)
 c.out('1 - Banners High',.34,2.0)
+# 1 fanfare, an octave lower (0.47.5: the game's victory.mp3); the tuba and timpani, already at the bottom, stay
+c=Cue(7.2); c.oct=-12; b=.17
+c.roll('D2',0,.5,.25,.7)
+for j,x in enumerate(['A4','A4','A4']): c.add('trumpet',x,.5+j*b,b*.8,.55); c.add('trumpet','F#4',.5+j*b,b*.8,.35,.3); c.add('french_horn','D4',.5+j*b,b*.8,.35,-.4)
+T0=.5+3*b
+for ch,mel,lo,dt,du in [('D4 F#4','D5','D3 A3',0,.62),('D4 G4','B4','G2 D3',.68,.32),('E4 G4','C#5','A2 E3',1.02,.32),('F#4 A4','D5','B2 F#3',1.36,.62),('G4 B4','E5','G2 D3',2.04,.62),('A4 C#5','E5','A2 E3',2.72,.62),('F#4 A4 D5','F#5','D2 D3 A3',3.4,2.0)]:
+    if mel=='F#5': c.add('trumpet','D5',T0+dt,du,.6); c.add('trumpet','A4',T0+dt,du,.45,.3); c.add('brass_section','D4 F#4',T0+dt,du,.3)
+    else: c.add('trumpet',mel,T0+dt,du*.95,.62)
+    c.add('french_horn',' '.join(ch.split()[:2]),T0+dt,du*.95,.36,-.35); c.add('trombone',lo.split()[-1],T0+dt,du,.42,.3); c.add('tuba',lo.split()[0],T0+dt,du,.5); c.add('timpani',lo.split()[0],T0+dt,.6,.8)
+c.cym(T0,1.4,.10); c.roll('A2',T0+2.72,.66,.3,.9); c.cym(T0+3.4,2.6,.16,.5); c.add('string_ensemble_1','D3 A3 D4 F#4',T0+3.4,2.2,.2)
+c.out('1 - Banners High (low)',.34,2.0)
 # 2 tavern homecoming
 c=Cue(7.6); q=.21; t0=.05
 mel=[('D5',0,1),('F#5',1,1),('A5',2,2),('G5',4,1),('F#5',5,1),('E5',6,2),('F#5',8,1),('G5',9,1),('A5',10,2),('B5',12,1),('C#5',13,1),('D5',14,6)]

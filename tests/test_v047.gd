@@ -11,6 +11,9 @@ func run() -> Array:
 	_slots(errs)
 	_card(errs)
 	_tips(errs)
+	for rc in Scenario.RACES:   # 0.47.5: each race's victory theme
+		if not Sound.SFX_FILES.has("victory_" + rc) or not ResourceLoader.exists("res://assets/audio/sfx/victory_%s.mp3" % rc):
+			errs.append("no victory theme for %s" % rc)
 	Game.QUESTS = keep
 	return errs
 

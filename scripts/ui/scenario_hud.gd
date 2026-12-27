@@ -229,8 +229,8 @@ func _show_end(result: String, title := "", sub_text := "", stats := {}, ranking
 	var win := result == "victory"
 	if win and Scenario.test_play == "":   # (0.28.0: the profile remembers it; not the editor's Test Play)
 		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
-	if win and not game.scn.is_empty():
-		Sound.play("victory")
+	if win:   # (0.47.5: every Victory card, a mission's or a custom game's, with the theme of the race on its picture)
+		Sound.play("victory_" + str(game.race(Game.LOCAL)))
 	var head := _label(title if title != "" else ("Victory!" if win else "Defeat"), 40, Color("#7a4b14") if win else Color("#7d2a22"))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)

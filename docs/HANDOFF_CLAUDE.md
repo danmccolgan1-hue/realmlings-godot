@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.4)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.5)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -9,8 +9,12 @@ animated units with weapons drawn in their fists, armor colors, full-size unit a
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
 
+## 2026-12-27: 0.47.5
+- mv_cavalry.mp3 = the first horse again (sfx_original's, from the web game; Daniel: Claude made it); rider_mv_* gone, so Riders' orders play mv_cavalry (they still answer with the Footmen's lines when selected).
+- war_declare.mp3 = synth_sounds.py's horn, its first call's tone held, 4 s (JarredGibb's is gone). the Victory card (missions and custom games) plays victory_<race>.mp3: "Banners High" an octave lower in brass (realm; tools/audio/synth_sounds.py), drums (swamp) and harps (wood; both tools/audio/synth_race_victories.py, dry: Daniel found echo too electronic).
+
 ## 2026-12-27: 0.47.4 (sound sources)
-- RULE (Daniel): new sounds must need no credit: his own recordings or made by code. tools/audio/synth_sounds.py <folder> makes them from arithmetic alone (numpy): the galloping horse (mv_cavalry.mp3, rider_mv_1..4.mp3, in the game), a war horn and five victory pieces (sent to Daniel to choose from; his pick goes to assets/audio/sfx/victory.mp3, war_declare.mp3).
+- RULE (Daniel): new sounds must need no credit: his own recordings or made by code. tools/audio/synth_sounds.py <folder> makes them from arithmetic alone (numpy): the galloping horse (mv_cavalry.mp3, rider_mv_1..4.mp3, in the game), a war horn and five victory pieces.
 - The old gallop (Freesound 645465, NonCommercial, itself from a YouTube video) is gone from the files, though still in the git history.
 - sel_ogre / mv_ogre (sihil's grunts) removed: Ogres have Daniel's voice takes over the army march; with no takes they fall back to the soldiers' sounds.
 - War horn (war_declare.mp3): JarredGibb on Freesound; the horns of his found are CC0 (no credit needed); Daniel to confirm which.
