@@ -20,6 +20,7 @@ var quest_key := ""
 var pauses := 0
 var vic_label: Label      # 0.29.0: a victory condition's line (Victory.status_text), in the objectives box
 var vic_shown := false    # 0.29.0: this seat's end card came up
+var win_kept := false     # 0.47.0: this game's win is in the profile
 
 
 func _init() -> void:
@@ -47,6 +48,7 @@ func setup(g: Game, h) -> void:
 		end_panel.queue_free()
 		end_panel = null
 	vic_shown = false
+	win_kept = false
 	visible = not g.scn.is_empty() or not g.vic.is_empty()
 	if vic_label:
 		vic_label.queue_free()
@@ -68,6 +70,9 @@ func _process(_dt: float) -> void:
 	if visible and hud != null and hud.topbar != null and hud.topbar.left_col != null:   # (0.29.0: under the top-left buttons, however many)
 		var lc: VBoxContainer = hud.topbar.left_col
 		box.position.y = maxf(190.0, lc.position.y + lc.size.y + 10)
+	if game != null and not win_kept and Scenario.test_play == "" and Scenario.victory_sure(game):
+		win_kept = true   # (0.47.0: kept as soon as the victory trigger fires, so leaving before the card still opens the next mission)
+		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
 	if visible and game != null and not game.scn_run.is_empty():
 		_fill_quests()
 	if visible and game != null and not game.vic.is_empty():

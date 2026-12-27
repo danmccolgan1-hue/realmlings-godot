@@ -454,6 +454,50 @@
     10
    ]
   },
+  "ui_btn_realm_disabled.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_realm_hover.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_realm_normal.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_realm_pressed.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
   "ui_btn_square_hover.png": {
    "w": 52,
    "h": 52,
@@ -485,6 +529,94 @@
     14,
     14,
     14
+   ]
+  },
+  "ui_btn_swamp_disabled.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_swamp_hover.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_swamp_normal.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_swamp_pressed.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_wood_disabled.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_wood_hover.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_wood_normal.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "ui_btn_wood_pressed.png": {
+   "w": 148,
+   "h": 52,
+   "scale": 2,
+   "margins": [
+    12,
+    12,
+    12,
+    12
    ]
   },
   "ui_check_off.png": {

@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.0", "date": "December 27, 2026", "items": [
+		["Campaigns", "The Campaign page shows a campaign for each race: Flight from Aeternus (Realmlings), The Blackmurk Consolidation (Swamplings) and Our Lady of Victory (Woodlings); the last two come later."],
+		["Flight from Aeternus", "The Realmling campaign has its own page: a button for each mission with its name, and a click plays it. The next mission's name stays hidden until the one before it is won."],
+		["Campaigns", "A mission counts as won the moment its victory is reached, so leaving the game before the Victory card still opens the next one."],
+		["Custom Game", "The race buttons wear each race's colors: gold on blue, brown on green, green on violet."]]},
 	{"v": "Godot 0.46.5", "date": "December 27, 2026", "items": [
 		["Editor", "New trigger causes: Bandits left on the map (gangs, monsters or both; at most 0 means none left), Bandits destroyed in a province (picked on the map; by anyone), and Carries (a relic in a scouting unit's pack, as a Wayfinder's). Has in the Reliquary still counts only what is in a Reliquary."]]},
 	{"v": "Godot 0.46.4", "date": "December 27, 2026", "items": [

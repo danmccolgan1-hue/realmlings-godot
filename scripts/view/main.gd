@@ -147,6 +147,8 @@ func _ready() -> void:
 			menu.show_screen.call_deferred("single")
 		elif a == "--campaign" or a == "--challenges":   # pictures (0.28.0): the Campaign or Challenges page (with --menu --shot=)
 			menu.show_screen.call_deferred("campaign" if a == "--campaign" else "challenge")
+		elif a == "--campaign=realm":   # pictures (0.47.0): the Realmling campaign's page
+			menu.show_screen.call_deferred("camp_realm")
 		elif a == "--tutorial":
 			start_tutorial.call_deferred()
 		elif a == "--record":   # record this game (for pictures of a replay), without changing the saved setting

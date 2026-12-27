@@ -634,6 +634,24 @@ static func step(g: Game) -> void:
 	run.seqs = keep
 
 
+## 0.47.0: whether the player has won: a Victory Card was given, or a trigger with one has fired and is only waiting to
+## show it (its waits; a Defeat Card before it doesn't count).
+static func victory_sure(g: Game) -> bool:
+	var run: Dictionary = g.scn_run
+	if run.is_empty():
+		return false
+	if str(run.get("result", "")) != "":
+		return run.result == "victory"
+	for S in run.seqs:
+		var E: Array = g.scn.triggers[S.trig].get("effects", [])
+		for i in range(int(S.i), E.size()):
+			if E[i].kind == "victory":
+				return true
+			if E[i].kind == "defeat":
+				break
+	return false
+
+
 ## Whether trigger T's causes hold, combined as its mode says.
 static func holds(g: Game, T: Dictionary) -> bool:
 	var C: Array = T.get("causes", [])

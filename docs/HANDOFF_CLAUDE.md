@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.46.5)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.47.0
+- Campaign pages (start_screen.gd): "campaign" = the three races' campaigns (CAMPAIGNS: race, words, name, open; Swampling and Woodling disabled), "camp_realm" = _build_campaign("realm") / _fill_campaign: the banner (CAMPAIGN_FLAG: blue, crown, #e8b830) and a button per mission with only its title. Missions = campaign scenarios whose player race is that race; the lock chain runs within the race. The first locked one shows as "???", later ones not at all; a won one always shows. No leader choice: play_scenario(path) uses the first leader ticked. _back_arrow. _fill_scenarios is the Challenges' only.
+- RACE_BTN / _race_btn / _race_pick: race-colored pixel buttons ui_btn_realm|swamp|wood_* (tools/art/race_buttons.py recolors ui_btn_main_normal), also in the New Game: Nation race row (RACE_HI gone; _race_chip only for Random).
+- Scenario.victory_sure(g): result is victory, or a fired trigger still has a Victory Card to come (no Defeat Card before it). ScenarioHud._process records the win then (win_kept), not only when the card shows; not in Test Play. Picture flags: --campaign, --campaign=realm.
 
 ## 2026-12-27: 0.46.5
 - Trigger causes "bandits" (what gangs|monsters|any, cmp, n: bandit units on the map; new ones default at most 0), "bandits_killed" (what, prov, cmp, n: run.stats.bandit_kills[prov][gangs|monsters], counted by Scenario.bandit_died from Game.remove_army when a bandit army goes with no troops left), "carried" (player, what: Quests.carried, a scouting unit's bag). "item" stays Reliquary-only. Tests in test_triggers._bandit_causes.

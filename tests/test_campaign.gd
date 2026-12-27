@@ -1,7 +1,7 @@
 extends RefCounted
 ## 0.28.0: the Campaign and Challenges menus and what's won (Progress, per profile). The scenarios in their order; a
 ## campaign mission opens when the one before it is won, any scenario when its "needs" are won; wins keep the fastest
-## time; each profile has its own; the scenario's order and needs survive the file; the menu's cards.
+## time; each profile has its own; the scenario's order and needs survive the file; the race and campaign pages.
 
 const BASE := "user://test_campaign/"
 
@@ -55,31 +55,66 @@ func run() -> Array:
 	Progress.record_win("c2", 1, 900.0)
 	if why.call(chal[1], chal) != "":
 		errs.append("a challenge that needs c2 is still locked")
-	# the menu's cards: one each, Play on the open ones only
+	# 0.47.0: the race pages: a button per open mission with only its name, the next one hidden, the rest not shown
 	var s := StartScreen.new()
 	s.scn_dir = BASE + "scn/"
-	s.screens = {"campaign": VBoxContainer.new()}
-	s._build_scenarios("campaign")
-	s._fill_scenarios("campaign")
-	var cards: Array = s.scn_lists.campaign.get_children()
-	var plays := []
-	for c in cards:
-		plays.append(_buttons(c).filter(func(b): return b.text.begins_with("Play")).size())
-	if cards.size() != 3 or plays != [1, 1, 1]:
-		errs.append("menu: %d cards, Play buttons %s" % [cards.size(), plays])
-	Progress.record_win("c3", 1, 60.0)
+	var other := base.duplicate(true)   # (another race's campaign mission doesn't show or lock anything here)
+	other.id = "w0"
+	other.kind = "campaign"
+	other.order = 0
+	other.title = "Elsewhere"
+	other.player.race = "wood" if base.player.race != "wood" else "swamp"
+	Scenario.write(BASE + "scn/w0.json", other)
+	var rc: String = "realm"
+	if base.player.race != rc:
+		errs.append("the trial scenario isn't a Realmling one")
+	for n in ["campaign", "camp_realm"]:
+		s.screens[n] = VBoxContainer.new()
+	s._build_campaigns()
+	s._build_campaign(rc)
+	var races := _buttons(s.screens.campaign).filter(func(b): return b.text != "")
+	if races.map(func(b): return b.text) != ["Realmling Campaign: Flight from Aeternus", "Swampling Campaign: The Blackmurk Consolidation", "Woodling Campaign: Our Lady of Victory"] or races.map(func(b): return b.disabled) != [false, true, true]:
+		errs.append("race page: %s" % [races.map(func(b): return [b.text, b.disabled])])
+	var names := func() -> Array:
+		s._fill_campaign(rc)
+		return s.scn_lists[rc].get_children().map(func(b): return b.text + (" (off)" if b.disabled else ""))
+	var got: Array = names.call()
+	if got != ["The Landing", "Two Rivers", "Winter"]:
+		errs.append("campaign page, two won: %s" % [got])
 	# another profile has won nothing
 	Profiles._cur = "Two"
 	if Progress.won("c1") or why.call(camp[1], camp) == "":
 		errs.append("profiles: the second profile shares the first one's wins")
-	s._fill_scenarios("campaign")
-	plays = []
-	for c in s.scn_lists.campaign.get_children():
-		if not c.is_queued_for_deletion():
-			plays.append(_buttons(c).filter(func(b): return b.text.begins_with("Play")).size())
-	if plays != [1, 0, 0]:
-		errs.append("menu (second profile): Play buttons %s" % [plays])
-	s.screens.campaign.free()
+	got = names.call()
+	if got != ["The Landing", "??? (off)"]:
+		errs.append("campaign page, none won: %s" % [got])
+	# winning: kept as soon as the trigger with the Victory Card fires, before its wait is over
+	var m := base.duplicate(true)
+	m.id = "c1"
+	m.quests = []
+	m.triggers = [{"id": "t1", "name": "", "repeat": false, "mode": "and", "causes": [{"kind": "time", "cmp": "at_least", "n": 1.0}],
+		"effects": [{"kind": "wait", "n": 5.0}, {"kind": "victory"}]}]
+	var g := Scenario.start(m)
+	var hud := ScenarioHud.new()
+	hud.game = g
+	hud.quest_key = "[]"
+	hud._process(0.0)
+	if Scenario.victory_sure(g) or Progress.won("c1"):
+		errs.append("won before the trigger fired")
+	g.t = 2.0
+	Scenario.step(g)
+	hud._process(0.0)
+	if g.scn_run.result != "" or not Scenario.victory_sure(g) or not Progress.won("c1"):
+		errs.append("the win isn't kept when its trigger fires (result \"%s\")" % g.scn_run.result)
+	got = names.call()
+	if got != ["The Landing", "Two Rivers", "??? (off)"]:
+		errs.append("campaign page, the first won: %s" % [got])
+	g.scn.triggers[0].effects = [{"kind": "wait", "n": 5.0}, {"kind": "defeat"}, {"kind": "victory"}]
+	if Scenario.victory_sure(g):
+		errs.append("a Defeat Card before the Victory Card counts as a win")
+	hud.free()
+	for n in s.screens:
+		s.screens[n].free()
 	s.free()
 	Profiles.root = keep[0]
 	Profiles.current_path = keep[1]

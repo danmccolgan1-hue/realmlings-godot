@@ -125,7 +125,7 @@ func end_intro() -> void:
 
 
 func _build_all() -> void:
-	for n in ["main", "single", "tut", "multi", "setup", "setup_map", "profiles", "campaign", "challenge"]:
+	for n in ["main", "single", "tut", "multi", "setup", "setup_map", "profiles", "campaign", "camp_realm", "challenge"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 12)
 		screens[n] = v
@@ -136,7 +136,8 @@ func _build_all() -> void:
 	_build_setup()
 	_build_setup_map()
 	_build_profiles()
-	_build_scenarios("campaign")
+	_build_campaigns()
+	_build_campaign("realm")
 	_build_scenarios("challenge")
 
 
@@ -200,8 +201,10 @@ func show_screen(n: String) -> void:
 		_refresh_setup()
 	if n == "setup_map" and map_box:
 		_refresh_map()
-	if n in ["campaign", "challenge"]:
+	if n == "challenge":
 		_fill_scenarios(n)
+	if n.begins_with("camp_"):
+		_fill_campaign(n.trim_prefix("camp_"))
 
 
 # --- remembered choices (web: localStorage realm-map, realm-slots, realm-start, realm-nation, realm-leader) ---
@@ -355,10 +358,46 @@ func _btn(text: String, col: Color, f: Callable, tip := "") -> Button:
 	return b
 
 
-## A pill switch with its words (web: .menu-tog)
-## 0.44.2: the race picker: a plain button, the picked race on its own color (no switch).
-const RACE_HI := {"realm": Color("#3f7fe0"), "wood": Color("#8e5fd0"), "swamp": Color("#3e9b4f")}
+## 0.47.0: each race's button: its color (the pixel-art button recolored: tools/art/race_buttons.py) and its lettering:
+## Realmlings gold on blue, Swamplings brown on green, Woodlings green on violet. [button set, letters, outline or null]
+const RACE_BTN := {"realm": ["ui_btn_realm", Color("#ffdc6a"), Color("#0d1c40")],
+	"swamp": ["ui_btn_swamp", Color("#331a07"), null],
+	"wood": ["ui_btn_wood", Color("#b4f598"), Color("#1f0f3a")]}
 
+## A button in race rc's colors (the campaign pages, and the race picker).
+func _race_btn(text: String, rc: String, f: Callable, font := 24, pad_y := 12, disabled := false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = disabled
+	b.add_theme_font_size_override("font_size", font)
+	Fonts.load_all()
+	b.add_theme_font_override("font", Fonts.bold)
+	UiSkin.button(b, RACE_BTN[rc][0], 20, pad_y)
+	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(st, RACE_BTN[rc][1])
+	if RACE_BTN[rc][2] != null:
+		b.add_theme_color_override("font_outline_color", RACE_BTN[rc][2])
+		b.add_theme_constant_override("outline_size", 5)
+	if f.is_valid() and not disabled:
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.pressed.connect(f)
+	return b
+
+
+## 0.47.0: the New Game page's race picker: the race's button; the picked one is lit with a bright frame, the others
+## are darker until the mouse is over them.
+func _race_pick(text: String, rc: String, on: bool, f: Callable, tip: String) -> Button:
+	var b := _race_btn(text, rc, f, 18, 7)
+	b.tooltip_text = tip
+	if on:
+		b.draw.connect(func(): b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), SUN, false, 4.0))
+	else:
+		b.add_theme_stylebox_override("normal", UiSkin.box(RACE_BTN[rc][0] + "_disabled", 20, 7))
+	return b
+
+
+## The race picker's Random: a plain button, gold when picked.
 func _race_chip(text: String, on: bool, f: Callable, tip: String, col: Color) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -381,6 +420,7 @@ func _race_chip(text: String, on: bool, f: Callable, tip: String, col: Color) ->
 	return b
 
 
+## A pill switch with its words (web: .menu-tog)
 func _tog(text: String, on: bool, f: Callable, disabled := false, tip := "") -> Button:
 	var b := Button.new()
 	b.text = text
@@ -702,7 +742,7 @@ func _close_modal() -> void:
 	modal = null
 
 
-# --- 0.28.0: the Campaign and the Challenges (Scenario files in scn_dir; what's won: Progress, per profile) ---
+# --- 0.28.0: the Challenges and (0.47.0: pages of their own) the campaigns (Scenario files in scn_dir; what's won: Progress, per profile) ---
 
 var scn_dir := Scenario.DIR   # (tests point it elsewhere)
 var scn_lists := {}           # kind -> the box its scenarios are listed in
@@ -711,8 +751,8 @@ var scn_lists := {}           # kind -> the box its scenarios are listed in
 func _build_scenarios(kind: String) -> void:
 	var v: VBoxContainer = screens[kind]
 	v.custom_minimum_size = Vector2(560, 0)
-	_sub_head(v, "Campaign" if kind == "campaign" else "Challenges", func(): show_screen("single"))
-	var note := _lbl("Win each mission to open the next." if kind == "campaign" else "Each challenge is its own map with its own goals.", 15, MUTED)
+	_sub_head(v, "Challenges", func(): show_screen("single"))
+	var note := _lbl("Each challenge is its own map with its own goals.", 15, MUTED)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(note)
 	scn_lists[kind] = VBoxContainer.new()
@@ -728,9 +768,7 @@ func _fill_scenarios(kind: String) -> void:
 	var prog := Progress.read()
 	if all.is_empty():
 		box.add_child(_lbl("None yet.", 17, MUTED))
-	var n := 0
 	for h in all:
-		n += 1
 		var why := Progress.locked_why(h, all, prog)
 		var won: bool = prog.won.has(h.id)
 		var pc := PanelContainer.new()
@@ -739,7 +777,7 @@ func _fill_scenarios(kind: String) -> void:
 		cv.add_theme_constant_override("separation", 6)
 		pc.add_child(cv)
 		var top := HBoxContainer.new()
-		var t := _lbl(("%d. " % n if kind == "campaign" else "") + h.title, 22, INK if why == "" else MUTED)
+		var t := _lbl(h.title, 22, INK if why == "" else MUTED)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(t)
 		var st := ""
@@ -785,6 +823,113 @@ func _fill_scenarios(kind: String) -> void:
 				main.play_scenario(path, str(pick.get_item_metadata(pick.selected)) if pick != null else one)))
 			cv.add_child(row)
 		box.add_child(pc)
+
+
+## 0.47.0: the campaigns, one for each race: [race, the button's words, the campaign's name, whether it can be played].
+const CAMPAIGNS := [["realm", "Realmling Campaign: Flight from Aeternus", "Flight from Aeternus", true],
+	["swamp", "Swampling Campaign: The Blackmurk Consolidation", "The Blackmurk Consolidation", false],
+	["wood", "Woodling Campaign: Our Lady of Victory", "Our Lady of Victory", false]]
+## The flag flown on each campaign's page: [color, emblem, emblem color], as the player's nation in its missions.
+const CAMPAIGN_FLAG := {"realm": ["#2f6fe0", "crown", "#e8b830"]}
+
+
+## A back button that is only an arrow pointing left.
+func _back_arrow(f: Callable) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(58, 46)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.tooltip_text = "Back"
+	b.draw.connect(func():   # (drawn: the fonts have no arrow of this size)
+		var c := b.size / 2 + Vector2(0, 1 if b.button_pressed else 0)
+		b.draw_rect(Rect2(c + Vector2(-3, -4), Vector2(18, 8)), INK)
+		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-16, 0), c + Vector2(-2, -12), c + Vector2(-2, 12)]), INK))
+	b.pressed.connect(f)
+	return b
+
+
+## The Campaign page: the three races' campaigns.
+func _build_campaigns() -> void:
+	var v: VBoxContainer = screens.campaign
+	v.custom_minimum_size = Vector2(700, 0)
+	var h := HBoxContainer.new()
+	h.add_child(_back_arrow(func(): show_screen("single")))
+	var t := _lbl("Campaign", 34, Color("#f2b632"))
+	Fonts.title(t)
+	t.add_theme_color_override("font_outline_color", Color("#7a4a12"))
+	t.add_theme_constant_override("outline_size", 6)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(t)
+	var pad := Control.new()   # (the title in the middle of the card)
+	pad.custom_minimum_size = Vector2(58, 0)
+	h.add_child(pad)
+	v.add_child(h)
+	for c in CAMPAIGNS:
+		var page_of := "camp_" + str(c[0])
+		var b := _race_btn(c[1], c[0], func(): show_screen(page_of), 24, 18, not c[3])
+		if not c[3]:
+			b.tooltip_text = "Coming later"
+		v.add_child(b)
+
+
+## Race rc's campaign: its name between two of its flags, and its missions.
+func _build_campaign(rc: String) -> void:
+	var v: VBoxContainer = screens["camp_" + rc]
+	v.custom_minimum_size = Vector2(780, 0)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.add_child(_back_arrow(func(): show_screen("campaign")))
+	var banner := PanelContainer.new()
+	banner.add_theme_stylebox_override("panel", UiSkin.box(RACE_BTN[rc][0] + "_normal", 18, 12))
+	banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(banner)
+	var row := HBoxContainer.new()
+	banner.add_child(row)
+	var F: Array = CAMPAIGN_FLAG[rc]
+	var flag := func() -> TextureRect:
+		var r := TextureRect.new()
+		r.texture = Art.flag_texture(str(F[0]).trim_prefix("#"), F[1], F[2])
+		r.custom_minimum_size = Vector2(84, 60)
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		return r
+	row.add_child(flag.call())
+	var t := _lbl(str(CAMPAIGNS.filter(func(c): return c[0] == rc)[0][2]), 34, RACE_BTN[rc][1])
+	Fonts.title(t)
+	if RACE_BTN[rc][2] != null:
+		t.add_theme_color_override("font_outline_color", RACE_BTN[rc][2])
+		t.add_theme_constant_override("outline_size", 6)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(t)
+	row.add_child(flag.call())
+	v.add_child(h)
+	scn_lists[rc] = VBoxContainer.new()
+	scn_lists[rc].add_theme_constant_override("separation", 10)
+	v.add_child(scn_lists[rc])
+
+
+## Its missions (the campaign scenarios played as race rc), a button each with only the name: a click plays it. The
+## next one's name stays hidden ("???") until the mission before it is won; those after it aren't shown at all.
+func _fill_campaign(rc: String) -> void:
+	var box: VBoxContainer = scn_lists[rc]
+	_clear_now(box)
+	var all := Progress.scenarios("campaign", scn_dir).filter(func(h): return h.race == rc)
+	var prog := Progress.read()
+	if all.is_empty():
+		box.add_child(_lbl("None yet.", 17, MUTED))
+	var hid := false
+	for h in all:
+		if prog.won.has(h.id) or Progress.locked_why(h, all, prog) == "":
+			var path: String = h.path
+			box.add_child(_race_btn(h.title, rc, func(): main.play_scenario(path)))
+		elif not hid:
+			hid = true
+			box.add_child(_race_btn("???", rc, Callable(), 24, 12, true))
 
 
 ## 0.28.1: Single Player: the Campaign, a Custom Game (the New Game pages), the Challenges, the Tutorial and (0.28.2)
@@ -1809,7 +1954,7 @@ func _refresh_setup() -> void:
 	var rnd: bool = opts.get("random_race", false)
 	for r in [["realm", "Realmlings", "Small, cheerful and sturdy: they start on grassland"], ["swamp", "Swamplings", "Fierce bog folk: they start in a swamp, fight and move better there, and raise Ogres"],
 			["wood", "Woodlings", "Tall forest folk: they start in a forest, are tougher and quicker there, and need no roads"]]:
-		race.add_child(_race_chip(r[1], not rnd and opts.get("race", "realm") == r[0], _pick_race.bind(r[0]), r[2], RACE_HI[r[0]]))
+		race.add_child(_race_pick(r[1], r[0], not rnd and opts.get("race", "realm") == r[0], _pick_race.bind(r[0]), r[2]))
 	race.add_child(_race_chip("Random", rnd, _pick_random_race, "Play a random game: a random race and leader, with a nation name and flag of that race, chosen when the game starts (your color stays yours)", Color("#c9962a")))
 	_row("Race", race, setup_box)
 	if rnd:
