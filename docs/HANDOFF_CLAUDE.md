@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.1)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.2)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.47.2
+- RULE for every campaign page: locked missions aren't listed at all (no "???" button) until the one before is won (_fill_campaign).
 
 ## 2026-12-27: 0.47.1
 - RULE for every campaign page, future ones too (Daniel): on top only the campaign's name in a box of the race's color, with a flag OUTSIDE the box on each side; mission buttons small, all as wide as the longest name shown, text left (_mission_btn); back arrow at the bottom left. _build_campaign(rc) does all of it for any race: a new campaign needs its CAMPAIGNS entry opened, a CAMPAIGN_FLAG, and "camp_<race>" in _build_all. The Campaign (races) page's arrow is at the bottom left too.

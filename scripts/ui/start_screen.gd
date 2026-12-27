@@ -912,8 +912,8 @@ func _build_campaign(rc: String) -> void:
 	v.add_child(_back_arrow(func(): show_screen("campaign")))
 
 
-## Its missions (the campaign scenarios played as race rc), a button each with only the name: a click plays it. The
-## next one's name stays hidden ("???") until the mission before it is won; those after it aren't shown at all.
+## Its missions (the campaign scenarios played as race rc), a button each with only the name: a click plays it. A mission
+## isn't in the list at all until the one before it is won (0.47.2: no "???" either).
 func _fill_campaign(rc: String) -> void:
 	var box: VBoxContainer = scn_lists[rc]
 	_clear_now(box)
@@ -921,19 +921,15 @@ func _fill_campaign(rc: String) -> void:
 	var prog := Progress.read()
 	if all.is_empty():
 		box.add_child(_lbl("None yet.", 17, MUTED))
-	var hid := false
 	for h in all:
 		if prog.won.has(h.id) or Progress.locked_why(h, all, prog) == "":
 			var path: String = h.path
 			box.add_child(_mission_btn(h.title, rc, func(): main.play_scenario(path)))
-		elif not hid:
-			hid = true
-			box.add_child(_mission_btn("???", rc, Callable(), true))
 
 
 ## 0.47.1: a mission's button: small, its name to the left.
-func _mission_btn(text: String, rc: String, f: Callable, disabled := false) -> Button:
-	var b := _race_btn(text, rc, f, 20, 6, disabled)
+func _mission_btn(text: String, rc: String, f: Callable) -> Button:
+	var b := _race_btn(text, rc, f, 20, 6)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return b
 

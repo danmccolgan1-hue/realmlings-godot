@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.2", "date": "December 27, 2026", "items": [
+		["Campaigns", "A mission you haven't reached yet isn't in the list at all until the one before it is won."]]},
 	{"v": "Godot 0.47.1", "date": "December 27, 2026", "items": [
 		["Campaigns", "A campaign's page has only its name and flags on top, the flags on either side of the name's box. Mission buttons are small, with the name on the left, and the back arrow is at the bottom left."],
 		["Custom Game", "Only the race you pick wears its colors; the others are plain."]]},

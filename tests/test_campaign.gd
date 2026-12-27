@@ -55,7 +55,7 @@ func run() -> Array:
 	Progress.record_win("c2", 1, 900.0)
 	if why.call(chal[1], chal) != "":
 		errs.append("a challenge that needs c2 is still locked")
-	# 0.47.0: the race pages: a button per open mission with only its name, the next one hidden, the rest not shown
+	# 0.47.0: the race pages: a button per open mission with only its name, the locked ones not shown
 	var s := StartScreen.new()
 	s.scn_dir = BASE + "scn/"
 	var other := base.duplicate(true)   # (another race's campaign mission doesn't show or lock anything here)
@@ -86,7 +86,7 @@ func run() -> Array:
 	if Progress.won("c1") or why.call(camp[1], camp) == "":
 		errs.append("profiles: the second profile shares the first one's wins")
 	got = names.call()
-	if got != ["The Landing", "??? (off)"]:
+	if got != ["The Landing"]:
 		errs.append("campaign page, none won: %s" % [got])
 	# winning: kept as soon as the trigger with the Victory Card fires, before its wait is over
 	var m := base.duplicate(true)
@@ -107,7 +107,7 @@ func run() -> Array:
 	if g.scn_run.result != "" or not Scenario.victory_sure(g) or not Progress.won("c1"):
 		errs.append("the win isn't kept when its trigger fires (result \"%s\")" % g.scn_run.result)
 	got = names.call()
-	if got != ["The Landing", "Two Rivers", "??? (off)"]:
+	if got != ["The Landing", "Two Rivers"]:
 		errs.append("campaign page, the first won: %s" % [got])
 	g.scn.triggers[0].effects = [{"kind": "wait", "n": 5.0}, {"kind": "defeat"}, {"kind": "victory"}]
 	if Scenario.victory_sure(g):
