@@ -274,16 +274,21 @@ func play_scenario(path: String, leader := "") -> void:
 
 
 ## 0.46.0: a scenario's mission briefing (scenarios/briefings/<id>.json), over the paused game until Start.
+## (preloaded, not by class name: a freshly pulled copy whose editor hasn't rescanned its classes still runs)
+const BriefingScript := preload("res://scripts/ui/briefing.gd")
+const BriefingIntroScript := preload("res://scripts/ui/briefing_intro.gd")
+
 func _brief(sc: Dictionary, test := false) -> void:
-	var B := Briefing.read(str(sc.get("id", "")))
-	if not Briefing.has_any(B) or game == null:
+	var B: Dictionary = BriefingScript.read(str(sc.get("id", "")))
+	if not BriefingScript.has_any(B) or game == null:
 		return
 	game.paused = true
 	var layer := CanvasLayer.new()
 	layer.layer = 120
 	add_child(layer)
 	var show_brief := func():
-		var br := Briefing.new(B, sc, game, test)
+		var br = BriefingScript.new(B, sc, game, test)
+		br.hud_ref = hud
 		br.started.connect(func():
 			game.paused = false
 			layer.queue_free())
@@ -292,7 +297,7 @@ func _brief(sc: Dictionary, test := false) -> void:
 			to_main_menu(false))
 		layer.add_child(br)
 	if str(B.get("intro", "")) != "":   # (the map intro first, when there is one)
-		var it := BriefingIntro.new(B)
+		var it = BriefingIntroScript.new(B)
 		it.finished.connect(show_brief)
 		layer.add_child(it)
 	else:

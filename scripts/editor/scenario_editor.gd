@@ -1676,8 +1676,9 @@ func _open_briefing() -> void:
 	if dirty:
 		return
 	kept = {"sc": sc, "undo": undo, "redo": redo, "dirty": dirty}
-	BriefingEditor.open_id = sc.id
-	BriefingEditor.from_editor = true
+	var be: GDScript = load("res://scripts/editor/briefing_editor.gd")
+	be.open_id = sc.id
+	be.from_editor = true
 	if play_scene != "":
 		get_tree().change_scene_to_file(BRIEFING_SCENE)
 
@@ -2140,9 +2141,10 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				te.text = str(e.get("text", ""))
 				te.custom_minimum_size = Vector2(0, 70)
 				te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-				te.placeholder_text = "what they say"
+				te.placeholder_text = "what they say ([[Reliquary]] links the Codex)"
 				te.focus_exited.connect(func(): set.call("text", te.text))
 				box.add_child(te)
+				box.add_child(_wrap("[[Reliquary]] shows Reliquary as a gold link that opens the Codex there; [[Reliquary|a Reliquary]] shows other words.", 12))
 	v.add_child(box)
 
 

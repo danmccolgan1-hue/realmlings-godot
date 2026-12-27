@@ -169,11 +169,15 @@ func _build(can_skip: bool) -> void:
 	talk.scroll_active = false
 	talk.add_theme_font_size_override("bold_font_size", 28)
 	talk.add_theme_font_size_override("normal_font_size", 26)
-	talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	talk.mouse_filter = Control.MOUSE_FILTER_PASS
+	talk.meta_clicked.connect(_link)
 	mv.add_child(talk)
 	mid.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			skip_ahead())
+			if _link_click:   # (a click on a link opens the Codex, it doesn't hurry the words)
+				_link_click = false
+				return
+			skip_ahead.call_deferred())
 	# the objectives, lower left
 	var ob := _panel(0.03, 0.67, 0.52, 0.96, 0.78)
 	var ov := VBoxContainer.new()
@@ -190,7 +194,8 @@ func _build(can_skip: bool) -> void:
 	obj_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	obj_text.add_theme_font_size_override("normal_font_size", 22)
 	obj_text.add_theme_color_override("default_color", Color("#efe6cf"))
-	obj_text.text = _objectives()
+	obj_text.text = CodexWindow.link_bbcode(_objectives())
+	obj_text.meta_clicked.connect(_link)
 	ov.add_child(obj_text)
 	# Replay and Start, lower right
 	exit_btn = _art_button("briefing_exit", "Exit", Vector2(220, 70), 24)
@@ -378,7 +383,7 @@ func _next_line() -> void:
 	var ch := col.to_html(false)
 	var ol := "#f3ead2" if col.get_luminance() < 0.22 else "#000000"
 	who_label.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, leader_name(id)] if id != "" else ""
-	talk.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, str(ln.get("text", "")).replace("[", "[lb]")]
+	talk.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, CodexWindow.link_bbcode(str(ln.get("text", "")))]
 	talk.visible_characters = 0
 	typing = 0.0
 	shown = 0
@@ -429,6 +434,27 @@ func _process(dt: float) -> void:
 		_next_line()
 
 
+## 0.46.2: a [[link]] clicked: the Codex at that entry, over the briefing (its own Codex, as the game's sits
+## beneath). In the editor's preview there is no game to build the Codex from, so the name shows instead.
+var codex: CodexWindow = null
+var hud_ref = null   # (the game's HUD, for the Codex's unit pictures)
+var _link_click := false
+
+func _link(meta) -> void:
+	_link_click = true
+	var m := str(meta)
+	if not m.begins_with("codex:"):
+		return
+	if game == null:
+		who_label.text = "[i](the Codex would open at: %s)[/i]" % m.substr(6).replace("[", "[lb]")
+		return
+	if codex == null:
+		codex = CodexWindow.new()
+		add_child(codex)
+		codex.setup(game, hud_ref)
+	codex.open_to(m.substr(6))
+
+
 ## A click on the words: the rest of the line at once; once it is all shown, the next line.
 func skip_ahead() -> void:
 	if done:
@@ -454,6 +480,11 @@ func _start() -> void:
 
 func _input(e: InputEvent) -> void:   # (the game behind waits: no keys reach it)
 	if e is InputEventKey and e.pressed:
+		if codex != null and codex.visible:   # (the Codex open over the briefing has the keys)
+			if e.keycode == KEY_ESCAPE:
+				codex.hide()
+				get_viewport().set_input_as_handled()
+			return
 		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
 			_start()
 		elif e.keycode == KEY_ESCAPE:

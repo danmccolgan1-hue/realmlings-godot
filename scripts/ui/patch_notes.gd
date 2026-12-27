@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.46.2", "date": "December 27, 2026", "items": [
+		["Codex links", "What people say in messages and briefings can link to the Codex: [[Reliquary]] shows Reliquary in gold, and a click opens the Codex at that entry ([[Reliquary|a Reliquary]] shows other words)."]]},
 	{"v": "Godot 0.46.1", "date": "December 27, 2026", "items": [
 		["Mission briefings", "An Exit button (or Escape) goes back to the main menu without starting the level. After the last line, its speaker and words stay up until Start."]]},
 	{"v": "Godot 0.46.0", "date": "December 27, 2026", "items": [

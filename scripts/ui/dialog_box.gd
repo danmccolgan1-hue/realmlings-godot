@@ -52,6 +52,7 @@ func _ready() -> void:
 	pics.add_theme_constant_override("separation", 16)
 	col.add_child(pics)
 	text = UiKit.rich(19, 600)
+	text.meta_clicked.connect(CodexWindow.follow)   # (0.46.2: [[links]] to the Codex)
 	col.add_child(text)
 	row = VBoxContainer.new()   # the choices, one above the other, centered
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -73,11 +74,11 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 		# (0.45.7: a dark nation color, black or near it, gets a light outline instead, so it can still be read)
 		var ol := "#f3ead2" if c0.get_luminance() < 0.22 else "#000000"
 		var head := "[outline_size=9][outline_color=%s][b][color=#%s]%s:[/color][/b][/outline_color][/outline_size]\n" % [ol, col, str(speech.get("name", ""))]
-		var words := "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, col, str(speech.words).replace("[", "[lb]")]
+		var words := "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, col, CodexWindow.link_bbcode(str(speech.words))]
 		text.text = head + words + str(speech.get("rest", ""))
 		var start := str(speech.get("name", "")).length() + 2
 		word_ends = []
-		var w := str(speech.words)
+		var w := CodexWindow.link_plain(str(speech.words))   # (what shows: a link's label alone)
 		var i := 0
 		while i < w.length():
 			while i < w.length() and w[i] != " " and w[i] != "\n":

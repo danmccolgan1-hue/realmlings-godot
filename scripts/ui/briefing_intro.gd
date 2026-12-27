@@ -53,7 +53,7 @@ func _init(briefing: Dictionary) -> void:
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_SCALE
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var p := Briefing.BG_DIR + str(data.get("intro", ""))
+	var p := "res://assets/art/briefings/" + str(data.get("intro", ""))
 	if ResourceLoader.exists(p):
 		pic.texture = load(p)
 	var sh := Shader.new()

@@ -55,6 +55,64 @@ func setup(g: Game, h) -> void:
 	hide()
 
 
+## 0.46.2: links to the Codex in what people say. In a message or a briefing, [[Reliquary]] shows "Reliquary" in
+## gold and, clicked, opens the Codex at the entry of that name; [[Reliquary|a Reliquary]] shows "a Reliquary".
+const LINK_GOLD := "#ffd34a"
+static var opener: Callable   # (who opens the Codex at a name: the game's HUD, or the briefing's own Codex)
+static var _re: RegEx = null
+
+static func _link_re() -> RegEx:
+	if _re == null:
+		_re = RegEx.new()
+		_re.compile("\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]")
+	return _re
+
+
+## Plain text with its [[links]] as BBCode (gold, underlined, clickable); the rest escaped so a stray [ shows as itself.
+static func link_bbcode(s: String) -> String:
+	var out := ""
+	var at := 0
+	for m in _link_re().search_all(s):
+		out += s.substr(at, m.get_start() - at).replace("[", "[lb]")
+		var target := m.get_string(1).strip_edges()
+		var label := m.get_string(2) if m.get_string(2) != "" else m.get_string(1)
+		out += "[url=codex:%s][color=%s][u]%s[/u][/color][/url]" % [target.replace("]", ""), LINK_GOLD, label.replace("[", "[lb]")]
+		at = m.get_end()
+	return out + s.substr(at).replace("[", "[lb]")
+
+
+## What a reader sees of it: each link's label alone.
+static func link_plain(s: String) -> String:
+	var out := ""
+	var at := 0
+	for m in _link_re().search_all(s):
+		out += s.substr(at, m.get_start() - at)
+		out += m.get_string(2) if m.get_string(2) != "" else m.get_string(1)
+		at = m.get_end()
+	return out + s.substr(at)
+
+
+## The names linked in a text (for the editors to check).
+static func link_targets(s: String) -> Array:
+	return _link_re().search_all(s).map(func(m): return m.get_string(1).strip_edges())
+
+
+## A RichTextLabel's link was clicked.
+static func follow(meta) -> void:
+	var m := str(meta)
+	if m.begins_with("codex:") and opener.is_valid():
+		opener.call(m.substr(6))
+
+
+## Opens on the entry of that name (searched for, the exact name first), in front of everything else.
+func open_to(entry_name: String) -> void:
+	kind_pick = ""
+	open()
+	search.text = entry_name
+	_fill()
+	move_to_front()
+
+
 func toggle() -> void:
 	if visible:
 		hide()
@@ -98,16 +156,19 @@ func matches(q: String) -> Array:
 	var a := []
 	var b := []
 	var c := []
+	var exact := []
 	for e in entries:
 		if kind_pick != "" and e.kind != kind_pick:
 			continue
-		if q == "" or e.low.begins_with(q):
+		if q != "" and e.low == q:
+			exact.append(e)
+		elif q == "" or e.low.begins_with(q):
 			a.append(e)
 		elif e.low.contains(q) or e.kind.to_lower() == q:
 			b.append(e)
 		elif str(e.text).to_lower().contains(q):
 			c.append(e)
-	return a + b + c
+	return exact + a + b + c
 
 
 func _fill() -> void:

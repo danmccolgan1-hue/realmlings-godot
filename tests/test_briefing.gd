@@ -80,4 +80,30 @@ func run() -> Array:
 	it2._skip()
 	if fin[0] != 11:
 		errs.append("intro: the second click should go on")
+	errs += links()
+	return errs
+
+
+## 0.46.2: [[links]] to the Codex in what people say.
+static func links() -> Array:
+	var errs := []
+	var s := "This map would be best kept in a [[Reliquary]], or [[Mage Tower|a tower]] [not this]."
+	var bb := CodexWindow.link_bbcode(s)
+	if not bb.contains("[url=codex:Reliquary]") or not bb.contains("[url=codex:Mage Tower]") or not bb.contains("[u]a tower[/u]") or not bb.contains("[lb]not this]"):
+		errs.append("links: bbcode %s" % bb)
+	if CodexWindow.link_plain(s) != "This map would be best kept in a Reliquary, or a tower [not this].":
+		errs.append("links: plain %s" % CodexWindow.link_plain(s))
+	if CodexWindow.link_targets(s) != ["Reliquary", "Mage Tower"]:
+		errs.append("links: targets %s" % [CodexWindow.link_targets(s)])
+	var got := [""]
+	CodexWindow.opener = func(n): got[0] = n
+	CodexWindow.follow("codex:Reliquary")
+	if got[0] != "Reliquary":
+		errs.append("links: a click didn't open the Codex at Reliquary")
+	var d := DialogBox.new()
+	Engine.get_main_loop().root.add_child(d)
+	d.ask("T", "", [{"id": "ok", "label": "Go", "why": null}], func(_i): pass, [], {"name": "Ensign Martin", "words": s, "color": Color("#5aa0ff"), "rest": ""})
+	if d.type_to != "Ensign Martin".length() + 2 + CodexWindow.link_plain(s).length():
+		errs.append("links: the dialog types to %d, not to the end of what shows" % d.type_to)
+	d.queue_free()
 	return errs

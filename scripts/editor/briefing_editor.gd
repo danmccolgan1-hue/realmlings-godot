@@ -155,7 +155,7 @@ func _fill() -> void:
 			data.objectives = "\n".join(qs.map(func(q): return "• " + str(q.get("title", ""))))), "Write them in, to change as you like"))
 	_head("What is said, in turn")
 	var me := str(S.get("player", {}).get("leader", ""))
-	_note("The player's leader (%s) stands on the left all through; whoever else speaks shows on the right, only while they speak. Each line types out a letter every 0.025 s, then the next speaker starts after a short pause." % (Briefing.leader_name(me) if me != "" else "none chosen: set one in the Scenario Editor's Players tab"))
+	_note("The player's leader (%s) stands on the left all through; whoever else speaks shows on the right, only while they speak. Each line types out a letter every 0.025 s, then the next speaker starts after a short pause. Write [[Reliquary]] to make a gold link that opens the Codex at Reliquary, or [[Reliquary|a Reliquary]] to show other words." % (Briefing.leader_name(me) if me != "" else "none chosen: set one in the Scenario Editor's Players tab"))
 	var who := [["", "Narrator (no portrait)"]]
 	for rc in Scenario.RACES:
 		who += Scenario.leaders_of(rc)

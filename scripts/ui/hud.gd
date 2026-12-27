@@ -263,6 +263,7 @@ func set_game(g: Game) -> void:
 	quests.setup(g, self)
 	barter.setup(g, self)
 	codex.setup(g, self)
+	CodexWindow.opener = func(n): codex.open_to(n)   # (0.46.2: links in dialog)
 	requests.setup(g, self)
 	flags.setup(g, self)
 	g.on_game_over = func(w):   # web: war.js gameOver
