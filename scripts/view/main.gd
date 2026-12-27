@@ -66,6 +66,9 @@ func _ready() -> void:
 		server = MpServer.new()
 		add_child(server)
 		return
+	if OS.get_cmdline_user_args().has("--briefing") and Scenario.test_play == "" and ResourceLoader.exists("res://scenes/briefing_editor.tscn"):
+		get_tree().change_scene_to_file.call_deferred("res://scenes/briefing_editor.tscn")   # 0.46.0 (developers only): the Briefing Editor
+		return
 	if OS.get_cmdline_user_args().has("--editor") and Scenario.test_play == "" and ResourceLoader.exists(Scenario.EDITOR_SCENE):
 		get_tree().change_scene_to_file.call_deferred(Scenario.EDITOR_SCENE)   # 0.23.0 (developers only): the scenario editor
 		return
@@ -267,6 +270,30 @@ func play_scenario(path: String, leader := "") -> void:
 		status.text = "The scenario can't be played: " + "; ".join(errs)
 		return
 	_on_ready(Scenario.start(sc, leader), false)
+	_brief(sc, Scenario.test_play != "" and path == Scenario.test_play)
+
+
+## 0.46.0: a scenario's mission briefing (scenarios/briefings/<id>.json), over the paused game until Start.
+func _brief(sc: Dictionary, test := false) -> void:
+	var B := Briefing.read(str(sc.get("id", "")))
+	if not Briefing.has_any(B) or game == null:
+		return
+	game.paused = true
+	var layer := CanvasLayer.new()
+	layer.layer = 120
+	add_child(layer)
+	var show_brief := func():
+		var br := Briefing.new(B, sc, game, test)
+		br.started.connect(func():
+			game.paused = false
+			layer.queue_free())
+		layer.add_child(br)
+	if str(B.get("intro", "")) != "":   # (the map intro first, when there is one)
+		var it := BriefingIntro.new(B)
+		it.finished.connect(show_brief)
+		layer.add_child(it)
+	else:
+		show_brief.call()
 
 
 ## Load a game from a file the player picks (web: save.js importSave, the menu's "Load a save file").

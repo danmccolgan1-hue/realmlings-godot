@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.12)
+# Handoff for a new Claude conversation (2026-12-13, version 0.46.0)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,15 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.46.0
+- Mission briefings. scripts/ui/briefing.gd (Briefing): file res://scenarios/briefings/<scenario id>.json {id, title, bg, intro, mark [x,y], objectives, lines [{speaker, text}]}; export include_filter has scenarios/briefings/*.json. Layout by anchors: title, left portrait = the player's leader (game.leader, else sc.player.leader) all through, dimmed while another speaks; right portrait = the current speaker if not the player's leader (empty for the player's own lines and for a narrator, speaker ""); middle = name + words (bold, ScenarioHud.say_color: nation color in game, else LEADERS.say / race), LETTER_S 0.025, mumble talk_N every 3rd letter, HOLD_S 1.5 then the next line; objectives lower left (text, else the scenario's main quest titles); Replay / Start lower right (art slots assets/art/ui/briefing_start.png, briefing_replay.png (+ _hover, _pressed), briefing_frame.png; drawn stand-ins otherwise); Skip in Test Play. Space hurries, Enter starts; keys don't reach the game.
+- scripts/ui/briefing_intro.gd (BriefingIntro): the "intro" picture revealed by a noise-edged radial shader from "mark" over REVEAL_S 6, then a pulsing marker, HOLD_S 2.5; click/key: reveal all, then go on.
+- main.play_scenario → _brief(sc, test): game.paused while the intro/briefing shows (CanvasLayer 120).
+- ScenarioHud.say_color(g, id, L) static (the old _say_color wraps it).
+- Briefing Editor: scenes/briefing_editor.tscn + scripts/editor/briefing_editor.gd (BriefingEditor; excluded from exports like the scenario editor). Open with `-- --briefing`, or the Scenario Editor's "Briefing Editor" button (saves the scenario, kept state comes back with "Back to the Scenario Editor"). Picture flags: --briefing --preview --shot=.
+- Scenario Editor Expand: panel_bg scaled 1.3, fills the screen, tab columns 1100 wide, solid background; a map tool or the Triggers window shrinks it. Flag --expand.
+- tests/test_briefing.gd.
 
 ## 2026-12-26: 0.45.12
 - Editor: trig_win (_open_triggers / _fill_trig_win / _trig_page): a TabContainer, a tab per trigger, causes and effects in two scrolling columns; trig_force picks the tab after a refill (new, copy, remove, pick). _set_tool hides it while tool == "pick". The side tab is a summary list (_trig_summary). Picture flags: --load=<scenario.json>, --triggers.

@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.46.0", "date": "December 27, 2026", "items": [
+		["Mission briefings", "A scenario can open with a briefing in the style of StarCraft's: a background picture, your leader on the left, whoever speaks to you on the right (only while they speak), their words typed out in the middle in their color with the talking sound, the objectives in the lower left, Replay and Start in the lower right. Lines follow one another on their own; a click or Space hurries a line, Enter starts."],
+		["Map intro", "Before the briefing, a map picture can be revealed slowly out of the dark from where you are, with a glowing marker on your position. A click shows it all, the next goes on."],
+		["Briefing Editor", "A developer-only editor for the briefings (the Scenario Editor's Briefing Editor button, or --briefing): background, map intro and marker, objectives, and who says what, in order. Preview plays it."],
+		["Scenario Editor", "Expand makes the editor's panel fill the screen with larger text, easier to read; Shrink (or picking a map tool) gives the map back. Test Play shows the briefing with a Skip."]]},
 	{"v": "Godot 0.45.12", "date": "December 26, 2026", "items": [
 		["Editor", "Triggers open in their own big window with a tab for each trigger: its name and how it fires on top, its causes (When) and effects (Then) side by side, Copy and Remove. The Triggers tab lists every trigger in a line with Open. The window steps aside while you pick a province."]]},
 	{"v": "Godot 0.45.11", "date": "December 26, 2026", "items": [

@@ -1,0 +1,448 @@
+class_name Briefing
+extends Control
+## 0.46.0: a mission briefing before a scenario starts, in the style of StarCraft's: a background picture, the
+## player's leader on the left, whoever speaks to them on the right (only the one speaking now), their words typed
+## one letter at a time in the middle (bold, in the speaker's color, with the mumbled talking sound), the mission's
+## objectives in the lower left, Replay and Start in the lower right.
+##
+## The briefing for scenario <id> is res://scenarios/briefings/<id>.json (the Briefing Editor writes it):
+##   {"id": <scenario id>, "title": "" (the scenario's own when empty), "bg": "<file in assets/art/briefings/>",
+##    "intro": "<file there>" (the map intro shown first: BriefingIntro), "mark": [across, down] (where the player is on it),
+##    "objectives": "<text>" (the scenario's main quests when empty),
+##    "lines": [{"speaker": <leader id or "" for a narrator>, "text": "<what they say>"}]}
+##
+## Art Daniel can drop in (each is used when its file is there, else a drawn stand-in):
+##   assets/art/briefings/<name>.png         a background, 1920 x 1080
+##   assets/art/ui/briefing_start.png        the Start button (about 300 x 90); _hover.png and _pressed.png too
+##   assets/art/ui/briefing_replay.png       the Replay button (about 220 x 70); _hover.png and _pressed.png too
+##   assets/art/ui/briefing_frame.png        a frame drawn over each portrait (420 x 500, the middle see-through)
+
+const DIR := "res://scenarios/briefings/"
+const BG_DIR := "res://assets/art/briefings/"
+const UI_DIR := "res://assets/art/ui/"
+const LETTER_S := 0.025      # (a letter every 0.025 s, as the in-game dialog)
+const HOLD_S := 1.5          # the pause after a line before the next speaker starts
+const DIM := Color(0.42, 0.42, 0.48)
+
+signal started               # Start pressed (or Skip): the level begins
+
+var game = null              # the game being briefed (null in the editor's preview)
+var data := {}               # the briefing
+var sc := {}                 # its scenario
+var line_i := -1
+var typing := 0.0
+var shown := 0               # letters of the current line shown
+var hold := 0.0
+var done := false
+var _ticks := 0
+var talk_pitch := 1.0
+
+var bg_rect: TextureRect
+var bg_drawn: Control
+var left_pic: TextureRect
+var right_pic: TextureRect
+var left_name: Label
+var right_name: Label
+var left_box: Control
+var right_box: Control
+var talk: RichTextLabel
+var who_label: RichTextLabel
+var obj_text: RichTextLabel
+var title_l: Label
+var start_btn: BaseButton
+var replay_btn: BaseButton
+var skip_btn: Button
+
+
+## The briefing file of scenario id ({} when it has none).
+static func read(id: String) -> Dictionary:
+	var p := DIR + id + ".json"
+	if id == "" or not FileAccess.file_exists(p):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if not (d is Dictionary):
+		return {}
+	if not d.has("lines"):
+		d.lines = []
+	return d
+
+
+static func write(d: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var f := FileAccess.open(DIR + str(d.id) + ".json", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(d, "\t"))
+	return true
+
+
+## The backgrounds there are (file names in assets/art/briefings/).
+static func backgrounds() -> Array:
+	var out := []
+	if DirAccess.dir_exists_absolute(BG_DIR):
+		for f in DirAccess.get_files_at(BG_DIR):
+			if f.ends_with(".png") or f.ends_with(".jpg"):
+				out.append(f)
+	out.sort()
+	return out
+
+
+## Whether a briefing has anything to show.
+static func has_any(d: Dictionary) -> bool:
+	return not d.is_empty() and (not d.get("lines", []).is_empty() or str(d.get("objectives", "")) != "" or str(d.get("intro", "")) != "")
+
+
+## The player's leader in this briefing: the game's, else the scenario's.
+func player_leader() -> String:
+	if game != null:
+		return str(game.leader)
+	return str(sc.get("player", {}).get("leader", ""))
+
+
+func _init(briefing: Dictionary, scenario: Dictionary, g = null, can_skip := false) -> void:
+	data = briefing
+	sc = scenario
+	game = g
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build(can_skip)
+
+
+func _ready() -> void:
+	replay()
+
+
+func _build(can_skip: bool) -> void:
+	# the background: Daniel's picture, else a dark map-table with a faint grid
+	bg_drawn = Control.new()
+	bg_drawn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg_drawn.draw.connect(_draw_stand_in.bind(bg_drawn))
+	add_child(bg_drawn)
+	bg_rect = TextureRect.new()
+	bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var bp := BG_DIR + str(data.get("bg", ""))
+	if str(data.get("bg", "")) != "" and ResourceLoader.exists(bp):
+		bg_rect.texture = load(bp)
+		bg_drawn.hide()
+	add_child(bg_rect)
+	# the title
+	title_l = Label.new()
+	title_l.text = str(data.get("title", "")) if str(data.get("title", "")) != "" else str(sc.get("title", ""))
+	title_l.add_theme_font_size_override("font_size", 40)
+	title_l.add_theme_color_override("font_color", Color("#f6d97b"))
+	title_l.add_theme_color_override("font_outline_color", Color.BLACK)
+	title_l.add_theme_constant_override("outline_size", 10)
+	Fonts.title(title_l)
+	title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place(title_l, 0.0, 0.03, 1.0, 0.11)
+	add_child(title_l)
+	# the two portraits
+	var L := _portrait(0.03, 0.14, 0.24, 0.63)
+	left_box = L[0]
+	left_pic = L[1]
+	left_name = L[2]
+	var R := _portrait(0.76, 0.14, 0.97, 0.63)
+	right_box = R[0]
+	right_pic = R[1]
+	right_name = R[2]
+	# the words, in the middle
+	var mid := _panel(0.26, 0.14, 0.74, 0.63, 0.72)
+	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 14)
+	mid.add_child(mv)
+	who_label = RichTextLabel.new()
+	who_label.bbcode_enabled = true
+	who_label.fit_content = true
+	who_label.scroll_active = false
+	who_label.add_theme_font_size_override("bold_font_size", 30)
+	who_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mv.add_child(who_label)
+	talk = RichTextLabel.new()
+	talk.bbcode_enabled = true
+	talk.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	talk.scroll_active = false
+	talk.add_theme_font_size_override("bold_font_size", 28)
+	talk.add_theme_font_size_override("normal_font_size", 26)
+	talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mv.add_child(talk)
+	mid.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			skip_ahead())
+	# the objectives, lower left
+	var ob := _panel(0.03, 0.67, 0.52, 0.96, 0.78)
+	var ov := VBoxContainer.new()
+	ov.add_theme_constant_override("separation", 8)
+	ob.add_child(ov)
+	var oh := Label.new()
+	oh.text = "Objectives"
+	oh.add_theme_font_size_override("font_size", 28)
+	oh.add_theme_color_override("font_color", Color("#f6d97b"))
+	Fonts.title(oh)
+	ov.add_child(oh)
+	obj_text = RichTextLabel.new()
+	obj_text.bbcode_enabled = true
+	obj_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	obj_text.add_theme_font_size_override("normal_font_size", 22)
+	obj_text.add_theme_color_override("default_color", Color("#efe6cf"))
+	obj_text.text = _objectives()
+	ov.add_child(obj_text)
+	# Replay and Start, lower right
+	replay_btn = _art_button("briefing_replay", "Replay", Vector2(220, 70), 24)
+	_place(replay_btn, 0.60, 0.865, 0.72, 0.94)
+	replay_btn.pressed.connect(replay)
+	add_child(replay_btn)
+	start_btn = _art_button("briefing_start", "Start", Vector2(300, 90), 34)
+	_place(start_btn, 0.79, 0.85, 0.97, 0.955)
+	start_btn.pressed.connect(_start)
+	add_child(start_btn)
+	if can_skip:   # (the editor's Test Play)
+		skip_btn = Button.new()
+		skip_btn.text = "Skip"
+		skip_btn.focus_mode = Control.FOCUS_NONE
+		skip_btn.tooltip_text = "Straight to the level (Test Play)"
+		_place(skip_btn, 0.90, 0.02, 0.97, 0.07)
+		skip_btn.pressed.connect(_start)
+		add_child(skip_btn)
+
+
+func _place(c: Control, l: float, t: float, r: float, b: float) -> void:
+	c.anchor_left = l
+	c.anchor_top = t
+	c.anchor_right = r
+	c.anchor_bottom = b
+	c.offset_left = 0
+	c.offset_top = 0
+	c.offset_right = 0
+	c.offset_bottom = 0
+
+
+## A dark see-through box over the background.
+func _panel(l: float, t: float, r: float, b: float, alpha: float) -> PanelContainer:
+	var p := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.04, 0.05, 0.08, alpha)
+	st.set_border_width_all(2)
+	st.border_color = Color("#f6d97b", 0.45)
+	st.set_corner_radius_all(6)
+	st.set_content_margin_all(22)
+	p.add_theme_stylebox_override("panel", st)
+	_place(p, l, t, r, b)
+	add_child(p)
+	return p
+
+
+## A portrait's frame, picture and name: [box, picture, name].
+func _portrait(l: float, t: float, r: float, b: float) -> Array:
+	var box := _panel(l, t, r, b, 0.6)
+	var st: StyleBoxFlat = box.get_theme_stylebox("panel")
+	st.set_content_margin_all(10)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	box.add_child(v)
+	var stack := Control.new()
+	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.clip_contents = true
+	v.add_child(stack)
+	var pic := TextureRect.new()
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	stack.add_child(pic)
+	if ResourceLoader.exists(UI_DIR + "briefing_frame.png"):
+		var fr := TextureRect.new()
+		fr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fr.stretch_mode = TextureRect.STRETCH_SCALE
+		fr.texture = load(UI_DIR + "briefing_frame.png")
+		stack.add_child(fr)
+	var nm := Label.new()
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.add_theme_font_size_override("font_size", 22)
+	nm.add_theme_color_override("font_outline_color", Color.BLACK)
+	nm.add_theme_constant_override("outline_size", 6)
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(nm)
+	return [box, pic, nm]
+
+
+## Daniel's button picture when there is one, else a drawn gold button with the word on it.
+func _art_button(art: String, word: String, sz: Vector2, font: int) -> BaseButton:
+	if ResourceLoader.exists(UI_DIR + art + ".png"):
+		var tb := TextureButton.new()
+		tb.texture_normal = load(UI_DIR + art + ".png")
+		if ResourceLoader.exists(UI_DIR + art + "_hover.png"):
+			tb.texture_hover = load(UI_DIR + art + "_hover.png")
+		if ResourceLoader.exists(UI_DIR + art + "_pressed.png"):
+			tb.texture_pressed = load(UI_DIR + art + "_pressed.png")
+		tb.ignore_texture_size = true
+		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.custom_minimum_size = sz
+		return tb
+	var b := Button.new()
+	b.text = word
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = sz
+	b.add_theme_font_size_override("font_size", font)
+	for k in [["normal", Color("#3a2a12"), Color("#c9a24a")], ["hover", Color("#4a3616"), Color("#f6d97b")], ["pressed", Color("#22180a"), Color("#f6d97b")]]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = k[1]
+		st.set_border_width_all(3)
+		st.border_color = k[2]
+		st.set_corner_radius_all(6)
+		b.add_theme_stylebox_override(k[0], st)
+	b.add_theme_color_override("font_color", Color("#f6d97b"))
+	b.add_theme_color_override("font_hover_color", Color("#fff1b8"))
+	Fonts.title(b)
+	return b
+
+
+## The stand-in background: a dark war table with a faint grid and a soft light in the middle.
+func _draw_stand_in(c: Control) -> void:
+	var sz := c.size
+	c.draw_rect(Rect2(Vector2.ZERO, sz), Color("#0d1118"))
+	var step := 48.0
+	var x := 0.0
+	while x < sz.x:
+		c.draw_line(Vector2(x, 0), Vector2(x, sz.y), Color(0.35, 0.55, 0.75, 0.07), 1)
+		x += step
+	var y := 0.0
+	while y < sz.y:
+		c.draw_line(Vector2(0, y), Vector2(sz.x, y), Color(0.35, 0.55, 0.75, 0.07), 1)
+		y += step
+	for i in 8:
+		c.draw_circle(sz * 0.5, sz.y * (0.55 - i * 0.06), Color(0.3, 0.42, 0.6, 0.025))
+
+
+## The objectives: the briefing's own text, else the scenario's main quests.
+func _objectives() -> String:
+	var t := str(data.get("objectives", "")).strip_edges()
+	if t != "":
+		return t
+	var qs: Array = sc.get("quests", []).filter(func(q): return str(q.get("kind", "main")) == "main")
+	if qs.is_empty():
+		return "Win the day."
+	return "\n".join(qs.map(func(q): return "• " + str(q.get("title", ""))))
+
+
+## A leader's name as the briefing shows it ("Ensign Martin", "Cerathon the Tyrant").
+static func leader_name(id: String) -> String:
+	var L = GameData.c("LEADERS").get(id)
+	if L == null:
+		return ""
+	return str(L.get("full", "")) if L.get("campaign", false) and str(L.get("full", "")) != "" else "%s the %s" % [L.name, L.title]
+
+
+func _color_of(id: String) -> Color:
+	var L = GameData.c("LEADERS").get(id)
+	if L == null:
+		return Color("#efe6cf")
+	return ScenarioHud.say_color(game, id, L)
+
+
+## From the first line again.
+func replay() -> void:
+	done = false
+	line_i = -1
+	# the player's leader stands on the left all through
+	var me := player_leader()
+	left_pic.texture = Hud.leader_icon(me)
+	left_name.text = leader_name(me)
+	left_name.add_theme_color_override("font_color", _color_of(me))
+	_next_line()
+
+
+func _next_line() -> void:
+	line_i += 1
+	var lines: Array = data.get("lines", [])
+	if line_i >= lines.size():
+		done = true
+		_show_speaking("")
+		return
+	var ln: Dictionary = lines[line_i]
+	var id := str(ln.get("speaker", ""))
+	_show_speaking(id)
+	var col := _color_of(id)
+	var ch := col.to_html(false)
+	var ol := "#f3ead2" if col.get_luminance() < 0.22 else "#000000"
+	who_label.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, leader_name(id)] if id != "" else ""
+	talk.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, str(ln.get("text", "")).replace("[", "[lb]")]
+	talk.visible_characters = 0
+	typing = 0.0
+	shown = 0
+	hold = 0.0
+	_ticks = 0
+	var L = GameData.c("LEADERS").get(id)
+	talk_pitch = 1.12 if L != null and str(L.get("sex", "m")) == "f" else 0.92
+
+
+## The one speaking is lit; the player's leader is dimmed while someone else speaks; the right side shows only
+## whoever is speaking now (empty while the player's leader or a narrator speaks).
+func _show_speaking(id: String) -> void:
+	var me := player_leader()
+	var mine := id == me and id != ""
+	left_pic.modulate = Color.WHITE if mine or id == "" else DIM
+	left_name.modulate = left_pic.modulate
+	if id != "" and not mine:
+		right_pic.texture = Hud.leader_icon(id)
+		right_name.text = leader_name(id)
+		right_name.add_theme_color_override("font_color", _color_of(id))
+		right_box.modulate = Color.WHITE
+	else:
+		right_pic.texture = null
+		right_name.text = ""
+		right_box.modulate = Color(1, 1, 1, 0.35)
+
+
+func _process(dt: float) -> void:
+	if done or line_i < 0:
+		return
+	var total := talk.get_total_character_count()
+	if shown < total:
+		typing += dt / LETTER_S
+		var n := mini(total, int(floor(typing)) + 1)
+		if n > shown:
+			var pt := talk.get_parsed_text()
+			for k in range(shown, n):
+				var c := pt[k] if k < pt.length() else " "
+				if c.to_lower() != c.to_upper() or (c >= "0" and c <= "9"):
+					_ticks += 1
+					if _ticks % 3 == 1:
+						Sound.play("talk_%d" % randi_range(1, 8), -1, 1.0, talk_pitch * randf_range(0.94, 1.06))
+			shown = n
+			talk.visible_characters = n
+		return
+	hold += dt
+	if hold >= HOLD_S:
+		_next_line()
+
+
+## A click on the words: the rest of the line at once; once it is all shown, the next line.
+func skip_ahead() -> void:
+	if done:
+		return
+	if shown < talk.get_total_character_count():
+		shown = talk.get_total_character_count()
+		talk.visible_characters = -1
+	else:
+		_next_line()
+
+
+func _start() -> void:
+	set_process(false)
+	started.emit()
+	queue_free()
+
+
+func _input(e: InputEvent) -> void:   # (the game behind waits: no keys reach it)
+	if e is InputEventKey and e.pressed:
+		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
+			_start()
+		elif e.keycode == KEY_SPACE:
+			skip_ahead()
+		get_viewport().set_input_as_handled()

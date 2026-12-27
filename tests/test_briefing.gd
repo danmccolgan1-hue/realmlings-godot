@@ -1,0 +1,76 @@
+extends RefCounted
+## 0.46.0: the mission briefing: its file read back as written, the player's leader on the left all through, the
+## one speaking now on the right (empty for the player's own lines and a narrator), the words typed a letter every
+## 0.025 s, the next line after the pause, a click finishing a line, Replay from the start, Start ending it, and
+## the map intro finishing on its own and on a click.
+
+func run() -> Array:
+	var errs := []
+	var B := {"id": "zz_brief_test", "title": "", "bg": "", "intro": "", "objectives": "",
+		"lines": [{"speaker": "ensign_martin", "text": "Hold."}, {"speaker": "captain_anders", "text": "We hold the ford."}, {"speaker": "", "text": "Night."}]}
+	if not Briefing.write(B):
+		errs.append("file: not written")
+	var back := Briefing.read("zz_brief_test")
+	if back.get("lines", []).size() != 3 or str(back.lines[1].speaker) != "captain_anders":
+		errs.append("file: read back %s" % back)
+	DirAccess.remove_absolute(Briefing.DIR + "zz_brief_test.json")
+	if not Briefing.read("zz_brief_test").is_empty() or not Briefing.read("").is_empty():
+		errs.append("file: a briefing that isn't there read as something")
+	if Briefing.has_any({}) or not Briefing.has_any(B):
+		errs.append("has_any is wrong")
+	var sc := {"title": "The Ford", "player": {"leader": "ensign_martin"}, "quests": [{"kind": "main", "title": "Hold the Ford"}, {"kind": "side", "title": "Wood"}]}
+	var br := Briefing.new(B, sc, null, false)
+	var root: Window = Engine.get_main_loop().root
+	root.add_child(br)
+	if br.title_l.text != "The Ford":
+		errs.append("title: %s" % br.title_l.text)
+	if br.obj_text.text != "• Hold the Ford":
+		errs.append("objectives (from the main quests): %s" % br.obj_text.text)
+	if br.left_pic.texture != Hud.leader_icon("ensign_martin") or br.left_name.text != "Ensign Martin":
+		errs.append("left: not the player's leader (%s)" % br.left_name.text)
+	if br.right_pic.texture != null or br.left_pic.modulate != Color.WHITE:
+		errs.append("line 1 (the player's own): the right should be empty, the left lit")
+	br._process(0.025 * 2.5)
+	if br.shown != 3:
+		errs.append("typing: %d letters after 0.0625 s, want 3" % br.shown)
+	br._process(1.0)
+	br._process(Briefing.HOLD_S + 0.01)
+	if br.line_i != 1 or br.right_name.text != "Captain Anders" or br.left_pic.modulate == Color.WHITE:
+		errs.append("line 2: Anders should be on the right, the player dimmed (line %d, %s)" % [br.line_i, br.right_name.text])
+	br.skip_ahead()
+	if br.shown != br.talk.get_total_character_count():
+		errs.append("a click should show the rest of the line")
+	br.skip_ahead()
+	if br.line_i != 2 or br.right_pic.texture != null or br.who_label.text != "":
+		errs.append("line 3 (a narrator): no portrait on the right, no name")
+	br.skip_ahead()
+	br.skip_ahead()
+	if not br.done:
+		errs.append("after the last line it should be done")
+	br.replay()
+	if br.line_i != 0 or br.done:
+		errs.append("Replay should start again from the first line")
+	var started := [false]
+	br.started.connect(func(): started[0] = true)
+	br._start()
+	if not started[0]:
+		errs.append("Start: no started signal")
+	var it := BriefingIntro.new({"intro": "nothing_here.png", "mark": [0.3, 0.6]})
+	var fin := [0]
+	it.finished.connect(func(): fin[0] += 1)
+	root.add_child(it)
+	it._process(0.1)
+	if fin[0] != 1:
+		errs.append("intro: with no picture it should go straight on")
+	var it2 := BriefingIntro.new({"intro": "", "mark": [0.3, 0.6]})
+	it2.pic.texture = PlaceholderTexture2D.new()
+	it2.finished.connect(func(): fin[0] += 10)
+	root.add_child(it2)
+	it2._process(1.0)
+	it2._skip()
+	if it2.t < BriefingIntro.REVEAL_S or fin[0] != 1:
+		errs.append("intro: the first click should show the whole map, not end it")
+	it2._skip()
+	if fin[0] != 11:
+		errs.append("intro: the second click should go on")
+	return errs

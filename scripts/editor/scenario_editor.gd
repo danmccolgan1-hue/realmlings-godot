@@ -61,6 +61,11 @@ var t_gang_count := 4
 var t_gang_drop := ""
 var t_dig := {"item": "", "gold": 0, "wood": 0, "food": 0, "tech": "", "shown": false}   # a dig site placed by hand
 var research_win: Control = null   # the full-screen research picker
+var panel_bg: PanelContainer = null   # 0.45.13: the editor's panel (Expand makes it fill the screen, larger)
+var expanded := false
+var expand_btn: Button = null
+const EXPAND_SCALE := 1.3
+var tab_boxes: Array[VBoxContainer] = []
 var trig_win: Control = null       # 0.45.12: the Triggers window: a tab per trigger, its causes and effects side by side
 var trig_tabs: TabContainer = null
 var trig_sel := 0
@@ -150,6 +155,8 @@ func _ready() -> void:
 			if not got.is_empty():
 				sc = got
 				_refresh(false)
+		if a == "--expand":   # (pictures: the panel expanded)
+			_set_expanded.call_deferred(true)
 		if a == "--triggers":   # (pictures: the Triggers window)
 			_open_triggers.call_deferred(0)
 		if a == "--research":   # (pictures: the research picker)
@@ -175,6 +182,7 @@ func _build_ui() -> void:
 	bg.position = Vector2(8, 8)
 	bg.custom_minimum_size = Vector2(430, get_viewport_rect().size.y - 16)
 	ui.add_child(bg)
+	panel_bg = bg
 	panel = VBoxContainer.new()
 	panel.add_theme_constant_override("separation", 6)
 	bg.add_child(panel)
@@ -186,6 +194,14 @@ func _build_ui() -> void:
 	files.add_child(_button("Redo", _redo, "Ctrl+Y"))
 	files.add_child(_button("Test Play", _test_play, "Play this scenario in the game; Return to main menu comes back here"))
 	panel.add_child(files)
+	var more := HBoxContainer.new()
+	more.add_child(_button("Briefing Editor", _open_briefing, "The mission briefing before this scenario (saves the scenario first)"))
+	var fsp := Control.new()
+	fsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	more.add_child(fsp)
+	expand_btn = _button("Expand", func(): _set_expanded(not expanded), "The panel fills the screen with larger text, easier to read (Shrink gives the map back)")
+	more.add_child(expand_btn)
+	panel.add_child(more)
 	var op := HBoxContainer.new()
 	f_open = OptionButton.new()
 	f_open.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -218,6 +234,35 @@ func _build_ui() -> void:
 	ui.add_child(hover)
 
 
+## 0.45.13: Expand: the panel and its tabs fill the screen, a fifth larger; Shrink puts it back beside the map.
+## Choosing a map tool shrinks it, since the map is needed then.
+func _set_expanded(on: bool) -> void:
+	expanded = on
+	var vp := get_viewport_rect().size
+	for v in tab_boxes:   # (a wide, readable column; the panel goes solid so the map doesn't show through)
+		v.custom_minimum_size.x = 1100 if on else 390
+	if on:
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.08, 0.1, 0.14, 0.985)
+		st.set_content_margin_all(10)
+		panel_bg.add_theme_stylebox_override("panel", st)
+	else:
+		panel_bg.remove_theme_stylebox_override("panel")
+	if on:
+		panel_bg.scale = Vector2(EXPAND_SCALE, EXPAND_SCALE)
+		panel_bg.custom_minimum_size = Vector2((vp.x - 16) / EXPAND_SCALE, (vp.y - 16) / EXPAND_SCALE)
+		tabs.custom_minimum_size.x = (vp.x - 60) / EXPAND_SCALE
+	else:
+		panel_bg.scale = Vector2.ONE
+		panel_bg.custom_minimum_size = Vector2(430, vp.y - 16)
+		tabs.custom_minimum_size.x = 414
+	panel_bg.size = panel_bg.custom_minimum_size
+	expand_btn.text = "Shrink" if on else "Expand"
+	if trig_win != null:
+		trig_win.visible = not on and tool != "pick"
+	hover.visible = not on
+
+
 ## A tab: a page that scrolls, with a box to fill.
 func _tab(title: String) -> VBoxContainer:
 	var s := ScrollContainer.new()
@@ -228,6 +273,7 @@ func _tab(title: String) -> VBoxContainer:
 	v.add_theme_constant_override("separation", 6)
 	v.custom_minimum_size = Vector2(390, 0)
 	s.add_child(v)
+	tab_boxes.append(v)
 	return v
 
 
@@ -463,6 +509,8 @@ func _tool_row(v: VBoxContainer, id: String, text: String, tip: String) -> HBoxC
 
 func _set_tool(id: String, n := 0) -> void:
 	tool = id
+	if expanded and id != "select" and expand_btn != null:   # (a map tool needs the map)
+		_set_expanded(false)
 	if trig_win != null:   # (the Triggers window steps aside while a province is picked, and comes back after)
 		trig_win.visible = id != "pick"
 	shape_from = []
@@ -1620,6 +1668,20 @@ func _open() -> void:
 	_say("Opened %s." % path)
 
 
+## 0.46.0: the Briefing Editor for this scenario (saved first, so it is in the list there).
+const BRIEFING_SCENE := "res://scenes/briefing_editor.tscn"
+
+func _open_briefing() -> void:
+	_save()
+	if dirty:
+		return
+	kept = {"sc": sc, "undo": undo, "redo": redo, "dirty": dirty}
+	BriefingEditor.open_id = sc.id
+	BriefingEditor.from_editor = true
+	if play_scene != "":
+		get_tree().change_scene_to_file(BRIEFING_SCENE)
+
+
 func _test_play() -> void:
 	var why := Scenario.check(sc)
 	if not why.is_empty():
@@ -1819,6 +1881,8 @@ func _trig_summary(T: Dictionary) -> String:
 ## The Triggers window: over the map beside the editor's panel, a tab for each trigger.
 func _open_triggers(sel := 0) -> void:
 	trig_force = maxi(0, sel)
+	if expanded:
+		_set_expanded(false)
 	if trig_win == null:
 		var win := PanelContainer.new()
 		win.set_anchors_preset(Control.PRESET_FULL_RECT)

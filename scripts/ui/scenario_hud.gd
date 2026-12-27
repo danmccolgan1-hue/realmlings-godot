@@ -151,20 +151,26 @@ const SAY_COLOR := {"realm": "#5aa0ff", "swamp": "#8fd16a", "wood": "#c79bf2"}
 ## 0.45.7: a speaker talks in the color of the nation they lead in this game; a leader who leads none uses their
 ## own "say" color, else their race's.
 func _say_color(id: String, L: Dictionary) -> Color:
+	return say_color(game, id, L)
+
+
+## (static, for the mission briefing too; g may be null: then the leader's own color, else their race's)
+static func say_color(g, id: String, L: Dictionary) -> Color:
 	var who := []
-	if game.leader == id:
-		who.append(game.ME)
-	for o in game.nations:
-		if str(game.nations[o].get("leader", "")) == id:
-			who.append(o)
-	for o in game.seat_ids():
-		if o != game.ME and game.in_seat(o, func(): return game.leader) == id:
-			who.append(o)
+	if g != null:
+		if g.leader == id:
+			who.append(g.ME)
+		for o in g.nations:
+			if str(g.nations[o].get("leader", "")) == id:
+				who.append(o)
+		for o in g.seat_ids():
+			if o != g.ME and g.in_seat(o, func(): return g.leader) == id:
+				who.append(o)
 	if not who.is_empty():
-		var pi = game.player_info(who[0])
+		var pi = g.player_info(who[0])
 		if pi != null and str(pi.get("color", "")) != "":
 			return Color(str(pi.color))
-	return Color(str(L.get("say", SAY_COLOR.get(str(L.race), "#5aa0ff"))))
+	return Color(str(L.get("say", SAY_COLOR.get(str(L.get("race", "realm")), "#5aa0ff"))))
 
 
 ## A trigger's message: its speaker and the quests, the game paused until it is closed.
