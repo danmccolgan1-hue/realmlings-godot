@@ -13,7 +13,9 @@ var typing := 0.0     # 0.45.4: a speaker's words appear one at a time (characte
 var type_to := -1     # how many characters the words end at (-1: nothing typing)
 var word_ends := []   # where each word ends, in visible characters
 var _first_len := 0
-const LETTER_S := 0.05   # 0.45.8: one letter every 0.05 s
+var talk_pitch := 1.0   # 0.45.9: the speaker's tick (lower for a man, higher for a woman)
+var _ticks := 0
+const LETTER_S := 0.025   # 0.45.9: one letter every 0.025 s (0.45.8: 0.05)
 signal speaking(on: bool)   # (for a portrait that talks while the words come; Daniel's art later)
 
 
@@ -86,6 +88,8 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 		type_to = start + w.length()
 		typing = 0.0
 		_first_len = int(word_ends[0]) - start if not word_ends.is_empty() else 0
+		talk_pitch = float(speech.get("pitch", 1.0))
+		_ticks = 0
 		text.visible_characters = start
 		speaking.emit(true)
 	on_pick = f
@@ -141,6 +145,13 @@ func _process(dt: float) -> void:
 	if n >= type_to:
 		finish_typing()
 		return
+	if n > text.visible_characters:   # (a tick for every other new letter; spaces and marks are silent)
+		var pt := text.get_parsed_text()
+		var c := pt[n - 1] if n - 1 < pt.length() else " "
+		if c.to_lower() != c.to_upper() or (c >= "0" and c <= "9"):
+			_ticks += 1
+			if _ticks % 2 == 1:
+				Sound.play("talk_blip", -1, 1.0, talk_pitch * randf_range(0.97, 1.03))
 	text.visible_characters = n
 
 
