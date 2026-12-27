@@ -8,8 +8,8 @@ extends Node
 # web: sound.js SFX_FILES (name -> its own volume). 0.44.10: evened out from each file's loudness (LUFS): stingers
 # -21 in play, spells -22, unit sounds and building -24, the battle loop -24, clashes / falls / hammering -28
 const SFX_FILES := {
-	"sel_wayfinder": 0.56, "sel_mason": 0.62, "sel_soldier": 0.72, "sel_mage": 0.50, "sel_ogre": 0.71,
-	"mv_wayfinder": 1.00, "mv_mason": 0.53, "mv_army": 1.00, "mv_cavalry": 1.00, "mv_mage": 0.63, "mv_ogre": 0.64,
+	"sel_wayfinder": 0.56, "sel_mason": 0.62, "sel_soldier": 0.72, "sel_mage": 0.50,
+	"mv_wayfinder": 1.00, "mv_mason": 0.53, "mv_army": 1.00, "mv_cavalry": 1.00, "mv_mage": 0.63,
 	# 0.45.10: a speaker's words: soft muffled mumbled syllables, one picked at random every third letter
 	"talk_1": 0.18, "talk_2": 0.18, "talk_3": 0.18, "talk_4": 0.18, "talk_5": 0.18, "talk_6": 0.18, "talk_7": 0.18, "talk_8": 0.18,
 	"victory": 0.60,   # 0.47.3: a mission won (silent until Daniel picks one: assets/audio/sfx/victory.mp3)
@@ -23,7 +23,7 @@ const SFX_FILES := {
 	"wn_meet": 0.6, "ui_confirm": 0.55, "ui_deny": 0.5}   # (0.19: these three are made by synth(), not files)
 # the smallest gap between two plays of the same sound (seconds); web: SFX_GAP
 const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
-	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25, "sel_ogre": 0.25}
+	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25}
 # stingers keep their pitch; everything else varies a little (web: SFX_STEADY)
 const SFX_STEADY := ["victory", "war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
 	"mg_school", "wn_exhaust", "wn_enemy", "wn_ally", "bat_loop"]
@@ -287,7 +287,7 @@ static func move(units: Array) -> void:
 		var spoke := inst != null and inst.say(units[0], k, "mv")
 		if spoke and k == "cavalry" and inst.main.game.race(units[0].owner) == "realm":
 			return   # (0.44.11: the Rider's take is its horse already)
-		var under := "army" if k == "soldier" or (spoke and k in ["cavalry", "ogre"]) else k   # (0.44.16: Champions and Ogres march like infantry under their voice)
+		var under := "army" if k in ["soldier", "ogre"] or (spoke and k == "cavalry") else k   # (0.44.16: Champions and Ogres march like infantry under their voice)
 		play("mv_" + under, -1, 0.5 if spoke else 1.0)
 
 
@@ -402,7 +402,7 @@ func _selection() -> void:
 		return
 	var k := kind_of(hud.selection[0])
 	if k != "" and not say(hud.selection[0], k, "sel"):   # (0.44.8: their voice lines, else the old sound)
-		sfx("sel_" + ("soldier" if k == "cavalry" else k))
+		sfx("sel_" + ("soldier" if k in ["cavalry", "ogre"] else k))
 
 
 # --- music (web: menu.js musicStart / musicFadeTo / musicTarget, v102.js musicCheckTrack) ---

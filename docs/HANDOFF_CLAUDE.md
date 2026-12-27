@@ -9,6 +9,10 @@ animated units with weapons drawn in their fists, armor colors, full-size unit a
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
 
+## Next version (not released): sound sources
+- sel_ogre / mv_ogre (sihil's grunts) removed: Ogres have Daniel's voice takes (ogre_sel_*, ogre_mv_*) over the army march; with no takes they fall back to the soldiers' sounds.
+- Freesound: the galloping horse (mv_cavalry.mp3 and rider_mv_1..4.mp3) is sonically_sound's 645465, Attribution NonCommercial 4.0 and itself taken from a YouTube video: replace it before the game is sold. The war horn (war_declare.mp3) is by JarredGibb; the horns of his found so far are CC0 (no credit needed): Daniel to confirm which one it is.
+
 ## 2026-12-27: 0.47.3
 - RULE (Daniel): the middle version number goes up only with his explicit yes; ask when it seems due. Otherwise only the last number.
 - Quests.gang_dropped: a Reliquary with room, else always a chest (never the army's bag). gang_gone (Game.remove_army): a `drop` carrier killed outside a battle leaves a chest too. An old save's army with a bag sets it down at the next payday. A chest without chest_at (by the province's middle) opens for any scouting unit standing in the province, whatever its slot; others keep CHEST_REACH.
