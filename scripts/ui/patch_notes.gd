@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.11", "date": "December 26, 2026", "items": [
+		["Dialog", "A new talking sound: a soft, flat, higher hum of syllables, played quieter than the other sounds."],
+		["Voices", "Daniel's smoothed Mason, Infantry and Wayfinder voice lines."]]},
 	{"v": "Godot 0.45.10", "date": "December 26, 2026", "items": [
 		["Dialog", "The talking tick is gone: a speaker now mumbles soft, muffled cartoon syllables as their words come, quiet and a little varied, lower for men."]]},
 	{"v": "Godot 0.45.9", "date": "December 26, 2026", "items": [

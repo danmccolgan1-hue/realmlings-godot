@@ -11,7 +11,7 @@ const SFX_FILES := {
 	"sel_wayfinder": 0.56, "sel_mason": 0.62, "sel_soldier": 0.72, "sel_mage": 0.50, "sel_ogre": 0.71,
 	"mv_wayfinder": 1.00, "mv_mason": 0.53, "mv_army": 1.00, "mv_cavalry": 1.00, "mv_mage": 0.63, "mv_ogre": 0.64,
 	# 0.45.10: a speaker's words: soft muffled mumbled syllables, one picked at random every third letter
-	"talk_1": 0.3, "talk_2": 0.3, "talk_3": 0.3, "talk_4": 0.3, "talk_5": 0.3, "talk_6": 0.3, "talk_7": 0.3, "talk_8": 0.3,
+	"talk_1": 0.18, "talk_2": 0.18, "talk_3": 0.18, "talk_4": 0.18, "talk_5": 0.18, "talk_6": 0.18, "talk_7": 0.18, "talk_8": 0.18,
 	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
 	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
 	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
