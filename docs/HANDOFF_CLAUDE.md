@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.46.0)
+# Handoff for a new Claude conversation (2026-12-13, version 0.46.1)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.46.1
+- Briefing: Exit button (art slot briefing_exit.png) and Escape → signal exited → main.to_main_menu(false) (keep=false: no autosave of the unbegun level). The last line stays up when done (no clearing).
 
 ## 2026-12-27: 0.46.0
 - Mission briefings. scripts/ui/briefing.gd (Briefing): file res://scenarios/briefings/<scenario id>.json {id, title, bg, intro, mark [x,y], objectives, lines [{speaker, text}]}; export include_filter has scenarios/briefings/*.json. Layout by anchors: title, left portrait = the player's leader (game.leader, else sc.player.leader) all through, dimmed while another speaks; right portrait = the current speaker if not the player's leader (empty for the player's own lines and for a narrator, speaker ""); middle = name + words (bold, ScenarioHud.say_color: nation color in game, else LEADERS.say / race), LETTER_S 0.025, mumble talk_N every 3rd letter, HOLD_S 1.5 then the next line; objectives lower left (text, else the scenario's main quest titles); Replay / Start lower right (art slots assets/art/ui/briefing_start.png, briefing_replay.png (+ _hover, _pressed), briefing_frame.png; drawn stand-ins otherwise); Skip in Test Play. Space hurries, Enter starts; keys don't reach the game.

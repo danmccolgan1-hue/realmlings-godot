@@ -236,6 +236,9 @@ func _preview() -> void:
 		b.started.connect(func():
 			layer.queue_free()
 			preview = null)
+		b.exited.connect(func():
+			layer.queue_free()
+			preview = null)
 		layer.add_child(b)
 		preview = b
 	if str(data.get("intro", "")) != "":

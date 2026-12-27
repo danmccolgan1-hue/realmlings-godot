@@ -50,6 +50,13 @@ func run() -> Array:
 	br.replay()
 	if br.line_i != 0 or br.done:
 		errs.append("Replay should start again from the first line")
+	var gone := [false]
+	var br2 := Briefing.new(B, sc, null, false)
+	root.add_child(br2)
+	br2.exited.connect(func(): gone[0] = true)
+	br2._exit()
+	if not gone[0]:
+		errs.append("Exit: no exited signal")
 	var started := [false]
 	br.started.connect(func(): started[0] = true)
 	br._start()

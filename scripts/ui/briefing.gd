@@ -15,6 +15,7 @@ extends Control
 ##   assets/art/briefings/<name>.png         a background, 1920 x 1080
 ##   assets/art/ui/briefing_start.png        the Start button (about 300 x 90); _hover.png and _pressed.png too
 ##   assets/art/ui/briefing_replay.png       the Replay button (about 220 x 70); _hover.png and _pressed.png too
+##   assets/art/ui/briefing_exit.png         the Exit button (about 220 x 70); _hover.png and _pressed.png too
 ##   assets/art/ui/briefing_frame.png        a frame drawn over each portrait (420 x 500, the middle see-through)
 
 const DIR := "res://scenarios/briefings/"
@@ -25,6 +26,7 @@ const HOLD_S := 1.5          # the pause after a line before the next speaker st
 const DIM := Color(0.42, 0.42, 0.48)
 
 signal started               # Start pressed (or Skip): the level begins
+signal exited                # Exit pressed: back to the main menu
 
 var game = null              # the game being briefed (null in the editor's preview)
 var data := {}               # the briefing
@@ -51,6 +53,7 @@ var obj_text: RichTextLabel
 var title_l: Label
 var start_btn: BaseButton
 var replay_btn: BaseButton
+var exit_btn: BaseButton
 var skip_btn: Button
 
 
@@ -190,8 +193,13 @@ func _build(can_skip: bool) -> void:
 	obj_text.text = _objectives()
 	ov.add_child(obj_text)
 	# Replay and Start, lower right
+	exit_btn = _art_button("briefing_exit", "Exit", Vector2(220, 70), 24)
+	_place(exit_btn, 0.54, 0.865, 0.655, 0.94)
+	exit_btn.pressed.connect(_exit)
+	exit_btn.tooltip_text = "Back to the main menu"
+	add_child(exit_btn)
 	replay_btn = _art_button("briefing_replay", "Replay", Vector2(220, 70), 24)
-	_place(replay_btn, 0.60, 0.865, 0.72, 0.94)
+	_place(replay_btn, 0.665, 0.865, 0.78, 0.94)
 	replay_btn.pressed.connect(replay)
 	add_child(replay_btn)
 	start_btn = _art_button("briefing_start", "Start", Vector2(300, 90), 34)
@@ -360,9 +368,8 @@ func replay() -> void:
 func _next_line() -> void:
 	line_i += 1
 	var lines: Array = data.get("lines", [])
-	if line_i >= lines.size():
+	if line_i >= lines.size():   # (the last speaker and words stay up until Start, Replay or Exit)
 		done = true
-		_show_speaking("")
 		return
 	var ln: Dictionary = lines[line_i]
 	var id := str(ln.get("speaker", ""))
@@ -433,6 +440,12 @@ func skip_ahead() -> void:
 		_next_line()
 
 
+func _exit() -> void:
+	set_process(false)
+	exited.emit()
+	queue_free()
+
+
 func _start() -> void:
 	set_process(false)
 	started.emit()
@@ -443,6 +456,8 @@ func _input(e: InputEvent) -> void:   # (the game behind waits: no keys reach it
 	if e is InputEventKey and e.pressed:
 		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
 			_start()
+		elif e.keycode == KEY_ESCAPE:
+			_exit()
 		elif e.keycode == KEY_SPACE:
 			skip_ahead()
 		get_viewport().set_input_as_handled()

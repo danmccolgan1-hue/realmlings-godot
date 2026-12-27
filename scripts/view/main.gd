@@ -287,6 +287,9 @@ func _brief(sc: Dictionary, test := false) -> void:
 		br.started.connect(func():
 			game.paused = false
 			layer.queue_free())
+		br.exited.connect(func():   # (0.46.1: Exit: back to the main menu, the level never begun)
+			layer.queue_free()
+			to_main_menu(false))
 		layer.add_child(br)
 	if str(B.get("intro", "")) != "":   # (the map intro first, when there is one)
 		var it := BriefingIntro.new(B)
@@ -327,7 +330,7 @@ func _on_file(path: String) -> void:
 
 
 ## Leave the game for the start screen (from the in-game menu).
-func to_main_menu() -> void:
+func to_main_menu(keep := true) -> void:   # (keep false: no autosave, as leaving a briefing before the level began)
 	if Scenario.test_play != "":   # (0.23.0: the editor's Test Play: back to the editor)
 		Scenario.test_play = ""
 		get_tree().change_scene_to_file(Scenario.EDITOR_SCENE)
@@ -337,7 +340,7 @@ func to_main_menu() -> void:
 		if game and not lock.observer:
 			save_to(MP_SAVE, true)
 		_end_mp()
-	elif game and game.tutorial == null:
+	elif game and game.tutorial == null and keep:
 		save_to(AUTOSAVE, true)
 	save_recording()
 	game = null
