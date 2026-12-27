@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.4", "date": "December 27, 2026", "items": [
+		["Sound", "A new galloping horse for Riders and other cavalry. The Ogres' old grunts are gone: they speak with their own voice lines."]]},
 	{"v": "Godot 0.47.3", "date": "December 27, 2026", "items": [
 		["Relics", "What a Bandit Gang carried now drops in a chest where it fell, and only a scouting unit can pick it up; its quest starts then. With a Reliquary that has room, it still goes straight in. Armies no longer carry relics."],
 		["Reliquary", "Drag a relic to another slot to move it (two relics trade places)."],

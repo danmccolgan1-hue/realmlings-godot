@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.4)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -9,9 +9,12 @@ animated units with weapons drawn in their fists, armor colors, full-size unit a
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
 
-## Next version (not released): sound sources
-- sel_ogre / mv_ogre (sihil's grunts) removed: Ogres have Daniel's voice takes (ogre_sel_*, ogre_mv_*) over the army march; with no takes they fall back to the soldiers' sounds.
-- Freesound: the galloping horse (mv_cavalry.mp3 and rider_mv_1..4.mp3) is sonically_sound's 645465, Attribution NonCommercial 4.0 and itself taken from a YouTube video: replace it before the game is sold. The war horn (war_declare.mp3) is by JarredGibb; the horns of his found so far are CC0 (no credit needed): Daniel to confirm which one it is.
+## 2026-12-27: 0.47.4 (sound sources)
+- RULE (Daniel): new sounds must need no credit: his own recordings or made by code. tools/audio/synth_sounds.py <folder> makes them from arithmetic alone (numpy): the galloping horse (mv_cavalry.mp3, rider_mv_1..4.mp3, in the game), a war horn and five victory pieces (sent to Daniel to choose from; his pick goes to assets/audio/sfx/victory.mp3, war_declare.mp3).
+- The old gallop (Freesound 645465, NonCommercial, itself from a YouTube video) is gone from the files, though still in the git history.
+- sel_ogre / mv_ogre (sihil's grunts) removed: Ogres have Daniel's voice takes over the army march; with no takes they fall back to the soldiers' sounds.
+- War horn (war_declare.mp3): JarredGibb on Freesound; the horns of his found are CC0 (no credit needed); Daniel to confirm which.
+- Source not recorded: the web game's older effects (sfx_original and those not replaced since).
 
 ## 2026-12-27: 0.47.3
 - RULE (Daniel): the middle version number goes up only with his explicit yes; ask when it seems due. Otherwise only the last number.
