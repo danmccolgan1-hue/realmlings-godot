@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.46.5", "date": "December 27, 2026", "items": [
+		["Editor", "New trigger causes: Bandits left on the map (gangs, monsters or both; at most 0 means none left), Bandits destroyed in a province (picked on the map; by anyone), and Carries (a relic in a scouting unit's pack, as a Wayfinder's). Has in the Reliquary still counts only what is in a Reliquary."]]},
 	{"v": "Godot 0.46.4", "date": "December 27, 2026", "items": [
 		["Mission briefings", "Briefings have their own music, \"Council of War\": the harp and drums of the game's music, slower, deeper and muffled, looping."]]},
 	{"v": "Godot 0.46.3", "date": "December 27, 2026", "items": [

@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.46.4)
+# Handoff for a new Claude conversation (2026-12-13, version 0.46.5)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.46.5
+- Trigger causes "bandits" (what gangs|monsters|any, cmp, n: bandit units on the map; new ones default at most 0), "bandits_killed" (what, prov, cmp, n: run.stats.bandit_kills[prov][gangs|monsters], counted by Scenario.bandit_died from Game.remove_army when a bandit army goes with no troops left), "carried" (player, what: Quests.carried, a scouting unit's bag). "item" stays Reliquary-only. Tests in test_triggers._bandit_causes.
 
 ## 2026-12-27: 0.46.4
 - assets/audio/music/briefing.ogg (Daniel's pick D "Council of War"): tavern_harp + tavern_percussion from 60 s, pitched down 3 semitones (asetrate ×0.8409), harp lowpass 3 kHz, drums 700 Hz, a B/F#/B drone, echo, -20 LUFS, 150 s with the last 4 s crossfaded into the start; .ogg so it loops without the mp3 gap (_load_track loops Ogg too).

@@ -8292,6 +8292,12 @@ func pure_damage(a: Dictionary, dmg: float) -> int:
 
 
 func remove_army(a: Dictionary) -> void:
+	if a.get("bandit", false) and not a.get("_gone", false) and not scn_run.is_empty():
+		var left := 0
+		for k in a.get("troops", {}):
+			left += int(a.troops[k])
+		if left <= 0:   # (destroyed, not gone some other way)
+			Scenario.bandit_died(self, a)
 	a._gone = true
 	if a.get("bag") is Array and not a.bag.is_empty():   # (0.45.2: a relic an army carried: to another army there, else a chest)
 		var next = null

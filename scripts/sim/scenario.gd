@@ -357,11 +357,11 @@ static func check(sc: Dictionary) -> Array:
 		for c in T.causes:
 			if not CAUSES.has(c.kind):
 				errs.append("%s: no such cause %s" % [nm, c.kind])
-			elif c.kind != "time" and c.kind != "timer" and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
+			elif not (c.kind in ["time", "timer", "bandits", "bandits_killed"]) and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(c.get("player", 1))])
 			elif c.kind in ["alliance", "war"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
-			elif c.kind == "explored" and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
+			elif c.kind in ["explored", "bandits_killed"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
 				errs.append("%s: no province picked" % nm)
 		for e in T.effects:
 			if not EFFECTS.has(e.kind):
@@ -576,7 +576,9 @@ static func place_building(g: Game, o: int, p: int, type: String) -> bool:
 # effects run in order, a wait holding the rest back (game time: paused, it waits too).
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
-const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "time", "timer"]
+const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer"]
+## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
+const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait"]
 const MODES := ["and", "or", "xor", "xand"]
 const CMPS := ["at_least", "at_most", "exactly"]
@@ -708,9 +710,40 @@ static func cause(g: Game, c: Dictionary) -> bool:
 			return g.allied(o, nation(g, c.get("other", 0)))
 		"war":
 			return g.at_war(o, nation(g, c.get("other", 0)))
-		"item":
+		"item":   # (in a Reliquary: a relic a scouting unit carries doesn't count; "carried" is that)
 			return Quests.count(g, o, what) > 0
+		"carried":   # 0.46.5: carried by one of the nation's scouting units (a Wayfinder's pack)
+			return Quests.carried(g, o, what) > 0
+		"bandits":   # 0.46.5: how many bandit gangs / monsters are on the map now
+			var k := 0
+			for u in g.units:
+				if u.get("bandit", false) and not u.get("_gone", false) and _bandit_is(u, what):
+					k += 1
+			return _cmp(c, k)
+		"bandits_killed":   # 0.46.5: how many have been destroyed in province prov, by anyone
+			var K: Dictionary = g.scn_run.get("stats", {}).get("bandit_kills", {}).get(str(int(c.get("prov", -1))), {})
+			var k := int(K.get("gangs", 0)) + int(K.get("monsters", 0)) if what == "any" else int(K.get(what if what != "" else "gangs", 0))
+			return _cmp(c, k)
 	return false
+
+
+static func _bandit_is(u: Dictionary, what: String) -> bool:
+	var mon := str(u.get("monster", "")) != ""
+	return what == "any" or (what == "monsters" and mon) or ((what == "gangs" or what == "") and not mon)
+
+
+## 0.46.5: a bandit gang or monster destroyed (Game.remove_army, its troops gone): counted for "bandits_killed".
+static func bandit_died(g: Game, a: Dictionary) -> void:
+	if g.scn_run.is_empty():
+		return
+	var st: Dictionary = g.scn_run.stats
+	if not st.has("bandit_kills"):
+		st.bandit_kills = {}
+	var key := str(int(a.prov))
+	if not st.bandit_kills.has(key):
+		st.bandit_kills[key] = {"gangs": 0, "monsters": 0}
+	var kind := "monsters" if str(a.get("monster", "")) != "" else "gangs"
+	st.bandit_kills[key][kind] = int(st.bandit_kills[key].get(kind, 0)) + 1
 
 
 static func _stock(g: Game, o: int) -> Dictionary:

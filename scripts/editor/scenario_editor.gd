@@ -1787,13 +1787,13 @@ func _process(dt: float) -> void:
 
 const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource": "Has resources", "tech": "Has researched",
 	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
-	"item": "Has in the Reliquary", "time": "Time has passed", "timer": "A timer reads"}
+	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
 	"tech": "Give research", "timer": "Start a timer", "wait": "Wait"}
 const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["player", "cmp", "n", "what"], "resource": ["player", "cmp", "n", "what"],
 	"tech": ["player", "what"], "provinces": ["player", "cmp", "n"], "explored": ["player", "prov"], "alliance": ["player", "other"],
-	"war": ["player", "other"], "item": ["player", "what"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"]}
+	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
 	"tech": ["player", "what"], "timer": ["what", "type", "n"], "wait": ["n"]}
@@ -2024,7 +2024,12 @@ func _add_trigger() -> void:
 
 func _new_step(kind: String, is_cause: bool) -> Dictionary:
 	var d := {"kind": kind}
+	if is_cause and kind == "bandits":   # (0.46.5: the usual ask: none left)
+		d.cmp = "at_most"
+		d.n = 0.0
 	for k in (CAUSE_PARAMS if is_cause else EFFECT_PARAMS)[kind]:
+		if d.has(k):
+			continue
 		match k:
 			"player":
 				d.player = 1
@@ -2067,8 +2072,10 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return Scenario.RES.map(func(r): return [r, r.capitalize()])
 		"tech":
 			return Scenario.techs_of(rc).map(func(t): return [t[0], t[1]])
-		"item":
+		"item", "carried":
 			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k)])
+		"bandits", "bandits_killed":
+			return Scenario.BANDIT_KINDS
 		"quest":
 			return sc.quests.map(func(q): return [q.id, "%s: %s" % [q.id, q.title]])
 	return []

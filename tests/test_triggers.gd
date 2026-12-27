@@ -69,6 +69,53 @@ func _causes(errs: Array) -> void:
 	for w in want:
 		if w[1] != w[2]:
 			errs.append("cause: %s is %s" % [w[0], w[1]])
+	_bandit_causes(errs)
+
+
+## 0.46.5: bandits left, bandits destroyed in a province, and a relic in a Wayfinder's pack (not the Reliquary).
+func _bandit_causes(errs: Array) -> void:
+	var g := Scenario.start(_sc())
+	for u in g.units.duplicate():
+		if u.get("bandit", false):
+			g.remove_army(u)
+	var none := {"kind": "bandits", "what": "gangs", "cmp": "at_most", "n": 0.0}
+	if not Scenario.cause(g, none):
+		errs.append("bandits: none left should be true on a map with none")
+	var p: int = land[2]
+	var a := g.spawn_bandit(p)
+	var m := g.spawn_monster(land[3], GameData.c("MONSTERS").keys()[0], 0)
+	if Scenario.cause(g, none) or not Scenario.cause(g, {"kind": "bandits", "what": "any", "cmp": "exactly", "n": 2.0}) \
+			or not Scenario.cause(g, {"kind": "bandits", "what": "monsters", "cmp": "exactly", "n": 1.0}):
+		errs.append("bandits: a gang and a monster aren't counted right")
+	var killed := {"kind": "bandits_killed", "what": "gangs", "prov": p, "cmp": "at_least", "n": 1.0}
+	if Scenario.cause(g, killed):
+		errs.append("bandits_killed: true before any died")
+	a.troops = {}
+	g.remove_army(a)
+	if not Scenario.cause(g, killed) or Scenario.cause(g, {"kind": "bandits_killed", "what": "gangs", "prov": land[3], "cmp": "at_least", "n": 1.0}):
+		errs.append("bandits_killed: the gang destroyed at %d isn't counted there (and only there)" % p)
+	g.remove_army(m)   # (gone with troops left: not destroyed)
+	if Scenario.cause(g, {"kind": "bandits_killed", "what": "monsters", "prov": land[3], "cmp": "at_least", "n": 1.0}):
+		errs.append("bandits_killed: a monster that left was counted as destroyed")
+	if not Scenario.cause(g, {"kind": "bandits", "what": "any", "cmp": "at_most", "n": 0.0}):
+		errs.append("bandits: none left after both went")
+	var wf = null
+	for u in g.units:
+		if u.owner == 1 and u.kind == str(GameData.c("WAYFINDER")):
+			wf = u
+	if wf == null:
+		Scenario.place_worker(g, 1, land[0], "wayfinder")
+		for u in g.units:
+			if u.owner == 1 and u.kind == str(GameData.c("WAYFINDER")):
+				wf = u
+	if wf is Dictionary:
+		Quests.bag(wf).append("callum")
+		if not Scenario.cause(g, {"kind": "carried", "player": 1, "what": "callum"}):
+			errs.append("carried: a relic in a Wayfinder's pack isn't seen")
+		if Scenario.cause(g, {"kind": "item", "player": 1, "what": "callum"}):
+			errs.append("item: a relic in a Wayfinder's pack counted as in the Reliquary")
+	else:
+		errs.append("carried: no Wayfinder to test with")
 
 
 func _modes(errs: Array) -> void:
