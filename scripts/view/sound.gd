@@ -10,7 +10,8 @@ extends Node
 const SFX_FILES := {
 	"sel_wayfinder": 0.56, "sel_mason": 0.62, "sel_soldier": 0.72, "sel_mage": 0.50, "sel_ogre": 0.71,
 	"mv_wayfinder": 1.00, "mv_mason": 0.53, "mv_army": 1.00, "mv_cavalry": 1.00, "mv_mage": 0.63, "mv_ogre": 0.64,
-	"talk_blip": 0.22,   # 0.45.9: a speaker's words, a telegraph tick every other letter
+	# 0.45.10: a speaker's words: soft muffled mumbled syllables, one picked at random every third letter
+	"talk_1": 0.3, "talk_2": 0.3, "talk_3": 0.3, "talk_4": 0.3, "talk_5": 0.3, "talk_6": 0.3, "talk_7": 0.3, "talk_8": 0.3,
 	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
 	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
 	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
@@ -20,7 +21,7 @@ const SFX_FILES := {
 	"wn_exhaust": 0.66, "wn_unrest": 0.82, "wn_enemy": 0.54, "wn_ally": 0.48,
 	"wn_meet": 0.6, "ui_confirm": 0.55, "ui_deny": 0.5}   # (0.19: these three are made by synth(), not files)
 # the smallest gap between two plays of the same sound (seconds); web: SFX_GAP
-const SFX_GAP := {"talk_blip": 0.03, "ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
+const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
 	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25, "sel_ogre": 0.25}
 # stingers keep their pitch; everything else varies a little (web: SFX_STEADY)
 const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",

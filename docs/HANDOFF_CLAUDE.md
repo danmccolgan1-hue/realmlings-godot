@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.9)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.10)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.10
+- talk_blip removed (too high, Daniel). assets/audio/sfx/talk_1..8.mp3: synthesized syllables (sawtooth 135-160 Hz through vowel formants, 1.5 kHz lowpass, 70-90 ms), volume 0.3; DialogBox plays a random one every third letter, pitch m 0.92 / f 1.12 ±6%.
 
 ## 2026-12-26: 0.45.9
 - assets/audio/sfx/talk_blip.mp3 (760 Hz sine, 45 ms; made by a script, swap freely). Sound.play/sfx take a pitch. DialogBox ticks every other new letter (not spaces/marks), pitch speech.pitch (scenario_hud: m 0.88, f 1.18) ±3%. LETTER_S 0.025.

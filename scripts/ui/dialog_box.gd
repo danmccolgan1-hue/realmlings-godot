@@ -150,8 +150,8 @@ func _process(dt: float) -> void:
 		var c := pt[n - 1] if n - 1 < pt.length() else " "
 		if c.to_lower() != c.to_upper() or (c >= "0" and c <= "9"):
 			_ticks += 1
-			if _ticks % 2 == 1:
-				Sound.play("talk_blip", -1, 1.0, talk_pitch * randf_range(0.97, 1.03))
+			if _ticks % 3 == 1:   # (0.45.10: a mumbled syllable every third letter)
+				Sound.play("talk_%d" % randi_range(1, 8), -1, 1.0, talk_pitch * randf_range(0.94, 1.06))
 	text.visible_characters = n
 
 

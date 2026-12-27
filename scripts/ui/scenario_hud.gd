@@ -177,7 +177,7 @@ func _notify(ev: Dictionary) -> void:
 		pics.append(Hud.leader_icon(str(ev.speaker)))
 		# (0.45.4: the speaker's words come one at a time, bold in the speaker's color with a thin black outline)
 		speech = {"name": str(L.full) if L.get("campaign", false) else "%s the %s" % [L.name, L.title], "words": text,
-			"color": _say_color(str(ev.speaker), L), "pitch": 0.88 if str(L.get("sex", "m")) == "m" else 1.18}
+			"color": _say_color(str(ev.speaker), L), "pitch": 0.92 if str(L.get("sex", "m")) == "m" else 1.12}
 	var Q := Scenario.shown_quests(game).filter(func(q): return q.status == "active")
 	var rest := ""
 	if not Q.is_empty():
