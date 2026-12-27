@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.46.4", "date": "December 27, 2026", "items": [
+		["Mission briefings", "Briefings have their own music, \"Council of War\": the harp and drums of the game's music, slower, deeper and muffled, looping."]]},
 	{"v": "Godot 0.46.3", "date": "December 27, 2026", "items": [
 		["Mission briefings", "Each line now waits for you to read it: any key or a click brings the next (\"Press any key to continue\"). Your leader is the one on the left in the editor's Preview too (the first leader ticked). Speakers make the talking sound; the narrator is silent. The briefing can have its own music."]]},
 	{"v": "Godot 0.46.2", "date": "December 27, 2026", "items": [

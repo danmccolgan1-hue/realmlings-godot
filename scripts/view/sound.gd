@@ -27,7 +27,7 @@ const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen
 const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
 	"mg_school", "wn_exhaust", "wn_enemy", "wn_ally", "bat_loop"]
 # web: v102.js MUSIC_TRACKS (the Realmlings, the menus and the tutorial play the tavern piece)
-const MUSIC_TRACKS := {"briefing": "res://assets/audio/music/briefing.mp3", "tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
+const MUSIC_TRACKS := {"briefing": "res://assets/audio/music/briefing.ogg", "tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
 const VOICES := 12
 # 0.44.12 (Daniel): the sounds as they were before the new ones (0.44.4) are kept in assets/audio/sfx_original. Set
 # CLASSIC to true to play those again, with their old volumes and no voice lines.
@@ -469,7 +469,7 @@ func _load_track(k: String) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var s: AudioStream = load(path)
-	if s is AudioStreamMP3:
+	if s is AudioStreamMP3 or s is AudioStreamOggVorbis:   # (the briefing's is an .ogg: it loops without a gap)
 		s.loop = true
 	music.stream = s
 	if music_vol > 0.0005 or Settings.music_on:

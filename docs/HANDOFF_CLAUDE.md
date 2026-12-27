@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.46.3)
+# Handoff for a new Claude conversation (2026-12-13, version 0.46.4)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.46.4
+- assets/audio/music/briefing.ogg (Daniel's pick D "Council of War"): tavern_harp + tavern_percussion from 60 s, pitched down 3 semitones (asetrate ×0.8409), harp lowpass 3 kHz, drums 700 Hz, a B/F#/B drone, echo, -20 LUFS, 150 s with the last 4 s crossfaded into the start; .ogg so it loops without the mp3 gap (_load_track loops Ogg too).
 
 ## 2026-12-27: 0.46.3
 - Briefing: no auto-advance; any key (not Escape) / a click anywhere: finish the line, then the next; blinking prompt label. Enter no longer starts. Briefing.lead_of(sc): player.leader, else player.leaders[0] (scenarios store "leaders"; 0.46.0 read a "leader" field that isn't there, so the preview's left was empty). Narrator lines (speaker "") silent. The Briefing Editor adds a Sound node so Preview has sound.

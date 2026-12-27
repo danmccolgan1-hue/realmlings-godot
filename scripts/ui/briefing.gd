@@ -124,7 +124,7 @@ func _init(briefing: Dictionary, scenario: Dictionary, g = null, can_skip := fal
 
 
 func _ready() -> void:
-	Sound.music_override = "briefing"   # (its own music, when assets/audio/music/briefing.mp3 is there)
+	Sound.music_override = "briefing"   # (its own music: assets/audio/music/briefing.ogg, "Council of War")
 	replay()
 
 
