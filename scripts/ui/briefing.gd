@@ -3,7 +3,7 @@ extends Control
 ## 0.46.0: a mission briefing before a scenario starts, in the style of StarCraft's: a background picture, the
 ## player's leader on the left, whoever speaks to them on the right (only the one speaking now), their words typed
 ## one letter at a time in the middle (bold, in the speaker's color, with the mumbled talking sound), the mission's
-## objectives in the lower left, Replay and Start in the lower right.
+## objectives in the lower left, Exit, Replay and Start in the lower right. Each line waits for a key or a click.
 ##
 ## The briefing for scenario <id> is res://scenarios/briefings/<id>.json (the Briefing Editor writes it):
 ##   {"id": <scenario id>, "title": "" (the scenario's own when empty), "bg": "<file in assets/art/briefings/>",
@@ -22,7 +22,7 @@ const DIR := "res://scenarios/briefings/"
 const BG_DIR := "res://assets/art/briefings/"
 const UI_DIR := "res://assets/art/ui/"
 const LETTER_S := 0.025      # (a letter every 0.025 s, as the in-game dialog)
-const HOLD_S := 1.5          # the pause after a line before the next speaker starts
+const HOLD_S := 1.5          # (unused since 0.46.3: the next line waits for a key or a click)
 const DIM := Color(0.42, 0.42, 0.48)
 
 signal started               # Start pressed (or Skip): the level begins
@@ -38,6 +38,8 @@ var hold := 0.0
 var done := false
 var _ticks := 0
 var talk_pitch := 1.0
+var speaker_id := ""
+var prompt: Label
 
 var bg_rect: TextureRect
 var bg_drawn: Control
@@ -97,9 +99,18 @@ static func has_any(d: Dictionary) -> bool:
 
 ## The player's leader in this briefing: the game's, else the scenario's.
 func player_leader() -> String:
-	if game != null:
+	if game != null and str(game.leader) != "":
 		return str(game.leader)
-	return str(sc.get("player", {}).get("leader", ""))
+	return lead_of(sc)
+
+
+## (0.46.3) The scenario's player leader as the briefing shows it: the first of the leaders the player may choose.
+static func lead_of(s: Dictionary) -> String:
+	var P: Dictionary = s.get("player", {})
+	if str(P.get("leader", "")) != "":
+		return str(P.leader)
+	var ls: Array = P.get("leaders", [])
+	return str(ls[0]) if not ls.is_empty() else ""
 
 
 func _init(briefing: Dictionary, scenario: Dictionary, g = null, can_skip := false) -> void:
@@ -113,7 +124,12 @@ func _init(briefing: Dictionary, scenario: Dictionary, g = null, can_skip := fal
 
 
 func _ready() -> void:
+	Sound.music_override = "briefing"   # (its own music, when assets/audio/music/briefing.mp3 is there)
 	replay()
+
+
+func _exit_tree() -> void:
+	Sound.music_override = ""
 
 
 func _build(can_skip: bool) -> void:
@@ -172,6 +188,13 @@ func _build(can_skip: bool) -> void:
 	talk.mouse_filter = Control.MOUSE_FILTER_PASS
 	talk.meta_clicked.connect(_link)
 	mv.add_child(talk)
+	prompt = Label.new()
+	prompt.add_theme_font_size_override("font_size", 18)
+	prompt.add_theme_color_override("font_color", Color("#f6d97b"))
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	prompt.modulate.a = 0.0
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mv.add_child(prompt)
 	mid.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			if _link_click:   # (a click on a link opens the Codex, it doesn't hurry the words)
@@ -389,6 +412,8 @@ func _next_line() -> void:
 	shown = 0
 	hold = 0.0
 	_ticks = 0
+	speaker_id = id
+	prompt.modulate.a = 0.0
 	var L = GameData.c("LEADERS").get(id)
 	talk_pitch = 1.12 if L != null and str(L.get("sex", "m")) == "f" else 0.92
 
@@ -420,7 +445,7 @@ func _process(dt: float) -> void:
 		var n := mini(total, int(floor(typing)) + 1)
 		if n > shown:
 			var pt := talk.get_parsed_text()
-			for k in range(shown, n):
+			for k in range(shown, n if speaker_id != "" else shown):   # (a narrator speaks with no sound)
 				var c := pt[k] if k < pt.length() else " "
 				if c.to_lower() != c.to_upper() or (c >= "0" and c <= "9"):
 					_ticks += 1
@@ -429,9 +454,10 @@ func _process(dt: float) -> void:
 			shown = n
 			talk.visible_characters = n
 		return
+	# (0.46.3: the line stays up for reading; any key or a click brings the next)
 	hold += dt
-	if hold >= HOLD_S:
-		_next_line()
+	prompt.text = "Press any key to continue" if line_i < data.get("lines", []).size() - 1 else "Press Start when you're ready"
+	prompt.modulate.a = 0.55 + 0.45 * sin(hold * 3.0) if hold > 0.4 else 0.0
 
 
 ## 0.46.2: a [[link]] clicked: the Codex at that entry, over the briefing (its own Codex, as the game's sits
@@ -466,6 +492,11 @@ func skip_ahead() -> void:
 		_next_line()
 
 
+func _gui_input(e: InputEvent) -> void:   # (a click anywhere on the screen moves on too)
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		skip_ahead()
+
+
 func _exit() -> void:
 	set_process(false)
 	exited.emit()
@@ -485,10 +516,8 @@ func _input(e: InputEvent) -> void:   # (the game behind waits: no keys reach it
 				codex.hide()
 				get_viewport().set_input_as_handled()
 			return
-		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
-			_start()
-		elif e.keycode == KEY_ESCAPE:
+		if e.keycode == KEY_ESCAPE:
 			_exit()
-		elif e.keycode == KEY_SPACE:
+		elif not e.echo:   # (0.46.3: any key: the rest of the line, then the next line)
 			skip_ahead()
 		get_viewport().set_input_as_handled()

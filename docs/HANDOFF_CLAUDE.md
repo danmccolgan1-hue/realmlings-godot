@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.46.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.46.3)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,10 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.46.3
+- Briefing: no auto-advance; any key (not Escape) / a click anywhere: finish the line, then the next; blinking prompt label. Enter no longer starts. Briefing.lead_of(sc): player.leader, else player.leaders[0] (scenarios store "leaders"; 0.46.0 read a "leader" field that isn't there, so the preview's left was empty). Narrator lines (speaker "") silent. The Briefing Editor adds a Sound node so Preview has sound.
+- Sound.music_override (static): "briefing" while a Briefing is up → MUSIC_TRACKS.briefing = assets/audio/music/briefing.mp3 when present (not yet: Daniel picking from 4 options), no half volume for the pause.
 
 ## 2026-12-27: 0.46.2
 - Codex links: CodexWindow.link_bbcode / link_plain / link_targets ([[Name]] or [[Name|label]] → [url=codex:Name] gold #ffd34a underlined), CodexWindow.follow(meta) → static opener (the HUD sets it to codex.open_to). open_to: search = name, exact name first, move_to_front. DialogBox speech words and Briefing lines/objectives use them (typing counts the plain text). Briefing opens its own CodexWindow over itself (the HUD's is beneath); the editor preview just names the entry.

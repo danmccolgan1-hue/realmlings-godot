@@ -18,7 +18,7 @@ func run() -> Array:
 		errs.append("file: a briefing that isn't there read as something")
 	if Briefing.has_any({}) or not Briefing.has_any(B):
 		errs.append("has_any is wrong")
-	var sc := {"title": "The Ford", "player": {"leader": "ensign_martin"}, "quests": [{"kind": "main", "title": "Hold the Ford"}, {"kind": "side", "title": "Wood"}]}
+	var sc := {"title": "The Ford", "player": {"leaders": ["ensign_martin", "captain_martin"]}, "quests": [{"kind": "main", "title": "Hold the Ford"}, {"kind": "side", "title": "Wood"}]}
 	var br := Briefing.new(B, sc, null, false)
 	var root: Window = Engine.get_main_loop().root
 	root.add_child(br)
@@ -34,7 +34,10 @@ func run() -> Array:
 	if br.shown != 3:
 		errs.append("typing: %d letters after 0.0625 s, want 3" % br.shown)
 	br._process(1.0)
-	br._process(Briefing.HOLD_S + 0.01)
+	br._process(5.0)
+	if br.line_i != 0:
+		errs.append("line 1 should wait for a key, not move on by itself")
+	br.skip_ahead()
 	if br.line_i != 1 or br.right_name.text != "Captain Anders" or br.left_pic.modulate == Color.WHITE:
 		errs.append("line 2: Anders should be on the right, the player dimmed (line %d, %s)" % [br.line_i, br.right_name.text])
 	br.skip_ahead()

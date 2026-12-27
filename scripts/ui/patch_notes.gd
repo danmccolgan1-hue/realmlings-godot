@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.46.3", "date": "December 27, 2026", "items": [
+		["Mission briefings", "Each line now waits for you to read it: any key or a click brings the next (\"Press any key to continue\"). Your leader is the one on the left in the editor's Preview too (the first leader ticked). Speakers make the talking sound; the narrator is silent. The briefing can have its own music."]]},
 	{"v": "Godot 0.46.2", "date": "December 27, 2026", "items": [
 		["Codex links", "What people say in messages and briefings can link to the Codex: [[Reliquary]] shows Reliquary in gold, and a click opens the Codex at that entry ([[Reliquary|a Reliquary]] shows other words)."]]},
 	{"v": "Godot 0.46.1", "date": "December 27, 2026", "items": [

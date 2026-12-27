@@ -27,7 +27,7 @@ const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen
 const SFX_STEADY := ["war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
 	"mg_school", "wn_exhaust", "wn_enemy", "wn_ally", "bat_loop"]
 # web: v102.js MUSIC_TRACKS (the Realmlings, the menus and the tutorial play the tavern piece)
-const MUSIC_TRACKS := {"tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
+const MUSIC_TRACKS := {"briefing": "res://assets/audio/music/briefing.mp3", "tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
 const VOICES := 12
 # 0.44.12 (Daniel): the sounds as they were before the new ones (0.44.4) are kept in assets/audio/sfx_original. Set
 # CLASSIC to true to play those again, with their old volumes and no voice lines.
@@ -406,7 +406,11 @@ func _selection() -> void:
 
 # --- music (web: menu.js musicStart / musicFadeTo / musicTarget, v102.js musicCheckTrack) ---
 
+static var music_override := ""   # 0.46.3: a track that plays over the game's own (the mission briefing's)
+
 func _music_want() -> String:
+	if music_override != "" and ResourceLoader.exists(str(MUSIC_TRACKS.get(music_override, ""))):
+		return music_override
 	var g = main.game if main else null
 	if g == null or g.tutorial != null:
 		return "tavern"
@@ -421,7 +425,7 @@ func on_menu() -> bool:
 
 func _music(dt: float) -> void:
 	var g = main.game if main else null
-	var target: float = Settings.music_vol * (0.5 if g != null and g.paused else 1.0) if Settings.music_on and not on_menu() else 0.0
+	var target: float = Settings.music_vol * (0.5 if g != null and g.paused and music_override == "" else 1.0) if Settings.music_on and not on_menu() else 0.0
 	_campfire(dt)
 	var want := _music_want()
 	if track == "":
