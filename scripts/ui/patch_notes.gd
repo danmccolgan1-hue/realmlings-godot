@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.45.12", "date": "December 26, 2026", "items": [
+		["Editor", "Triggers open in their own big window with a tab for each trigger: its name and how it fires on top, its causes (When) and effects (Then) side by side, Copy and Remove. The Triggers tab lists every trigger in a line with Open. The window steps aside while you pick a province."]]},
 	{"v": "Godot 0.45.11", "date": "December 26, 2026", "items": [
 		["Dialog", "A new talking sound: a soft, flat, higher hum of syllables, played quieter than the other sounds."],
 		["Voices", "Daniel's smoothed Mason, Infantry and Wayfinder voice lines."]]},

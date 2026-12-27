@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.45.11)
+# Handoff for a new Claude conversation (2026-12-13, version 0.45.12)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-26: 0.45.12
+- Editor: trig_win (_open_triggers / _fill_trig_win / _trig_page): a TabContainer, a tab per trigger, causes and effects in two scrolling columns; trig_force picks the tab after a refill (new, copy, remove, pick). _set_tool hides it while tool == "pick". The side tab is a summary list (_trig_summary). Picture flags: --load=<scenario.json>, --triggers.
 
 ## 2026-12-26: 0.45.11
 - talk_1..8.mp3 replaced with Daniel's pick "B1 flat up3": clean harmonic hum (115-135 Hz, nasal formant 240 Hz, 700 Hz lowpass, cosine in/out), 4th-order 220 Hz highpass, pitched up x1.65. Volume 0.18 (~-29 LUFS in play, below the -24 unit sounds).

@@ -61,6 +61,10 @@ var t_gang_count := 4
 var t_gang_drop := ""
 var t_dig := {"item": "", "gold": 0, "wood": 0, "food": 0, "tech": "", "shown": false}   # a dig site placed by hand
 var research_win: Control = null   # the full-screen research picker
+var trig_win: Control = null       # 0.45.12: the Triggers window: a tab per trigger, its causes and effects side by side
+var trig_tabs: TabContainer = null
+var trig_sel := 0
+var trig_force := -1   # (the tab to show after the next refill)
 var r_mode := "shut"               # what a click there marks: "shut" (never) or "start" (researched at the start)
 var r_btns := {}                   # tech id -> its button there
 
@@ -141,6 +145,13 @@ func _ready() -> void:
 			tabs.current_tab = int(a.substr(6))
 		if a.begins_with("--tool="):
 			_set_tool(a.substr(7))
+		if a.begins_with("--load="):   # (pictures: a scenario file to open)
+			var got := Scenario.read(a.substr(7))
+			if not got.is_empty():
+				sc = got
+				_refresh(false)
+		if a == "--triggers":   # (pictures: the Triggers window)
+			_open_triggers.call_deferred(0)
 		if a == "--research":   # (pictures: the research picker)
 			_open_research.call_deferred()
 		if a.begins_with("--shot="):
@@ -452,6 +463,8 @@ func _tool_row(v: VBoxContainer, id: String, text: String, tip: String) -> HBoxC
 
 func _set_tool(id: String, n := 0) -> void:
 	tool = id
+	if trig_win != null:   # (the Triggers window steps aside while a province is picked, and comes back after)
+		trig_win.visible = id != "pick"
 	shape_from = []
 	corner_drag = -1
 	if id != "river":
@@ -1223,6 +1236,7 @@ func _use_tool(p: int, at: Vector2) -> void:
 				pick = {}
 				_change(func(): _pick_target(tgt).prov = p, false)
 				tabs.current_tab = tabs.get_tab_idx_from_control(tab_triggers.get_parent())
+				trig_force = int(tgt.trig)
 			_set_tool("select")
 		"terrain":
 			painting[p] = true
@@ -1763,38 +1777,177 @@ func _add_quest(kind: String) -> void:
 	_change(func(): sc.quests.append({"id": "q%d" % n, "kind": kind, "title": "", "text": "", "status": "active" if kind == "main" else "hidden"}), false)
 
 
+## 0.45.12: the Triggers tab: a short list (each trigger's name, causes and effects in a line) that opens the
+## Triggers window, where each trigger has its own tab.
 func _fill_triggers() -> void:
 	UiKit.clear(tab_triggers)
 	var v := tab_triggers
 	v.add_child(_wrap("A trigger fires when its causes come true (a repeating one each time they come true again); its effects run in order, a Wait holding back the ones after it.", 14))
+	v.add_child(_button("Open the Triggers window", func(): _open_triggers(trig_sel), "Every trigger in its own tab, easier to read"))
 	for i in sc.triggers.size():
 		var T: Dictionary = sc.triggers[i]
-		var head := HBoxContainer.new()
-		var hl := _label("Trigger %s" % T.id, 18)
+		var row := HBoxContainer.new()
+		var hl := _label(_trig_title(i), 16)
 		hl.add_theme_color_override("font_color", Color("#f6d97b"))
 		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(hl)
-		head.add_child(_button("Remove", func(): _change(func(): sc.triggers.remove_at(i), false), "Take this trigger out"))
-		v.add_child(head)
-		_row(v, "Name", _edit("a note for you", func(t): if t != T.name: _change(func(): sc.triggers[i].name = t, false), T.name))
-		var rr := HBoxContainer.new()
-		rr.add_child(_options([[false, "Once"], [true, "Repeats"]], T.repeat, func(k): _change(func(): sc.triggers[i].repeat = k, false)))
-		rr.add_child(_options(MODE_TEXT, T.mode, func(k): _change(func(): sc.triggers[i].mode = k, false)))
-		v.add_child(rr)
-		v.add_child(_label("When:", 15))
-		for j in T.causes.size():
-			_step_box(v, i, "causes", j)
-		v.add_child(_options([["", "+ Add a cause…"]] + Scenario.CAUSES.map(func(k): return [k, CAUSE_TEXT[k]]), "", func(k):
-			if k != "":
-				_change(func(): sc.triggers[i].causes.append(_new_step(k, true)), false)))
-		v.add_child(_label("Then:", 15))
-		for j in T.effects.size():
-			_step_box(v, i, "effects", j)
-		v.add_child(_options([["", "+ Add an effect…"]] + Scenario.EFFECTS.map(func(k): return [k, EFFECT_TEXT[k]]), "", func(k):
-			if k != "":
-				_change(func(): sc.triggers[i].effects.append(_new_step(k, false)), false)))
+		hl.clip_text = true
+		row.add_child(hl)
+		row.add_child(_button("Open", func(): _open_triggers(i), "Open this trigger in the Triggers window"))
+		v.add_child(row)
+		v.add_child(_wrap(_trig_summary(T), 13))
 		v.add_child(HSeparator.new())
-	v.add_child(_button("Add a trigger", _add_trigger))
+	v.add_child(_button("Add a trigger", func():
+		_open_triggers(sc.triggers.size())
+		trig_force = sc.triggers.size()
+		_add_trigger()))
+	if trig_win != null:
+		_fill_trig_win()
+
+
+func _trig_title(i: int) -> String:
+	var T: Dictionary = sc.triggers[i]
+	return "%s%s" % [T.id, (": " + str(T.name)) if str(T.name) != "" else ""]
+
+
+## A trigger in a line: "When: ... Then: ...".
+func _trig_summary(T: Dictionary) -> String:
+	var c: Array = T.causes.map(func(e): return CAUSE_TEXT.get(e.kind, e.kind))
+	var f: Array = T.effects.map(func(e): return EFFECT_TEXT.get(e.kind, e.kind))
+	return "%s. When: %s.  Then: %s." % ["Repeats" if T.repeat else "Once", (" %s " % ("and" if T.mode == "and" else "or")).join(c) if not c.is_empty() else "nothing yet", ", ".join(f) if not f.is_empty() else "nothing yet"]
+
+
+## The Triggers window: over the map beside the editor's panel, a tab for each trigger.
+func _open_triggers(sel := 0) -> void:
+	trig_force = maxi(0, sel)
+	if trig_win == null:
+		var win := PanelContainer.new()
+		win.set_anchors_preset(Control.PRESET_FULL_RECT)
+		win.offset_left = 440
+		win.offset_top = 10
+		win.offset_right = -10
+		win.offset_bottom = -10
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0.07, 0.08, 0.12, 0.97)
+		bg.set_border_width_all(2)
+		bg.border_color = Color("#f6d97b", 0.5)
+		bg.set_corner_radius_all(8)
+		bg.set_content_margin_all(14)
+		win.add_theme_stylebox_override("panel", bg)
+		ui.add_child(win)
+		trig_win = win
+	_fill_trig_win()
+
+
+func _close_triggers() -> void:
+	if trig_win != null:
+		trig_win.queue_free()
+		trig_win = null
+		trig_tabs = null
+
+
+func _fill_trig_win() -> void:
+	if trig_force >= 0:
+		trig_sel = trig_force
+		trig_force = -1
+	elif trig_tabs != null and trig_tabs.get_tab_count() > 0 and trig_tabs.current_tab < sc.triggers.size():
+		trig_sel = trig_tabs.current_tab
+	UiKit.clear(trig_win)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	trig_win.add_child(col)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	col.add_child(top)
+	var title := _label("Triggers", 24)
+	title.add_theme_color_override("font_color", Color("#f6d97b"))
+	top.add_child(title)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	top.add_child(_button("+ New trigger", func():
+		trig_force = sc.triggers.size()
+		_add_trigger(), "Add a trigger"))
+	top.add_child(_button("Close", _close_triggers, "Back to the map"))
+	if sc.triggers.is_empty():
+		col.add_child(_wrap("No triggers yet: + New trigger makes one.", 16))
+		trig_tabs = null
+		return
+	trig_tabs = TabContainer.new()
+	trig_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	trig_tabs.add_theme_font_size_override("font_size", 16)
+	col.add_child(trig_tabs)
+	for i in sc.triggers.size():
+		trig_tabs.add_child(_trig_page(i))
+		trig_tabs.set_tab_title(i, _trig_title(i))
+	trig_tabs.current_tab = clampi(trig_sel, 0, sc.triggers.size() - 1)
+	trig_tabs.tab_changed.connect(func(k): trig_sel = k)
+
+
+## One trigger's tab: its name and how it fires on top; its causes (When) and effects (Then) side by side below.
+func _trig_page(i: int) -> Control:
+	var T: Dictionary = sc.triggers[i]
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 10)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.add_child(_label("Name", 16))
+	var nm := _edit("a note for you", func(t): if t != T.name: _change(func(): sc.triggers[i].name = t, false), T.name)
+	nm.custom_minimum_size.x = 280
+	head.add_child(nm)
+	head.add_child(_options([[false, "Once"], [true, "Repeats"]], T.repeat, func(k): _change(func(): sc.triggers[i].repeat = k, false)))
+	head.add_child(_options(MODE_TEXT, T.mode, func(k): _change(func(): sc.triggers[i].mode = k, false)))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	head.add_child(_button("Copy", func():
+		var c: Dictionary = sc.triggers[i].duplicate(true)
+		var n := 1
+		while sc.triggers.any(func(t): return t.id == "t%d" % n):
+			n += 1
+		c.id = "t%d" % n
+		trig_force = sc.triggers.size()
+		_change(func(): sc.triggers.append(c), false), "Make a copy of this trigger in a new tab"))
+	head.add_child(_button("Remove", func():
+		trig_force = maxi(0, i - 1)
+		_change(func(): sc.triggers.remove_at(i), false), "Take this trigger out"))
+	page.add_child(head)
+	page.add_child(_wrap(_trig_summary(T), 14))
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 16)
+	page.add_child(cols)
+	for side in [["causes", "When", true], ["effects", "Then", false]]:
+		var box := PanelContainer.new()
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = Color(1, 1, 1, 0.04)
+		bs.set_corner_radius_all(6)
+		bs.set_content_margin_all(10)
+		box.add_theme_stylebox_override("panel", bs)
+		cols.add_child(box)
+		var sc2 := ScrollContainer.new()
+		sc2.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		box.add_child(sc2)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 8)
+		sc2.add_child(v)
+		var lh := _label(side[1] + ":", 20)
+		lh.add_theme_color_override("font_color", Color("#9fd0ff") if side[2] else Color("#b8f0a0"))
+		v.add_child(lh)
+		var list: String = side[0]
+		for j in T[list].size():
+			_step_box(v, i, list, j)
+			v.add_child(HSeparator.new())
+		if side[2]:
+			v.add_child(_options([["", "+ Add a cause…"]] + Scenario.CAUSES.map(func(k): return [k, CAUSE_TEXT[k]]), "", func(k):
+				if k != "":
+					_change(func(): sc.triggers[i].causes.append(_new_step(k, true)), false)))
+		else:
+			v.add_child(_options([["", "+ Add an effect…"]] + Scenario.EFFECTS.map(func(k): return [k, EFFECT_TEXT[k]]), "", func(k):
+				if k != "":
+					_change(func(): sc.triggers[i].effects.append(_new_step(k, false)), false)))
+	return page
 
 
 func _add_trigger() -> void:
