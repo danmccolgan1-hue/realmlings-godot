@@ -5,6 +5,14 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.3", "date": "December 27, 2026", "items": [
+		["Relics", "What a Bandit Gang carried now drops in a chest where it fell, and only a scouting unit can pick it up; its quest starts then. With a Reliquary that has room, it still goes straight in. Armies no longer carry relics."],
+		["Reliquary", "Drag a relic to another slot to move it (two relics trade places)."],
+		["Reliquary", "Right-click a relic to send it to another of your Reliquaries with an empty slot. It takes 10 seconds, and then that Reliquary can't send another for 60 seconds."],
+		["Campaigns", "The Victory card's button leads to the next mission. A campaign whose first mission you haven't won starts with that mission at once."],
+		["Menus", "Every menu's Back button is an arrow at the bottom left."],
+		["Tooltips", "The name of what you point at is in bold, apart from the words about it."],
+		["Dialog", "The words' outline is no longer cut off on the left side."]]},
 	{"v": "Godot 0.47.2", "date": "December 27, 2026", "items": [
 		["Campaigns", "A mission you haven't reached yet isn't in the list at all until the one before it is won."]]},
 	{"v": "Godot 0.47.1", "date": "December 27, 2026", "items": [

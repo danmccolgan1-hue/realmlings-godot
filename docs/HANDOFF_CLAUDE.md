@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.2)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.3)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,17 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.47.3
+- RULE (Daniel): the middle version number goes up only with his explicit yes; ask when it seems due. Otherwise only the last number.
+- Quests.gang_dropped: a Reliquary with room, else always a chest (never the army's bag). gang_gone (Game.remove_army): a `drop` carrier killed outside a battle leaves a chest too. An old save's army with a bag sets it down at the next payday. A chest without chest_at (by the province's middle) opens for any scouting unit standing in the province, whatever its slot; others keep CHEST_REACH.
+- Reliquary slots: `items` stays the plain list; e.spots (9 ids or "") only remembers places: always read through Quests.layout(e). Orders move_relic [p, a, b], send_relic [p, slot, q]. Sending: Game.relic_sends (saved), Quests.step_sends, SEND_TIME 10, SEND_CD 60 (e.send_cd, on the sending Reliquary, from arrival); send_targets lists only own, unoccupied Reliquaries with an empty slot. The AI doesn't send. CommandCard: cells with drag / drop, on_drop, on_alt (right click); hud _relic_drop, _relic_menu.
+- UiKit.outline_room(): margins for a RichTextLabel with outlined words (it clips at its edge): DialogBox, Briefing.
+- Victory card: "Next Mission" (Progress.next_mission, main.next_mission) for a won campaign mission with one after it; else End Game, also in Test Play. Sound slot "victory" (assets/audio/sfx/victory.mp3): not there until Daniel picks from five.
+- UiKit.back_arrow(f): the Back button of every menu page (StartScreen._sub_head puts it at the bottom left; show_screen keeps it last), and Diplomacy's province picking. The main page's gold profile arrow stays. The tutorial's Back / Next step through its lines: kept.
+- _open_campaign(rc): the first mission not won: plays it at once; else the campaign's page.
+- Tooltips: UiKit.tip_name(text) finds the name (its own first line, or before ": " / " · "), bold_tip draws it bold over Godot's tooltip label (tree.node_added, main.gd). Write new tooltips as "Name: explanation" or "Name\nexplanation".
+- tests/test_v047.gd.
 
 ## 2026-12-27: 0.47.2
 - RULE for every campaign page: locked missions aren't listed at all (no "???" button) until the one before is won (_fill_campaign).

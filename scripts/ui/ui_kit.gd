@@ -57,6 +57,81 @@ static func rich(size: int, width := 0) -> RichTextLabel:
 	return r
 
 
+## 0.47.3: the Back button of every menu: only an arrow pointing left (first made for the campaign pages).
+static func back_arrow(f: Callable) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(58, 46)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.tooltip_text = "Back"
+	b.draw.connect(func():   # (drawn: the fonts have no arrow of this size)
+		var c := b.size / 2 + Vector2(0, 1 if b.button_pressed else 0)
+		b.draw_rect(Rect2(c + Vector2(-3, -4), Vector2(18, 8)), INK)
+		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-16, 0), c + Vector2(-2, -12), c + Vector2(-2, 12)]), INK))
+	b.pressed.connect(f)
+	return b
+
+
+## 0.47.3: how many letters at the start of a tooltip are the name of the thing it is about, shown in bold: a first
+## line of its own (not one cut by wrap()), or what stands before ": " or " · ". 0: only words about it.
+static func tip_name(t: String) -> int:
+	var nl := t.find("\n")
+	var first := t if nl < 0 else t.substr(0, nl)
+	for sep in [": ", " · "]:
+		var k := first.find(sep)
+		if k > 0 and k <= 40 and not first.substr(0, k).contains(".") and not first.substr(0, k).contains(";"):
+			return k
+	if nl > 0 and nl <= 40 and not first.ends_with("."):
+		var word := t.substr(nl + 1).split("\n")[0].split(" ")[0]
+		if nl + 1 + word.length() < 48:   # (a wrapped line would have taken the next word too)
+			return nl
+	return 0
+
+
+## The interface's own tooltips (Godot's labels): the name part in bold. Connected to the tree's node_added (main.gd).
+static func bold_tip(n: Node) -> void:
+	if not (n is Label) or n.theme_type_variation != "TooltipLabel":
+		return
+	var l: Label = n
+	var k := tip_name(l.text)
+	if k == 0:
+		return
+	Fonts.load_all()
+	var fs := l.get_theme_font_size("font_size")
+	var plain := l.get_theme_font("font")
+	var w := 0.0   # (room for the bold letters, a little wider)
+	var at := 0
+	for line in l.text.split("\n"):
+		var b := clampi(k - at, 0, line.length())
+		w = maxf(w, Fonts.bold.get_string_size(line.substr(0, b), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + plain.get_string_size(line.substr(b), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		at += line.length() + 1
+	l.custom_minimum_size.x = ceilf(w) + 4
+	l.self_modulate.a = 0.0
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_OFF
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_font_override("normal_font", plain)
+	r.add_theme_font_override("bold_font", Fonts.bold)
+	r.add_theme_font_size_override("normal_font_size", fs)
+	r.add_theme_font_size_override("bold_font_size", fs)
+	r.add_theme_constant_override("line_separation", l.get_theme_constant("line_spacing"))
+	r.add_theme_color_override("default_color", l.get_theme_color("font_color"))
+	r.text = "[b]%s[/b]%s" % [l.text.substr(0, k).replace("[", "[lb]"), l.text.substr(k).replace("[", "[lb]")]
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.add_child(r)
+
+
+## 0.47.3: room around a RichTextLabel's words for their outline: the label cuts off whatever is drawn past its edge.
+static func outline_room(px := 6) -> StyleBoxEmpty:
+	var s := StyleBoxEmpty.new()
+	s.set_content_margin_all(px)
+	return s
+
+
 static func button(text: String, size := 18, f = null) -> Button:
 	var b := Button.new()
 	b.text = text

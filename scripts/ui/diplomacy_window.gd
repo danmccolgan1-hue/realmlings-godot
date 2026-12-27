@@ -862,7 +862,7 @@ func _bar_refresh() -> void:
 		take.modulate.a = 0.55
 		take.tooltip_text = UiKit.wrap(why)
 	h.add_child(take)
-	h.add_child(_plain_btn("Back", _restore))
+	h.add_child(UiKit.back_arrow(_restore))
 	pick_bar.show()
 	pick_bar.reset_size()
 	pick_bar.position = Vector2((get_viewport_rect().size.x - pick_bar.size.x) / 2, 96)

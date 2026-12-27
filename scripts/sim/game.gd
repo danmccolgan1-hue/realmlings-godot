@@ -180,6 +180,7 @@ var mp_game := false         # 0.19.3: started from the multiplayer lobby (even 
 var quest_pick := []         # the quests chosen for this map
 var digs := {}               # province -> {item, shown, star}: a relic buried there
 var chests := {}             # province -> [item ids]: relics left on the ground
+var relic_sends := []        # 0.47.3: relics on their way between Reliquaries: [{o, from, to, item, spot, t0, done}]
 var chest_at := {}           # province -> [x, y]: where its chest lies (2026-12-06; none: by the province's middle)
 var star_next := -1.0        # when the next Fallen Star falls
 var stars_fallen := 0        # how many have fallen (each draws from its own stream)
@@ -7389,7 +7390,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "sheltered", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
+	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "relic_sends", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -8298,18 +8299,11 @@ func remove_army(a: Dictionary) -> void:
 			left += int(a.troops[k])
 		if left <= 0:   # (destroyed, not gone some other way)
 			Scenario.bandit_died(self, a)
+	if str(a.get("drop", "")) != "" and troop_count(a) <= 0:   # (0.47.3: killed outside a battle: what it carried still drops)
+		Quests.gang_gone(self, a)
 	a._gone = true
-	if a.get("bag") is Array and not a.bag.is_empty():   # (0.45.2: a relic an army carried: to another army there, else a chest)
-		var next = null
-		for v in units:
-			if v.owner == a.owner and v.kind == "army" and v.prov == a.prov and not is_same(v, a) and not v.get("_gone", false):
-				next = v
-				break
-		if next != null:
-			Quests.bag(next).append_array(a.bag)
-			a.bag.clear()
-		else:
-			Quests.unit_lost(self, a)
+	if a.get("bag") is Array and not a.bag.is_empty():   # (a relic an army of an older save carried: a chest)
+		Quests.unit_lost(self, a)
 	units = units.filter(func(v): return not is_same(v, a))
 	if a.owner == ME:
 		compute_income()
@@ -13779,7 +13773,16 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide", "move_relic", "send_relic"]
+
+## 0.47.3: a player rearranges a Reliquary, or sends a relic to another of theirs (Quests.move_relic, send_relic).
+func move_relic(p: int, a: int, b: int) -> bool:
+	return Quests.move_relic(self, ME, p, a, b)
+
+
+func send_relic(p: int, i: int, q: int) -> bool:
+	return Quests.send_relic(self, ME, p, i, q)
+
 
 ## Orders whose first argument is the unit (or units) given the order: only their owner may give them.
 const UNIT_FIRST_CMDS := ["order", "order_group", "order_build", "cancel_build", "queue_survey", "queue_survey_on", "start_link", "cast_spell",

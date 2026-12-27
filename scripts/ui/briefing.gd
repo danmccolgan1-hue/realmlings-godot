@@ -174,6 +174,7 @@ func _build(can_skip: bool) -> void:
 	mid.add_child(mv)
 	who_label = RichTextLabel.new()
 	who_label.bbcode_enabled = true
+	who_label.add_theme_stylebox_override("normal", UiKit.outline_room())
 	who_label.fit_content = true
 	who_label.scroll_active = false
 	who_label.add_theme_font_size_override("bold_font_size", 30)
@@ -181,6 +182,7 @@ func _build(can_skip: bool) -> void:
 	mv.add_child(who_label)
 	talk = RichTextLabel.new()
 	talk.bbcode_enabled = true
+	talk.add_theme_stylebox_override("normal", UiKit.outline_room())
 	talk.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	talk.scroll_active = false
 	talk.add_theme_font_size_override("bold_font_size", 28)

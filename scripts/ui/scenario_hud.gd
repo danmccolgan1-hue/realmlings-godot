@@ -20,6 +20,7 @@ var quest_key := ""
 var pauses := 0
 var vic_label: Label      # 0.29.0: a victory condition's line (Victory.status_text), in the objectives box
 var vic_shown := false    # 0.29.0: this seat's end card came up
+var scn_dir := Scenario.DIR   # (tests point it elsewhere)
 var win_kept := false     # 0.47.0: this game's win is in the profile
 
 
@@ -228,6 +229,8 @@ func _show_end(result: String, title := "", sub_text := "", stats := {}, ranking
 	var win := result == "victory"
 	if win and Scenario.test_play == "":   # (0.28.0: the profile remembers it; not the editor's Test Play)
 		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
+	if win and not game.scn.is_empty():
+		Sound.play("victory")
 	var head := _label(title if title != "" else ("Victory!" if win else "Defeat"), 40, Color("#7a4b14") if win else Color("#7d2a22"))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
@@ -284,10 +287,14 @@ func _show_end(result: String, title := "", sub_text := "", stats := {}, ranking
 			game.paused = false)
 	bs.add_child(cont)
 	var quit := Button.new()
-	quit.text = "End Game"
+	# 0.47.3: a campaign mission won: on to the next one, when there is one (Test Play goes back to the editor instead)
+	var next: Dictionary = Progress.next_mission(str(game.scn.get("id", "")), scn_dir) if win and not game.scn.is_empty() and Scenario.test_play == "" else {}
+	quit.text = "End Game" if next.is_empty() else "Next Mission"
 	quit.pressed.connect(func():
-		if hud.main:
-			hud.main.to_main_menu())
+		if hud.main and next.is_empty():
+			hud.main.to_main_menu()
+		elif hud.main:
+			hud.main.next_mission.call_deferred(str(next.path)))
 	bs.add_child(quit)
 	v.add_child(bs)
 	end_panel.reset_size()

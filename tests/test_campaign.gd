@@ -88,6 +88,15 @@ func run() -> Array:
 	got = names.call()
 	if got != ["The Landing"]:
 		errs.append("campaign page, none won: %s" % [got])
+	# 0.47.3: choosing the campaign with its first mission not won plays that mission
+	var stub := PlayStub.new()
+	s.main = stub
+	s._open_campaign(rc)
+	if stub.played != [BASE + "scn/c1.json"]:
+		errs.append("choosing the campaign: played %s" % [stub.played])
+	var nx := Progress.next_mission("c1", BASE + "scn/")
+	if nx.get("id", "") != "c2" or not Progress.next_mission("c3", BASE + "scn/").is_empty() or not Progress.next_mission("x1", BASE + "scn/").is_empty():
+		errs.append("the mission after c1: %s" % [nx])
 	# winning: kept as soon as the trigger with the Victory Card fires, before its wait is over
 	var m := base.duplicate(true)
 	m.id = "c1"
@@ -121,6 +130,12 @@ func run() -> Array:
 	Profiles._cur = keep[2]
 	_rm(BASE)
 	return errs
+
+
+class PlayStub:
+	var played := []
+	func play_scenario(p: String, _l := "") -> void:
+		played.append(p)
 
 
 func _buttons(n: Node) -> Array:

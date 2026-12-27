@@ -23,6 +23,10 @@ var hover_tab := -1
 var down := -1
 var on_press: Callable   # func(i)
 var on_tab: Callable     # func(tab_id)
+var on_drop: Callable    # func(from, to): 0.47.3: a cell with "drag" dragged onto one with "drop"
+var on_alt: Callable     # func(i): a right click on a cell with "drag"
+var drag := -1           # the cell being dragged
+var drag_at := Vector2.ZERO
 var tip_of: Callable     # func(cmd) -> String
 var empty_text := ""
 
@@ -80,12 +84,34 @@ func _tab_at(p: Vector2) -> int:
 
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion:
+		if drag >= 0:   # (0.47.3: the relic follows the mouse)
+			drag_at = ev.position
+			queue_redraw()
+		elif down >= 0 and ev.button_mask & MOUSE_BUTTON_MASK_LEFT and _can_drag(down) and _cell_at(ev.position) != down:
+			drag = down
+			drag_at = ev.position
+			_hide_tip()
+			queue_redraw()
 		var h := _cell_at(ev.position)
 		var ht := _tab_at(ev.position)
 		if h != hover or ht != hover_tab:
 			hover = h
 			hover_tab = ht
 			queue_redraw()
+	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_RIGHT and ev.pressed and drag < 0 and _can_drag(_cell_at(ev.position)):
+		if on_alt.is_valid():
+			_hide_tip()
+			on_alt.call(_cell_at(ev.position))
+		accept_event()
+	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and drag >= 0:
+		var from := drag
+		var to := _cell_at(ev.position)
+		drag = -1
+		down = -1
+		if to >= 0 and to != from and _can_drag(from) and cells[to] != null and cells[to].get("drop", false) and on_drop.is_valid():
+			on_drop.call(from, to)
+		queue_redraw()
+		accept_event()
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		var i := _cell_at(ev.position)
 		if ev.pressed:
@@ -101,11 +127,18 @@ func _gui_input(ev: InputEvent) -> void:
 		accept_event()
 
 
+func _can_drag(i: int) -> bool:
+	return i >= 0 and i < cells.size() and cells[i] != null and cells[i].get("drag", false)
+
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		drag = -1
 	if what == NOTIFICATION_MOUSE_EXIT:
 		hover = -1
 		hover_tab = -1
-		down = -1
+		if drag < 0:
+			down = -1
 		queue_redraw()
 
 
@@ -125,7 +158,7 @@ func _process(dt: float) -> void:
 		return
 	var mp := get_local_mouse_position()
 	var inside := Rect2(Vector2.ZERO, size).has_point(mp)
-	if not inside:
+	if not inside or drag >= 0:
 		_hide_tip()
 		return
 	if mp.distance_to(_tip_at) > 2.0:
@@ -155,11 +188,14 @@ func _process(dt: float) -> void:
 		_tip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tip_label.add_theme_color_override("default_color", INK)
 		_tip_label.add_theme_font_size_override("normal_font_size", 15)
+		_tip_label.add_theme_font_size_override("bold_font_size", 17)
 		_tip.add_child(_tip_label)
 		add_child(_tip)
 	if text != _tip_for:
 		_tip_for = text
-		_tip_label.text = UiKit.res_icons(text)
+		var tt := UiKit.res_icons(text)
+		var nl := tt.find("\n")   # (0.47.3: the name, its first line, in bold)
+		_tip_label.text = "[b]%s[/b]%s" % [tt.substr(0, nl), tt.substr(nl)] if nl > 0 else tt
 		_tip.reset_size()
 	_tip.show()
 	var g := get_global_mouse_position()
@@ -232,7 +268,7 @@ func _draw() -> void:
 			continue
 		any = true
 		if c.get("slot", false):   # a relic slot (a Reliquary, a scout's bag): dark gray outline, no hotkey
-			_draw_slot(r, c, i == hover)
+			_draw_slot(r, c, i == hover, i == drag)
 			continue
 		var off: bool = c.get("why") != null and not c.get("q", false) and c.get("cd") == null   # (0.42.9: on cooldown, the sweep shows it)
 		var pressed := i == down and i == hover
@@ -259,6 +295,8 @@ func _draw() -> void:
 			var a := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * TAU / 1.6)
 			draw_rect(rr.grow(3), Color("#ffd34d", a), false, 3.0)
 		_cell_insides(c, rr, off, font, i)
+	if _can_drag(drag) and cells[drag].get("icon") != null:   # (the relic under the mouse)
+		draw_texture_rect(cells[drag].icon, Rect2(drag_at - Vector2(24, 24), Vector2(48, 48)), false)
 	if not any and empty_text != "":
 		draw_string(font, Vector2(PAD, TAB_H + size.y / 2 - 10), empty_text, HORIZONTAL_ALIGNMENT_CENTER, size.x - PAD * 2, 12, MUTED)
 
@@ -374,12 +412,12 @@ static func _on_square(cen: Vector2, r: Rect2, a: float) -> Vector2:
 
 const SLOT_EDGE := Color("#4a4a52")
 
-func _draw_slot(r: Rect2, c: Dictionary, hot: bool) -> void:
+func _draw_slot(r: Rect2, c: Dictionary, hot: bool, lifted := false) -> void:
 	var tex = c.get("icon")
 	var full: bool = tex != null or str(c.get("label", "")) != ""
-	draw_style_box(_sb(Color("#fff7d9") if hot and full else Color("#e9e4d6") if full else Color("#d8d4ca"), 3.0, 8, SLOT_EDGE), r)
+	draw_style_box(_sb(Color("#fff7d9") if hot and full else Color("#e9e4d6") if full else Color("#d8d4ca"), 3.0, 8, SUN if drag >= 0 and hot and c.get("drop", false) else SLOT_EDGE), r)
 	if tex != null:
-		draw_texture_rect(tex, Rect2(r.position + Vector2(6, 6), r.size - Vector2(12, 12)), false)
+		draw_texture_rect(tex, Rect2(r.position + Vector2(6, 6), r.size - Vector2(12, 12)), false, Color(1, 1, 1, 0.3) if lifted else Color.WHITE)
 	elif full:   # (no picture yet: the relic's name)
 		var font := get_theme_default_font()
 		var words: PackedStringArray = str(c.label).split(" ")
@@ -394,6 +432,11 @@ func _draw_slot(r: Rect2, c: Dictionary, hot: bool) -> void:
 		lines.append(line)
 		for li in mini(lines.size(), 3):
 			draw_string(font, r.position + Vector2(2, 18 + li * 13), lines[li], HORIZONTAL_ALIGNMENT_CENTER, CELL - 4, 10, INK)
+	if c.get("prog") != null:   # 0.47.3: a relic being sent: how far along it is
+		var pr := Rect2(r.position + Vector2(5, CELL - 13), Vector2(CELL - 10, 8))
+		draw_style_box(_sb(CHIP_HI, 1.5, 4), pr)
+		if float(c.prog) > 0:
+			draw_style_box(_sb(Color("#7fb0ff"), 0, 3), Rect2(pr.position + Vector2(1.5, 1.5), Vector2((pr.size.x - 3) * clampf(c.prog, 0, 1), pr.size.y - 3)))
 
 
 func _dashed_rect(r: Rect2, col: Color) -> void:

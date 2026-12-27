@@ -78,6 +78,7 @@ func _ready() -> void:
 	Fonts.apply()
 	UiSkin.apply(ThemeDB.get_project_theme())   # 0.19.7: the pixel-art buttons, bars, tabs, inputs and tooltips
 	UiSkin.set_cursors()
+	get_tree().node_added.connect(UiKit.bold_tip)   # (0.47.3: a tooltip's name in bold)
 	map = MapView.new()
 	add_child(map)
 	cam = Camera2D.new()
@@ -357,6 +358,12 @@ func to_main_menu(keep := true) -> void:   # (keep false: no autosave, as leavin
 	menu.show()
 	menu.show_screen("main")
 	_menu_backdrop()
+
+
+## 0.47.3: the Victory card's Next Mission: out of the mission just won, into the next.
+func next_mission(path: String) -> void:
+	to_main_menu()
+	play_scenario(path)
 
 
 func _dark(txt: String) -> Label:

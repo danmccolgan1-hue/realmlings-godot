@@ -244,6 +244,140 @@ static func room(g, o: int):
 	return null
 
 
+# 0.47.3: a Reliquary's slots, and sending relics between a nation's Reliquaries. `items` stays the plain list the
+# rest of the rules use; `spots` (a slot each: a relic's id or "") only remembers where the player put them.
+
+const SEND_TIME := 10.0   # seconds to send a relic
+const SEND_CD := 60.0     # then this long before the same Reliquary can send again
+
+## What lies in each slot of Reliquary e: slots() relic ids, "" where it is empty (read only).
+static func layout(e: Dictionary) -> Array:
+	var left: Array = items_in(e).duplicate()
+	var out := []
+	var sp = e.get("spots")
+	for i in slots():
+		var id := str(sp[i]) if sp is Array and i < sp.size() else ""
+		if id != "" and left.has(id):
+			left.erase(id)
+			out.append(id)
+		else:
+			out.append("")
+	for i in out.size():   # (new arrivals take the first empty slots)
+		if out[i] == "" and not left.is_empty():
+			out[i] = str(left.pop_front())
+	return out
+
+
+static func reliquary_at(g, p: int) -> Variant:
+	for e in g.extras.get(p, []):
+		if e.type == RELIQUARY:
+			return e
+	return null
+
+
+## Nation o's own Reliquary in province p, not occupied; or null.
+static func _own_reliquary(g, o: int, p: int) -> Variant:
+	return reliquary_at(g, p) if g.nation_of(p) == o and not g.occ.has(p) else null
+
+
+## The player moves what is in slot a of the Reliquary in province p to slot b (what was there comes to a).
+static func move_relic(g, o: int, p: int, a: int, b: int) -> bool:
+	if g.nation_of(p) != o or a == b or mini(a, b) < 0 or maxi(a, b) >= slots():
+		return false
+	var e: Variant = reliquary_at(g, p)
+	if e == null:
+		return false
+	var L := layout(e)
+	if L[a] == "":
+		return false
+	var x = L[a]
+	L[a] = L[b]
+	L[b] = x
+	e["spots"] = L
+	for S in g.relic_sends:   # (a relic on its way out keeps its place in the queue)
+		if int(S.from) == p:
+			S.spot = b if int(S.spot) == a else a if int(S.spot) == b else int(S.spot)
+	return true
+
+
+## The relic being sent out of province p's Reliquary, or null.
+static func sending(g, p: int) -> Variant:
+	for S in g.relic_sends:
+		if int(S.from) == p:
+			return S
+	return null
+
+
+## Seconds until the Reliquary in province p may send again.
+static func send_wait(g, p: int) -> float:
+	var e: Variant = reliquary_at(g, p)
+	return maxf(0.0, float(e.get("send_cd", 0.0)) - g.t) if e != null else 0.0
+
+
+## Why nation o can't send a relic out of province p's Reliquary now ("" when it can).
+static func send_why(g, o: int, p: int) -> String:
+	if g.nation_of(p) != o or reliquary_at(g, p) == null:
+		return "No Reliquary of yours here"
+	if g.occ.has(p):
+		return "The province is occupied"
+	if sending(g, p) != null:
+		return "Already sending a relic"
+	if send_wait(g, p) > 0:
+		return "This Reliquary can send again in %d s" % ceili(send_wait(g, p))
+	return ""
+
+
+## Where nation o may send a relic from province p: its other Reliquaries with an empty slot (a relic already on its
+## way there takes one): [{p, free}].
+static func send_targets(g, o: int, p: int) -> Array:
+	var out := []
+	for r in reliquaries(g, o):
+		if int(r.p) == p or g.occ.has(r.p):
+			continue
+		var free: int = slots() - items_in(r.e).size() - g.relic_sends.filter(func(S): return int(S.to) == int(r.p)).size()
+		if free > 0:
+			out.append({"p": int(r.p), "free": free})
+	return out
+
+
+## The player sends the relic in slot i of province p's Reliquary to the one in province q: it leaves in SEND_TIME.
+static func send_relic(g, o: int, p: int, i: int, q: int) -> bool:
+	if send_why(g, o, p) != "" or i < 0 or i >= slots() or not send_targets(g, o, p).any(func(r): return r.p == q):
+		return false
+	var id: String = layout(reliquary_at(g, p))[i]
+	if id == "":
+		return false
+	g.relic_sends.append({"o": o, "from": p, "to": q, "item": id, "spot": i, "t0": g.t, "done": g.t + SEND_TIME})
+	return true
+
+
+## Every step: relics whose time is up arrive. One whose Reliquary, relic or room is gone stays where it is.
+static func step_sends(g) -> void:
+	var keep := []
+	for S in g.relic_sends:
+		var o := int(S.o)
+		var e: Variant = _own_reliquary(g, o, int(S.from))
+		var d: Variant = _own_reliquary(g, o, int(S.to))
+		var L: Array = layout(e) if e != null else []
+		var at: int = -1 if e == null else int(S.spot) if L[int(S.spot)] == S.item else L.find(S.item)
+		if at < 0 or d == null:
+			tell(g, o, "%s couldn't be sent to %s." % [item_name(S.item), g.prov_name(int(S.to))], true)
+			continue
+		if g.t < float(S.done):
+			keep.append(S)
+			continue
+		if items_in(d).size() >= slots():
+			tell(g, o, "No room for %s in %s any more: it stays in %s." % [item_name(S.item), g.prov_name(int(S.to)), g.prov_name(int(S.from))], true)
+			continue
+		L[at] = ""
+		e["spots"] = L
+		_items_rw(e).erase(S.item)
+		_items_rw(d).append(S.item)
+		e["send_cd"] = g.t + SEND_CD
+		tell(g, o, "%s has arrived in %s." % [item_name(S.item), g.prov_name(int(S.to))])
+	g.relic_sends = keep
+
+
 ## Every relic in nation o's Reliquaries.
 static func items_of(g, o: int) -> Array:
 	var out := []
@@ -415,6 +549,8 @@ static func step(g) -> void:
 		var dg = u.get("dig")
 		if dg != null and (u.moving or u.prov != int(dg.prov) or not g.digs.has(int(dg.prov))):
 			u["dig"] = null
+	if not g.relic_sends.is_empty():
+		step_sends(g)
 	if g.chests.is_empty():
 		return
 	# (2026-12-06: any nation's scouting unit within CHEST_REACH of the chest opens it, in or out of its province)
@@ -427,7 +563,10 @@ static func step(g) -> void:
 		for u in g.units:
 			if u.get("_gone", false) or not is_scout(g, u) or not g.is_nation(u.owner):
 				continue
-			if JS.hypot(float(u.x) - at.x, float(u.y) - at.y) > CHEST_REACH:
+			# (0.47.3: a chest by the province's middle, as a gang's: anyone standing in the province reaches it; the
+			# outer standing places of a crowded province are farther than CHEST_REACH)
+			var here: bool = not g.chest_at.has(p) and int(u.prov) == int(p) and not u.moving
+			if not here and JS.hypot(float(u.x) - at.x, float(u.y) - at.y) > CHEST_REACH:
 				continue
 			if open_chest(g, u, p):
 				break
@@ -490,6 +629,9 @@ static func payday(g) -> void:
 	for u in g.units:
 		var b = u.get("bag")
 		if not (b is Array) or b.is_empty() or u.get("_gone", false):
+			continue
+		if not is_scout(g, u) and room(g, u.owner) == null:   # (0.47.3: armies carry nothing any more; one from an older save sets it down)
+			unit_lost(g, u)
 			continue
 		var moved := 0
 		while not b.is_empty() and room(g, u.owner) != null:
@@ -710,19 +852,21 @@ static func gang_dropped(g, a: Dictionary, b: Dictionary) -> void:
 		tell(g, winner, "%s is beaten and drops %s! It goes into your Reliquary." % [str(a.name), item_name(id)])
 		check(g, winner)
 		return
-	# (0.45.2: no Reliquary with room: the army that won carries it, and it goes in once one has room)
-	var carrier = null
-	for v in g.units:
-		if v.owner == winner and v.kind == "army" and int(v.prov) == int(b.prov) and not v.get("_gone", false):
-			carrier = v
-			break
-	if carrier != null:
-		bag(carrier).append(id)
-		tell(g, winner, "%s is beaten and drops %s! %s carries it until a Reliquary of yours has room." % [str(a.name), item_name(id), str(carrier.name)])
-	else:
-		drop(g, int(b.prov), [id])
-		tell(g, winner, "%s is beaten and drops %s in a chest where they fell: send a Wayfinder to pick it up." % [str(a.name), item_name(id)])
-	check(g, winner)
+	# (0.47.3: no Reliquary with room: a chest where they fell; only a scouting unit can pick it up, never the army)
+	drop(g, int(b.prov), [id])
+	notice(g, winner, "%s is beaten and drops %s in a chest in %s: send a %s to pick it up." % [str(a.name), item_name(id), g.prov_name(int(b.prov)), _scout_word(g, winner)], int(b.prov))
+
+
+## 0.47.3: a gang that carried something is gone with no battle to say who won (a spell, a trap): a chest where it stood.
+static func gang_gone(g, a: Dictionary) -> void:
+	var id := str(a.get("drop", ""))
+	if id == "" or item(id) == null:
+		return
+	a.drop = ""
+	drop(g, int(a.prov), [id])
+	for o in g.seat_ids():
+		if g.in_seat(o, func(): return chest_seen(g, int(a.prov))):
+			notice(g, o, "%s is gone and leaves %s in a chest in %s: send a %s to pick it up." % [str(a.name), item_name(id), g.prov_name(int(a.prov)), _scout_word(g, o)], int(a.prov))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1637,7 +1781,7 @@ static func ai_own_survey_target(g, N: Dictionary, u: Dictionary, reach: Diction
 ## How to Play's quest lines (Godot only), after the web game's guide.
 const HOWTO := [
 	"[b]Quests and relics[/b] (full maps): each map hides the relics of six quests. A Wayfinder's survey uncovers a province's dig site (a red X, seen by anyone with vision); stand on it and press [b]Dig[/b]: every 10 s there is a chance to unearth the relic (common 20%, uncommon 10%, rare 5%). The longer a Wayfinder keeps digging, the better its odds: at least 10% after 3 minutes, 20% after 4, 30% after 5, 50% after 6, and after 7 minutes the relic is certain.",
-	"[b]Reliquary[/b]: 100 gold and 100 wood, 9 slots, one per province. Relics go straight into a Reliquary with room, wherever they are found; with none, the Wayfinder carries one, and the rest wait in a chest. Picking up a relic starts its quest; the [b]Quest Log[/b] (L, under Diplomacy) shows every text and an icon for each relic it needs, checked once it is in a Reliquary.",
+	"[b]Reliquary[/b]: 100 gold and 100 wood, 9 slots, one per province. Relics go straight into a Reliquary with room, wherever they are found; with none, the Wayfinder carries one, and the rest wait in a chest. Drag a relic to another slot to move it; right-click one to send it to another of your Reliquaries with room (10 s, then a minute's wait for that Reliquary). Picking up a relic starts its quest; the [b]Quest Log[/b] (L, under Diplomacy) shows every text and an icon for each relic it needs, checked once it is in a Reliquary.",
 	"[b]Fallen Stars[/b]: the first falls 30 minutes in, then one every 15 to 25 minutes, marked by a silver X for anyone who has surveyed the province. Battlegear, Spell Books and Lost Armaments need them.",
 	"[b]Rewards[/b]: research every 10 s for good, Tier V armor, new weapons, the Shield of Sham, the Triune Staff, and the spells Wall of Flame and Time Warp. The first nation to finish a quest wins it; everyone else who had it fails.",
 	"[b]Mason[/b]: the buildings that need no research come first; [b]Advanced Buildings[/b] (U) opens the ones research unlocks.",

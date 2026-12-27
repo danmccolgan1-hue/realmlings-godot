@@ -293,7 +293,7 @@ func setup(g: Game) -> void:
 	nation_sw.texture = Art.nation_flag(g, Game.LOCAL)
 	nation_l.text = "Basic Tutorial" if g.tutorial != null else str(P.name)
 	var L = g.leader_of(Game.LOCAL)
-	nation_l.get_parent().get_parent().tooltip_text = "%s%s" % [P.name, (", led by %s" % L.full) if L != null else ""]
+	nation_l.get_parent().get_parent().tooltip_text = "%s%s" % [P.name, ("\nLed by %s" % L.full) if L != null else ""]
 	dip_btn.visible = not g.nations.is_empty() and not observer
 	war_key = "-"
 	quest_btn.visible = g.quests_on and not observer
@@ -355,12 +355,12 @@ func _process(_dt: float) -> void:
 	var fl := g.fort_limit()
 	forts_l.text = "%d/%d" % [fc, fl]
 	forts_l.add_theme_color_override("font_color", RED if fc >= fl else INK)
-	forts_l.get_parent().tooltip_text = "Forts you hold out of your fort limit (a fort counts once its upgrade has finished)"
+	forts_l.get_parent().tooltip_text = "Forts: those you hold out of your fort limit (a fort counts once its upgrade has finished)"
 	var pc := g.provs_of(Game.LOCAL).size()
 	var pl := g.prov_limit()
 	provs_l.text = "%d/%d" % [pc, pl]
 	provs_l.add_theme_color_override("font_color", RED if pc >= pl else INK)
-	provs_l.get_parent().tooltip_text = "Provinces you hold (%d) out of the %d your forts allow: each fort (and the capital) allows itself plus a few outposts." % [pc, pl]
+	provs_l.get_parent().tooltip_text = "Provinces: you hold %d out of the %d your forts allow. Each fort (and the capital) allows itself plus a few outposts." % [pc, pl]
 	exh_l.visible = g.exhaust > 0
 	exh_l.text = "Exhaustion %d/%d" % [g.exhaust, GameData.c("EXHAUST_MAX")]
 	exh_l.tooltip_text = "Army Exhaustion: rises every payday you can’t feed your army. At %d the whole army deserts." % GameData.c("EXHAUST_MAX")
@@ -372,7 +372,7 @@ func _process(_dt: float) -> void:
 			tree_ban[tr].queue_redraw()
 	var n := g.wars_of(Game.LOCAL).size()
 	war_g.visible = n > 0
-	dip_btn.tooltip_text = ("At war with %d nation%s. " % [n, "s" if n > 1 else ""] if n else "") + "Diplomacy [Y]: wars, peace, alliances and every other nation"
+	dip_btn.tooltip_text = "Diplomacy [Y]: wars, peace, alliances and every other nation" + (". At war with %d nation%s" % [n, "s" if n > 1 else ""] if n else "")
 
 
 ## 0.19.7: the wars you are in, one panel each under Diplomacy: the enemy, your warscore and its bar (a Proxy War:

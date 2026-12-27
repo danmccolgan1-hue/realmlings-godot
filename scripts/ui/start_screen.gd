@@ -193,6 +193,9 @@ func show_screen(n: String) -> void:
 	card.add_theme_stylebox_override("panel", bare_sb if n == "main" else card_sb)
 	if holder.get_child_count():
 		holder.remove_child(holder.get_child(0))
+	for c in screens[n].get_children():
+		if c.has_meta("back"):
+			screens[n].move_child(c, -1)
 	holder.add_child(screens[n])
 	holder.scroll_vertical = 0
 	if n == "main" and cont_btn:
@@ -558,33 +561,22 @@ func _build_main() -> void:
 
 # --- Tutorial and Multiplayer ---
 
+## A page's title, and its back arrow (0.47.3: as on the campaign pages: at the bottom left, under everything else on
+## the page; show_screen keeps it last).
 func _sub_head(v: VBoxContainer, title: String, back_to := Callable()) -> Button:
-	var h := HBoxContainer.new()
-	var back := Button.new()
-	back.text = "← Back"
-	back.focus_mode = Control.FOCUS_NONE
-	back.add_theme_font_size_override("font_size", 16)
-	for st in ["normal", "hover", "pressed"]:
-		back.add_theme_stylebox_override(st, _sb(CHIP_HI if st != "hover" else Color("#fff7d9"), 2, 2, 6))
-	back.add_theme_color_override("font_color", INK)
-	back.add_theme_color_override("font_hover_color", INK)
-	back.pressed.connect(func():
-		if back_to.is_valid():
-			back_to.call()
-		else:
-			show_screen("main"))
-	h.add_child(back)
 	var t := _lbl(title, 34, Color("#f2b632"))
 	Fonts.title(t)
 	t.add_theme_color_override("font_outline_color", Color("#7a4a12"))
 	t.add_theme_constant_override("outline_size", 6)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(t)
-	var pad := Control.new()
-	pad.custom_minimum_size = Vector2(back.get_combined_minimum_size().x, 0)
-	h.add_child(pad)
-	v.add_child(h)
+	v.add_child(t)
+	var back := UiKit.back_arrow(func():
+		if back_to.is_valid():
+			back_to.call()
+		else:
+			show_screen("main"))
+	back.set_meta("back", true)
+	v.add_child(back)
 	return back
 
 
@@ -840,22 +832,6 @@ const CAMPAIGNS := [["realm", "Realmling Campaign: Flight from Aeternus", "Fligh
 const CAMPAIGN_FLAG := {"realm": ["#2f6fe0", "crown", "#e8b830"]}
 
 
-## A back button that is only an arrow pointing left.
-func _back_arrow(f: Callable) -> Button:
-	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(58, 46)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # (0.47.1: at the bottom left of its page)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.tooltip_text = "Back"
-	b.draw.connect(func():   # (drawn: the fonts have no arrow of this size)
-		var c := b.size / 2 + Vector2(0, 1 if b.button_pressed else 0)
-		b.draw_rect(Rect2(c + Vector2(-3, -4), Vector2(18, 8)), INK)
-		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-16, 0), c + Vector2(-2, -12), c + Vector2(-2, 12)]), INK))
-	b.pressed.connect(f)
-	return b
-
-
 ## The Campaign page: the three races' campaigns.
 func _build_campaigns() -> void:
 	var v: VBoxContainer = screens.campaign
@@ -867,12 +843,20 @@ func _build_campaigns() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	for c in CAMPAIGNS:
-		var page_of := "camp_" + str(c[0])
-		var b := _race_btn(c[1], c[0], func(): show_screen(page_of), 24, 18, not c[3])
+		var b := _race_btn(c[1], c[0], _open_campaign.bind(str(c[0])), 24, 18, not c[3])
 		if not c[3]:
 			b.tooltip_text = "Coming later"
 		v.add_child(b)
-	v.add_child(_back_arrow(func(): show_screen("single")))
+	v.add_child(UiKit.back_arrow(func(): show_screen("single")))
+
+
+## 0.47.3: a campaign chosen: with its first mission not won yet, that mission starts at once; else its page.
+func _open_campaign(rc: String) -> void:
+	var all := Progress.scenarios("campaign", scn_dir).filter(func(h): return h.race == rc)
+	if not all.is_empty() and not Progress.won(all[0].id):
+		main.play_scenario(all[0].path)
+	else:
+		show_screen("camp_" + rc)
 
 
 ## Race rc's campaign. The rule for every campaign's page (Daniel, 0.47.1): on top only the campaign's name in a box of
@@ -909,7 +893,7 @@ func _build_campaign(rc: String) -> void:
 	scn_lists[rc].add_theme_constant_override("separation", 8)
 	scn_lists[rc].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # (as wide as its longest name)
 	v.add_child(scn_lists[rc])
-	v.add_child(_back_arrow(func(): show_screen("campaign")))
+	v.add_child(UiKit.back_arrow(func(): show_screen("campaign")))
 
 
 ## Its missions (the campaign scenarios played as race rc), a button each with only the name: a click plays it. A mission

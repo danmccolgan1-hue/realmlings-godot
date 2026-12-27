@@ -49,7 +49,7 @@
    },
    "upkeep": {},
    "note": "9 item slots",
-   "blurb": "Keeps the relics your Wayfinders find: 9 slots. Found items go straight into a Reliquary with room, wherever they are found. One per province; build more for more room."
+   "blurb": "Keeps the relics your Wayfinders find: 9 slots. Found items go straight into a Reliquary with room, wherever they are found. One per province; build more for more room. Drag a relic to another slot to move it; right-click one to send it to another of your Reliquaries (10 s, then the Reliquary waits 60 s)."
   },
   "dungeon": {
    "name": "Dungeon",

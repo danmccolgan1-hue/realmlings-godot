@@ -52,6 +52,7 @@ func _ready() -> void:
 	pics.add_theme_constant_override("separation", 16)
 	col.add_child(pics)
 	text = UiKit.rich(19, 600)
+	text.add_theme_stylebox_override("normal", UiKit.outline_room())   # (0.47.3: the words' black outline isn't cut off at the edges)
 	text.meta_clicked.connect(CodexWindow.follow)   # (0.46.2: [[links]] to the Codex)
 	col.add_child(text)
 	row = VBoxContainer.new()   # the choices, one above the other, centered

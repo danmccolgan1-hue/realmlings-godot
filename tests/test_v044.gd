@@ -145,10 +145,8 @@ func _bandit_map(errs: Array) -> void:
 	if gangs.size() > 0:
 		var win = g.in_seat(Game.HOST, func(): return g.new_army(far, {"d-sword": 5}))
 		Quests.gang_dropped(g, gangs[0], {"start": {Game.HOST: 1}, "prov": far})
-		if Quests.carried(g, Game.HOST, "bmap") + Quests.count(g, Game.HOST, "bmap") == 0:
-			errs.append("bandit map: the army that beat the gang isn't carrying its piece")
-		elif not (win.get("bag", []) as Array).has("bmap"):
-			errs.append("bandit map: the piece isn't in the winning army's bag")
+		if g.chests.get(far, []) != ["bmap"] or not Quests.bag_of(win).is_empty():   # (0.47.3: a chest, not the army's bag)
+			errs.append("bandit map: the piece isn't in a chest where the gang fell (%s)" % [g.chests])
 	Quests.acquire(g, Game.HOST, "banditmap")
 	Quests.advance(g, Game.HOST, "banditmap")
 	if g.digs.get(far - 1, {}).get("hidden", true):

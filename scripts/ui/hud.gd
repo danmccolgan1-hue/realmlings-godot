@@ -105,6 +105,8 @@ func _ready() -> void:
 	card.on_tab = func(id):
 		cmd_tab = str(id)
 		_sync_unit()
+	card.on_drop = _relic_drop
+	card.on_alt = _relic_menu
 	card.tip_of = cmd_tip
 	add_child(card)
 	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
@@ -1033,6 +1035,40 @@ func _open_warp_menu(c: Dictionary) -> void:
 		add_toast("No building here that Time Warp can speed up.", true)
 		return
 	pick.open("Time Warp", game.prov_name(c.prov), items, card.global_position - Vector2(400, 40))
+
+
+const RELIQ_CELLS := [0, 1, 2, 4, 5, 6, 8, 9, 10]   # (a Reliquary's nine slots on the command card)
+
+## 0.47.3: a relic dragged from one slot of the selected Reliquary to another.
+func _relic_drop(from: int, to: int) -> void:
+	if unit == null and prov >= 0 and RELIQ_CELLS.has(from) and RELIQ_CELLS.has(to):
+		game.do("move_relic", [prov, RELIQ_CELLS.find(from), RELIQ_CELLS.find(to)])
+
+
+## 0.47.3: a right click on a relic: the player's other Reliquaries with an empty slot, to send it to.
+func _relic_menu(cell: int) -> void:
+	var i := RELIQ_CELLS.find(cell)
+	var e = part_extra()
+	if unit != null or i < 0 or e == null or e.type != Quests.RELIQUARY:
+		return
+	var id: String = Quests.layout(e)[i]
+	if id == "" or Quests.reliquaries(game, Game.LOCAL).size() < 2:
+		return
+	var why := Quests.send_why(game, Game.LOCAL, prov)
+	if why != "":
+		add_toast(why + ".", true)
+		return
+	var to := Quests.send_targets(game, Game.LOCAL, prov)
+	if to.is_empty():
+		add_toast("None of your other Reliquaries has an empty slot.", true)
+		return
+	var from := prov
+	var items := []
+	for r in to:
+		var q: int = r.p
+		items.append({"icon": building_icon(Quests.RELIQUARY), "name": game.prov_name(q), "small": "%d empty slot%s" % [r.free, "" if r.free == 1 else "s"],
+			"do": func(): game.do("send_relic", [from, i, q])})
+	pick.open("Send to", Quests.item_name(id), items, card.global_position - Vector2(400, 40), "It takes %d s; then this Reliquary can't send another for %d s." % [int(Quests.SEND_TIME), int(Quests.SEND_CD)])
 
 
 ## A relic slot on the command card: a Reliquary's or what a scouting unit carries. id "" is an empty slot.
@@ -2114,16 +2150,27 @@ func part_commands() -> Array:
 			else:
 				out[i] = {"id": "slot", "slot": true, "label": "", "why": null, "name": "Empty cell", "desc": "An empty cell for a prisoner.", "ok": "Empty"}
 	if e.type == Quests.RELIQUARY:   # its slots, the top-left 3×3 of the card
-		var its: Array = Quests.items_in(e)
-		var cells := [0, 1, 2, 4, 5, 6, 8, 9, 10]
+		var its: Array = Quests.layout(e)   # (0.47.3: each slot as the player arranged it)
+		var cells := RELIQ_CELLS
+		var mine: bool = game.owned(prov) and not game.spectator
+		var S = Quests.sending(game, prov)
+		var wait := Quests.send_wait(game, prov)
 		var crowns := []   # (0.29.0: Capture All Crowns: the crowns its nation holds, in its first Reliquary)
 		var rq := Quests.reliquaries(game, game.nation_of(prov))
 		if not rq.is_empty() and is_same(rq[0].e, e):
 			crowns = Victory.crowns_held(game, game.nation_of(prov))
 		var nc := 0
 		for i in cells.size():
-			if i < its.size():
+			if its[i] != "":
 				out[cells[i]] = _relic_cell(str(its[i]), "")
+				if mine:
+					out[cells[i]].merge({"drag": true, "drop": true}, true)
+					out[cells[i]].desc += " Drag it to another slot to move it; right-click to send it to another Reliquary."
+					if S != null and int(S.spot) == i:
+						out[cells[i]].prog = clampf((game.t - float(S.t0)) / Quests.SEND_TIME, 0.0, 1.0)
+						out[cells[i]].ok = "On its way to %s: %d s" % [game.prov_name(int(S.to)), maxi(0, ceili(float(S.done) - game.t))]
+					elif wait > 0:
+						out[cells[i]].ok = "Kept safe. This Reliquary can send again in %d s" % ceili(wait)
 			elif nc < crowns.size():
 				var cw: int = crowns[nc]
 				nc += 1
@@ -2133,6 +2180,8 @@ func part_commands() -> Array:
 					"icon_tex": Art.crown_texture(str(game.player_info(cw).color))}
 			else:
 				out[cells[i]] = _relic_cell("", "An empty slot: the next relic your nation finds goes here.")
+			if mine:
+				out[cells[i]].drop = true
 	var nm2: String = game.BUILD_DEFS[e.type].name
 	out[15] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + nm2,
 		"desc": "Tear down this %s to free its plot. No refund; its upkeep stops. Click twice to confirm." % nm2}

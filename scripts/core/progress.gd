@@ -53,6 +53,18 @@ static func scenarios(kind: String, dir := Scenario.DIR) -> Array:
 	return out
 
 
+## 0.47.3: the campaign mission after mission id (its race's campaign, in order), as scenarios() lists it; {} when id
+## isn't a campaign mission, or is the last.
+static func next_mission(id: String, dir := Scenario.DIR) -> Dictionary:
+	var all := scenarios("campaign", dir)
+	for h in all:
+		if h.id == id:
+			var own := all.filter(func(x): return x.race == h.race)
+			var i := own.find(h)
+			return own[i + 1] if i + 1 < own.size() else {}
+	return {}
+
+
 ## Why scenario h (from scenarios(), in list all) isn't open yet, or "" when it is.
 static func locked_why(h: Dictionary, all: Array, prog := {}) -> String:
 	var W: Dictionary = (prog if not prog.is_empty() else read()).won
