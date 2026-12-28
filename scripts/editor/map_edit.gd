@@ -559,6 +559,15 @@ static func remap_provs(sc: Dictionary, f: Callable) -> void:
 				kept.append(x)
 		R[k] = kept
 	R.deposits = R.get("deposits", []).map(func(p): return f.call(int(p))).filter(func(p): return p >= 0)
+	var res := {}   # (0.47.9)
+	for p in R.get("reserved", {}):
+		if f.call(int(p)) >= 0:
+			res[f.call(int(p))] = R.reserved[p]
+	R.reserved = res
+	for B in sc.get("behaviors", []):
+		for k in ["want", "avoid"]:
+			B[k] = B[k].map(func(p): return f.call(int(p))).filter(func(p): return p >= 0)
+		B.guard = f.call(int(B.guard)) if int(B.guard) >= 0 else -1
 	for T in sc.triggers:
 		for e in T.causes + T.effects:
 			for k in ["prov", "to"]:

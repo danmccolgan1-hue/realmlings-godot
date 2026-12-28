@@ -1557,9 +1557,15 @@ func plot_cap(p: int) -> int:
 	if not buildings.has(p):
 		return 0
 	var b: Dictionary = buildings[p]
+	var keep := reserved_plots(p)
 	if b.get("cc", false):
-		return 6
-	return GameData.c("PLOTS_BY_STAGE")[b.stage] + (1 if b.stage == 0 and tech_of(b.owner, "autobuild") else 0)
+		return maxi(0, 6 - keep)
+	return maxi(0, GameData.c("PLOTS_BY_STAGE")[b.stage] + (1 if b.stage == 0 and tech_of(b.owner, "autobuild") else 0) - keep)
+
+
+## 0.47.9: how many of province p's plots a scenario keeps for its triggers' buildings: nobody else sees or uses them.
+func reserved_plots(p: int) -> int:
+	return int(scn.get("reserved", {}).get(p, 0))
 
 
 # web: game.js usedSlots() (building sites and pending orders come with the Mason)
@@ -11349,6 +11355,9 @@ func declare_why(att: int, def: int) -> String:
 		return "Already at war"
 	if allied(att, def):
 		return "Allies can’t go to war with each other"
+	var lk := Scenario.lock_why(self, att, def, "declare")   # (0.47.9: a scenario's trigger)
+	if lk != "":
+		return lk
 	var sw := Scenario.war_why(self, att, def) if nations.has(att) else ""   # (0.47.6: a scenario's orders)
 	if sw != "":
 		return sw
@@ -11417,6 +11426,8 @@ func war_join_why(o: int, side: int, foe: int) -> String:
 	var w = war_between(side, foe)
 	if w == null:
 		return "They aren't at war"
+	if Scenario.lock_why(self, o, foe, "join") != "":
+		return Scenario.lock_why(self, o, foe, "join")
 	if at_war(o, foe):
 		return "You are at war with them already"
 	if at_war(o, side):
@@ -12101,6 +12112,9 @@ func end_war0(w: Dictionary) -> void:
 func make_peace(w, winner: int, terms: Dictionary) -> void:
 	if w == null or not wars.has(w):
 		return
+	if _from_order and Scenario.lock_why(self, ME, foe_of(w, ME), "peace") != "":   # (0.47.9)
+		toast(Scenario.lock_why(self, ME, foe_of(w, ME), "peace"), true)
+		return
 	if quests_on and Dungeons.PEACE.has(str(terms.get("kind", ""))):   # (quests: the ransom war's endings, raids, freed prisoners)
 		if Dungeons.peace_why(self, w, winner, str(terms.kind)) != "":
 			return
@@ -12168,8 +12182,9 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 			else:
 				lines.append("The %s empties their treasury" % Wn)
 		"isolate":   # 0.42.0 (Advanced Warfare): their alliances end; none until the truce is over
-			var n := allies.filter(func(A): return A.a == loser or A.b == loser).size()
-			allies = allies.filter(func(A): return A.a != loser and A.b != loser)
+			var going := allies.filter(func(A): return (A.a == loser or A.b == loser) and Scenario.lock_why(self, A.a, A.b, "ally_end") == "")   # (0.47.9: not one a trigger holds together)
+			var n := going.size()
+			allies = allies.filter(func(A): return not going.any(func(x): return is_same(x, A)))
 			dipl_state().isolated[loser] = t + W("truce")
 			lines.append(("Their %d alliance%s end, and they can make none for %d minutes" % [n, "" if n == 1 else "s", W("truce") / 60]) if winner == ME
 				else ("Your alliances end, and you can make none for %d minutes" % (W("truce") / 60)) if loser == ME else "The %s is left without allies" % player_info(loser).name)
@@ -13002,7 +13017,10 @@ func dx_act(act: String, o: int, arg := -1) -> void:
 		return
 	var D := dipl_state()
 	var nm: String = player_info(o).name if is_nation(o) else ""
-	var why := ""
+	var why := Scenario.lock_why(self, ME, o, Scenario.lock_of(self, ME, o, act))   # (0.47.9)
+	if why != "":
+		toast(why, true)
+		return
 	match act:
 		"growl":   # web: v105.js dxAct 'growl' + v106.js (a nation that isn't Swampling always takes it badly)
 			why = growl_why(o)
@@ -13143,6 +13161,8 @@ func req_text(r: Dictionary) -> Array:
 func dip_request(from: int, kind: String, data := {}):
 	if not scn_on("ai_diplomacy"):   # (0.22.0: a scenario's computer nations may make no offers or requests)
 		return null
+	if Scenario.lock_why(self, ME, from, "ally" if kind == "alliance" else kind) != "":   # (0.47.9)
+		return null
 	if (kind == "alliance" and not scn.is_empty()) or Scenario.asleep(self, from):   # (0.47.6: in a scenario only a trigger's choice offers an alliance)
 		return null
 	var D := dipl_state()
@@ -13262,7 +13282,7 @@ func step_diplomacy() -> void:
 	for A in allies.duplicate():
 		for xy in [[A.a, A.b], [A.b, A.a]]:
 			if nations.has(xy[0]) and alive_nation(xy[0]) and alive_nation(xy[1]) and opinion(xy[0], xy[1]) < 0 and allies.has(A) \
-					and not A.get("scripted", false) and Scenario.stance(self, A.a, A.b) != "always" and Scenario.stance(self, A.b, A.a) != "always":
+					and Scenario.lock_why(self, A.a, A.b, "ally_end") == "" and not A.get("scripted", false) and Scenario.stance(self, A.a, A.b) != "always" and Scenario.stance(self, A.b, A.a) != "always":
 				end_alliance(A, "the %s’s opinion of you fell below zero" % player_info(xy[0]).name if xy[1] == ME else "opinion fell below zero")
 	for kind in ["trade", "crime"]:
 		for P in D[kind].duplicate():

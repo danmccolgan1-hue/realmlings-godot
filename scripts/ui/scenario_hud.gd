@@ -2,8 +2,8 @@ extends Control
 class_name ScenarioHud
 ## 0.25.0: what a scenario game shows (Scenario's triggers and quests; the view only, it changes no rules but pausing
 ## the game, as the player can):
-## - the objectives: Player 1's quests that aren't hidden, main ones first, on the left;
-## - a trigger's notification: a pop-up with its speaker (a leader's portrait and name) and the quests, that pauses
+## - the objectives: Player 1's quests that aren't hidden, main ones first, on the left (not in a campaign mission);
+## - a trigger's notification: a pop-up with its speaker (a leader's portrait and name), that pauses
 ##   the game until it is closed;
 ## - Victory or Defeat: a pop-up with the art (assets/art/ui/scenario_victory.png / scenario_defeat.png when they
 ##   are there; a placeholder until then), the game's stats, and Continue or End Game.
@@ -123,6 +123,9 @@ func _fill_quests() -> void:
 	quest_key = key
 	UiKit.clear(list)
 	box.visible = not Q.is_empty()
+	if str(game.scn.get("kind", "")) == "campaign":   # (0.47.9: a campaign mission's quests are in the Quest Log only)
+		box.visible = false
+		return
 	var kind := ""
 	for q in Q:
 		if q.kind != kind:
@@ -181,7 +184,7 @@ static func say_color(g, id: String, L: Dictionary) -> Color:
 	return Color(str(L.get("say", SAY_COLOR.get(str(L.get("race", "realm")), "#5aa0ff"))))
 
 
-## A trigger's message: its speaker and the quests, the game paused until it is closed.
+## A trigger's message with its speaker, the game paused until it is closed (0.47.9: without the quests under it).
 func _notify(ev: Dictionary) -> void:
 	var pics := []
 	var text := str(ev.text)
@@ -196,13 +199,6 @@ func _notify(ev: Dictionary) -> void:
 	var ask: bool = str(ev.kind) == "ask"   # (0.47.6: a choice: its answers in place of Continue)
 	if speech.is_empty():   # (0.47.6: links work without a speaker too)
 		text = CodexWindow.link_bbcode(text)
-	var Q := Scenario.shown_quests(game).filter(func(q): return q.status == "active")
-	var rest := ""
-	if not ask and not Q.is_empty():
-		rest = "\n\n" + "\n".join(Q.map(func(q): return "• " + CodexWindow.link_bbcode("%s%s" % [q.title, (": " + q.text) if q.text != "" else ""])))
-		text += rest
-	if not speech.is_empty():
-		speech.rest = rest
 	pauses += 1
 	game.paused = true
 	var close := func(id):

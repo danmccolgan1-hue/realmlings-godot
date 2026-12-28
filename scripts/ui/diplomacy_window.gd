@@ -168,7 +168,7 @@ func _state_key() -> String:
 		parts.append(int(sp.until - game.t) / 5)
 	for o in game.seat_ids():
 		if o != Game.LOCAL:
-			parts.append([o, game.alive_nation(o), game.knows(o), game.provs_of(o).size(), game.enemy_of(o), game.allied(Game.LOCAL, o), game.access_given(o, Game.LOCAL),
+			parts.append([o, str(game.scn_run.get("locks", {})), game.alive_nation(o), game.knows(o), game.provs_of(o).size(), game.enemy_of(o), game.allied(Game.LOCAL, o), game.access_given(o, Game.LOCAL),
 				game.access_given(Game.LOCAL, o), game.declare_why(Game.LOCAL, o), game.proclaim_why(Game.LOCAL, o), int(game.truce_left(Game.LOCAL, o)) / 30,
 				["growl", "flirt", "gift", "ask", "share", "ally", "trade", "crime"].map(func(a): return game.player_act_why(a, o))])
 	for o in game.ai_ids():
@@ -1208,6 +1208,8 @@ func _actions(o: int) -> VBoxContainer:
 
 # a diplomatic action: its picture, name, and why it can't be done or what it does (web: v105.js dxActBtn)
 func _act(o: int, act: String, icon: String, name: String, why: String, ok: String, war := false, on := false) -> Button:
+	if why == "":   # (0.47.9: what a mission's trigger prohibits)
+		why = Scenario.lock_why(game, Game.LOCAL, o, Scenario.lock_of(game, Game.LOCAL, o, act))
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(196, 58)
 	b.focus_mode = Control.FOCUS_NONE

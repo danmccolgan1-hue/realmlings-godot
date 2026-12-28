@@ -59,6 +59,7 @@ var t_civ := "mason"
 var t_gang_design := "d-sword"   # 0.45.1: a Bandit Gang placed by hand: its soldiers, how many, what it drops
 var t_gang_count := 4
 var t_gang_drop := ""
+var t_reserve := 1               # 0.47.9: a plot kept for a trigger, or given back
 var t_gang_undead := false   # 0.47.8: Ghouls; and the creatures
 var t_mob := "ent"
 var t_mob_count := 3
@@ -87,6 +88,13 @@ var tab_setup: VBoxContainer
 var tab_switches: VBoxContainer
 var tab_quests: VBoxContainer
 var tab_triggers: VBoxContainer
+var tab_ai: VBoxContainer          # 0.47.9: the AI behaviors
+var beh_open := 0                  # (the one laid open)
+var beh_pick := {}                 # (the land being picked on the map for one: {"i", "key": want | avoid | guard})
+var trig_compact := false          # 0.47.9: the Triggers window's Arrange mode: a line for each cause and effect, to drag
+var trig_scroll := {}              # (how far each trigger's causes and effects were scrolled: "id:causes" -> pixels)
+var tab_scroll := {}               # (and the panel's tabs)
+var trig_build := 0                # (which filling of the Triggers window is the newest)
 var pick := {}           # (a trigger's Pick: the cause or effect waiting for a province click)
 var tab_map: VBoxContainer
 var status: Label
@@ -229,6 +237,7 @@ func _build_ui() -> void:
 	tab_switches = _tab("Switches")
 	tab_quests = _tab("Quests")
 	tab_triggers = _tab("Triggers")
+	tab_ai = _tab("AI")
 	status = _label("", 15)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(360, 0)
@@ -566,7 +575,7 @@ func _set_tool(id: String, n := 0) -> void:
 		"corner": "Move corner: drag a corner.", "split": "Split: click two points across a province.", "merge": "Merge: click two neighbouring provinces.",
 		"sink": "Sink: click a coastal province.", "lake": "Lake: click an inland province.", "raise": "Raise land: click the sea by the coast, or a lake.",
 		"grow": "Bigger: click a province.", "shrink": "Smaller: click a province.", "raisealong": "Raise by coast: click each coast border the land should touch, then Finish land.", "river": "River: click corners from the coast inland, then Finish.",
-		"unriver": "Remove river: click near one."}.get(id, ""))
+		"unriver": "Remove river: click near one.", "reserve": "Reserve plot: click a province.", "behland": "Click provinces to add them (again to take them out). Esc when done."}.get(id, ""))
 	overlay.queue_redraw()
 
 
@@ -732,6 +741,13 @@ func _fill_players() -> void:
 			ob.set_item_tooltip(j, rs[j][2])
 		ob.tooltip_text = "How this computer plays: its rule set (data/ai_rules.json)"
 		_row(v, "Plays as", ob)
+		var bh := _options([["", "None (only what is set here)"]] + sc.behaviors.map(func(b): return [b.id, _beh_name(b)]), C.get("behavior", ""), func(k): _change(func():
+			if k == "":
+				sc.computers[i].erase("behavior")
+			else:
+				sc.computers[i].behavior = k))
+		bh.tooltip_text = "The AI behavior it starts with (the AI tab); a trigger can give it another"
+		_row(v, "Behavior", bh)
 		var dz := _options([[false, "Awake"], [true, "Dormant until a trigger wakes it"]], C.get("dormant", false), func(on): _change(func():
 			if on:
 				sc.computers[i].dormant = true
@@ -836,6 +852,16 @@ func _remove_computer(i: int) -> void:
 			R[k] = out
 		for k in ["wars", "alliances"]:
 			R[k] = R[k].filter(func(w): return keep.call(w[0]) and keep.call(w[1])).map(func(w): return [shift.call(w[0]), shift.call(w[1])])
+		for B in sc.behaviors:   # (0.47.9)
+			for k in ["stances", "attacks"]:
+				var out2 := {}
+				for o in B[k]:
+					if keep.call(int(o)):
+						out2[shift.call(int(o))] = B[k][o]
+				B[k] = out2
+			for o in B.attacks:
+				B.attacks[o].third = -1 if int(B.attacks[o].third) == n else shift.call(int(B.attacks[o].third))
+			B.help = B.help.filter(func(o): return keep.call(int(o))).map(func(o): return shift.call(int(o)))
 		for T in sc.triggers:   # (0.47.6: the triggers' players move down with theirs; one that named this nation names no one: a problem to fix)
 			for e in T.causes + T.effects:
 				for k in ["player", "other", "third"]:
@@ -892,6 +918,11 @@ func _fill_setup() -> void:
 	var shut_n: int = sc.preset.get("banned", {}).get(for_player, []).size()
 	v.add_child(_label("%s: %d researched at the start, %d shut away." % [_player_name(for_player), have_n, shut_n], 14))
 	v.add_child(_button("Choose research…", func(): _open_research(), "Every technology on one screen: what this player starts with and what they can never take"))
+	_head(v, "Plots for the triggers' buildings", 17)
+	var rp := _tool_row(v, "reserve", "Reserve plot", "Click a province: one of its plots is kept for a trigger's building (again: one more). In the game it shows one plot fewer")
+	rp.add_child(_options([[1, "Keep one more"], [-1, "Give one back"]], t_reserve, func(k): t_reserve = k))
+	if not sc.preset.reserved.is_empty():
+		v.add_child(_wrap("Reserved: " + ", ".join(sc.preset.reserved.keys().map(func(p): return "%s (%d)" % [_pname(p), sc.preset.reserved[p]])), 13))
 	_head(v, "Bandits and dig sites (no player's)", 19)
 	var all_designs := []
 	for r2 in Scenario.RACES:
@@ -904,7 +935,7 @@ func _fill_setup() -> void:
 	gc.custom_minimum_size = Vector2(70, 0)
 	gc.value_changed.connect(func(x): t_gang_count = int(x))
 	gr.add_child(gc)
-	var gu := _check("Undead (Ghouls)", 13)
+	var gu := _check("Undead (Ghouls)", 13)   # (0.47.8)
 	gu.button_pressed = t_gang_undead
 	gu.tooltip_text = "The same soldiers risen from the dead: Ghouls to look at, and by name"
 	gu.toggled.connect(func(on): t_gang_undead = on)
@@ -1187,11 +1218,35 @@ func _fill_tabs() -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit and (tab_players.is_ancestor_of(focus) or tab_setup.is_ancestor_of(focus)):
 		focus.release_focus()
+	_note_tab_scroll()
 	_fill_players()
 	_fill_setup()
 	_fill_switches()
 	_fill_quests()
 	_fill_triggers()
+	_fill_ai()
+	_keep_tab_scroll()
+
+
+## 0.47.9: a tab filled again stays where it was scrolled (its box keeps its old height until the new rows are laid out).
+func _note_tab_scroll() -> void:
+	for v in tab_boxes:
+		var s: ScrollContainer = v.get_parent()
+		if not tab_scroll.has(v):
+			tab_scroll[v] = s.scroll_vertical
+			v.custom_minimum_size.y = v.size.y
+
+
+func _keep_tab_scroll() -> void:
+	var was := tab_scroll.duplicate()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for v in was:
+		if is_instance_valid(v) and tab_scroll.has(v):
+			v.custom_minimum_size.y = 0
+			var s: ScrollContainer = v.get_parent()
+			s.scroll_vertical = was[v]
+			tab_scroll.erase(v)
 
 
 # =================================================================================================================
@@ -1437,7 +1492,7 @@ func _use_tool(p: int, at: Vector2) -> void:
 				_say("That isn't %s's province (give it a settlement first, or pick the player)." % _player_name(for_player))
 				return
 			var stage := 2 if _holder_is_start(p) else int(sc.preset.settlements.filter(func(s): return s.prov == p)[0].stage)
-			var plots: int = GameData.c("PLOTS_BY_STAGE")[stage]
+			var plots: int = GameData.c("PLOTS_BY_STAGE")[stage] - int(sc.preset.reserved.get(p, 0))
 			if sc.preset.buildings.filter(func(b): return b.prov == p).size() >= plots:
 				_say("No plot left there (%d for a %s)." % [plots, ["outpost", "fort", "capital"][stage]])
 				return
@@ -1462,6 +1517,41 @@ func _use_tool(p: int, at: Vector2) -> void:
 				else:
 					E.append(p)
 				sc.preset.explored[1] = E)
+		"reserve":
+			if P.get("lake", false):
+				_say("Not in a lake.")
+				return
+			var had := int(sc.preset.reserved.get(p, 0))
+			var built: int = sc.preset.buildings.filter(func(b): return b.prov == p).size()
+			var room: int = 6 if _holder_is_start(p) else 4 if sc.preset.settlements.any(func(s): return s.prov == p and int(s.stage) == 1) else 2
+			if had + t_reserve < 0:
+				_say("No plot is reserved there.")
+				return
+			if t_reserve > 0 and had + built >= room:
+				_say("No plot left to keep there (%d in all)." % room)
+				return
+			_change(func():
+				if had + t_reserve > 0:
+					sc.preset.reserved[p] = had + t_reserve
+				else:
+					sc.preset.reserved.erase(p))
+			_say("%s: %d plot%s kept for triggers, %d left for the player." % [_pname(p), had + t_reserve, "" if had + t_reserve == 1 else "s", room - had - t_reserve])
+		"behland":
+			if P.get("lake", false) or beh_pick.is_empty() or int(beh_pick.i) >= sc.behaviors.size():
+				return
+			var bi: int = beh_pick.i
+			var bk: String = beh_pick.key
+			if bk == "guard":
+				_change(func(): sc.behaviors[bi].guard = p, false)
+				_set_tool("select")
+				return
+			_change(func():
+				var L: Array = sc.behaviors[bi][bk]
+				if L.has(p):
+					L.erase(p)
+				else:
+					L.append(p)
+					sc.behaviors[bi]["avoid" if bk == "want" else "want"].erase(p), false)
 		"gang", "mob":
 			if P.get("lake", false):
 				_say("Not in a lake.")
@@ -1518,6 +1608,7 @@ func _use_tool(p: int, at: Vector2) -> void:
 			_change(func():
 				var R: Dictionary = sc.preset
 				R.gangs = R.get("gangs", []).filter(func(x): return x.prov != p)
+				R.reserved.erase(p)
 				R.deposits = R.get("deposits", []).filter(func(x): return x != p)
 				R.digs = R.get("digs", []).filter(func(x): return x.prov != p)
 				R.settlements = R.settlements.filter(func(s): return s.prov != p)
@@ -1664,6 +1755,14 @@ func _unlock_name() -> void:
 
 # --- what the map shows on top: the selected province, the brush, starts, the explored ---
 
+## A province's outline as points to draw (its pts are [x, y] pairs, which PackedVector2Array(...) turns into zeros).
+func _outline(P: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in P.pts:
+		out.append(Vector2(q[0], q[1]))
+	return out
+
+
 func _draw_overlay() -> void:
 	if preview == null:
 		return
@@ -1674,6 +1773,17 @@ func _draw_overlay() -> void:
 	if tool == "explore":
 		for p in sc.preset.explored.get(1, []):
 			overlay.draw_colored_polygon(PackedVector2Array(G.provs[p].pts), Color(1, 0.9, 0.3, 0.3))
+	if tool == "behland" and not beh_pick.is_empty() and int(beh_pick.i) < sc.behaviors.size():   # 0.47.9: the land a behavior wants (green), won't take (red)
+		for x in [["want", Color(0.3, 1, 0.4, 0.4)], ["avoid", Color(1, 0.25, 0.2, 0.4)]]:
+			for p in sc.behaviors[int(beh_pick.i)][x[0]]:
+				if p >= 0 and p < G.provs.size():
+					overlay.draw_colored_polygon(_outline(G.provs[p]), x[1])
+	for p in sc.preset.get("reserved", {}):   # 0.47.9: plots kept for triggers: a blue square with how many
+		if p >= 0 and p < G.provs.size():
+			var c3: Vector2 = Vector2(G.provs[p].ic[0], G.provs[p].ic[1]) + Vector2(-30, 30) / cam.zoom.x
+			var hs := 12.0 / cam.zoom.x
+			overlay.draw_rect(Rect2(c3 - Vector2(hs, hs), Vector2(hs, hs) * 2), Color("#2b5fa8", 0.95))
+			overlay.draw_string(font, c3 + Vector2(-hs, hs * 0.5), str(int(sc.preset.reserved[p])), HORIZONTAL_ALIGNMENT_CENTER, hs * 2, maxi(1, int(16.0 / cam.zoom.x)), Color.WHITE)
 	var mk := 14.0 / cam.zoom.x   # 0.45.1: the dig sites (an X) and Bandit Gangs (a red ring, how many) placed by hand
 	for d in sc.preset.get("digs", []):
 		if d.prov >= 0 and d.prov < G.provs.size():
@@ -1921,7 +2031,7 @@ func _process(dt: float) -> void:
 const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource": "Has resources", "tech": "Has researched",
 	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
 	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
-	"choice": "The player chose", "holds": "Holds the province", "met": "Has met", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
+	"choice": "The player chose", "holds": "Holds the province", "met": "Has met (a nation)", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
@@ -1930,10 +2040,17 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"attack": "When a nation attacks", "demand": "What a nation demands at 100 warscore", "stance": "Set a nation's attitude (friend, neutral, enemy)",
 	"ally": "Make an alliance now", "unally": "End an alliance now", "declare_war": "Declare war now", "peace": "Make peace now",
 	"guard": "Send a nation's armies to guard a province", "help": "Send help when enemies enter a nation's land",
+	"behavior": "Set a nation's AI behavior (from the AI tab)", "give_prov": "Give a province to a nation", "explore": "Explore a province",
+	"meet": "Two nations meet", "lock": "Prohibit or allow a diplomatic action",
 	"mob": "Spawn a gang, Ghouls or creatures",
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
+	"behavior": "It replaces everything the nation was told before: its attitudes, attacks, what it guards and helps, and whether it is dormant.",
+	"give_prov": "With its buildings, whoever holds it; an unclaimed one becomes an outpost. A capital can't be given.",
+	"meet": "The same as finding them with a Wayfinder: they appear in Diplomacy. Then \"Has met\" comes true.",
+	"lock": "It holds until a trigger allows it again. \"Ending their alliance\" and \"Making peace\" hold both ways, and a held alliance doesn't fall apart over a low opinion either. Triggers themselves can still do all of it.",
+	"spawn_building": "It goes on a plot reserved there first (Setup tab: Reserve plot). With none reserved and every plot taken, nothing is built.",
 	"mob": "They are hostile to everyone and stay in their province. \"Bandits left on the map\" and \"Bandits destroyed in a province\" see them: gangs and Ghouls as Bandit Gangs, creatures as Monsters.",
 	"way": "Pick the two provinces on each side of a closed border: a river gets a bridge, mountains an Underworld Passage (Necromancy), trees a path through the woods (Herbomancy's Speak with the Forest). It is there at once (a Wait before it gives them time to build), and anyone may use it.",
 	"ask": "The answer is remembered by the choice's name: \"The player chose\" checks it in this mission, and a later mission can open by it (its Scenario tab).",
@@ -1958,8 +2075,9 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
 	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other"], "peace": ["player", "other"],
 	"guard": ["player", "prov"], "help": ["player", "other", "type"],
-	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"]}
-const ANYONE := {"invaded": "Anyone", "declared": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
+	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"],
+	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"]}
+const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
 const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
 
@@ -2001,6 +2119,132 @@ func _add_quest(kind: String) -> void:
 	while sc.quests.any(func(q): return q.id == "q%d" % n):
 		n += 1
 	_change(func(): sc.quests.append({"id": "q%d" % n, "kind": kind, "title": "", "text": "", "status": "active" if kind == "main" else "hidden"}), false)
+
+
+# --- AI tab (0.47.9): behaviors, each a whole way to play that a trigger (or the Players tab) gives a computer nation ---
+
+func _beh_name(b: Dictionary) -> String:
+	return str(b.name) if str(b.name) != "" else str(b.id)
+
+
+func _fill_ai() -> void:
+	UiKit.clear(tab_ai)
+	var v := tab_ai
+	v.add_child(_wrap("A behavior is a whole way to play. Give one to a computer nation at the start (Players tab), or later with the trigger effect \"%s\"." % EFFECT_TEXT.behavior, 14))
+	for i in sc.behaviors.size():
+		var B: Dictionary = sc.behaviors[i]
+		var row := HBoxContainer.new()
+		var hb := _button(("▼ " if i == beh_open else "▶ ") + _beh_name(B), func():
+			beh_open = -1 if beh_open == i else i
+			_queue_fill(), "Show or hide its settings")
+		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.add_child(hb)
+		row.add_child(_button("Copy", func():
+			beh_open = sc.behaviors.size()
+			_change(func(): _new_behavior(sc.behaviors[i]), false), "Another one like it"))
+		row.add_child(_button("Remove", func(): _change(func(): sc.behaviors.remove_at(i), false), "Take this behavior out"))
+		v.add_child(row)
+		if i == beh_open:
+			_beh_rows(v, i)
+		v.add_child(HSeparator.new())
+	v.add_child(_button("Add a behavior", func():
+		beh_open = sc.behaviors.size()
+		_change(func(): _new_behavior({}), false)))
+
+
+func _new_behavior(from: Dictionary) -> void:
+	var n := 1
+	while sc.behaviors.any(func(b): return b.id == "b%d" % n):
+		n += 1
+	var b: Dictionary = from.duplicate(true)
+	b.id = "b%d" % n
+	b.name = (_beh_name(from) + " (copy)") if not from.is_empty() else "Behavior %d" % n
+	sc.behaviors.append(Scenario.behavior(b))
+
+
+func _beh_rows(v: VBoxContainer, i: int) -> void:
+	var B: Dictionary = sc.behaviors[i]
+	var put := func(k: String, x) -> void:
+		if B[k] != x:
+			_change(func(): sc.behaviors[i][k] = x, false)
+	_row(v, "Name", _edit("what you call it", func(t): put.call("name", t.strip_edges()), B.name))
+	_row(v, "Plays as", _options([["", "As it is"]] + Ai.rule_sets().map(func(x): return [x[0], x[1]]), B.ai, func(x): put.call("ai", x)))
+	_row(v, "It is", _options([[false, "Awake"], [true, "Dormant (does nothing)"]], B.dormant, func(x): put.call("dormant", x)))
+	_head(v, "What it puts first", 16)
+	for k in Scenario.PRIOS:
+		var ob := _options(Scenario.LEVELS, B.prio[k[0]], func(x): _change(func(): sc.behaviors[i].prio[k[0]] = x, false))
+		ob.tooltip_text = {"expand": "How fast and how far it claims new provinces (None: it stays as it is)", "economy": "Gold mines, markets, lumber mills and storage (it always feeds itself)",
+			"army": "How large an army it keeps, and Barracks (None: it trains no soldiers)", "research": "Temples, forges and mage towers (None: it learns nothing)"}[k[0]]
+		_row(v, k[1], ob)
+	var mx := _spin(0, 199, B.max)
+	mx.tooltip_text = "0: as many as its difficulty and Expansion say"
+	mx.value_changed.connect(func(x): put.call("max", int(x)))
+	_row(v, "Provinces at most", mx)
+	_head(v, "Land", 16)
+	for k in [["want", "Wants", "It claims these first, and strikes for them in a war"], ["avoid", "Won't take", "It never settles these"]]:
+		v.add_child(_wrap("%s: %s" % [k[1], ", ".join(B[k[0]].map(func(p): return _pname(p))) if not B[k[0]].is_empty() else "nothing in particular" if k[0] == "want" else "none"], 13))
+		var r := HBoxContainer.new()
+		r.add_child(_button("Pick on the map…", func():
+			beh_pick = {"i": i, "key": k[0]}
+			_set_tool("behland"), k[2]))
+		if not B[k[0]].is_empty():
+			r.add_child(_button("Clear", func(): put.call(k[0], [])))
+		v.add_child(r)
+	var gr := HBoxContainer.new()
+	gr.add_child(_label(_pname(B.guard) if B.guard >= 0 else "none", 14))
+	gr.add_child(_button("Pick…", func():
+		beh_pick = {"i": i, "key": "guard"}
+		_set_tool("behland"), "All its armies stand there while its own land is safe"))
+	if B.guard >= 0:
+		gr.add_child(_button("None", func(): put.call("guard", -1)))
+	_row(v, "Guards", gr)
+	_head(v, "Attitudes", 16)
+	var all: Array = [[0, "Everyone else"]] + range(1, 2 + sc.computers.size()).map(func(n): return [n, _short_name(n)])
+	for n in all:
+		_row(v, n[1], _options(Scenario.STANCES, B.stances.get(n[0], "normal"), func(x): _change(func():
+			if x == "normal":
+				sc.behaviors[i].stances.erase(n[0])
+			else:
+				sc.behaviors[i].stances[n[0]] = x, false)))
+	_head(v, "War", 16)
+	var wa := _spin(0, 1000, B.war_at)
+	wa.tooltip_text = "It declares war on a neighbor by its own judgment once its army is this many percent as strong as theirs: 100 is even, 200 twice as strong, 50 half as strong. 0: as its difficulty does (Easy never does)"
+	wa.value_changed.connect(func(x): put.call("war_at", int(x)))
+	_row(v, "War threshold %", wa)
+	_row(v, "In a war", _options(Scenario.POSTURES, B.posture, func(x): put.call("posture", x)))
+	_row(v, "At 100 warscore", _options(Scenario.DEMANDS, B.demand, func(x): put.call("demand", x)))
+	v.add_child(_label("When it attacks:", 14))
+	for n in all:
+		var A: Dictionary = B.attacks.get(n[0], {"type": "normal", "n": 120.0, "third": 0})
+		_row(v, n[1] if n[0] != 0 else "Everyone", _options(Scenario.ATTACKS if n[0] != 0 else Scenario.ATTACKS.slice(0, 2), A.type, func(x): _change(func():
+			if x == "normal":
+				sc.behaviors[i].attacks.erase(n[0])
+			else:
+				var a2: Dictionary = A.duplicate()
+				a2.type = x
+				if x == "power" and A.type != "power":
+					a2.n = 500.0
+				elif x != "power" and A.type in ["power", "normal"]:
+					a2.n = 120.0
+				sc.behaviors[i].attacks[n[0]] = a2, false)))
+		if A.type == "with":
+			_row(v, "   after", _options([[0, "(pick one)"]] + all.slice(1).filter(func(y): return y[0] != n[0]), A.third, func(x): _change(func(): sc.behaviors[i].attacks[n[0]].third = x, false)))
+		if not A.type in ["normal", "never"]:
+			var ns := _spin(0, 99999, A.n)
+			ns.value_changed.connect(func(x): _change(func(): sc.behaviors[i].attacks[n[0]].n = float(x), false))
+			_row(v, "   Army Power" if A.type == "power" else "   seconds", ns)
+	v.add_child(_label("Sends help when enemies enter the land of:", 14))
+	for n in all.slice(1):
+		var cb := _check(n[1], 14)
+		cb.button_pressed = B.help.has(n[0])
+		cb.toggled.connect(func(on): _change(func():
+			if on:
+				sc.behaviors[i].help.append(n[0])
+			else:
+				sc.behaviors[i].help.erase(n[0]), false))
+		v.add_child(cb)
+	v.add_child(_wrap("What is said about the nation that has this behavior itself is left out.", 12))
 
 
 ## 0.45.12: the Triggers tab: a short list (each trigger's name, causes and effects in a line) that opens the
@@ -2079,7 +2323,8 @@ func _fill_trig_win() -> void:
 		trig_force = -1
 	elif trig_tabs != null and trig_tabs.get_tab_count() > 0 and trig_tabs.current_tab < sc.triggers.size():
 		trig_sel = trig_tabs.current_tab
-	UiKit.clear(trig_win)
+	_note_trig_scroll()
+	var old := trig_win.get_children()
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	trig_win.add_child(col)
@@ -2092,6 +2337,11 @@ func _fill_trig_win() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
+	var ar := _button("Done arranging" if trig_compact else "Arrange", func():
+		trig_compact = not trig_compact
+		trig_scroll.clear()
+		_fill_trig_win(), "Show every cause and effect on one line, to drag into the order you want" if not trig_compact else "Back to all their settings")
+	top.add_child(ar)
 	top.add_child(_button("+ New trigger", func():
 		trig_force = sc.triggers.size()
 		_add_trigger(), "Add a trigger"))
@@ -2099,16 +2349,165 @@ func _fill_trig_win() -> void:
 	if sc.triggers.is_empty():
 		col.add_child(_wrap("No triggers yet: + New trigger makes one.", 16))
 		trig_tabs = null
+	else:
+		trig_tabs = TabContainer.new()
+		trig_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		trig_tabs.add_theme_font_size_override("font_size", 16)
+		col.add_child(trig_tabs)
+		for i in sc.triggers.size():
+			trig_tabs.add_child(_trig_page(i))
+			trig_tabs.set_tab_title(i, _trig_title(i))
+		trig_tabs.current_tab = clampi(trig_sel, 0, sc.triggers.size() - 1)
+		trig_tabs.tab_changed.connect(func(k):
+			trig_sel = k
+			_set_trig_scroll())
+	# (0.47.9: the new page takes over from the old one only once it is laid out and scrolled to the same place)
+	trig_build += 1
+	var me := trig_build
+	if old.is_empty():
+		_set_trig_scroll()
 		return
-	trig_tabs = TabContainer.new()
-	trig_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	trig_tabs.add_theme_font_size_override("font_size", 16)
-	col.add_child(trig_tabs)
-	for i in sc.triggers.size():
-		trig_tabs.add_child(_trig_page(i))
-		trig_tabs.set_tab_title(i, _trig_title(i))
-	trig_tabs.current_tab = clampi(trig_sel, 0, sc.triggers.size() - 1)
-	trig_tabs.tab_changed.connect(func(k): trig_sel = k)
+	col.modulate.a = 0.0
+	for c in old:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for c in old:
+		if is_instance_valid(c):
+			c.queue_free()
+	if me == trig_build and is_instance_valid(col):
+		_set_trig_scroll()
+		col.modulate.a = 1.0
+
+
+## How far the causes and effects of the trigger that shows are scrolled, kept for when its page is made again.
+func _note_trig_scroll() -> void:
+	if trig_tabs == null or not is_instance_valid(trig_tabs) or trig_tabs.get_tab_count() == 0 or trig_tabs.get_parent().modulate.a < 1.0:
+		return
+	for s in trig_tabs.get_current_tab_control().find_children("*", "ScrollContainer", true, false):
+		if s.has_meta("key"):
+			trig_scroll[s.get_meta("key")] = s.scroll_vertical
+
+
+func _set_trig_scroll() -> void:
+	if trig_tabs == null or not is_instance_valid(trig_tabs) or trig_tabs.get_tab_count() == 0:
+		return
+	for s in trig_tabs.get_current_tab_control().find_children("*", "ScrollContainer", true, false):
+		if s.has_meta("key") and trig_scroll.has(s.get_meta("key")):
+			s.set_deferred("scroll_vertical", trig_scroll[s.get_meta("key")])
+
+
+## 0.47.9, the Arrange mode: cause or effect j of trigger i on one line; dragged onto another of the same list it goes before or
+## after it.
+func _step_line(v: VBoxContainer, i: int, list: String, j: int) -> void:
+	var row := PanelContainer.new()
+	var bx := StyleBoxFlat.new()
+	bx.bg_color = Color(1, 1, 1, 0.08)
+	bx.set_corner_radius_all(4)
+	bx.set_content_margin_all(6)
+	row.add_theme_stylebox_override("panel", bx)
+	row.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	var l := _label("≡  %s%s" % ["" if list == "causes" else "%d. " % (j + 1), _step_words(sc.triggers[i][list][j], list == "causes")], 15)
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(l)
+	row.tooltip_text = _step_words(sc.triggers[i][list][j], list == "causes")
+	row.set_meta("step", [i, list, j])
+	row.set_drag_forwarding(
+		func(_at):
+			var pv := _label(l.text, 15)
+			pv.add_theme_color_override("font_color", Color("#f6d97b"))
+			row.set_drag_preview(pv)
+			row.modulate.a = 0.4
+			return {"step": [i, list, j]},
+		func(at, d):
+			var ok: bool = d is Dictionary and d.has("step") and d.step[0] == i and d.step[1] == list
+			_mark_drop(row, (1 if at.y > row.size.y / 2 else -1) if ok else 0)
+			return ok,
+		func(at, d): _move_step(i, list, int(d.step[2]), j + (1 if at.y > row.size.y / 2 else 0)))
+	row.draw.connect(func():
+		var m: int = row.get_meta("mark", 0)
+		if m != 0:
+			var y := -2.0 if m < 0 else row.size.y + 2.0
+			row.draw_line(Vector2(0, y), Vector2(row.size.x, y), Color("#f6d97b"), 4.0))
+	row.mouse_exited.connect(func(): _mark_drop(row, 0))
+	v.add_child(row)
+
+
+## The gold line that shows where a dragged step would land (at: -1 above row, 1 below, 0 none).
+func _mark_drop(row: Control, at: int) -> void:
+	for x in row.get_parent().get_children():
+		if x.has_meta("step") and x.get_meta("mark", 0) != (at if x == row else 0):
+			x.set_meta("mark", at if x == row else 0)
+			x.queue_redraw()
+
+
+## Cause or effect number from of a trigger's list goes to where number to stands now (the list's size: to its end).
+func _move_step(i: int, list: String, from: int, to: int) -> void:
+	if to == from or to == from + 1:
+		_fill_trig_win()
+		return
+	_change(func():
+		var L: Array = sc.triggers[i][list]
+		var x = L[from]
+		L.remove_at(from)
+		L.insert(to - 1 if to > from else to, x), false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and trig_win != null:
+		for r in trig_win.find_children("*", "PanelContainer", true, false):
+			if r.has_meta("step"):
+				r.modulate.a = 1.0
+				r.set_meta("mark", 0)
+				r.queue_redraw()
+
+
+## A cause or effect in one line: what it is, then what it is set to.
+func _step_words(e: Dictionary, cause: bool) -> String:
+	var out := []
+	for k in (CAUSE_PARAMS if cause else EFFECT_PARAMS).get(e.kind, []):
+		var x = e.get(k)
+		match k:
+			"player", "other", "third":
+				if k == "third" and str(e.get("type", "")) != "with":
+					continue
+				var n := int(x) if x != null else 0
+				out.append(str(ANYONE.get(e.kind, "no one")).to_lower() if n <= 0 else _short_name(n))
+			"prov", "to":
+				out.append(_pname(int(x)) if x != null and int(x) >= 0 else "no province")
+			"n":
+				if not (e.kind == "attack" and str(e.get("type", "")) in ["never", "normal"]):
+					out.append(str(snappedf(float(x), 0.01)).trim_suffix(".0"))
+			"cmp", "speaker", "title", "answers":
+				pass
+			"answer":
+				for a in Scenario.asks_of(sc):
+					if a.what == str(e.get("what", "")):
+						for w in a.answers:
+							if w[0] == str(x):
+								out.append("“%s”" % w[1])
+			"text":
+				var t := str(e.get("title", "")) if str(e.get("title", "")) != "" else str(x)
+				if t != "":
+					out.append("“%s”" % (t.left(60) + ("…" if t.length() > 60 else "")).replace("\n", " "))
+			"what", "type", "mood":
+				var nm := str(x)
+				for w in (_whats(e.kind, int(e.get("player", 1)), cause) if k == "what" else _types(e.kind) if k == "type" else Scenario.MOODS):
+					if str(w[0]) == str(x):
+						nm = str(w[1])
+				if nm != "":
+					out.append(nm)
+			_:
+				if str(x) != "" and x != null:
+					out.append(str(x))
+	return str((CAUSE_TEXT if cause else EFFECT_TEXT).get(e.kind, e.kind)).get_slice(" (", 0).get_slice(":", 0) + (": " + ", ".join(out) if not out.is_empty() else "")
+
+
+func _short_name(n: int) -> String:
+	var N: Dictionary = sc.player.nation if n <= 1 else sc.computers[n - 2].nation if n - 2 < sc.computers.size() else {}
+	return str(N.name) if N.has("name") else "Player %d" % n
 
 
 ## One trigger's tab: its name and how it fires on top; its causes (When) and effects (Then) side by side below.
@@ -2155,6 +2554,7 @@ func _trig_page(i: int) -> Control:
 		cols.add_child(box)
 		var sc2 := ScrollContainer.new()
 		sc2.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc2.set_meta("key", "%s:%s" % [T.id, side[0]])
 		box.add_child(sc2)
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2164,6 +2564,12 @@ func _trig_page(i: int) -> Control:
 		lh.add_theme_color_override("font_color", Color("#9fd0ff") if side[2] else Color("#b8f0a0"))
 		v.add_child(lh)
 		var list: String = side[0]
+		if trig_compact:
+			for j in T[list].size():
+				_step_line(v, i, list, j)
+			if T[list].is_empty():
+				v.add_child(_wrap("(none)", 14))
+			continue
 		for j in T[list].size():
 			_step_box(v, i, list, j)
 			v.add_child(HSeparator.new())
@@ -2246,6 +2652,8 @@ func _types(kind: String) -> Array:
 			return Scenario.DEMANDS
 		"stance":
 			return Scenario.STANCES
+		"lock":
+			return [["prohibit", "Prohibit"], ["allow", "Allow again"]]
 		"way":
 			return [["open", "Open it"], ["close", "Close it again"]]
 		"help":
@@ -2283,6 +2691,10 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 							seen[d2[0]] = true
 							L.append(["%s:%s" % [pre[0], d2[0]], "%s: %s" % [pre[1], d2[1]]])
 			return L
+		"behavior":
+			return sc.behaviors.map(func(b): return [b.id, _beh_name(b)])
+		"lock":
+			return Scenario.ACTS
 		"plays_as":
 			return Ai.rule_sets().map(func(x): return [x[0], x[1]])
 		"quest":
@@ -2299,12 +2711,18 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 	var kl := _label(("• " if cause else "%d. " % (j + 1)) + (CAUSE_TEXT if cause else EFFECT_TEXT).get(e.kind, e.kind), 15)
 	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(kl)
-	if not cause and j > 0:
+	if j > 0:
 		top.add_child(_button("↑", func(): _change(func():
-			var E: Array = sc.triggers[i].effects
+			var E: Array = sc.triggers[i][list]
 			var x = E[j]
 			E[j] = E[j - 1]
 			E[j - 1] = x, false), "Earlier"))
+	if j < sc.triggers[i][list].size() - 1:
+		top.add_child(_button("↓", func(): _change(func():
+			var E: Array = sc.triggers[i][list]
+			var x = E[j]
+			E[j] = E[j + 1]
+			E[j + 1] = x, false), "Later"))
 	top.add_child(_button("✗", func(): _change(func(): sc.triggers[i][list].remove_at(j), false), "Take it out"))
 	box.add_child(top)
 	var set := func(k: String, val) -> void:
@@ -2344,7 +2762,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				var OT: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
 				if ANYONE.has(e.kind):
 					OT.push_front([0, ANYONE[e.kind]])
-				var ol: String = {"attack": "Attacks", "stance": "Toward", "declare_war": "On", "declared": "On", "help": "Helps", "invaded": "Whose soldiers", "flirt": "Leader of", "growl": "Leader of"}.get(e.kind, "With")
+				var ol: String = {"attack": "Attacks", "stance": "Toward", "declare_war": "On", "declared": "On", "help": "Helps", "invaded": "Whose soldiers", "flirt": "Leader of", "growl": "Leader of", "lock": "Toward"}.get(e.kind, "With")
 				_row(box, ol, _options(OT, int(e.get("other", 2)), func(x): set.call("other", x)))
 			"cmp":
 				_row(box, "How many", _options(CMP_TEXT, e.get("cmp", "at_least"), func(x): set.call("cmp", x)))
@@ -2363,6 +2781,9 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 					_row(box, "Timer", _edit("its name", func(t): set.call("what", t.strip_edges()), str(e.get("what", ""))))
 				else:
 					var W := _whats(e.kind, int(e.get("player", 1)), cause)
+					if W.is_empty() and e.kind == "behavior":
+						box.add_child(_wrap("No behaviors yet: make one on the AI tab first.", 13))
+						continue
 					if W.is_empty() and e.kind == "choice":
 						box.add_child(_wrap("No choices yet: add the effect \"%s\" to a trigger first." % EFFECT_TEXT.ask, 13))
 						continue
@@ -2384,7 +2805,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				var st: Array = Scenario.MAIN_STATUS if qk == "main" else Scenario.SIDE_STATUS
 				_row(box, "Status", _options(st.map(func(x): return [x, x.capitalize()]), str(e.get("status", "completed")), func(x): set.call("status", x)))
 			"type":
-				_row(box, {"stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
+				_row(box, {"lock": "Do", "stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
 			"speaker":
 				var L := [["", "No one"]]
 				for rc in Scenario.RACES:

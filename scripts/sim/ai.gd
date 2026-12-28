@@ -1069,6 +1069,8 @@ static func finish_tech(g: Game, N: Dictionary, tree: String) -> void:
 
 # web: ai.js aiTechPayday
 static func tech_payday(g: Game, N: Dictionary) -> void:
+	if Scenario.prio(N, "research") == "none":   # (0.47.9)
+		return
 	for tree in Game.TREE_KEYS:
 		var st: Dictionary = N.tech[tree]
 		var T := tier(g, N, tree)
@@ -1156,6 +1158,8 @@ static func prov_value(g: Game, p: int, N = null) -> float:
 static func outpost_why(g: Game, N: Dictionary, p: int, self_u = null) -> String:
 	if g.buildings.has(p):
 		return "taken"
+	if Scenario.ai_say(N, "avoid", []).has(p):   # (0.47.9: a scenario's behavior)
+		return "not wanted"
 	if not N.surveyed.has(p):
 		return "unsurveyed"
 	if not g.all_nbr[p].any(func(q): return g.nation_of(q) == N.id):
@@ -1388,7 +1392,36 @@ static func plan(g: Game, N: Dictionary) -> Dictionary:
 			var BT := boss_target(g, N)
 			if not BT.is_empty():
 				P.powerGoal = maxf(P.powerGoal, BT.need * 10)
+	if N.has("orders") and N.orders.has("ai"):   # (0.47.9: a scenario's behavior)
+		_plan_priorities(N, P)
 	return P
+
+
+## 0.47.9: a scenario's behavior on the plan: how far it expands and how large an army it keeps.
+static func _plan_priorities(N: Dictionary, P: Dictionary) -> void:
+	match Scenario.prio(N, "expand"):
+		"none":
+			P.maxProvs = 0
+		"low":
+			P.maxProvs = ceili(P.maxProvs * 0.5)
+		"high":
+			P.maxProvs = ceili(P.maxProvs * 1.6)
+			P.masons += 1
+	if int(Scenario.ai_say(N, "max", 0)) > 0 and Scenario.prio(N, "expand") != "none":
+		P.maxProvs = int(Scenario.ai_say(N, "max", 0))
+	match Scenario.prio(N, "army"):
+		"none":
+			P.army = 0
+			P.powerGoal = 0.0
+			P.late = false
+			P.noArmy = true
+		"low":
+			P.army = ceili(P.army * 0.5)
+			P.powerGoal = minf(P.powerGoal, AI_EARLY_POWER) * 0.5
+			P.late = false
+		"high":
+			P.army = maxi(8, P.army * 2)
+			P.powerGoal = maxf(P.powerGoal, AI_EARLY_POWER) * 2.0
 
 
 # ================================================================================================================
@@ -1482,6 +1515,8 @@ static func next_building_v103(g: Game, N: Dictionary, P: Dictionary, skip: Dict
 		for kt in [["gold", "bank"], ["wood", "storehouse"]]:
 			if has(g, N, kt[1]) and stk[kt[0]] > storage(g, N, kt[0]) * 0.9 and hs.call(kt[1]) < 2:
 				list.append([kt[1], false, false])
+	if N.has("orders") and N.orders.has("ai"):   # (0.47.9: a scenario's behavior)
+		list = _build_priorities(g, N, st, list, hs)
 	var pv := {}
 	for p in mine:
 		pv[p] = prov_value(g, p, N)
@@ -1515,6 +1550,51 @@ static func next_building_v103(g: Game, N: Dictionary, P: Dictionary, skip: Dict
 			continue
 		return {"type": type, "prov": where, "urgent": urgent}
 	return null
+
+
+## 0.47.9: the buildings wanted (list: [type, urgent, prefer the capital]), as a scenario's behavior puts economy, army and research.
+static func _build_priorities(g: Game, N: Dictionary, st: Dictionary, list: Array, hs: Callable) -> Array:
+	var n: int = st.n
+	var eco := Scenario.prio(N, "economy")
+	var res := Scenario.prio(N, "research")
+	var arm := Scenario.prio(N, "army")
+	var needs := func(t: String) -> bool: return (t == "farm" and N.income.food < 0) or (t == "lumber" and N.income.wood < 2)   # (it never starves for a priority)
+	list = list.filter(func(x):
+		var t: String = x[0]
+		if needs.call(t):
+			return true
+		if t in ["farm", "lumber", "goldmine", "market", "bank", "storehouse"]:
+			return eco != "none" and not (eco == "low" and t in ["market", "bank", "storehouse"] and not st.noGold)
+		if t == "temple":
+			return res != "none" and not ((res == "low" or (arm == "high" and res != "high")) and hs.call("temple") >= floori(n / 8.0))
+		if t in ["barracks", "stable"]:
+			return arm != "none"
+		if t in ["forge", "magetower"]:
+			return not (res == "none" and arm in ["none", "low"])
+		return true)
+	var first := []   # (what a high priority puts before the rest, after food and wood)
+	if arm == "high" and n >= 5:   # (soldiers cost gold and food: what brings those comes with the Barracks)
+		if N.income.food < 6:
+			first.append(["farm", true, false])
+		if hs.call("barracks") == 0 or (hs.call("barracks") < clampi(floori(n / 5.0), 1, 4) and N.stock.gold > 350):   # (more of them only once one can't spend the gold)
+			first.append(["barracks", true, true])
+		first.append(["goldmine", true, false])
+		if has(g, N, "market") and hs.call("market") < ceili(n / 4.0):
+			first.append(["market", true, false])
+	if res == "high":
+		if hs.call("temple") < ceili(n / 2.0):
+			first.append(["temple", true, false])
+		for t in ["forge", "magetower"]:
+			if has(g, N, t) and hs.call(t) < maxi(1, floori(n / 4.0)):
+				first.append([t, true, true])
+	if eco == "high":
+		first.append(["goldmine", true, false])
+		if has(g, N, "market") and hs.call("market") < ceili(n / 2.0):
+			first.append(["market", true, false])
+		if N.income.wood < 40:
+			first.append(["lumber", true, false])
+	var base := list.filter(func(x): return needs.call(x[0]))
+	return base + first + list.filter(func(x): return not needs.call(x[0]))
 
 
 # web: v104.js v104FarmRoom: food short and nowhere to put a Farm: tear down an economic building
@@ -1585,12 +1665,16 @@ static func masons(g: Game, N: Dictionary, P: Dictionary) -> void:
 	var pend := pending_outposts(g, N)
 	var skip := {}
 	var grew := 0
+	var wants: Array = Scenario.ai_say(N, "want", []).filter(func(p): return not g.buildings.has(p))   # (0.47.9: the provinces a scenario says it wants)
+	var toward: Array = g.hops_list(wants, g.all_nbr) if not wants.is_empty() else []
+	var gap: float = Dd.outpostGap * float({"low": 2.5, "high": 0.4}.get(Scenario.prio(N, "expand"), 1.0))
 	for u in free:
 		var job = null
 		var b = next_building(g, N, P, skip)
-		if b != null and not b.get("wait", false) and b.urgent:
+		var land_first: bool = Scenario.prio(N, "expand") == "high" and (b == null or not b.type in ["farm", "lumber"])   # (0.47.9: new land before anything but food and wood)
+		if b != null and not b.get("wait", false) and b.urgent and not land_first:
 			job = b
-		elif b != null and b.get("wait", false):
+		elif b != null and b.get("wait", false) and not land_first:
 			if N.income.wood >= 8 and N.stock.wood < build_cost(g, N, b.type).get("wood", 0) + GameData.c("OUTPOST_COST").wood:
 				continue
 		var want_grow: bool = job == null and n + pend + grew < P.maxProvs and g.t >= N.nextOutpost
@@ -1607,10 +1691,12 @@ static func masons(g: Game, N: Dictionary, P: Dictionary) -> void:
 			for p in d:
 				if outpost_why(g, N, p) != "" or taken.has(p):
 					continue
-				if N.income.wood < 2 and not g.yields[p].wood and not g.tree_border[p]:
+				if N.income.wood < 2 and not g.yields[p].wood and not g.tree_border[p] and not wants.has(p):
 					continue
 				var v: float = wood_score(g, p) if n + grew < 5 else prov_value(g, p, N) + (4 if g.yields[p].deposit and N.surveyed.has(p) else 0) + mini(g.tree_border[p], 4) * 0.8
 				var sc: float = v - d[p] * 0.8
+				if not wants.is_empty():
+					sc += 60.0 if wants.has(p) else maxf(0.0, 24.0 - float(toward[p]) * 4.0)
 				if sc > bs:
 					bs = sc
 					best = p
@@ -1622,7 +1708,7 @@ static func masons(g: Game, N: Dictionary, P: Dictionary) -> void:
 		if job == null:
 			continue
 		if job.type == "outpost":
-			N.nextOutpost = g.t + Dd.outpostGap
+			N.nextOutpost = g.t + gap
 		else:
 			skip[job.type] = true
 		u.aiJob = {"type": job.type, "prov": job.prov}
@@ -1689,6 +1775,8 @@ static func fort_up(g: Game, N: Dictionary, P: Dictionary) -> void:
 		else:
 			need = st.core and st.free and outposts(g, N) + pending_outposts(g, N) >= outpost_limit(g, N) - 1
 		if not need and st.dev and stk.gold > 900 and stk.wood > FU.cost.wood + 200 and outposts(g, N) > 0:
+			need = true
+		if Scenario.prio(N, "expand") == "high" and outposts(g, N) + pending_outposts(g, N) >= outpost_limit(g, N) - 1:   # (0.47.9: room for more outposts comes first)
 			need = true
 	N.saveFort = need and not can_pay(stk, FU.cost)
 	if need and can_pay(stk, FU.cost):
@@ -1837,6 +1925,8 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 		if not towers.is_empty() and mages(g, N) < 1 + (1 if has(g, N, "apprentice") else 0) + rep(N, "rep-magecap") and can_pay(st, mc) and (N.income.food >= 2 or (N.stock.food > 300 and N.income.food >= 0) or not mages(g, N)):
 			pay(st, mc)
 			N.queue.append({"kind": Game.MAGE, "prov": towers[0], "t0": g.t})
+	if P.get("noArmy", false):   # (0.47.9)
+		return
 	var nq: int = N.queue.filter(func(q): return is_military(g, q.kind)).size()
 	var soldiers := g.soldier_count(N.id) + nq
 	var fd: int = N.income.food
@@ -2286,7 +2376,7 @@ static func wayfinders(g: Game, N: Dictionary, P: Dictionary) -> void:
 		for p in d:
 			if N.surveyed.has(p) or taken.has(p) or g.buildings.has(p) or bandit_at.has(p) or near[p] > 3:
 				continue
-			var sc: float = d[p] + near[p] * 2
+			var sc: float = d[p] + near[p] * 2 - (8 if Scenario.ai_say(N, "want", []).has(p) else 0)
 			if sc < bs:
 				bs = sc
 				best = p
@@ -2558,6 +2648,10 @@ static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, dif
 	for o in enemies:
 		their += army_power(g, o)
 	var offense := diff == "moderate" or my_pow > their * 1.5
+	var pose := str(Scenario.ai_say(N, "posture", "normal"))   # (0.47.9: a scenario's behavior)
+	var want: Array = Scenario.ai_say(N, "want", [])
+	if pose != "normal":
+		offense = pose == "attack"
 	for p in g.buildings:
 		if not d.has(p):
 			continue
@@ -2571,7 +2665,7 @@ static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, dif
 		elif offense and enemies.has(b.owner) and g.occ.get(p, 0) != N.id:
 			var f2: float = foe_in.call(p)
 			if f2 <= st * 0.9:
-				goals.append([p, 1.5 if b.stage == 2 else 2.0])
+				goals.append([p, 0.5 if want.has(p) else 1.5 if b.stage == 2 else 2.0])
 	var best := -1
 	var bd := INF
 	for gl in goals:
@@ -2650,6 +2744,10 @@ static func war_goal_v101(g: Game, N: Dictionary, a: Dictionary, enemies: Array)
 
 
 static func war_goal(g: Game, N: Dictionary, a: Dictionary, enemies: Array) -> int:
+	var pose := str(Scenario.ai_say(N, "posture", "normal"))   # (0.47.9: a scenario's behavior)
+	if pose != "normal":
+		var go := war_goal0(g, N, a, enemies, "moderate")
+		return go if go >= 0 else war_plan(g, N, enemies).cap
 	if not N.get("aggro", false):
 		return war_goal_v101(g, N, a, enemies)
 	var W := war_plan(g, N, enemies)
@@ -2679,7 +2777,28 @@ static func step_surge(g: Game) -> void:
 # ================================================================================================================
 # declaring war (web: ai.js aiConsiderWar → v103.js aggressive Difficult → v104.js the Rival first)
 
+## 0.47.9: war at a scenario's own threshold: with a neighbor its army is war_at percent as strong as (one that holds land
+## it wants first, then the weakest). Any difficulty; its attitudes and attack orders still say with whom.
+static func consider_war_at(g: Game, N: Dictionary, at: int) -> void:
+	N.warPlan = null
+	if not g.enemies_of(N.id).is_empty() or N.stock.gold < g.W("declareCost").gold + 20 or g.t < N.get("peaceUntil", 0.0):
+		return
+	var pw := army_power(g, N.id)
+	if pw <= 0:
+		return
+	var want: Array = Scenario.ai_say(N, "want", [])
+	var holds := func(o): return 0 if want.any(func(p): return g.nation_of(p) == o) else 1
+	var L: Array = g.live_nations().filter(func(o): return o != N.id and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and pw * 100.0 >= def_power(g, o) * at)
+	if L.is_empty():
+		return
+	L = JS.stable_sort(L, func(x, y): return (holds.call(x) - holds.call(y)) * 1000000.0 + def_power(g, x) - def_power(g, y))
+	g.declare_war(N.id, L[0])
+
+
 static func consider_war(g: Game, N: Dictionary, P: Dictionary) -> void:
+	if int(Scenario.ai_say(N, "war_at", 0)) > 0:
+		consider_war_at(g, N, int(Scenario.ai_say(N, "war_at", 0)))
+		return
 	if N.diff == "easy":
 		return
 	if (Victory.crowns_on(g) or Victory.treasure_on(g)) and not g.vic.over:   # (0.29.0: wars for crowns; 0.29.1: for map pieces)
@@ -3346,7 +3465,7 @@ static func step(g: Game, now: float) -> void:
 		wayfinders(g, N, P)
 		army_orders(g, N, P, now)
 		quake(g, N, now)
-		if N.diff != "easy" and now >= N.warCheck:
+		if (N.diff != "easy" or int(Scenario.ai_say(N, "war_at", 0)) > 0) and now >= N.warCheck:
 			N.warCheck = now + 15 + g.js_rand.call() * 10
 			consider_war(g, N, P)
 	step_scouted(g, now)

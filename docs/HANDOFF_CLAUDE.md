@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.8)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.9)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,14 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-28: 0.47.9 (AI behaviors, locks, reserved plots, Arrange)
+- Scenario field "behaviors" [{id, name, ai, dormant, prio {expand, economy, army, research}, max, want / avoid / guard, stances, war_at (threshold %), posture, attacks, demand, help}] (Scenario.behavior normalises; consts LEVELS, PRIOS, POSTURES). computers[i].behavior gives one at the start, effect "behavior" (player, what) later: it REPLACES everything the nation was told. ai.gd reads it through Scenario.prio / ai_say (_plan_priorities, _build_priorities, consider_war_at, war_goal, outpost_why, masons, fort_up, tech_payday, train). A nation without one plays as before.
+- Effects "give_prov" (never a capital), "explore", "meet", "lock" (player, other, what: Scenario.ACTS or all, type prohibit | allow). Scenario.lock_why is asked by declare_why, war_join_why, make_peace (orders), dx_act, dip_request; ending an alliance and making peace hold both ways, and a held alliance doesn't end over a low opinion. Triggers themselves are never held. Cause "met" with other 0 = anyone.
+- preset.reserved {prov: n}: plot_cap is n lower for everyone; only "spawn_building" builds there (g.reserved_plots). Unreserved spawning in a full province still does nothing.
+- scenario_hud: messages no longer list quests; the objectives box is hidden when scn.kind == "campaign" (custom games keep it).
+- Editor: AI tab, Setup "Reserve plot", Triggers window "Arrange" (one line each, drag and drop), up / down for causes and effects too, every refresh keeps its scroll place. Province pts are [x, y] pairs: draw them with _outline(P), NOT PackedVector2Array(P.pts) (gives zeros; the older overlay highlights still do that, reported to Daniel, not fixed).
+- tests/run_tests.gd awaits run(), so a test may wait for frames. tests/test_v0479.gd.
 
 ## 2026-12-28: 0.47.8 (creatures and Ghouls in scenarios)
 - preset.gangs entries may have "monster" (Scenario.MOBS: the three beasts of the wild and the four primal ones; never bosses) or "undead" (Ghouls: a gang's soldiers with the risen dead's skin, u.undead, Art.GHOUL). Scenario.place_mob makes them; effect "mob" (what: a MOBS kind, gang:<design>, ghoul:<design>; n, prov, item) spawns them. Setup tab: Creatures tool, Undead box on the Bandit Gang tool.

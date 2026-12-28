@@ -124,6 +124,8 @@ static func normalize(d: Dictionary) -> Dictionary:
 			C.back().dormant = true
 		if bool(c.get("undead", false)):   # (0.47.8)
 			C.back().undead = true
+		if str(c.get("behavior", "")) != "":   # (0.47.9)
+			C.back().behavior = str(c.behavior)
 	d.computers = C
 	var R: Dictionary = d.get("preset", {})
 	var out := {}
@@ -161,12 +163,17 @@ static func normalize(d: Dictionary) -> Dictionary:
 	out.deposits_only = bool(R.get("deposits_only", false))
 	out.digs = R.get("digs", []).map(func(x): return {"prov": int(x.prov), "item": str(x.get("item", "")), "gold": int(x.get("gold", 0)),
 		"wood": int(x.get("wood", 0)), "food": int(x.get("food", 0)), "tech": str(x.get("tech", "")), "shown": bool(x.get("shown", false))})
+	out.reserved = {}   # (0.47.9: plots kept for the triggers' buildings: {prov: how many})
+	for p in R.get("reserved", {}):
+		if int(R.reserved[p]) > 0:
+			out.reserved[int(p)] = int(R.reserved[p])
 	out.explored = _by_player(R.get("explored", {}), func(v): return v.map(func(x): return int(x)))
 	out.wars = R.get("wars", []).map(func(w): return [int(w[0]), int(w[1])])
 	out.alliances = R.get("alliances", []).map(func(w): return [int(w[0]), int(w[1])])
 	d.preset = out
 	d.quests = d.get("quests", []).map(func(Q): return {"id": str(Q.get("id", "")), "kind": str(Q.get("kind", "main")),
 		"title": str(Q.get("title", "")), "text": str(Q.get("text", "")), "status": str(Q.get("status", "hidden"))})
+	d.behaviors = d.get("behaviors", []).map(behavior)
 	var T := []
 	for t in d.get("triggers", []):
 		T.append({"id": str(t.get("id", "")), "name": str(t.get("name", "")), "repeat": bool(t.get("repeat", false)),
@@ -369,6 +376,17 @@ static func check(sc: Dictionary) -> Array:
 		if not ok_st.has(Q.status):
 			errs.append("quest %s starts %s" % [Q.id, Q.status])
 	var asks := asks_of(sc)
+	var behs: Array = sc.get("behaviors", []).map(func(b): return b.id)
+	for i in sc.computers.size():
+		if str(sc.computers[i].get("behavior", "")) != "" and not behs.has(sc.computers[i].behavior):
+			errs.append("Player %d: no such AI behavior (%s)" % [i + 2, sc.computers[i].behavior])
+	for B in sc.get("behaviors", []):
+		var bn := "Behavior \"%s\"" % (B.name if B.name != "" else B.id)
+		for pn in B.attacks:
+			if B.attacks[pn].type == "with" and (int(B.attacks[pn].third) < 1 or int(B.attacks[pn].third) > 1 + sc.computers.size() or int(B.attacks[pn].third) == pn):
+				errs.append("%s: no nation picked to follow into war" % bn)
+		if B.want.any(func(p): return B.avoid.has(p)):
+			errs.append("%s: a province it wants is also one it won't expand to" % bn)
 	var tids := {}
 	for T in sc.get("triggers", []):
 		var nm := "trigger \"%s\"" % (T.name if T.name != "" else T.id)
@@ -384,16 +402,16 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: there's no Player %d" % [nm, int(c.get("player", 1))])
 			elif c.kind == "choice" and not asks.any(func(a): return a.what == str(c.get("what", "")) and a.answers.any(func(x): return x[0] == str(c.get("answer", "")))):
 				errs.append("%s: no such choice or answer (%s)" % [nm, c.get("what", "")])
-			elif c.kind in ["invaded", "declared"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+			elif c.kind in ["invaded", "declared", "met"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for \"%s\"" % [nm, c.kind])
-			elif c.kind in ["alliance", "war", "met", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+			elif c.kind in ["alliance", "war", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
 			elif c.kind in ["explored", "bandits_killed", "holds"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
 				errs.append("%s: no province picked" % nm)
 		for e in T.effects:
 			if not EFFECTS.has(e.kind):
 				errs.append("%s: no such effect %s" % [nm, e.kind])
-			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
+			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify", "give_prov", "explore", "lock"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(e.get("player", 1))])
 			elif ORDER_EFFECTS.has(e.kind) and (int(e.get("player", 1)) < 2 or int(e.get("player", 1)) > players):
 				errs.append("%s: only a computer nation takes that order (%s)" % [nm, e.kind])
@@ -404,12 +422,18 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no nation picked to follow into war" % nm)
 			elif e.kind == "stance" and (int(e.get("other", 0)) < 0 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
 				errs.append("%s: no other player for the alliance answers" % nm)
+			elif e.kind == "behavior" and not behs.has(str(e.get("what", ""))):
+				errs.append("%s: no such AI behavior (make one on the AI tab)" % nm)
+			elif e.kind == "give_prov" and ([sc.player.start] + sc.computers.map(func(c): return c.start)).has(int(e.get("prov", -1))):
+				errs.append("%s: a capital can't change hands this way" % nm)
+			elif e.kind == "lock" and (int(e.get("other", 0)) < 0 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
+				errs.append("%s: no other player picked (%s)" % [nm, e.kind])
 			elif e.kind == "way" and way_edge(w.edges, int(e.get("prov", -1)), int(e.get("to", -1))) < 0:
 				errs.append("%s: no river, mountains or trees between the two provinces for a way to go through" % nm)
 			elif e.kind == "ask" and (str(e.get("what", "")) == "" or answers_of(e).size() < 2):
 				errs.append("%s: a choice needs a name and at least two answers" % nm)
-			elif e.kind in ["spawn_unit", "spawn_building", "mob"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
-				errs.append("%s: no province picked to spawn in" % nm)
+			elif e.kind in ["spawn_unit", "spawn_building", "mob", "give_prov", "explore"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
+				errs.append("%s: no province picked" % nm)
 			elif e.kind == "quest" and not qids.has(str(e.get("what", ""))):
 				errs.append("%s: no quest %s" % [nm, e.get("what", "")])
 			elif e.kind == "timer" and str(e.get("what", "")) == "":
@@ -432,7 +456,8 @@ static func start(sc: Dictionary, leader := "") -> Game:
 	for i in sc.computers.size():
 		ids[i + 2] = int(GameData.c("AI_IDS")[i])
 	g.scn = {"id": sc.id, "version": sc.version, "title": sc.title, "switches": sc.switches.duplicate(), "slots": ids,
-		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true), "banned": {}}
+		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true), "banned": {}, "kind": sc.kind,
+		"behaviors": sc.behaviors.duplicate(true), "reserved": sc.preset.reserved.duplicate()}
 	for pl in sc.preset.get("banned", {}):   # (0.45.0: by the game's own player ids)
 		if ids.has(pl):
 			g.scn.banned[ids[pl]] = sc.preset.banned[pl].duplicate()
@@ -545,8 +570,12 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 	for i in sc.computers.size():   # (0.47.6: who starts dormant; 0.47.8: whose soldiers are undead)
 		if bool(sc.computers[i].get("undead", false)) and g.nations.has(ids[i + 2]):
 			g.nations[ids[i + 2]].undead = true
-		if bool(sc.computers[i].get("dormant", false)) and g.nations.has(ids[i + 2]):
-			g.nations[ids[i + 2]].orders = {"dormant": true}
+		if not g.nations.has(ids[i + 2]):
+			continue
+		if str(sc.computers[i].get("behavior", "")) != "":   # (0.47.9)
+			_give_order(g, g.nations[ids[i + 2]], {"kind": "behavior", "what": sc.computers[i].behavior})
+		if bool(sc.computers[i].get("dormant", false)):
+			_give_order(g, g.nations[ids[i + 2]], {"kind": "state", "type": "dormant"})
 	g.scn_run.events = []   # (the wars it starts with weren't declared)
 	for id in used:
 		var it = Quests.item(id)
@@ -626,7 +655,8 @@ static func place_worker(g: Game, o: int, p: int, what: String) -> void:
 
 ## A finished building of type on a free plot of nation o's province p; an empty province becomes o's outpost
 ## first. Returns whether it was built (no: someone else's province, no plot left, or no such building).
-static func place_building(g: Game, o: int, p: int, type: String) -> bool:
+## reserved (0.47.9: a trigger's building): it goes on a plot reserved there, when there is one.
+static func place_building(g: Game, o: int, p: int, type: String, reserved := false) -> bool:
 	if not g.BUILD_DEFS.has(type) or p < 0 or p >= g.G.provs.size() or g.G.provs[p].get("lake", false):
 		return false
 	if not g.buildings.has(p):
@@ -638,12 +668,17 @@ static func place_building(g: Game, o: int, p: int, type: String) -> bool:
 	var used := {}
 	for x in g.extras.get(p, []):
 		used[int(x.slot)] = true
-	var plots: int = GameData.c("PLOTS_BY_STAGE")[mini(int(g.buildings[p].get("stage", 0)), 2)]
-	if used.size() >= plots:
-		return false
+	var kept := g.reserved_plots(p)
+	var plots: int = GameData.c("PLOTS_BY_STAGE")[mini(int(g.buildings[p].get("stage", 0)), 2)] - (0 if reserved else kept)
 	var k := 0
-	while used.has(k):
-		k += 1
+	if reserved and kept > 0 and not used.has(g.plot_cap(p)):   # (the first plot past those anyone may use: no Mason can be at it)
+		k = g.plot_cap(p)
+		g.scn.reserved[p] = kept - 1
+	else:
+		if used.size() >= plots:
+			return false
+		while used.has(k):
+			k += 1
 	if not g.extras.has(p):
 		g.extras[p] = []
 	g.extras[p].append({"type": type, "slot": k, "born": -10})
@@ -671,6 +706,12 @@ static func place_building(g: Game, o: int, p: int, type: String) -> bool:
 # 0.47.7: cause holds (prov: the nation owns that province); effect way (player: whose doing, prov, to, type: open |
 #   close): a bridge over the river, an Underground Passage through the mountains or a path through the trees between them.
 # 0.47.8: effect mob (prov, what: a MOBS kind, "gang:<design>" or "ghoul:<design>", n, item: the relic they carry or "").
+# 0.47.9, effects: behavior (a computer nation; what: a behavior's id: it replaces all its orders), give_prov (player: the new
+#   owner, prov; never a capital), explore (player, prov), meet (player, other), lock (player, other or everyone (0), what: ACTS,
+#   type: prohibit | allow). Behaviors: {"id", "name", "ai": rule set or "", "dormant", "prio": {PRIOS: LEVELS}, "max": provinces
+#   (0: by its difficulty), "want": [prov], "avoid": [prov], "guard": prov or -1, "stances": {player or 0: STANCES}, "attacks":
+#   {player: {"type", "n", "third"}}, "war_at": percent of their power it goes to war at (0: by its difficulty), "posture",
+#   "demand", "help": [player]}. spawn_building uses the province's reserved plots first (preset.reserved {prov: n}).
 # A trigger fires when its causes come true (a repeating one again each time they come true after being false); its
 # effects run in order, a wait holding the rest back (game time: paused, it waits too).
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
@@ -681,7 +722,16 @@ const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored"
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
-	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way", "mob"]
+	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way", "mob",
+	"behavior", "give_prov", "explore", "meet", "lock"]
+## 0.47.9: what an AI behavior (sc.behaviors) can say, besides what the effects above do: [[id, what the editor shows]].
+const LEVELS := [["none", "None at all"], ["low", "Low"], ["normal", "Normal"], ["high", "High"]]
+const PRIOS := [["expand", "Expansion"], ["economy", "Economy"], ["army", "Army"], ["research", "Research"]]
+const POSTURES := [["normal", "By its difficulty"], ["defend", "Defends its own land only"], ["attack", "Goes on the attack"]]
+## 0.47.9: the diplomatic actions a trigger can prohibit (Scenario.lock_why).
+const ACTS := [["ally_end", "Ending their alliance"], ["ally", "Making an alliance"], ["declare", "Declaring war"], ["join", "Joining a war against them"],
+	["peace", "Making peace"], ["proclaim", "Proclaiming or renouncing an enemy"], ["gift", "Gifts"], ["flirt", "Flirting"], ["growl", "Growling"], ["bribe", "Bribes"],
+	["access", "Military access"], ["share", "Sharing contacts"], ["trade", "Trade Networks"], ["crime", "Organized Crime"], ["spy", "Spying"], ["all", "Every diplomatic action"]]
 ## 0.47.6: what the effects that steer a computer nation can say: [[id, what the editor shows]].
 const STATES := [["dormant", "Dormant (no income, does nothing)"], ["awake", "Awake"]]
 const ATTACKS := [["normal", "By its own judgment"], ["never", "Never"], ["period", "Periodically: this many seconds after a truce ends"],
@@ -691,8 +741,8 @@ const DEMANDS := [["normal", "By its own judgment"], ["land", "Land"], ["gold", 
 const STANCES := [["normal", "By its own opinion"], ["always", "Always friend"], ["neutral", "Always neutral"], ["enemy", "Always enemy"],
 	["never", "By its opinion, but never allies"]]
 const MOODS := [["any", "However it went"], ["good", "They liked it"], ["bad", "They took it badly"]]
-const ORDER_EFFECTS := ["state", "plays_as", "attack", "demand", "stance", "guard", "help"]   # (a computer nation's only)
-const PAIR_EFFECTS := ["ally", "unally", "declare_war", "peace", "attack", "help"]   # (toward another nation)
+const ORDER_EFFECTS := ["behavior", "state", "plays_as", "attack", "demand", "stance", "guard", "help"]   # (a computer nation's only)
+const PAIR_EFFECTS := ["meet", "ally", "unally", "declare_war", "peace", "attack", "help"]   # (toward another nation)
 ## 0.47.7: what a way through each kind of closed border is (Game.paths).
 const WAYS := {"river": "bridge", "mountains": "tunnel", "ruins": "tunnel", "trees": "forest", "palms": "forest"}
 const EVENTS := ["declared", "flirt", "growl"]   # (causes that are true for the moment it happens)
@@ -870,6 +920,8 @@ static func cause(g: Game, c: Dictionary) -> bool:
 		"holds":
 			return o != 0 and g.nation_of(int(c.get("prov", -1))) == o
 		"met":
+			if int(c.get("other", 0)) == 0:   # (0.47.9: anyone at all)
+				return o != 0 and g.live_nations().any(func(x): return x != o and g.has_met(o, x))
 			return o != 0 and g.has_met(o, nation(g, c.get("other", 0)))
 		"power":
 			return _cmp(c, g.nation_shown_power(o))
@@ -947,7 +999,7 @@ static func effect(g: Game, e: Dictionary) -> void:
 				place_troops(g, o, p, {what: n})
 		"spawn_building":
 			if o != 0:
-				place_building(g, o, int(e.get("prov", -1)), what)
+				place_building(g, o, int(e.get("prov", -1)), what, true)
 		"resource":
 			var st: Dictionary = _stock(g, o)
 			if st.has(what):
@@ -970,6 +1022,21 @@ static func effect(g: Game, e: Dictionary) -> void:
 			_event(g, ev)
 		"ally", "unally", "declare_war", "peace":
 			_pair_now(g, str(e.kind), o, nation(g, e.get("other", 0)))
+		"give_prov":
+			_give_prov(g, o, int(e.get("prov", -1)))
+		"explore":
+			var ep := int(e.get("prov", -1))
+			if ep >= 0 and ep < g.G.provs.size():
+				if o == Game.HOST:
+					g.in_seat(o, func():
+						g.known[ep] = true
+						g.compute_fog())
+				elif g.nations.has(o):
+					g.nations[o].surveyed[ep] = true
+		"meet":
+			_meet(g, o, nation(g, e.get("other", 0)))
+		"lock":
+			_lock(g, o, nation(g, e.get("other", 0)), what, str(e.get("type", "prohibit")) == "prohibit")
 		"mob":
 			var sp := what.split(":")
 			var id := str(e.get("item", ""))
@@ -986,6 +1053,135 @@ static func effect(g: Game, e: Dictionary) -> void:
 
 # ---------------------------------------------------------------------------------------------------------------------
 # 0.47.6: choices, and what a scenario tells its computer nations (N.orders, saved with the nation)
+
+## Province p becomes nation o's: an empty one its outpost, another's as if won in a peace (its buildings stay). A capital
+## can't be given away.
+static func _give_prov(g: Game, o: int, p: int) -> void:
+	if o == 0 or not g.alive_nation(o) or p < 0 or p >= g.G.provs.size() or g.G.provs[p].get("lake", false) or g.nation_of(p) == o:
+		return
+	var from := g.nation_of(p)
+	if from != 0 and g.capital_of(from) == p:
+		return
+	if g.buildings.has(p):
+		g.transfer_prov(p, o)
+	else:
+		g.buildings[p] = {"stage": 0, "born": -10, "owner": o}
+		if o == Game.HOST:
+			g.surveyed[p] = -10
+			g.known[p] = true
+		elif g.nations.has(o):
+			g.nations[o].surveyed[p] = true
+	g.evict_armies()
+	g.compute_income()
+	g.compute_fog()
+	if o == Game.HOST:
+		g.toast("%s is yours now." % g.prov_name(p))
+	elif from == Game.HOST:
+		g.toast("%s now belongs to the %s." % [g.prov_name(p), g.player_info(o).name], true)
+
+
+## Nations a and b meet, as if a Wayfinder had found them.
+static func _meet(g: Game, a: int, b: int) -> void:
+	if a == 0 or b == 0 or a == b or not g.alive_nation(a) or not g.alive_nation(b) or g.has_met(a, b):
+		return
+	if a != Game.HOST and b != Game.HOST:
+		g.ai_met[Game.pair_key(a, b)] = true
+		return
+	var x := b if a == Game.HOST else a
+	g.in_seat(Game.HOST, func(): g.meet_nation(x))
+
+
+## Nation a may no longer (or again) do act toward b, or toward anyone (b 0).
+static func _lock(g: Game, a: int, b: int, act: String, on: bool) -> void:
+	if a == 0:
+		return
+	if not g.scn_run.has("locks"):
+		g.scn_run.locks = {}
+	var L: Dictionary = g.scn_run.locks
+	var k := "%d>%d" % [a, b]
+	if on:
+		if not L.has(k):
+			L[k] = {}
+		L[k][act] = true
+	elif act == "all":   # (everything allowed again: with everyone means with each of them too)
+		for x in L.keys():
+			if x == k or (b == 0 and str(x).begins_with("%d>" % a)):
+				L.erase(x)
+	elif L.has(k):
+		L[k].erase(act)
+
+
+## Why nation a may not do act (ACTS) toward b in this mission ("" when it may). Ending an alliance and making peace are both
+## sides' doing: a lock on either holds.
+static func lock_why(g: Game, a: int, b: int, act: String) -> String:
+	var L: Dictionary = g.scn_run.get("locks", {})
+	if L.is_empty():
+		return ""
+	var keys := ["%d>%d" % [a, b], "%d>0" % a]
+	if act in ["ally_end", "peace"]:
+		keys += ["%d>%d" % [b, a], "%d>0" % b]
+	for k in keys:
+		if L.has(k) and (L[k].has(act) or L[k].has("all")):
+			return "Not possible right now"
+	return ""
+
+
+## The lock (ACTS) that a button of the Diplomacy window, or dx_act's act, comes under.
+static func lock_of(g: Game, a: int, b: int, act: String) -> String:
+	if act == "ally":
+		return "ally_end" if g.allied(a, b) else "ally"
+	return "access" if act in ["grant", "ask", "giveback"] else act
+
+
+## 0.47.9: what nation N's behavior says of its priority k (PRIOS): LEVELS, "normal" when nothing.
+static func prio(N: Dictionary, k: String) -> String:
+	return str(N.get("orders", {}).get("ai", {}).get("prio", {}).get(k, "normal"))
+
+
+## What nation N's behavior says about k ("want", "avoid", "max", "war_at", "posture"), or dflt.
+static func ai_say(N: Dictionary, k: String, dflt):
+	return N.get("orders", {}).get("ai", {}).get(k, dflt)
+
+
+## Nation N takes up behavior B: it replaces every order it had.
+static func apply_behavior(g: Game, N: Dictionary, B: Dictionary) -> void:
+	var told := told_enemy(g, N.id)
+	N.orders = {"ai": {"id": B.id, "prio": B.prio.duplicate(), "max": B.max, "want": B.want.duplicate(), "avoid": B.avoid.duplicate(), "war_at": B.war_at, "posture": B.posture}}
+	N.warPlan = null
+	if B.ai != "":
+		_give_order(g, N, {"kind": "plays_as", "what": B.ai})
+	if B.dormant:
+		_give_order(g, N, {"kind": "state", "type": "dormant"})
+	for n in B.stances:
+		if nation(g, n) != N.id and (n == 0 or nation(g, n) != 0):
+			_give_order(g, N, {"kind": "stance", "other": n, "type": B.stances[n]})
+	if told != 0 and told_enemy(g, N.id) != told and g.enemy_of(N.id) == told:
+		g.renounce_enemy(N.id)   # (the enemy the old behavior told it to have)
+	for n in B.attacks:
+		if nation(g, n) != N.id and (n == 0 or nation(g, n) != 0):
+			_give_order(g, N, {"kind": "attack", "other": n, "type": B.attacks[n].type, "n": B.attacks[n].n, "third": B.attacks[n].third})
+	_give_order(g, N, {"kind": "demand", "type": B.demand})
+	_give_order(g, N, {"kind": "guard", "prov": B.guard})
+	for n in B.help:
+		if nation(g, n) != N.id:
+			_give_order(g, N, {"kind": "help", "other": n, "type": "on"})
+
+
+## A behavior with everything in it (the editor's "new" one is {} with an id).
+static func behavior(b: Dictionary) -> Dictionary:
+	var out := {"id": str(b.get("id", "")), "name": str(b.get("name", "")), "ai": str(b.get("ai", "")), "dormant": bool(b.get("dormant", false)), "prio": {},
+		"max": int(b.get("max", 0)), "want": b.get("want", []).map(func(p): return int(p)), "avoid": b.get("avoid", []).map(func(p): return int(p)),
+		"guard": int(b.get("guard", -1)), "stances": {}, "attacks": {}, "war_at": int(b.get("war_at", 0)), "posture": str(b.get("posture", "normal")),
+		"demand": str(b.get("demand", "normal")), "help": b.get("help", []).map(func(n): return int(n))}
+	for k in PRIOS:
+		out.prio[k[0]] = str(b.get("prio", {}).get(k[0], "normal"))
+	for n in b.get("stances", {}):
+		out.stances[int(n)] = str(b.stances[n])
+	for n in b.get("attacks", {}):
+		var x: Dictionary = b.attacks[n]
+		out.attacks[int(n)] = {"type": str(x.get("type", "never")), "n": float(x.get("n", 0)), "third": int(x.get("third", 0))}
+	return out
+
 
 ## The border between provinces p and q in the edges E: its index (-1: none that a way can go through).
 static func way_edge(E: Array, p: int, q: int) -> int:
@@ -1130,6 +1326,10 @@ static func _give_order(g: Game, N: Dictionary, e: Dictionary) -> void:
 	var type := str(e.get("type", ""))
 	var other := nation(g, e.get("other", 0))
 	match str(e.kind):
+		"behavior":
+			for B in g.scn.get("behaviors", []):
+				if B.id == str(e.get("what", "")):
+					apply_behavior(g, N, B)
 		"state":
 			O.dormant = type == "dormant"
 		"plays_as":
