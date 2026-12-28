@@ -14,7 +14,9 @@ pictures for social media. Details by topic below.
 - Effects "give_prov" (never a capital), "explore", "meet", "lock" (player, other, what: Scenario.ACTS or all, type prohibit | allow). Scenario.lock_why is asked by declare_why, war_join_why, make_peace (orders), dx_act, dip_request; ending an alliance and making peace hold both ways, and a held alliance doesn't end over a low opinion. Triggers themselves are never held. Cause "met" with other 0 = anyone.
 - preset.reserved {prov: n}: plot_cap is n lower for everyone; only "spawn_building" builds there (g.reserved_plots). Unreserved spawning in a full province still does nothing.
 - scenario_hud: messages no longer list quests; the objectives box is hidden when scn.kind == "campaign" (custom games keep it).
-- Editor: AI tab, Setup "Reserve plot", Triggers window "Arrange" (one line each, drag and drop), up / down for causes and effects too, every refresh keeps its scroll place. Province pts are [x, y] pairs: draw them with _outline(P), NOT PackedVector2Array(P.pts) (gives zeros; the older overlay highlights still do that, reported to Daniel, not fixed).
+- Editor: AI tab, Setup "Reserve plot", Triggers window "Arrange" (one line each, drag and drop), up / down for causes and effects too, every refresh keeps its scroll place. Province pts are [x, y] pairs: draw them with _outline(P), NOT PackedVector2Array(P.pts) (gives zeros: the selected, explored, brush and shape highlights were invisible from 0.24.0 until this version).
+- Ai.gar_strength(g, p, enemies): a garrison in raw_strength terms, counted in war_goal0, war_goal_v100 (raids) and danger_for (so routes go round forts too strong). Six Moderate wars: fights with a garrison the attacker was too weak for 45 -> 4 (tests/_gar.gd, not in git).
+- OPEN, reported to Daniel: Game.garrison_design checks Quests.gear_unlocked for weapons only, not armors and shields, so every garrison wears quest gear (Siegebreaker Runeplate + Shield of Sham; dragon5; mithril5) from the start.
 - tests/run_tests.gd awaits run(), so a test may wait for frames. tests/test_v0479.gd.
 
 ## 2026-12-28: 0.47.8 (creatures and Ghouls in scenarios)

@@ -17,6 +17,7 @@ func run() -> Array:
 	_locks(errs)
 	_behavior(errs)
 	_plays(errs)
+	_garrisons(errs)
 	_format(errs)
 	await _hud(errs)
 	await _editor(errs)
@@ -271,6 +272,33 @@ func _plays(errs: Array) -> void:
 		out_there = out_there or g.units.any(func(u): return u.kind == "army" and u.owner == r and g.nation_of(u.prov) == a and not u.moving)
 	if out_there:
 		errs.append("plays: it defends only, and marched into the enemy's land")
+
+
+## A computer at war counts a capital's garrison: a lone soldier isn't sent into it or through it, a big army is.
+func _garrisons(errs: Array) -> void:
+	for n in [1, 200]:
+		var g := Scenario.start(_sc())
+		var a: int = g.scn.slots[2]
+		var b: int = g.scn.slots[3]
+		g.units = g.units.filter(func(u): return u.kind != "army")
+		g.declare_war(a, b, true)
+		var cap: int = g.capital_of(b)
+		g.gar_sync(cap)
+		if Ai.gar_strength(g, cap, [b]) <= 0.0 or Ai.gar_strength(g, cap, []) != 0.0:
+			errs.append("garrisons: strength %s" % Ai.gar_strength(g, cap, [b]))
+		var from := -1
+		for q in g.open_nbr[cap]:
+			from = q.q
+		if from < 0:
+			errs.append("garrisons: no way into the capital")
+			return
+		Scenario.place_troops(g, a, from, {"d-sword": n})
+		var N: Dictionary = g.nations[a]
+		var u: Dictionary = Ai.armies(g, N)[0]
+		var goal := Ai.war_goal0(g, N, u, [b], "moderate")
+		var shy: bool = Ai.danger_for(g, N, g.raw_strength([u])).has(cap)
+		if (goal == cap) != (n > 1) or shy != (n == 1):
+			errs.append("garrisons: %d soldiers next to a held capital: goal %d (capital %d), avoided %s" % [n, goal, cap, shy])
 
 
 func _format(errs: Array) -> void:

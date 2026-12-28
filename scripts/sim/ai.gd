@@ -2546,6 +2546,22 @@ static func stack_of(W: Dictionary, p: int) -> float:
 	return W.stacks.get(p, 0.0)
 
 
+## 0.47.9: how strong the garrison is that an army of these enemies' foe would have to fight in province p, measured as
+## raw_strength measures armies. (The checks below used to count armies alone, so single soldiers marched into capitals.)
+static func gar_strength(g: Game, p: int, enemies: Array) -> float:
+	if not Duel.ON or not g.buildings.has(p) or g.occ.has(p):
+		return 0.0
+	var B: Dictionary = g.buildings[p]
+	var o := int(B.owner)
+	if int(B.stage) < 1 or not enemies.has(o) or not g.is_nation(o):
+		return 0.0
+	var n := int(B.get("gar", 0)) if B.get("garO") != null and int(B.garO) == o else g.gar_max(p)
+	if n <= 0:
+		return 0.0
+	var st := g.garrison_stats(o)
+	return n * st.atk * float(st.get("str", 1.0)) * (st.hp / 30.0) / (1 - st.get("red", 0.0))
+
+
 # web: v100.js aiWarPlan (+ v101.js the rally point), recomputed twice a second
 static func war_plan(g: Game, N: Dictionary, enemies: Array) -> Dictionary:
 	var key := floori(g.t * 2)
@@ -2599,6 +2615,11 @@ static func danger_for(g: Game, N: Dictionary, st: float) -> Dictionary:
 	for p in stacks:
 		if stacks[p] >= st * AI_ENGAGE:
 			out[p] = true
+	var foes := g.enemies_of(N.id)
+	if not foes.is_empty():   # (0.47.9: forts and capitals whose garrison is too strong: the way round them, not through)
+		for p in g.buildings:
+			if gar_strength(g, p, foes) > st * 0.9:
+				out[p] = true
 	var gangs := {}
 	for v in g.units:
 		if v.kind == "army" and v.get("bandit", false) and g.troop_count(v) > 0:
@@ -2663,7 +2684,7 @@ static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, dif
 			elif g.occ.has(p) and not f:
 				goals.append([p, 1.0])
 		elif offense and enemies.has(b.owner) and g.occ.get(p, 0) != N.id:
-			var f2: float = foe_in.call(p)
+			var f2: float = foe_in.call(p) + gar_strength(g, p, enemies)
 			if f2 <= st * 0.9:
 				goals.append([p, 0.5 if want.has(p) else 1.5 if b.stage == 2 else 2.0])
 	var best := -1
@@ -2710,7 +2731,7 @@ static func war_goal_v100(g: Game, N: Dictionary, a: Dictionary, enemies: Array)
 	for p in g.buildings:
 		if not d.has(p) or danger.has(p):
 			continue
-		var held := stack_of(W, p)
+		var held := stack_of(W, p) + gar_strength(g, p, enemies)
 		if held > st * 0.5:
 			continue
 		var b: Dictionary = g.buildings[p]

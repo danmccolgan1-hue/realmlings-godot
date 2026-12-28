@@ -1769,10 +1769,10 @@ func _draw_overlay() -> void:
 	var G: Dictionary = preview.G
 	var font := ThemeDB.fallback_font
 	for p in painting:
-		overlay.draw_colored_polygon(PackedVector2Array(G.provs[p].pts), Color(1, 1, 1, 0.35))
+		overlay.draw_colored_polygon(_outline(G.provs[p]), Color(1, 1, 1, 0.35))
 	if tool == "explore":
 		for p in sc.preset.explored.get(1, []):
-			overlay.draw_colored_polygon(PackedVector2Array(G.provs[p].pts), Color(1, 0.9, 0.3, 0.3))
+			overlay.draw_colored_polygon(_outline(G.provs[p]), Color(1, 0.9, 0.3, 0.3))
 	if tool == "behland" and not beh_pick.is_empty() and int(beh_pick.i) < sc.behaviors.size():   # 0.47.9: the land a behavior wants (green), won't take (red)
 		for x in [["want", Color(0.3, 1, 0.4, 0.4)], ["avoid", Color(1, 0.25, 0.2, 0.4)]]:
 			for p in sc.behaviors[int(beh_pick.i)][x[0]]:
@@ -1811,7 +1811,7 @@ func _draw_overlay() -> void:
 			if str(gg.get("drop", "")) != "":
 				overlay.draw_circle(c2 + Vector2(mk, -mk), mk * 0.45, Color("#ffe066"))
 	if selected >= 0 and selected < G.provs.size():
-		var pts := PackedVector2Array(G.provs[selected].pts)
+		var pts := _outline(G.provs[selected])
 		pts.append(pts[0])
 		overlay.draw_polyline(pts, Color("#ffe066"), 6.0 / cam.zoom.x)
 	var w: Dictionary = sc.map
@@ -1848,7 +1848,7 @@ func _draw_overlay() -> void:
 		overlay.draw_circle(shape_from[1], dot * 1.5, Color("#ff7b5a"))
 		overlay.draw_line(shape_from[1], get_global_mouse_position(), Color("#ff7b5a"), 4.0 / cam.zoom.x)
 	if tool == "merge" and shape_from.size() == 1 and shape_from[0] < G.provs.size():
-		overlay.draw_colored_polygon(PackedVector2Array(G.provs[shape_from[0]].pts), Color(1, 0.6, 0.3, 0.35))
+		overlay.draw_colored_polygon(_outline(G.provs[shape_from[0]]), Color(1, 0.6, 0.3, 0.35))
 	var starts := [[1, sc.player.start]]
 	for i in sc.computers.size():
 		starts.append([i + 2, sc.computers[i].start])
