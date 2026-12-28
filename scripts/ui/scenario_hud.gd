@@ -65,6 +65,8 @@ func setup(g: Game, h) -> void:
 	_fill_quests()
 	if str(g.scn_run.get("result", "")) != "":   # (a loaded game that had ended: its pop-up again)
 		_show_end(g.scn_run.result)
+	for ev in g.scn_run.get("asking", []):   # (0.47.6: a choice still waiting for its answer when the game was saved)
+		_on_event.call_deferred(ev)
 
 
 func _process(_dt: float) -> void:
@@ -73,7 +75,7 @@ func _process(_dt: float) -> void:
 		box.position.y = maxf(190.0, lc.position.y + lc.size.y + 10)
 	if game != null and not win_kept and Scenario.test_play == "" and Scenario.victory_sure(game):
 		win_kept = true   # (0.47.0: kept as soon as the victory trigger fires, so leaving before the card still opens the next mission)
-		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
+		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t, game.scn_run.get("choices", {}))
 	if visible and game != null and not game.scn_run.is_empty():
 		_fill_quests()
 	if visible and game != null and not game.vic.is_empty():
@@ -127,10 +129,10 @@ func _fill_quests() -> void:
 			kind = q.kind
 			list.add_child(_label("Main quests" if kind == "main" else "Side quests", 15, Color("#7a4b14")))
 		var done: bool = q.status != "active"
-		var l := _label(("%s  %s" % [q.title, STATUS_TEXT.get(q.status, "")]).strip_edges(), 16, Color("#6b6355") if done else UiKit.INK)
+		var l := _label(("%s  %s" % [CodexWindow.link_plain(q.title), STATUS_TEXT.get(q.status, "")]).strip_edges(), 16, Color("#6b6355") if done else UiKit.INK)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(300, 0)
-		l.tooltip_text = q.text
+		l.tooltip_text = CodexWindow.link_plain(q.text)
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		list.add_child(l)
 
@@ -145,7 +147,7 @@ func _label(t: String, size: int, col: Color) -> Label:
 
 func _on_event(ev: Dictionary) -> void:
 	match str(ev.kind):
-		"notify":
+		"notify", "ask":
 			_notify(ev)
 		"end":
 			_show_end(str(ev.result))
@@ -190,22 +192,36 @@ func _notify(ev: Dictionary) -> void:
 		# (0.45.4: the speaker's words come one at a time, bold in the speaker's color with a thin black outline)
 		speech = {"name": str(L.full) if L.get("campaign", false) else "%s the %s" % [L.name, L.title], "words": text,
 			"color": _say_color(str(ev.speaker), L), "pitch": 0.92 if str(L.get("sex", "m")) == "m" else 1.12}
+	var g := game
+	var ask: bool = str(ev.kind) == "ask"   # (0.47.6: a choice: its answers in place of Continue)
+	if speech.is_empty():   # (0.47.6: links work without a speaker too)
+		text = CodexWindow.link_bbcode(text)
 	var Q := Scenario.shown_quests(game).filter(func(q): return q.status == "active")
 	var rest := ""
-	if not Q.is_empty():
-		rest = "\n\n" + "\n".join(Q.map(func(q): return "• %s%s" % [q.title, (": " + q.text) if q.text != "" else ""]))
+	if not ask and not Q.is_empty():
+		rest = "\n\n" + "\n".join(Q.map(func(q): return "• " + CodexWindow.link_bbcode("%s%s" % [q.title, (": " + q.text) if q.text != "" else ""])))
 		text += rest
 	if not speech.is_empty():
 		speech.rest = rest
 	pauses += 1
 	game.paused = true
-	var close := func(_id):
+	var close := func(id):
+		if game != g:
+			return
 		pauses -= 1
+		if ask and not ev.answers.any(func(a): return a[0] == id):   # (closed without an answer: it asks again)
+			if g.scn_run.get("asking", []).any(func(x): return x.what == ev.what):
+				_notify.call_deferred(ev)
+			return
+		if ask:
+			g.do("scenario_choice", [str(ev.what), id])
 		if pauses <= 0 and (end_panel == null or not end_panel.visible):
 			pauses = 0
 			game.paused = false
 	var title := str(ev.title) if str(ev.title) != "" else str(game.scn.get("title", ""))
 	var choices := [{"id": "ok", "label": "Continue", "why": null}]
+	if ask:
+		choices = ev.answers.map(func(a): return {"id": a[0], "label": a[1], "why": null, "must": true})
 	if hud.dialog.visible:
 		hud.dialog_queue.append([title, text, choices, close, pics, speech])
 	else:
@@ -228,7 +244,7 @@ func _show_end(result: String, title := "", sub_text := "", stats := {}, ranking
 	end_panel.add_child(v)
 	var win := result == "victory"
 	if win and Scenario.test_play == "":   # (0.28.0: the profile remembers it; not the editor's Test Play)
-		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t)
+		Progress.record_win(str(game.scn.get("id", "")), int(game.scn.get("version", 1)), game.t, game.scn_run.get("choices", {}))
 	if win:   # (0.47.5: every Victory card, a mission's or a custom game's, with the theme of the race on its picture)
 		Sound.play("victory_" + str(game.race(Game.LOCAL)))
 	var head := _label(title if title != "" else ("Victory!" if win else "Defeat"), 40, Color("#7a4b14") if win else Color("#7d2a22"))

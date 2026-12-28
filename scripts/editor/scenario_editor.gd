@@ -100,6 +100,8 @@ var f_kind: OptionButton
 var f_blurb: TextEdit
 var f_order: SpinBox
 var f_needs: LineEdit
+var f_after: OptionButton   # 0.47.6: the mission and the choice in it that open this one
+var after_list := []        # [[text, {mission, what, answer}]]: every campaign mission and answer there is
 var f_open: OptionButton
 var f_name: LineEdit
 var tool_btns := {}      # tool -> Button (toggles in one group)
@@ -314,6 +316,12 @@ func _build_scenario_tab(v: VBoxContainer) -> void:
 	f_needs = _edit("ids, with commas", func(t): _set_meta("needs", Array(t.split(",", false)).map(func(x): return x.strip_edges()).filter(func(x): return x != "")))
 	f_needs.tooltip_text = "Scenarios (by id) that must be won before this one opens"
 	_row(v, "Needs won", f_needs)
+	f_after = OptionButton.new()
+	f_after.fit_to_longest_item = false
+	f_after.clip_text = true
+	f_after.tooltip_text = "A branch of the campaign: this mission opens only after that one is won, with that choice made in it. Missions behind the other answers stay hidden until they are won that way too."
+	f_after.item_selected.connect(func(i): _set_meta("after", f_after.get_item_metadata(i)))
+	_row(v, "Opens after", f_after)
 	f_blurb = TextEdit.new()
 	f_blurb.custom_minimum_size = Vector2(0, 80)
 	f_blurb.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
@@ -609,6 +617,7 @@ func _edit(ph: String, f: Callable, text := "") -> LineEdit:
 
 
 func _fill_open() -> void:
+	_read_after()
 	f_open.clear()
 	for p in Scenario.list(save_dir):
 		f_open.add_item(p.get_file().get_basename())
@@ -618,6 +627,31 @@ func _fill_open() -> void:
 		f_open.disabled = true
 	else:
 		f_open.disabled = false
+
+
+## 0.47.6: "Opens after": the usual order, or one of the other campaign missions, by any win or by one answer.
+func _fill_after() -> void:
+	f_after.clear()
+	f_after.add_item("The mission before it (as usual)")
+	f_after.set_item_metadata(0, {})
+	var cur: Dictionary = sc.get("after", {})
+	var L := after_list.filter(func(x): return x[1].mission != sc.id)
+	if not cur.is_empty() and not L.any(func(x): return x[1] == cur):
+		L.append(["%s, choice %s, answer %s (not found)" % [cur.mission, cur.what, cur.answer], cur])
+	for x in L:
+		f_after.add_item(x[0])
+		f_after.set_item_metadata(f_after.item_count - 1, x[1])
+		if x[1] == cur:
+			f_after.select(f_after.item_count - 1)
+
+
+func _read_after() -> void:
+	after_list = []
+	for h in Progress.scenarios("campaign", save_dir):
+		after_list.append(["%s: won, whatever was chosen" % h.title, {"mission": h.id, "what": "", "answer": "1"}])
+		for a in h.asks:
+			for x in a.answers:
+				after_list.append(["%s: %s" % [h.title, x[1]], {"mission": h.id, "what": a.what, "answer": x[0]}])
 
 
 func _say(t: String) -> void:
@@ -669,6 +703,13 @@ func _fill_players() -> void:
 			ob.set_item_tooltip(j, rs[j][2])
 		ob.tooltip_text = "How this computer plays: its rule set (data/ai_rules.json)"
 		_row(v, "Plays as", ob)
+		var dz := _options([[false, "Awake"], [true, "Dormant until a trigger wakes it"]], C.get("dormant", false), func(on): _change(func():
+			if on:
+				sc.computers[i].dormant = true
+			else:
+				sc.computers[i].erase("dormant")))
+		dz.tooltip_text = "Dormant: no income, and it does nothing at all until a trigger with \"%s\" wakes it" % EFFECT_TEXT.state
+		_row(v, "At the start", dz)
 		_nation_rows(v, C.nation, C.race, func(f): _change(func(): f.call(sc.computers[i].nation)))
 		var sr := _start_row(n, C.start)
 		sr.add_child(_button("Remove", func(): _remove_computer(i), "Take this computer nation out (everything set up for it goes too)"))
@@ -757,6 +798,11 @@ func _remove_computer(i: int) -> void:
 			R[k] = out
 		for k in ["wars", "alliances"]:
 			R[k] = R[k].filter(func(w): return keep.call(w[0]) and keep.call(w[1])).map(func(w): return [shift.call(w[0]), shift.call(w[1])])
+		for T in sc.triggers:   # (0.47.6: the triggers' players move down with theirs; one that named this nation names no one: a problem to fix)
+			for e in T.causes + T.effects:
+				for k in ["player", "other", "third"]:
+					if e.has(k):
+						e[k] = -1 if int(e[k]) == n else shift.call(int(e[k]))
 		for_player = mini(for_player, 1 + sc.computers.size()))
 
 
@@ -1164,7 +1210,7 @@ func make_island(seed: String) -> bool:
 		_say("No island came out of seed \"%s\" with these settings: try another seed." % seed)
 		return false
 	_change(func():
-		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs}
+		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs, "after": sc.after}
 		var P: Dictionary = sc.player
 		var C: Array = sc.computers
 		sc = fresh
@@ -1205,6 +1251,7 @@ func _refresh(show: bool) -> void:
 	f_blurb.text = sc.blurb
 	f_order.set_value_no_signal(sc.get("order", 0))
 	f_needs.text = ", ".join(sc.get("needs", []))
+	_fill_after()
 	f_seed.text = str(sc.map.get("seed", f_seed.text))
 	f_provs.set_value_no_signal(sc.map.provinces.size())
 	var why := Scenario.check(sc)
@@ -1638,7 +1685,20 @@ func _draw_overlay() -> void:
 # =================================================================================================================
 # files and Test Play
 
+## 0.47.6: what is still being typed counts: the focused text box gives its text to the scenario before it is saved
+## or played (the buttons and Ctrl+S don't take the focus from it, and the panel then showed the old text again).
+func _commit_text() -> void:
+	if not is_inside_tree():
+		return
+	var fo := get_viewport().gui_get_focus_owner()
+	if fo != null and (fo is LineEdit or fo is TextEdit) and ui.is_ancestor_of(fo):
+		if fo.get_parent() is SpinBox:
+			fo.get_parent().apply()
+		fo.release_focus()
+
+
 func _save() -> void:
+	_commit_text()
 	var why: String = "" if sc.id != "" and sc.id.validate_filename() == sc.id else "Give the scenario an id first (letters, digits, - and _)."
 	if why != "":
 		_say(why)
@@ -1684,6 +1744,7 @@ func _open_briefing() -> void:
 
 
 func _test_play() -> void:
+	_commit_text()
 	var why := Scenario.check(sc)
 	if not why.is_empty():
 		_say("Fix the problems first (the Scenario tab lists them).")
@@ -1787,16 +1848,41 @@ func _process(dt: float) -> void:
 
 const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource": "Has resources", "tech": "Has researched",
 	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
-	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads"}
+	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
+	"choice": "The player chose", "met": "Has met", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
+	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
-	"tech": "Give research", "timer": "Start a timer", "wait": "Wait"}
+	"tech": "Give research", "timer": "Start a timer", "wait": "Wait",
+	"ask": "Message with a choice (pauses the game)", "state": "Put a nation to sleep, or wake it", "plays_as": "Change how a nation plays",
+	"attack": "When a nation attacks", "demand": "What a nation demands at 100 warscore", "stance": "Set a nation's attitude (friend, neutral, enemy)",
+	"ally": "Make an alliance now", "unally": "End an alliance now", "declare_war": "Declare war now", "peace": "Make peace now",
+	"guard": "Send a nation's armies to guard a province", "help": "Send help when enemies enter a nation's land"}
+## 0.47.6: a line under the ones that need explaining.
+const STEP_NOTE := {
+	"ask": "The answer is remembered by the choice's name: \"The player chose\" checks it in this mission, and a later mission can open by it (its Scenario tab).",
+	"flirt": "Leaders of the same race, a man and a woman. Set the trigger to Repeats to answer it every time.",
+	"growl": "Only a Swampling player can growl. Set the trigger to Repeats to answer it every time.",
+	"state": "Dormant: no income, no building, training, moving or diplomacy, even when attacked, until a trigger sets it Awake.",
+	"attack": "Works for every difficulty. Never during a truce, against an ally, or while dormant. No shared border needed, but its armies need an open way there: closed borders stop them, and so does the land of a nation they are neither allied nor at war with. An Easy nation goes on the offensive only when it is much the stronger.",
+	"stance": "Always friend: agrees to an alliance when asked, +100 opinion, and never attacks them, names them an enemy or joins a war against them. Two computer nations ally by themselves, again as soon as a truce is over.\nAlways neutral: no alliance, no attack, no joining wars against them; nothing changes its opinion.\nAlways enemy: proclaims them its enemy and never takes it back, −100 opinion, no alliance. When it attacks is its own judgment, or \"When a nation attacks\".",
+	"demand": "Taken at 100 warscore without asking; nothing is demanded before that.",
+	"declare_war": "At once: whatever the border, cost or truce; an alliance between them ends.",
+	"help": "The armies stay under their own nation's control. They join the war, leave what they guard to fight the invaders, and go back after. The nations must be allied to enter each other's land.",
+	"guard": "All its armies stand there while its own land is safe. Another nation's province needs an alliance to enter. No province: it stops guarding."}
 const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["player", "cmp", "n", "what"], "resource": ["player", "cmp", "n", "what"],
 	"tech": ["player", "what"], "provinces": ["player", "cmp", "n"], "explored": ["player", "prov"], "alliance": ["player", "other"],
-	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"]}
+	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
+	"choice": ["what", "answer"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
+	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
-	"tech": ["player", "what"], "timer": ["what", "type", "n"], "wait": ["n"]}
+	"tech": ["player", "what"], "timer": ["what", "type", "n"], "wait": ["n"],
+	"ask": ["what", "speaker", "title", "text", "answers"], "state": ["player", "type"], "plays_as": ["player", "what"],
+	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
+	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other"], "peace": ["player", "other"],
+	"guard": ["player", "prov"], "help": ["player", "other", "type"]}
+const ANYONE := {"invaded": "Anyone", "declared": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
 const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
 
@@ -2032,21 +2118,35 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 			continue
 		match k:
 			"player":
-				d.player = 1
+				d.player = 2 if not is_cause and (Scenario.ORDER_EFFECTS + Scenario.PAIR_EFFECTS).has(kind) and sc.computers.size() > 0 else 1
 			"other":
-				d.other = 2 if sc.computers.size() > 0 else 1
+				d.other = 0 if ANYONE.has(kind) and is_cause else 1 if d.get("player", 1) != 1 else 2 if sc.computers.size() > 0 else 1
 			"cmp":
 				d.cmp = "at_least"
 			"n":
-				d.n = 1.0
+				d.n = 0.0 if kind in ["flirt", "growl"] else 120.0 if kind == "attack" else 1.0
+			"answer":
+				d.answer = "1"
+			"mood":
+				d.mood = "any"
+			"third":
+				d.third = 0
+			"answers":
+				d.a = "Accept"
+				d.b = "Refuse"
 			"prov":
 				d.prov = -1
+			"what" when kind == "ask":
+				var k2 := 1
+				while Scenario.asks_of(sc).any(func(a): return a.what == "choice%d" % k2):
+					k2 += 1
+				d.what = "choice%d" % k2
 			"what":
 				d.what = _whats(kind, 1, is_cause)[0][0] if not _whats(kind, 1, is_cause).is_empty() else ""
 			"status":
 				d.status = "completed"
 			"type":
-				d.type = "countdown"
+				d.type = _types(kind)[0][0] if kind != "attack" else "period"
 			"speaker":
 				d.speaker = ""
 			_:
@@ -2056,6 +2156,22 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 
 func _pick_target(tgt: Dictionary) -> Dictionary:
 	return sc.triggers[tgt.trig][tgt.list][tgt.j]
+
+
+## The kinds a "type" picks from, for this effect.
+func _types(kind: String) -> Array:
+	match kind:
+		"state":
+			return Scenario.STATES
+		"attack":
+			return Scenario.ATTACKS
+		"demand":
+			return Scenario.DEMANDS
+		"stance":
+			return Scenario.STANCES
+		"help":
+			return [["on", "Send help from now on"], ["off", "Stop sending help"]]
+	return [["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"]]
 
 
 ## What a cause or effect of kind can name, for player n's race: [[id, text]] (a timer's name is typed instead).
@@ -2076,6 +2192,10 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k)])
 		"bandits", "bandits_killed":
 			return Scenario.BANDIT_KINDS
+		"choice":
+			return Scenario.asks_of(sc).map(func(a): return [a.what, a.what + ((": " + a.title) if a.title != "" else "")])
+		"plays_as":
+			return Ai.rule_sets().map(func(x): return [x[0], x[1]])
 		"quest":
 			return sc.quests.map(func(q): return [q.id, "%s: %s" % [q.id, q.title]])
 	return []
@@ -2102,27 +2222,61 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 		if e.get(k) != val:
 			_change(func(): sc.triggers[i][list][j][k] = val, false)
 	var players: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
+	if not cause and Scenario.ORDER_EFFECTS.has(e.kind):   # (0.47.6: only computer nations take orders)
+		players = players.slice(1)
+	var type := str(e.get("type", ""))
 	for k in (CAUSE_PARAMS if cause else EFFECT_PARAMS).get(e.kind, []):
 		match k:
+			"answer":
+				var AN := []
+				for a in Scenario.asks_of(sc):
+					if a.what == str(e.get("what", "")):
+						AN = a.answers
+				_row(box, "Answer", _options(AN, str(e.get("answer", "1")), func(x): set.call("answer", x)))
+			"mood":
+				_row(box, "How it went", _options(Scenario.MOODS, str(e.get("mood", "any")), func(x): set.call("mood", x)))
+			"third":
+				if type == "with":
+					var TH: Array = [[0, "(pick one)"]] + range(1, 2 + sc.computers.size()).filter(func(n): return not n in [int(e.get("player", 1)), int(e.get("other", 0))]).map(func(n): return [n, _player_name(n)])
+					_row(box, "After", _options(TH, int(e.get("third", 0)), func(x): set.call("third", x)))
+			"answers":
+				for ai in Scenario.ANSWERS.size():
+					var ak: String = Scenario.ANSWERS[ai]
+					_row(box, "Answer %d" % (ai + 1), _edit("a button's words" if ai < 2 else "(only when you want more)", func(t): set.call(ak, t), str(e.get(ak, ""))))
 			"player":
-				_row(box, "Player", _options(players, int(e.get("player", 1)), func(x): set.call("player", x)))
+				_row(box, "Whose land" if e.kind == "invaded" else "Nation" if not cause and players[0][0] != 1 else "Player", _options(players, int(e.get("player", 1)), func(x): set.call("player", x)))
 			"other":
-				_row(box, "With", _options(players, int(e.get("other", 2)), func(x): set.call("other", x)))
+				var OT: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
+				if ANYONE.has(e.kind):
+					OT.push_front([0, ANYONE[e.kind]])
+				var ol: String = {"attack": "Attacks", "stance": "Toward", "declare_war": "On", "declared": "On", "help": "Helps", "invaded": "Whose soldiers", "flirt": "Leader of", "growl": "Leader of"}.get(e.kind, "With")
+				_row(box, ol, _options(OT, int(e.get("other", 2)), func(x): set.call("other", x)))
 			"cmp":
 				_row(box, "How many", _options(CMP_TEXT, e.get("cmp", "at_least"), func(x): set.call("cmp", x)))
 			"n":
+				if e.kind == "attack" and type in ["never", "normal"]:
+					continue
 				var sp := _spin(-99999 if e.kind == "resource" else 0, 99999, int(e.get("n", 0)))
 				sp.value_changed.connect(func(x): set.call("n", float(x)))
-				_row(box, "Seconds" if e.kind in ["time", "timer", "wait"] else "Number", sp)
+				if e.kind in ["flirt", "growl"]:
+					sp.tooltip_text = "0: every time. 1: only the first time, 2: only the second…"
+				_row(box, "Seconds" if e.kind in ["time", "timer", "wait"] or (e.kind == "attack" and type != "power") else "Army Power" if e.kind in ["attack", "power"] else "Which time" if e.kind in ["flirt", "growl"] else "Number", sp)
 			"what":
-				if e.kind == "timer":
+				if e.kind == "ask":
+					_row(box, "Its name", _edit("a short name for this choice", func(t): set.call("what", t.strip_edges()), str(e.get("what", ""))))
+				elif e.kind == "timer":
 					_row(box, "Timer", _edit("its name", func(t): set.call("what", t.strip_edges()), str(e.get("what", ""))))
 				else:
 					var W := _whats(e.kind, int(e.get("player", 1)), cause)
+					if W.is_empty() and e.kind == "choice":
+						box.add_child(_wrap("No choices yet: add the effect \"%s\" to a trigger first." % EFFECT_TEXT.ask, 13))
+						continue
 					_row(box, "Which", _options(W, str(e.get("what", "")), func(x): set.call("what", x)))
 			"prov":
 				var pr := HBoxContainer.new()
-				pr.add_child(_label(_pname(int(e.get("prov", -1))) if int(e.get("prov", -1)) >= 0 else "no province yet", 14))
+				pr.add_child(_label(_pname(int(e.get("prov", -1))) if int(e.get("prov", -1)) >= 0 else "no longer" if e.kind == "guard" else "no province yet", 14))
+				if e.kind == "guard" and int(e.get("prov", -1)) >= 0:
+					pr.add_child(_button("None", func(): set.call("prov", -1), "It stops guarding"))
 				pr.add_child(_button("Pick…", func():
 					pick = {"trig": i, "list": list, "j": j}
 					_set_tool("pick"), "Then click the province on the map"))
@@ -2135,7 +2289,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				var st: Array = Scenario.MAIN_STATUS if qk == "main" else Scenario.SIDE_STATUS
 				_row(box, "Status", _options(st.map(func(x): return [x, x.capitalize()]), str(e.get("status", "completed")), func(x): set.call("status", x)))
 			"type":
-				_row(box, "Kind", _options([["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"]], str(e.get("type", "countdown")), func(x): set.call("type", x)))
+				_row(box, {"stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
 			"speaker":
 				var L := [["", "No one"]]
 				for rc in Scenario.RACES:
@@ -2151,7 +2305,9 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				te.placeholder_text = "what they say ([[Reliquary]] links the Codex)"
 				te.focus_exited.connect(func(): set.call("text", te.text))
 				box.add_child(te)
-				box.add_child(_wrap("[[Reliquary]] shows Reliquary as a gold link that opens the Codex there; [[Reliquary|a Reliquary]] shows other words.", 12))
+				box.add_child(_wrap("[[Reliquary]] shows Reliquary as a gold link that opens the Codex there; [[Reliquary|a Reliquary]] shows other words. Letters right after the brackets are part of the link: [[Wayfinder]]s.", 12))
+	if STEP_NOTE.has(e.kind):
+		box.add_child(_wrap(STEP_NOTE[e.kind], 12))
 	v.add_child(box)
 
 

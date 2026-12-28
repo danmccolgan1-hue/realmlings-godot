@@ -9,6 +9,7 @@ var row: VBoxContainer
 var pics: HBoxContainer
 var side: TextureRect   # 0.45.5: a speaker's portrait, down the whole left side of the box
 var on_pick: Callable
+var must := false
 var typing := 0.0     # 0.45.4: a speaker's words appear one at a time (characters shown so far, as a float)
 var type_to := -1     # how many characters the words end at (-1: nothing typing)
 var word_ends := []   # where each word ends, in visible characters
@@ -66,6 +67,8 @@ func _ready() -> void:
 ## bracketed end ("Rob them (+120 gold)") goes on its own line, without the brackets. images: shown above the text.
 func ask(title: String, body: String, choices: Array, f: Callable, images := [], speech := {}) -> void:
 	win.title.text = title
+	must = choices.any(func(c): return c.get("must", false))   # (0.47.6: a scenario's choice: no way out but an answer)
+	win.title.get_parent().get_child(-1).visible = not must
 	text.text = body
 	type_to = -1
 	text.visible_characters = -1
@@ -165,6 +168,9 @@ func finish_typing() -> void:
 
 
 func pick(id: String) -> void:
+	if must and id == "close":
+		finish_typing()
+		return
 	if type_to >= 0 and id != "close":   # (the first click finishes the words; the next one picks)
 		finish_typing()
 		return

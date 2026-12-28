@@ -7,12 +7,14 @@ extends RefCounted
 ## {
 ##   "format": 1, "id": "first-steps", "version": 1, "title": "...", "blurb": "...", "kind": "challenge" | "campaign",
 ##   "order": its place in the campaign or the challenges (0.28.0), "needs": [ids won before it opens] (0.28.0),
+##   "after": {"mission": id, "what": a choice's name, "answer": "1".."4"} (0.47.6: a branch: it opens by winning that
+##              mission with that answer) or {},
 ##   "map": <the world, as RealmGen makes it; "names": {prov: name} are its locked names; "unique": the places or -1>,
 ##   "switches": {"quests", "stars", "relics", "bandit_waves", "monsters", "boss", "ruins", "ai_diplomacy": bool},
 ##   "player": {"race": "realm", "leaders": ["havva", ...] (empty: any of the race's), "start": prov,
 ##              "nation": {"name", "color", "emblem", "secondary", "capital"}},
 ##   "computers": [{"race", "start", "leader", "ai": a rule set id (data/ai_rules.json: easy, moderate, difficult and
-##              the scenarios' own; Ai.rule_set), "nation": {...}}],
+##              the scenarios' own; Ai.rule_set), "nation": {...}, "dormant": true (0.47.6: until a trigger wakes it)}],
 ##   "preset": {"settlements": [{"prov", "owner", "stage"}], "buildings": [{"prov", "owner", "type"}],
 ##              "units": [{"prov", "owner", "troops": {kind: n}} | {"prov", "owner", "kind": "mason" | "wayfinder"}],
 ##              "stock": {player: {gold, wood, food}}, "techs": {player: [id]}, "explored": {player: [prov]},
@@ -74,7 +76,7 @@ static func header(path: String) -> Dictionary:
 	return {"path": path, "id": str(d.get("id", "")), "version": int(d.get("version", 1)), "title": str(d.get("title", d.get("id", ""))),
 		"blurb": str(d.get("blurb", "")), "kind": str(d.get("kind", "challenge")), "order": int(d.get("order", 0)),
 		"needs": d.get("needs", []).map(func(x): return str(x)), "race": str(P.get("race", "realm")),
-		"leaders": P.get("leaders", []).map(func(x): return str(x))}
+		"leaders": P.get("leaders", []).map(func(x): return str(x)), "after": _after(d.get("after")), "asks": asks_of(d)}
 
 
 static func write(path: String, sc: Dictionary) -> void:
@@ -101,6 +103,7 @@ static func normalize(d: Dictionary) -> Dictionary:
 	d.kind = str(d.get("kind", "challenge"))
 	d.order = int(d.get("order", 0))
 	d.needs = d.get("needs", []).map(func(x): return str(x))
+	d.after = _after(d.get("after"))
 	var sw := {}
 	for k in SWITCHES:
 		sw[k] = bool(d.get("switches", {}).get(k, true))
@@ -115,6 +118,8 @@ static func normalize(d: Dictionary) -> Dictionary:
 	for c in d.get("computers", []):
 		C.append({"race": str(c.get("race", "realm")), "start": int(c.get("start", -1)), "leader": str(c.get("leader", "")),
 			"ai": str(c.get("ai", "moderate")), "nation": _nation(c.get("nation", {}))})
+		if bool(c.get("dormant", false)):   # (0.47.6)
+			C.back().dormant = true
 	d.computers = C
 	var R: Dictionary = d.get("preset", {})
 	var out := {}
@@ -175,13 +180,20 @@ static func _step_norm(c: Dictionary) -> Dictionary:
 	var out := {}
 	for k in c:
 		var v = c[k]
-		if k in ["player", "other", "prov"]:
+		if k in ["player", "other", "prov", "third"]:
 			out[k] = int(v)
 		elif k == "n":
 			out[k] = float(v)
 		else:
 			out[k] = str(v)
 	return out
+
+
+## 0.47.6: a mission that only one answer opens: {"mission": id, "what": the choice's name, "answer": "1".."4"} ({}: none).
+static func _after(a) -> Dictionary:
+	if not (a is Dictionary) or str(a.get("mission", "")) == "":
+		return {}
+	return {"mission": str(a.mission), "what": str(a.get("what", "")), "answer": str(a.get("answer", "1"))}
 
 
 static func _nation(n) -> Dictionary:
@@ -268,6 +280,8 @@ static func check(sc: Dictionary) -> Array:
 		errs.append("its map has %d provinces (%d to %d)" % [n, RealmGen.MIN_PROVS, RealmGen.MAX_PROVS])
 	if sc.id == "" or sc.id.validate_filename() != sc.id:
 		errs.append("its id \"%s\" isn't a plain name" % sc.id)
+	if sc.get("after", {}).get("mission", "") == sc.id:
+		errs.append("it opens after itself")
 	if sc.get("needs", []).has(sc.id):
 		errs.append("it needs itself won before it opens")
 	var P: Dictionary = sc.player
@@ -346,6 +360,7 @@ static func check(sc: Dictionary) -> Array:
 		var ok_st: Array = MAIN_STATUS if Q.kind == "main" else SIDE_STATUS
 		if not ok_st.has(Q.status):
 			errs.append("quest %s starts %s" % [Q.id, Q.status])
+	var asks := asks_of(sc)
 	var tids := {}
 	for T in sc.get("triggers", []):
 		var nm := "trigger \"%s\"" % (T.name if T.name != "" else T.id)
@@ -359,7 +374,11 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no such cause %s" % [nm, c.kind])
 			elif not (c.kind in ["time", "timer", "bandits", "bandits_killed"]) and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(c.get("player", 1))])
-			elif c.kind in ["alliance", "war"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+			elif c.kind == "choice" and not asks.any(func(a): return a.what == str(c.get("what", "")) and a.answers.any(func(x): return x[0] == str(c.get("answer", "")))):
+				errs.append("%s: no such choice or answer (%s)" % [nm, c.get("what", "")])
+			elif c.kind in ["invaded", "declared"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+				errs.append("%s: no other player for \"%s\"" % [nm, c.kind])
+			elif c.kind in ["alliance", "war", "met", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
 			elif c.kind in ["explored", "bandits_killed"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
 				errs.append("%s: no province picked" % nm)
@@ -368,6 +387,17 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no such effect %s" % [nm, e.kind])
 			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(e.get("player", 1))])
+			elif ORDER_EFFECTS.has(e.kind) and (int(e.get("player", 1)) < 2 or int(e.get("player", 1)) > players):
+				errs.append("%s: only a computer nation takes that order (%s)" % [nm, e.kind])
+			elif e.kind in PAIR_EFFECTS and not (e.kind == "attack" and int(e.get("other", 0)) == 0 and str(e.get("type", "")) in ["never", "normal"]) \
+					and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players or int(e.get("other", 0)) < 1 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
+				errs.append("%s: no other player picked (%s)" % [nm, e.kind])
+			elif e.kind == "attack" and str(e.get("type", "")) == "with" and (int(e.get("third", 0)) < 1 or int(e.get("third", 0)) > players or int(e.get("third", 0)) in [int(e.get("player", 1)), int(e.get("other", 0))]):
+				errs.append("%s: no nation picked to follow into war" % nm)
+			elif e.kind == "stance" and (int(e.get("other", 0)) < 0 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
+				errs.append("%s: no other player for the alliance answers" % nm)
+			elif e.kind == "ask" and (str(e.get("what", "")) == "" or answers_of(e).size() < 2):
+				errs.append("%s: a choice needs a name and at least two answers" % nm)
 			elif e.kind in ["spawn_unit", "spawn_building"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
 				errs.append("%s: no province picked to spawn in" % nm)
 			elif e.kind == "quest" and not qids.has(str(e.get("what", ""))):
@@ -498,6 +528,10 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 				D.hidden = true
 				D.shown = false
 		g.digs[dg.prov] = D
+	for i in sc.computers.size():   # (0.47.6: who starts dormant)
+		if bool(sc.computers[i].get("dormant", false)) and g.nations.has(ids[i + 2]):
+			g.nations[ids[i + 2]].orders = {"dormant": true}
+	g.scn_run.events = []   # (the wars it starts with weren't declared)
 	for id in used:
 		var it = Quests.item(id)
 		if it != null and Quests.quest(str(it.quest)) != null and not g.quest_pick.has(str(it.quest)):
@@ -572,14 +606,38 @@ static func place_building(g: Game, o: int, p: int, type: String) -> bool:
 # An effect: {"kind", "player", ...}: notify (speaker: a leader, title, text; Player 1 only), victory, defeat,
 #   quest (what: its id, status), spawn_unit (prov, what, n), spawn_building (prov, what), resource (what, n: less
 #   than 0 takes), tech (what), timer (what: its name, type: countdown | stopwatch, n: a countdown's seconds), wait (n).
+# 0.47.6, causes: choice (what: an ask's name, answer: "1".."4"), met (other), power (its shown Army Power, n), invaded
+#   (an army at war with it, of other or anyone's (0), is in its land); and the moments declared (war, on other or
+#   anyone (0)), flirt and growl (at other's leader; n: only the n-th time, 0: every time; growl's mood: any, good, bad).
+# 0.47.6, effects: ask (what: the choice's name, speaker, title, text, a, b, c, d: the answers), and a computer nation's
+#   orders, kept in N.orders: state (type: dormant | awake), plays_as (what: a rule set), attack (other, type: ATTACKS, n,
+#   third), demand (type: DEMANDS, at 100 warscore), stance (other or everyone (0), type: STANCES), guard (prov, -1: no
+#   longer), help (other, type: on | off); ally, unally, declare_war, peace (other): at once.
 # A trigger fires when its causes come true (a repeating one again each time they come true after being false); its
 # effects run in order, a wait holding the rest back (game time: paused, it waits too).
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
-const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer"]
+const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer",
+	"choice", "met", "power", "invaded", "declared", "flirt", "growl"]
+
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
-const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait"]
+const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
+	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help"]
+## 0.47.6: what the effects that steer a computer nation can say: [[id, what the editor shows]].
+const STATES := [["dormant", "Dormant (no income, does nothing)"], ["awake", "Awake"]]
+const ATTACKS := [["normal", "By its own judgment"], ["never", "Never"], ["period", "Periodically: this many seconds after a truce ends"],
+	["power", "When its total Army Power reaches a number"], ["target_war", "This many seconds after they declare war on someone else"],
+	["with", "This many seconds after another nation is at war with them"]]
+const DEMANDS := [["normal", "By its own judgment"], ["land", "Land"], ["gold", "Money (300 gold; with Advanced Warfare the whole treasury)"]]
+const STANCES := [["normal", "By its own opinion"], ["always", "Always friend"], ["neutral", "Always neutral"], ["enemy", "Always enemy"],
+	["never", "By its opinion, but never allies"]]
+const MOODS := [["any", "However it went"], ["good", "They liked it"], ["bad", "They took it badly"]]
+const ORDER_EFFECTS := ["state", "plays_as", "attack", "demand", "stance", "guard", "help"]   # (a computer nation's only)
+const PAIR_EFFECTS := ["ally", "unally", "declare_war", "peace", "attack", "help"]   # (toward another nation)
+const EVENTS := ["declared", "flirt", "growl"]   # (causes that are true for the moment it happens)
+const ANSWERS := ["a", "b", "c", "d"]
+const FRIEND_OP := 100   # (an "always enemy" counts as much against)
 const MODES := ["and", "or", "xor", "xand"]
 const CMPS := ["at_least", "at_most", "exactly"]
 const MAIN_STATUS := ["hidden", "active", "completed"]
@@ -594,7 +652,8 @@ static func new_run(sc: Dictionary) -> Dictionary:
 		q[str(Q.id)] = str(Q.get("status", "hidden"))
 	return {"fired": {}, "was": {}, "timers": {}, "quests": q, "seqs": [], "result": "", "qrev": 0,
 		"stats": {"gathered": {"gold": 0.0, "wood": 0.0, "food": 0.0}, "spent": {"gold": 0.0, "wood": 0.0, "food": 0.0},
-			"kills": 0, "deaths": 0, "wars": 0}, "prev": {}}
+			"kills": 0, "deaths": 0, "wars": 0}, "prev": {},
+		"choices": {}, "asking": [], "events": [], "now": [], "counts": {}}
 
 
 ## Every game step of a scenario game that isn't paused (Game.step).
@@ -607,6 +666,8 @@ static func step(g: Game) -> void:
 		if T.on:
 			T.v = maxf(0.0, T.v - Game.STEP) if T.kind == "countdown" else T.v + Game.STEP
 	_stock_stats(g, run)
+	run.now = run.get("events", [])   # (0.47.6: what happened since the last step: the "declared", "flirt" and "growl" causes)
+	run.events = []
 	var trigs: Array = g.scn.get("triggers", [])
 	for i in trigs.size():
 		var T: Dictionary = trigs[i]
@@ -619,6 +680,7 @@ static func step(g: Game) -> void:
 		if now and not was:
 			run.fired[tid] = int(run.fired.get(tid, 0)) + 1
 			run.seqs.append({"trig": i, "i": 0, "at": g.t})
+	run.now = []
 	var keep := []
 	for S in run.seqs:
 		var E: Array = trigs[S.trig].get("effects", [])
@@ -632,6 +694,7 @@ static func step(g: Game) -> void:
 		if S.i < E.size():
 			keep.append(S)
 	run.seqs = keep
+	_step_attacks(g)
 
 
 ## 0.47.0: whether the player has won: a Victory Card was given, or a trigger with one has fired and is only waiting to
@@ -742,6 +805,22 @@ static func cause(g: Game, c: Dictionary) -> bool:
 			var K: Dictionary = g.scn_run.get("stats", {}).get("bandit_kills", {}).get(str(int(c.get("prov", -1))), {})
 			var k := int(K.get("gangs", 0)) + int(K.get("monsters", 0)) if what == "any" else int(K.get(what if what != "" else "gangs", 0))
 			return _cmp(c, k)
+		"choice":
+			return str(g.scn_run.get("choices", {}).get(what, "")) == str(c.get("answer", "1"))
+		"met":
+			return o != 0 and g.has_met(o, nation(g, c.get("other", 0)))
+		"power":
+			return _cmp(c, g.nation_shown_power(o))
+		"invaded":
+			var by := nation(g, c.get("other", 0))
+			return g.units.any(func(u): return (u.kind == "army" and g.nation_of(u.prov) == o and (by == 0 or u.owner == by)
+				and g.at_war(u.owner, o) and not u.get("retreating", false) and not u.get("_gone", false)))
+		"declared", "flirt", "growl":
+			var on := nation(g, c.get("other", 0))
+			var nth := int(c.get("n", 0))
+			var mood := str(c.get("mood", "any"))
+			return g.scn_run.get("now", []).any(func(e): return (e.kind == c.kind and int(e.by) == o and (on == 0 or int(e.on) == on)
+				and (c.kind == "declared" or nth <= 0 or int(e.n) == nth) and (c.kind != "growl" or mood == "any" or mood == "" or mood == str(e.mood))))
 	return false
 
 
@@ -819,6 +898,305 @@ static func effect(g: Game, e: Dictionary) -> void:
 		"timer":
 			var kind := str(e.get("type", "countdown"))
 			run.timers[what] = {"kind": kind, "v": float(e.get("n", 0)) if kind == "countdown" else 0.0, "on": true}
+		"ask":
+			var ans := answers_of(e)
+			if ans.is_empty():
+				return
+			var ev := {"kind": "ask", "what": what, "speaker": str(e.get("speaker", "")), "title": str(e.get("title", "")),
+				"text": str(e.get("text", "")), "answers": ans}
+			run.asking = run.get("asking", []).filter(func(x): return x.what != what) + [ev]   # (kept till it's answered: a loaded game asks again)
+			_event(g, ev)
+		"ally", "unally", "declare_war", "peace":
+			_pair_now(g, str(e.kind), o, nation(g, e.get("other", 0)))
+		_:
+			if ORDER_EFFECTS.has(str(e.kind)) and g.nations.has(o):
+				_give_order(g, g.nations[o], e)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 0.47.6: choices, and what a scenario tells its computer nations (N.orders, saved with the nation)
+
+## An ask's answers that aren't empty: [[number, label]].
+static func answers_of(e: Dictionary) -> Array:
+	var out := []
+	for i in ANSWERS.size():
+		var l := str(e.get(ANSWERS[i], "")).strip_edges()
+		if l != "":
+			out.append([str(i + 1), l])
+	return out
+
+
+## Every choice scenario sc's triggers offer: [{what, title, answers}] (each name once).
+static func asks_of(sc: Dictionary) -> Array:
+	var out := []
+	for T in sc.get("triggers", []):
+		for e in T.get("effects", []):
+			var w := str(e.get("what", ""))
+			if str(e.get("kind", "")) == "ask" and w != "" and not out.any(func(x): return x.what == w):
+				out.append({"what": w, "title": str(e.get("title", "")), "answers": answers_of(e)})
+	return out
+
+
+## Player 1 answers the choice called what (Game.scenario_choice: an order, so every copy of the game has it).
+static func choose(g: Game, what: String, answer: String) -> void:
+	var run: Dictionary = g.scn_run
+	if run.is_empty():
+		return
+	for ev in run.get("asking", []):
+		if ev.what == what and ev.answers.any(func(a): return a[0] == answer):
+			run.asking = run.asking.filter(func(x): return x.what != what)
+			if not run.has("choices"):
+				run.choices = {}
+			run.choices[what] = answer
+			return
+
+
+## Something the moment-causes watch for: by did it to on (mood: how a growl was taken).
+static func happened(g: Game, kind: String, by: int, on: int, mood := "") -> void:
+	var run: Dictionary = g.scn_run
+	if run.is_empty():
+		return
+	if not run.has("events"):   # (a game saved before 0.47.6)
+		run.events = []
+	if not run.has("counts"):
+		run.counts = {}
+	var k := "%s:%d>%d" % [kind, by, on]
+	run.counts[k] = int(run.counts.get(k, 0)) + 1
+	run.events.append({"kind": kind, "by": by, "on": on, "mood": mood, "n": run.counts[k]})
+
+
+static func orders_of(g: Game, o: int) -> Dictionary:
+	return g.nations[o].get("orders", {}) if g.nations.has(o) else {}
+
+
+## Whether nation o is dormant: no income, and it does nothing until a trigger wakes it.
+static func asleep(g: Game, o: int) -> bool:
+	return bool(orders_of(g, o).get("dormant", false))
+
+
+## How nation a stands toward b: "always" (a friend: allies when asked), "neutral" (no ally, no enemy: its opinion stays
+## 0), "enemy" (proclaims them its enemy, never allies), "never" (never allies) or "" (its own judgment; a player's always is).
+static func stance(g: Game, a: int, b: int) -> String:
+	var A: Dictionary = orders_of(g, a).get("ally", {})
+	return str(A.get(b, A.get(0, "")))
+
+
+## Whether nation a never attacks b, joins a war against it or names it an enemy, of its own accord.
+static func peaceful(g: Game, a: int, b: int) -> bool:
+	return stance(g, a, b) in ["always", "neutral"]
+
+
+## Whether nation a refuses every alliance with b.
+static func no_ally(g: Game, a: int, b: int) -> bool:
+	return stance(g, a, b) in ["never", "neutral", "enemy"]
+
+
+## The nation o is told to always hold as its enemy (0: none it has met; the one it proclaims now first).
+static func told_enemy(g: Game, o: int) -> int:
+	var L: Dictionary = orders_of(g, o).get("ally", {})
+	var cur := g.enemy_of(o)
+	if cur != 0 and L.get(cur, "") == "enemy":
+		return cur
+	for x in L:
+		if x != 0 and L[x] == "enemy" and g.alive_nation(x) and g.has_met(o, x):
+			return x
+	return 0
+
+
+## What nation o takes at 100 warscore: "land", "gold" or "" (its own judgment).
+static func demand_of(g: Game, o: int) -> String:
+	return str(orders_of(g, o).get("demand", ""))
+
+
+## Why nation att's orders keep it from declaring war on def of its own accord ("" when they don't).
+static func war_why(g: Game, att: int, def: int) -> String:
+	var O := orders_of(g, att)
+	if O.is_empty():
+		return ""
+	if O.get("dormant", false):
+		return "It is dormant"
+	if peaceful(g, att, def):
+		return "They are friends" if stance(g, att, def) == "always" else "They stay neutral"
+	var A: Dictionary = O.get("attack", {})
+	return "Its orders forbid that war" if A.has(def) or A.has(0) else ""
+
+
+## The terms nation o imposes at 100 warscore under its orders: money, or the whole treasury with Advanced Warfare.
+static func money_terms(g: Game, o: int) -> Dictionary:
+	return {"kind": "treasury"} if g.tech_of(o, "advwar") else {"kind": "gold"}
+
+
+static func _give_order(g: Game, N: Dictionary, e: Dictionary) -> void:
+	if not N.has("orders"):
+		N.orders = {}
+	var O: Dictionary = N.orders
+	var type := str(e.get("type", ""))
+	var other := nation(g, e.get("other", 0))
+	match str(e.kind):
+		"state":
+			O.dormant = type == "dormant"
+		"plays_as":
+			var R := Ai.rule_set(str(e.get("what", "")))
+			if not R.is_empty():
+				N.rules = R
+				N.diff = R.base
+		"attack":
+			if not O.has("attack"):
+				O.attack = {}
+			O.attack.erase(other)
+			N.warPlan = null
+			if type != "normal" and type != "":
+				O.attack[other] = {"type": type, "n": float(e.get("n", 0)), "third": nation(g, e.get("third", 0)), "since": g.t, "used": []}
+		"demand":
+			O.demand = "" if type == "normal" else type
+		"stance":
+			if not O.has("ally"):
+				O.ally = {}
+			O.ally.erase(other)
+			if type in ["always", "never", "neutral", "enemy"]:
+				O.ally[other] = type
+			if type in ["neutral", "enemy"]:   # (an alliance they have ends)
+				for x in ([other] if other != 0 else g.allies_of(N.id)):
+					_pair_now(g, "unally", N.id, x)
+			if type == "enemy" and other != 0:
+				N.rival = other
+				N.rivalSince = g.t
+				Ai.keep_enemy(g, N)
+			if type in ["always", "neutral"]:   # (a friend is no enemy or rival)
+				var en := g.enemy_of(N.id)
+				if en != 0 and (other == 0 or en == other):
+					g.renounce_enemy(N.id)
+				if N.get("rival") != null and (other == 0 or N.rival == other):
+					N.rival = null
+				N.warPlan = null
+		"guard":
+			var p := int(e.get("prov", -1))
+			if p >= 0 and p < g.G.provs.size():
+				O.guard = p
+			else:
+				O.erase("guard")
+		"help":
+			if not O.has("help"):
+				O.help = {}
+			if type == "off":
+				O.help.erase(other)
+			elif other != 0:
+				O.help[other] = true
+
+
+## An alliance made or ended, a war declared or ended, right now: the scenario's word goes over cost, border and truce.
+static func _pair_now(g: Game, kind: String, a: int, b: int) -> void:
+	if a == 0 or b == 0 or a == b or not g.alive_nation(a) or not g.alive_nation(b):
+		return
+	var w = g.war_between(a, b)
+	match kind:
+		"ally":
+			if g.allied(a, b):
+				return
+			if w != null:
+				g.end_war(w)
+			g.truces.erase(Game.pair_key(a, b))
+			for xy in [[a, b], [b, a]]:
+				if g.enemy_of(xy[0]) == xy[1]:
+					g.renounce_enemy(xy[0])
+			g.form_alliance(a, b, 0)
+			for A in g.allies:
+				if (A.a == a and A.b == b) or (A.a == b and A.b == a):
+					A.scripted = true   # (it doesn't end over a low opinion)
+		"unally":
+			for A in g.allies.duplicate():
+				if (A.a == a and A.b == b) or (A.a == b and A.b == a):
+					g.end_alliance(A, "it was broken off")
+		"declare_war":
+			if w == null:
+				_pair_now(g, "unally", a, b)
+				g.truces.erase(Game.pair_key(a, b))
+				var nw = g.declare_war(a, b, true)
+				if nw != null:
+					nw.scripted = true
+		"peace":
+			if w != null:
+				g.make_peace(w, w.a, {"kind": "white", "agreed": true})
+
+
+## The computer nations' scripted attacks ("attack" orders), every step: no cost and no border needed, but never in a
+## truce, against an ally or a friend, or while dormant.
+static func _step_attacks(g: Game) -> void:
+	for id in g.nations:
+		var O: Dictionary = g.nations[id].get("orders", {})
+		if not O.has("attack") or not g.nations[id].alive:
+			continue
+		for target in O.attack:
+			var A: Dictionary = O.attack[target]
+			if A.type == "never" or not g.alive_nation(target):
+				continue
+			if O.get("dormant", false) or g.at_war(id, target) or g.allied(id, target) or g.truce_left(id, target) > 0 or g.war_lock_left(id) > 0:
+				A.since = g.t   # (the period starts when the last of these ends)
+				continue
+			if peaceful(g, id, target):
+				continue
+			var go := false
+			match str(A.type):
+				"period":
+					go = g.t - float(A.since) >= A.n
+				"power":
+					go = g.nation_shown_power(id) >= A.n
+				"target_war":
+					for w in g.wars:
+						if w.a == target and w.get("parent") == null and w.b != id and g.t - float(w.since) >= A.n and not A.used.has(w.id):
+							A.used.append(w.id)
+							go = true
+				"with":
+					var w = g.war_between(int(A.third), target)
+					if w != null and g.t - float(w.since) >= A.n and not A.used.has(w.id):
+						A.used.append(w.id)
+						go = true
+			if go:
+				var nw = g.declare_war(id, target, true)
+				if nw != null:
+					nw.scripted = true   # (time to march: it doesn't end for want of fighting)
+				A.since = g.t
+
+
+## Where nation N's armies are wanted by its orders: help first, then the province it guards. {"help": {prov: [the
+## invaders' armies there]}, "guard": prov or -1}. A helper joins the war against whoever invades the nation it helps.
+static func army_calls(g: Game, N: Dictionary) -> Dictionary:
+	var O: Dictionary = N.get("orders", {})
+	var out := {"help": {}, "guard": -1}
+	for h in O.get("help", {}):
+		if not g.alive_nation(h) or g.at_war(N.id, h):
+			continue
+		for u in g.units.duplicate():
+			if u.kind != "army" or u.owner == N.id or g.nation_of(u.prov) != h or u.get("retreating", false) or g.troop_count(u) == 0 or not g.at_war(u.owner, h):
+				continue
+			if not g.at_war(N.id, u.owner):
+				if g.allied(N.id, u.owner) or g.truce_left(N.id, u.owner) > 0 or g.war_lock_left(N.id) > 0:
+					continue
+				g.help_war(N.id, h, u.owner)
+			if not out.help.has(u.prov):
+				out.help[u.prov] = []
+			out.help[u.prov].append(u)
+	var p := int(O.get("guard", -1))
+	if p >= 0 and not g.units.any(func(u): return u.kind == "army" and g.nation_of(u.prov) == N.id and g.at_war(u.owner, N.id) and not u.get("retreating", false)):
+		out.guard = p   # (enemies in its own land: its armies see to them instead)
+	return out
+
+
+## Where army a goes under those calls (-1: nowhere in particular): the nearest invaded province that all its nation's
+## armies with the defenders there stand a chance in, else the guarded one.
+static func army_call(g: Game, N: Dictionary, a: Dictionary, C: Dictionary, all: float) -> int:
+	if not C.help.is_empty():
+		var hops: Array = g.hops_list(a.prov, g.all_nbr)
+		var best := -1
+		for p in C.help:
+			var foes: float = g.raw_strength(C.help[p])
+			var owner := g.nation_of(p)
+			var ours: float = all + g.raw_strength(g.units.filter(func(u): return u.kind == "army" and u.owner == owner and u.prov == p))
+			if ours >= foes * 0.5 and (best < 0 or hops[p] < hops[best] or (hops[p] == hops[best] and p < best)):
+				best = p
+		if best >= 0:
+			return best
+	return int(C.guard)
 
 
 ## The scenario ends for Player 1 (the first ending stands).

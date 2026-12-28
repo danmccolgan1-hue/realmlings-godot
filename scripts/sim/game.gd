@@ -986,9 +986,16 @@ func pick_leader(o: int, taken: Dictionary) -> String:
 
 func assign_ai_leaders() -> void:
 	var taken := {leader: true}
+	var picked := {}   # (0.47.6: a scenario's own picks come first, so each nation gets its leader's start and no other's)
+	for i in scn_setup.get("computers", []).size():
+		var want := str(scn_setup.computers[i].get("leader", ""))
+		var nid := int(GameData.c("AI_IDS")[i]) if i < GameData.c("AI_IDS").size() else 0
+		if want != "" and nations.has(nid) and LEADERS.has(want):
+			picked[nid] = want
+			taken[want] = true
 	for id in nations:
 		var N: Dictionary = nations[id]
-		N.leader = pick_leader(id, taken)
+		N.leader = picked[id] if picked.has(id) else pick_leader(id, taken)
 		taken[N.leader] = true
 	for id in nations:
 		var L = LEADERS.get(nations[id].leader)
@@ -11188,6 +11195,12 @@ func opinion_parts(o: int, t2: int) -> Array:
 		return []
 	var D := dipl_state()
 	var out := []
+	if Scenario.stance(self, o, t2) == "always":   # (0.47.6)
+		out.append(["Friend", Scenario.FRIEND_OP])
+	elif Scenario.stance(self, o, t2) == "enemy":
+		out.append(["Sworn enemy", -Scenario.FRIEND_OP])
+	elif Scenario.stance(self, o, t2) == "neutral":
+		return [["Neutral: nothing sways them", 0]]
 	var dc: int = D.decl.get("%d>%d" % [t2, o], 0)
 	if dc:
 		out.append(["Declared war on them" + (" (×%d)" % dc if dc > 1 else ""), DIPL.war * dc])
@@ -11332,6 +11345,9 @@ func declare_why(att: int, def: int) -> String:
 		return "Already at war"
 	if allied(att, def):
 		return "Allies can’t go to war with each other"
+	var sw := Scenario.war_why(self, att, def) if nations.has(att) else ""   # (0.47.6: a scenario's orders)
+	if sw != "":
+		return sw
 	if nations.has(att) and nations[att].has("rules"):   # (0.27.0: a computer's rule set)
 		var ow := Ai.war_why(self, nations[att], def)
 		if ow != "":
@@ -11441,12 +11457,34 @@ func join_war(side: int, foe: int) -> bool:
 	return true
 
 
+## 0.47.6: computer nation o comes to nation side's help against foe (a scenario's Help order): it joins their war.
+func help_war(o: int, side: int, foe: int) -> void:
+	var main = war_between(side, foe)
+	if main == null or at_war(o, foe):
+		return
+	var root = parent_war(main) if main.get("parent") != null else main
+	var w := new_war(foe, o, root.id if root != null else main.id)
+	w.by = o
+	w.joined = side
+	if side == ME:
+		sfx("war_declare")
+		toast("The %s come to your help against the %s!" % [player_info(o).name, player_info(foe).name])
+	elif foe == ME:
+		met[o] = true
+		sfx("war_declare")
+		toast("The %s come to the help of the %s: you are at war with them too!" % [player_info(o).name, player_info(side).name], true)
+	elif knows(o) or knows(foe):
+		news("The %s joined the war of the %s against the %s." % [player_info(o).name, player_info(side).name, player_info(foe).name])
+
+
 func new_war(att: int, def: int, parent) -> Dictionary:
 	war_seq += 1
 	if not scn_run.is_empty() and (att == HOST or def == HOST):
 		scn_run.stats.wars += 1
 	if not vic.is_empty():
 		Victory.war_begun(self, att, def)
+	if parent == null:
+		Scenario.happened(self, "declared", att, def)
 	var w := {"id": war_seq, "a": att, "b": def, "by": att, "base": 0.0, "since": t, "nextTick": t + W("tickEvery"), "battles": 0,
 		"active": false, "winStart": t, "peak": 0.0, "parent": parent, "demandAt": t + 30}
 	wars.append(w)
@@ -11477,17 +11515,20 @@ func new_war(att: int, def: int, parent) -> Dictionary:
 	return w
 
 
-func declare_war(att: int, def: int):
-	var why := declare_why(att, def)
+## scripted: a scenario's doing (0.47.6): no cost, and no reason stops it.
+func declare_war(att: int, def: int, scripted := false):
+	var why := "" if scripted else declare_why(att, def)
 	if why != "":
 		if att == ME:
 			toast("Can’t declare war: %s." % (why[0].to_lower() + why.substr(1)), true)
 		return null
 	var st := stock_of(att)
-	for k in W("declareCost"):
-		st[k] -= W("declareCost")[k]
+	if not scripted:
+		for k in W("declareCost"):
+			st[k] -= W("declareCost")[k]
 	var w := new_war(att, def, null)
-	var joins := allies_of(def).filter(func(j): return j != att and not allied(att, j) and not at_war(att, j))
+	var joins := allies_of(def).filter(func(j): return (j != att and not allied(att, j) and not at_war(att, j)
+		and not Scenario.peaceful(self, j, att) and not Scenario.asleep(self, j)))   # (0.47.6: a friend of the attacker's doesn't join, nor a dormant nation)
 	for j in joins:
 		new_war(att, j, w.id)
 	var jn := " and ".join(joins.map(func(j): return "the " + player_info(j).name))
@@ -11729,7 +11770,7 @@ func step_one_war(w: Dictionary, now: float) -> void:
 				add_score(w, w.b, tick[b.stage])
 		w.nextTick += W("tickEvery")
 	w.peak = maxf(w.peak, absi(warscore(w, w.a)))
-	if now - w.winStart >= W("stallWindow"):
+	if now - w.winStart >= W("stallWindow") and not w.get("scripted", false):   # (0.47.6: but a scenario's wars)
 		if w.peak <= W("stallScore"):
 			if w.a == ME or w.b == ME:
 				toast("Neither side got past %d warscore in %d minutes. The war with the %s ends in white peace." % [W("stallScore"), W("stallWindow") / 60, player_info(foe_of(w, ME)).name])
@@ -11751,8 +11792,12 @@ func ai_peace(w: Dictionary, now: float) -> void:
 	var lead: int = w.a if s > 0 else w.b
 	var loser := foe_of(w, lead)
 	var sc := absi(s)
-	if sc >= W("provs") and now >= w.demandAt:
+	var DM := Scenario.demand_of(self, lead)   # (0.47.6)
+	if sc >= W("provs" if DM == "" else "total") and now >= w.demandAt and not Scenario.asleep(self, lead):
 		w.demandAt = now + 60
+		if DM == "gold":
+			make_peace(w, lead, Scenario.money_terms(self, lead))
+			return
 		if sc >= W("total") and not Victory.crowns_held(self, loser).is_empty():   # (0.29.0: Capture All Crowns: the crowns first)
 			make_peace(w, lead, {"kind": "crowns"})
 			return
@@ -12201,11 +12246,15 @@ func game_over(winner: int) -> void:
 
 # --- a computer nation's demands to the player ---
 func check_ai_demands(now: float) -> void:
-	if demand != null or fallen or not scn_on("ai_diplomacy"):
+	if demand != null or fallen:
 		return
 	for w in wars_of(ME):
+		var foe := foe_of(w, ME)
+		var DM := Scenario.demand_of(self, foe)   # (0.47.6: a scenario's say: that at 100 warscore, and nothing before)
+		if Scenario.asleep(self, foe) or (DM == "" and not scn_on("ai_diplomacy")):
+			continue
 		var s := warscore(w, ME)
-		if s <= -W("provs") and now >= w.demandAt:
+		if s <= -W("provs" if DM == "" else "total") and now >= w.demandAt:
 			w.demandAt = now + 60
 			ai_demand(w)
 			return
@@ -12222,8 +12271,12 @@ func ai_demand(w: Dictionary) -> void:
 	var pieces_too: bool = sc >= W("total") and not crowns_too and Victory.raid_pieces_of(self, ME) > 0   # (0.29.1: Treasure Hunt: your map pieces)
 	if pieces_too:
 		terms = {"kind": "raid"}
+	var DM := Scenario.demand_of(self, foe)
+	if DM == "gold":   # (0.47.6)
+		mine = []
+		terms = Scenario.money_terms(self, foe)
 	if sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
-		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else ("your %d Treasure Map Pieces" % Victory.raid_pieces_of(self, ME)) if pieces_too else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "gold"
+		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else ("your %d Treasure Map Pieces" % Victory.raid_pieces_of(self, ME)) if pieces_too else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "your whole treasury" if terms.kind == "treasury" else "%d gold" % mini(W("goldTerm"), int(stock.gold))
 		toast("The %s is at 100 warscore and takes %s. You have no say." % [player_info(foe).name, took], true)
 		if on_dialog.is_valid() and ME == view_seat:
 			on_dialog.call("The %s imposes peace" % player_info(foe).name, "They hold 100 warscore and need no answer: they take %s." % took,
@@ -12239,6 +12292,12 @@ func ai_demand(w: Dictionary) -> void:
 	if on_dialog.is_valid() and ME == view_seat:
 		on_dialog.call("The %s demands peace" % player_info(foe).name, "They are winning the war and demand peace. They want %s." % what,
 			[{"id": "yes", "label": "Accept", "why": null}, {"id": "no", "label": "Refuse", "why": null}], func(id): do("answer_demand", [id == "yes"]))
+
+
+## 0.47.6: the answer picked in a scenario's choice (an order).
+func scenario_choice(what: String, answer: String) -> void:
+	if ME == HOST:
+		Scenario.choose(self, what, answer)
 
 
 func answer_demand(yes: bool) -> void:
@@ -12356,6 +12415,13 @@ func ally_why(a: int, b: int) -> String:
 			return "You are at war"
 		if truce_left(a, b) > 0:
 			return "Truce: %s left" % fmt_time(truce_left(a, b))
+		if Scenario.asleep(self, o):   # (0.47.6: a scenario's orders)
+			return "They don’t answer"
+		var st := Scenario.stance(self, o, ME)
+		if Scenario.no_ally(self, o, ME):
+			return "They will not ally with you"
+		if st == "always" and enemy_of(ME) != o:
+			return ""
 		if nations.has(o) and nations[o].get("rival") == ME:
 			return "They see you as their rival"
 		if enemy_of(o) == ME or enemy_of(ME) == o:
@@ -12363,12 +12429,17 @@ func ally_why(a: int, b: int) -> String:
 		if opinion(o, ME) < DIPL.ally:
 			return "Their opinion of you is %d (needs +%d)" % [opinion(o, ME), DIPL.ally]
 		return ""
-	if a != b and not has_met(a, b):
+	if a != b and not has_met(a, b) and Scenario.stance(self, a, b) != "always" and Scenario.stance(self, b, a) != "always":
 		return "They haven’t met each other"
 	if not alive_nation(a) or not alive_nation(b) or a == b:
 		return "Not possible"
 	if allied(a, b):
 		return "Already allies"
+	var sts := [Scenario.stance(self, a, b), Scenario.stance(self, b, a)]   # (0.47.6)
+	if Scenario.no_ally(self, a, b) or Scenario.no_ally(self, b, a) or Scenario.asleep(self, a) or Scenario.asleep(self, b):
+		return "They will not ally"
+	if sts.has("always") and not at_war(a, b) and truce_left(a, b) <= 0:
+		return ""
 	if not is_human(a) and not is_human(b) and (treaty_count(a) >= 1 or treaty_count(b) >= 1):   # (0.37.0: only between computers)
 		return "They already have an ally"
 	if at_war(a, b):
@@ -12490,6 +12561,9 @@ func step_alliances() -> void:
 	for a in live:
 		for b in live:
 			if a >= b or ally_why(a, b) != "":
+				continue
+			if nations.has(a) and nations.has(b) and [Scenario.orders_of(self, a).get("ally", {}).get(b, ""), Scenario.orders_of(self, b).get("ally", {}).get(a, "")].has("always"):
+				form_alliance(a, b, 0)   # (0.47.6: told to always ally each other: again as soon as they can)
 				continue
 			var vs := common_threat(a, b, B, N)
 			if not vs:
@@ -12932,16 +13006,19 @@ func dx_act(act: String, o: int, arg := -1) -> void:
 				var N: String = player_info(o).name
 				if not is_sw(o):
 					add_mod(o, ME, "growl", -DIPL.growl.v, DIPL.growl.dur)
+					Scenario.happened(self, "growl", ME, o, "bad")
 					toast("The %s aren’t Swamplings: they took that growl as a threat (−%d opinion for %d minutes)." % [N, DIPL.growl.v, DIPL.growl.dur / 60], true)
 				else:
 					var up: bool = js_rand.call() < 0.5
 					add_mod(o, ME, "growl", DIPL.growl.v if up else -DIPL.growl.v, DIPL.growl.dur)
+					Scenario.happened(self, "growl", ME, o, "good" if up else "bad")
 					toast(("The %s liked that growl: +%d opinion for %d minutes." if up else "The %s took that growl badly: −%d opinion for %d minutes.") % [N, DIPL.growl.v, DIPL.growl.dur / 60], not up)
 				sfx("ui_click")
 		"flirt":
 			why = flirt_why(o)
 			if why == "":
 				add_mod(o, ME, "flirt", DIPL.flirt.v, DIPL.flirt.dur)
+				Scenario.happened(self, "flirt", ME, o, "good")
 				toast("%s blushes: +%d opinion for %d minutes." % [leader_of(o).full, DIPL.flirt.v, DIPL.flirt.dur / 60])
 		"gift":
 			why = gift_why(o)
@@ -13062,6 +13139,8 @@ func req_text(r: Dictionary) -> Array:
 func dip_request(from: int, kind: String, data := {}):
 	if not scn_on("ai_diplomacy"):   # (0.22.0: a scenario's computer nations may make no offers or requests)
 		return null
+	if (kind == "alliance" and not scn.is_empty()) or Scenario.asleep(self, from):   # (0.47.6: in a scenario only a trigger's choice offers an alliance)
+		return null
 	var D := dipl_state()
 	if not is_nation(from) or not alive_nation(from) or fallen or D.reqs.any(func(r): return r.from == from and r.kind == kind):
 		return null
@@ -13090,6 +13169,7 @@ func answer_request(r: Dictionary, yes: bool, quiet := false) -> void:
 		"flirt":
 			if mod_active(o, ME, "flirt") == null:
 				add_mod(o, ME, "flirt", DIPL.flirt.v, DIPL.flirt.dur)
+			Scenario.happened(self, "flirt", ME, o, "good")
 			toast("You flirt back: the %s likes you more (+%d for %d minutes)." % [nm, DIPL.flirt.v, DIPL.flirt.dur / 60])
 		"gift":
 			var st: Dictionary = nations[o].stock
@@ -13177,7 +13257,8 @@ func step_diplomacy() -> void:
 			finish_spy(o)
 	for A in allies.duplicate():
 		for xy in [[A.a, A.b], [A.b, A.a]]:
-			if nations.has(xy[0]) and alive_nation(xy[0]) and alive_nation(xy[1]) and opinion(xy[0], xy[1]) < 0 and allies.has(A):
+			if nations.has(xy[0]) and alive_nation(xy[0]) and alive_nation(xy[1]) and opinion(xy[0], xy[1]) < 0 and allies.has(A) \
+					and not A.get("scripted", false) and Scenario.stance(self, A.a, A.b) != "always" and Scenario.stance(self, A.b, A.a) != "always":
 				end_alliance(A, "the %s’s opinion of you fell below zero" % player_info(xy[0]).name if xy[1] == ME else "opinion fell below zero")
 	for kind in ["trade", "crime"]:
 		for P in D[kind].duplicate():
@@ -13260,6 +13341,8 @@ func proclaim_why(o: int, t2: int) -> String:
 		return "%s the %s (renounce first)" % ["You already proclaim" if o == ME else "They already proclaim", player_info(enemy_of(o)).name]
 	if allied(o, t2):
 		return "Not your ally"
+	if Scenario.peaceful(self, o, t2):   # (0.47.6)
+		return "They are friends" if Scenario.stance(self, o, t2) == "always" else "They stay neutral"
 	var left: float = D.enemyAt.get(o, -1e9) + DIPL_ENEMY_EVERY - t
 	if left > 0:
 		return "One proclamation every %d minutes: %s left" % [int(DIPL_ENEMY_EVERY / 60), fmt_time(left)]
@@ -13771,7 +13854,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"save_design", "delete_design", "retrofit_armies", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest",
 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
-	"answer_demand", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
+	"answer_demand", "scenario_choice", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
 	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide", "move_relic", "send_relic"]
 

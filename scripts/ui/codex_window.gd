@@ -57,6 +57,7 @@ func setup(g: Game, h) -> void:
 
 ## 0.46.2: links to the Codex in what people say. In a message or a briefing, [[Reliquary]] shows "Reliquary" in
 ## gold and, clicked, opens the Codex at the entry of that name; [[Reliquary|a Reliquary]] shows "a Reliquary".
+## 0.47.6: letters right after the brackets belong to the link: [[Wayfinder]]s is all gold.
 const LINK_GOLD := "#ffd34a"
 static var opener: Callable   # (who opens the Codex at a name: the game's HUD, or the briefing's own Codex)
 static var _re: RegEx = null
@@ -64,7 +65,7 @@ static var _re: RegEx = null
 static func _link_re() -> RegEx:
 	if _re == null:
 		_re = RegEx.new()
-		_re.compile("\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]")
+		_re.compile("\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\](\\p{L}+|['’]s(?!\\p{L}))?")
 	return _re
 
 
@@ -75,7 +76,7 @@ static func link_bbcode(s: String) -> String:
 	for m in _link_re().search_all(s):
 		out += s.substr(at, m.get_start() - at).replace("[", "[lb]")
 		var target := m.get_string(1).strip_edges()
-		var label := m.get_string(2) if m.get_string(2) != "" else m.get_string(1)
+		var label := (m.get_string(2) if m.get_string(2) != "" else m.get_string(1)) + m.get_string(3)
 		out += "[url=codex:%s][color=%s][u]%s[/u][/color][/url]" % [target.replace("]", ""), LINK_GOLD, label.replace("[", "[lb]")]
 		at = m.get_end()
 	return out + s.substr(at).replace("[", "[lb]")
@@ -87,7 +88,7 @@ static func link_plain(s: String) -> String:
 	var at := 0
 	for m in _link_re().search_all(s):
 		out += s.substr(at, m.get_start() - at)
-		out += m.get_string(2) if m.get_string(2) != "" else m.get_string(1)
+		out += (m.get_string(2) if m.get_string(2) != "" else m.get_string(1)) + m.get_string(3)
 		at = m.get_end()
 	return out + s.substr(at)
 
@@ -108,9 +109,21 @@ static func follow(meta) -> void:
 func open_to(entry_name: String) -> void:
 	kind_pick = ""
 	open()
-	search.text = entry_name
+	search.text = singular(entry_name)
 	_fill()
 	move_to_front()
+
+
+## 0.47.6: a plural that has no entry of its own finds its singular's: "Wayfinders" opens Wayfinder.
+func singular(nm: String) -> String:
+	var q := nm.strip_edges().to_lower()
+	var has := func(x: String) -> bool: return entries.any(func(e): return e.low == x)
+	if has.call(q):
+		return nm
+	for cut in [["ies", "y"], ["es", ""], ["s", ""]]:
+		if q.ends_with(cut[0]) and has.call(q.trim_suffix(cut[0]) + cut[1]):
+			return nm.strip_edges().left(-cut[0].length()) + cut[1]
+	return nm
 
 
 func toggle() -> void:

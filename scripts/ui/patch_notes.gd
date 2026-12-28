@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.6", "date": "December 27, 2026", "items": [
+		["Missions", "People can offer you a choice, and what you choose changes the mission. The campaign can branch: win a mission both ways and both paths stay open, while Next Mission follows your latest win."],
+		["Missions", "Other nations can be dormant, sworn friends, neutrals or enemies, strike on their own schedule or together, come to your help, and answer a flirt or a growl in their own words."],
+		["Map", "An outpost going up shows the same roped-off building site as any other building."],
+		["Codex links", "Letters right after a link are part of it: [[Wayfinder]]s is all gold. A plural finds its entry too."]]},
 	{"v": "Godot 0.47.5", "date": "December 27, 2026", "items": [
 		["Sound", "Victory has its own theme for each race, \"Banners High\": brass for the Realmlings, drums for the Swamplings, harps for the Woodlings."],
 		["Sound", "A new war horn when a war starts: one long call. The first galloping horse is back for cavalry."]]},

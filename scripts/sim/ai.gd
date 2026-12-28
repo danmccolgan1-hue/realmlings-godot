@@ -549,7 +549,7 @@ static func storage(g: Game, N: Dictionary, k: String) -> int:
 static func payday(g: Game) -> void:
 	for id in g.nations:
 		var N: Dictionary = g.nations[id]
-		if not N.alive:
+		if not N.alive or Scenario.asleep(g, id):   # (0.47.6: a dormant nation earns nothing)
 			continue
 		var inc := income(g, N)
 		N.income = inc
@@ -2341,6 +2341,12 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 			g.units = g.units.filter(func(v): return not is_same(v, a))
 		else:
 			by_prov[a.prov] = a
+	var calls := Scenario.army_calls(g, N) if N.has("orders") else {}   # (0.47.6: a scenario's Help and Guard orders)
+	if not calls.is_empty() and calls.help.is_empty() and calls.guard < 0:
+		calls = {}
+	if not calls.is_empty():
+		enemies = g.enemies_of(N.id)
+	var all_st := g.raw_strength(armies(g, N)) if not calls.is_empty() else 0.0
 	for a in armies(g, N):
 		if a.get("battle") != null:
 			var foes := g.units.filter(func(v): return v.kind == "army" and is_same(v.get("battle"), a.battle) and v.owner != N.id and not v.get("retreating", false))
@@ -2349,6 +2355,11 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 			continue
 		if a.get("retreating", false) or a.get("exiting", false) or a.get("retreatHome", false):
 			continue
+		if not calls.is_empty():
+			var to := Scenario.army_call(g, N, a, calls, all_st)
+			if to >= 0:
+				if (a.moving and a.get("final", -1) == to) or (not a.moving and a.prov == to) or g.order(a, to, true):
+					continue
 		if enemies.is_empty():
 			var vg := victory_goal(g, N, a)   # (0.29.0: Boss Rush, Treasure Hunt)
 			if vg >= 0:
@@ -2539,7 +2550,7 @@ static func rally(g: Game, N: Dictionary, W: Dictionary) -> int:
 # web: ai.js aiWarGoal (aiWarGoal0): defend, take back what was lost, occupy the enemy's land when strong enough
 static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, diff: String) -> int:
 	var st := g.raw_strength([a])
-	var d := reach(g, a, 16)
+	var d := reach(g, a, 60 if N.has("orders") else 16)   # (0.47.6: a scenario's nations march any distance)
 	var goals := []
 	var foe_in := func(p): return g.raw_strength(g.units.filter(func(v): return v.kind == "army" and v.prov == p and enemies.has(v.owner) and not v.get("retreating", false)))
 	var my_pow := army_power(g, N.id)
@@ -2593,7 +2604,7 @@ static func war_goal_v100(g: Game, N: Dictionary, a: Dictionary, enemies: Array)
 		return W.cap
 	if soldiers < AI_RAID_MIN_PUSH:
 		return W.cap
-	var d := reach(g, a, 16)
+	var d := reach(g, a, 60 if N.has("orders") else 16)   # (0.47.6: a scenario's nations march any distance)
 	var danger := {}
 	for p in W.stacks:
 		if W.stacks[p] >= st * AI_ENGAGE:
@@ -2869,7 +2880,7 @@ static func v104_think(g: Game, N: Dictionary) -> void:
 	if N.get("rival") != null and not g.alive_nation(N.rival):
 		N.rivalWas = N.rival
 		N.rival = null
-	if rule(N, "rival", "") == "player" and N.get("rival") != Game.HOST and g.alive_nation(Game.HOST) and not g.allied(N.id, Game.HOST):
+	if rule(N, "rival", "") == "player" and N.get("rival") != Game.HOST and g.alive_nation(Game.HOST) and not g.allied(N.id, Game.HOST) and not Scenario.peaceful(g, N.id, Game.HOST):
 		N.rival = Game.HOST   # (0.27.0: its rule set)
 		N.rivalSince = g.t
 	var nb := v104_neighbors(g, N)
@@ -2881,7 +2892,7 @@ static func v104_think(g: Game, N: Dictionary) -> void:
 	elif N.stance == "threatened":
 		N.stance = "wary"
 		N.threatBy = null
-	var calm: Array = nb.filter(func(o): return not threats.has(o))
+	var calm: Array = nb.filter(func(o): return not threats.has(o) and not Scenario.peaceful(g, N.id, o))
 	if N.get("rival") == null and calm.size() >= 2:
 		v104_pick_rival(g, N, calm)
 	if N.stance == "threatened":
@@ -3137,7 +3148,7 @@ static func enemy_neighbor(g: Game, o: int, t2: int) -> bool:
 
 static func pick_enemy(g: Game, N: Dictionary) -> int:
 	var o: int = N.id
-	var c: Array = g.live_nations().filter(func(x): return x != o and not g.allied(o, x) and enemy_neighbor(g, o, x) and g.opinion(o, x) < 0)
+	var c: Array = g.live_nations().filter(func(x): return x != o and not g.allied(o, x) and not Scenario.peaceful(g, o, x) and enemy_neighbor(g, o, x) and g.opinion(o, x) < 0)
 	if c.is_empty():
 		return 0
 	c = JS.stable_sort(c, func(x, y):
@@ -3152,10 +3163,24 @@ static func pick_enemy(g: Game, N: Dictionary) -> int:
 	return c[0]
 
 
+## 0.47.6: a nation a scenario made someone's sworn enemy proclaims them so, and never takes it back (true: it has one).
+static func keep_enemy(g: Game, N: Dictionary) -> bool:
+	var e := Scenario.told_enemy(g, N.id)
+	if e == 0:
+		return false
+	if g.enemy_of(N.id) != e and not Scenario.asleep(g, N.id):
+		if g.enemy_of(N.id) != 0:
+			g.renounce_enemy(N.id)
+		g.proclaim_enemy(N.id, e)
+	return true
+
+
 static func enemy_think(g: Game, N: Dictionary) -> void:
 	if not N.alive or N.get("v106en", 0.0) > g.t:
 		return
 	N.v106en = g.t + 20 + g.js_rand.call() * 10
+	if keep_enemy(g, N):
+		return
 	var o: int = N.id
 	var cur := g.enemy_of(o)
 	var D := g.enemy_state()
@@ -3191,13 +3216,13 @@ static func step_enemies(g: Game) -> void:
 	if g.ai_frozen:
 		return
 	for id in g.nations:
-		if g.nations[id].alive:
+		if g.nations[id].alive and not Scenario.asleep(g, id):
 			enemy_think(g, g.nations[id])
 
 
 # web: v106.js aiDevelop
 static func develop(g: Game, N: Dictionary) -> void:
-	if not N.alive or N.get("v106dev", 0.0) > g.t:
+	if not N.alive or N.get("v106dev", 0.0) > g.t or Scenario.asleep(g, N.id):
 		return
 	N.v106dev = g.t + 30 + g.js_rand.call() * 15
 	var st := stage(g, N)
@@ -3279,7 +3304,7 @@ static func step_scouted(g: Game, now: float) -> void:
 static func step(g: Game, now: float) -> void:
 	if not g.started:
 		return
-	var due := func(N): return N.alive and now >= N.think
+	var due := func(N): return N.alive and now >= N.think and not Scenario.asleep(g, N.id)
 	step_crops(g)
 	for id in g.nations:
 		var N: Dictionary = g.nations[id]
@@ -3302,7 +3327,7 @@ static func step(g: Game, now: float) -> void:
 		g.step_alliances()
 	for id in g.nations.keys():
 		var N: Dictionary = g.nations[id]
-		if not N.alive:
+		if not N.alive or Scenario.asleep(g, id):
 			continue
 		queue_step(g, N, now)
 		workers_step(g, N, now)

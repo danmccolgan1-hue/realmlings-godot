@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.5)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.6)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,19 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.47.6 (choices, scripted nations, branches)
+- Scenario (scripts/sim/scenario.gd). Effect "ask" (what = the choice's name, answers a..d): scn_run.asking until answered (a loaded game asks again), order Game.scenario_choice -> Scenario.choose -> scn_run.choices[what] = "1".."4"; the dialog has no way out but an answer (DialogBox.must). Cause "choice".
+- Orders to a computer nation live in N.orders (saved with it): dormant, attack {target: {type, n, third, since, used}}, demand, ally {target or 0 = everyone: always | neutral | enemy | never}, guard, help. Read them through Scenario.asleep / stance / peaceful / no_ally / told_enemy / demand_of / war_why / army_calls. A nation without orders plays exactly as before.
+- Attacks (_step_attacks, each step): period (from the end of the last truce), power (nation_shown_power), target_war, with (third at war with the target). declare_war(a, b, true) = scripted: no cost, border or difficulty rule; w.scripted wars skip the 3-minute stall peace (WAR_TIMER's 20 minutes still end them). Nations with orders look for goals up to 60 provinces away (else 16).
+- Demands: only at 100 warscore, also with ai_diplomacy off; gold = goldTerm (300), or the treasury term with advwar.
+- Help: help_war() joins as a Proxy War when an enemy army stands in the helped nation's land; armies go there, then back to the guarded province. Their own land invaded: guarding stops.
+- In a scenario no computer asks for an alliance (dip_request). Alliances made by a trigger (A.scripted) or between "always" friends don't end over a low opinion.
+- Moments: Scenario.happened(kind, by, on, mood) -> run.events, seen by causes "declared", "flirt", "growl" for one step (n = only the n-th time). Causes "met", "power", "invaded" are states.
+- Branches: scenario field "after" {mission, what, answer} (what "" = any win); Progress won[id].choices (latest win) and .ever (all answers won with); locked_why, next_mission, _before. header() has "after" and "asks".
+- Editor: _commit_text() before Save / Test Play / Briefing Editor; assign_ai_leaders gives a scenario's picked leaders first (their start kit used to be a random leader's).
+- CodexWindow links: trailing letters or 's join the link; singular() for plurals; links also work in messages without a speaker and in quest texts.
+- tests/test_v0476.gd.
 
 ## 2026-12-27: 0.47.5
 - mv_cavalry.mp3 = the first horse again (sfx_original's, from the web game; Daniel: Claude made it); rider_mv_* gone, so Riders' orders play mv_cavalry (they still answer with the Footmen's lines when selected).

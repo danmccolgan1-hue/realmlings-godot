@@ -705,17 +705,9 @@ func _draw_game() -> void:
 			continue
 		if u.build != null and game.BUILD_DEFS.has(u.build.type) and u.build.get("slot") != null:   # (roads and walls have no plot)
 			pass   # (drawn with the plot buildings, behind the settlement)
-		elif u.build != null and u.build.type == "outpost":   # 0.19: the outpost's site, its stakes and its progress
+		elif u.build != null and u.build.type == "outpost":   # 0.47.6: the same roped-off building site as any building
 			var ic2: Array = game.G.provs[u.build.prov].ic
-			var site := Vector2(ic2[0], ic2[1])
-			var f2 := clampf((game.t - u.build.t0) / u.build.dur, 0.0, 1.0)
-			_ellipse(site + Vector2(0, 10), 62.0, 24.0, Color(OL, 0.55), 3.0)
-			for k2 in 6:
-				var a2 := TAU * k2 / 6.0
-				var stake := site + Vector2(cos(a2) * 62.0, 10 + sin(a2) * 24.0)
-				draw_line(stake, stake + Vector2(0, -16 - 18 * f2), OL, 4.0)
-				draw_line(stake, stake + Vector2(0, -16 - 18 * f2), Color("#b07a3e"), 2.2)
-			_bar(site + Vector2(0, -70), f2, Color("#e8c547"))
+			_site(Vector2(ic2[0], ic2[1]), clampf((game.t - u.build.t0) / u.build.dur, 0.0, 1.0), game.race(u.owner))
 		if u.kind == "army" and not u.get("monster"):
 			_army(u)
 			continue
@@ -1245,6 +1237,15 @@ func _army_power(u: Dictionary, at: Vector2) -> void:
 	draw_string(font, Vector2(r.position.x, at.y + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_CENTER, w, fs, OL)
 
 
+## The roped-off building site of race brc with its progress bar (whether it has the art).
+func _site(at: Vector2, f: float, brc: String) -> bool:
+	var site = Art.race_sprite("buildings", brc, "site.png")
+	if site != null:
+		Art.draw(self, site, at)
+		_bar(at + Vector2(0, -38), f, Color("#e8c547"))
+	return site != null
+
+
 ## A building on its plot; `f` < 1 while it is being built (the art rises in quarters).
 func _building(type: String, slot: int, p: int, ic: Array, f: float, level: int) -> void:
 	var o: Array = game.bslot_of(p, slot)
@@ -1256,10 +1257,7 @@ func _building(type: String, slot: int, p: int, ic: Array, f: float, level: int)
 	var file := base + ".png"
 	if f < 1.0:
 		file = base + "_rise%d.png" % (25 if f < 0.375 else 50 if f < 0.625 else 75)
-		var site = Art.race_sprite("buildings", brc, "site.png") if level <= 1 else null   # (2026-12-03: a roped-off building site while it goes up)
-		if site != null:
-			Art.draw(self, site, at)
-			_bar(at + Vector2(0, -38), f, Color("#e8c547"))
+		if level <= 1 and _site(at, f, brc):   # (2026-12-03: a roped-off building site while it goes up)
 			return
 	var sp = null
 	if f >= 1.0 and not Settings.calm_map:   # finished: its animation (smoke, flags, wheels, crystals), when it has one
