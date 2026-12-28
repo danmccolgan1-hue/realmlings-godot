@@ -665,6 +665,115 @@ static func raise(sc: Dictionary, at: Vector2) -> String:
 	return ""
 
 
+## Province P's coast border c the way its outline runs: [u, v] (the coast lists have them either way round).
+static func coast_dir(P: Dictionary, c: Array) -> Array:
+	var i: int = P.verts.find(int(c[0]))
+	return [int(c[0]), int(c[1])] if i >= 0 and int(P.verts[(i + 1) % P.verts.size()]) == int(c[1]) else [int(c[1]), int(c[0])]
+
+
+## The coast border nearest point at within reach: [u, v], as its province's outline runs ([]: none; lake shores don't count).
+static func coast_near(w: Dictionary, at: Vector2, reach: float) -> Array:
+	var best := []
+	var bd := reach
+	for P in w.provinces:
+		for c in P.coast:
+			if c[2] != 0:
+				continue
+			var d := at.distance_to(Geometry2D.get_closest_point_to_segment(at, vpos(w, c[0]), vpos(w, c[1])))
+			if d < bd:
+				bd = d
+				best = coast_dir(P, c)
+	return best
+
+
+## 0.47.7: new land against several coast borders at once (segs: [[u, v]] from coast_near, in any order; they must follow
+## one another along the coast). It reaches as far out as makes it nearest the island's usual province size; a bay may
+## be filled straight across.
+static func raise_along(sc: Dictionary, segs: Array) -> String:
+	var w: Dictionary = sc.map
+	if segs.is_empty():
+		return "click the coast borders the new land should touch first"
+	var next := {}
+	var into := {}
+	for s in segs:
+		next[s[0]] = s[1]
+		into[s[1]] = true
+	var heads: Array = next.keys().filter(func(v): return not into.has(v))
+	if heads.size() != 1 or next.size() != segs.size():
+		return "those coast borders don't follow one another: click the ones between them too"
+	var chain := [heads[0]]
+	while next.has(chain.back()):
+		chain.append(next[chain.back()])
+	if chain.size() != segs.size() + 1:
+		return "those coast borders don't follow one another: click the ones between them too"
+	var turn := _turn(w)
+	var out := Vector2.ZERO   # (toward the sea: square to the borders, the long ones counting more)
+	for i in chain.size() - 1:
+		var d := vpos(w, chain[i + 1]) - vpos(w, chain[i])
+		out += Vector2(d.y, -d.x) * turn
+	var chord := vpos(w, chain.back()) - vpos(w, chain[0])
+	if out.length() < 1.0:
+		out = Vector2(chord.y, -chord.x) * turn
+	out = out.normalized()
+	var usual := 0.0
+	for P in w.provinces:
+		usual += absf(area(pts(w, P.verts)))
+	usual /= w.provinces.size()
+	var land: Array = w.provinces.map(func(P): return Vector2(P.site[0], P.site[1]))
+	var home := -1
+	for i in w.provinces.size():
+		if w.provinces[i].coast.any(func(c): return coast_dir(w.provinces[i], c) == [chain[0], chain[1]]):
+			home = i
+	var base := chain.duplicate()
+	base.reverse()
+	var saved := sc.duplicate(true)
+	var best := []   # [how far from the usual size, the two outer corners]
+	var why := "there is no room for it there"
+	var norms := []   # (round a headland: every corner straight out from the coast, not all the same way)
+	for i in chain.size():
+		var d := Vector2.ZERO
+		if i > 0:
+			d += (vpos(w, chain[i]) - vpos(w, chain[i - 1])).normalized()
+		if i < chain.size() - 1:
+			d += (vpos(w, chain[i + 1]) - vpos(w, chain[i])).normalized()
+		norms.append((Vector2(d.y, -d.x) * turn).normalized())
+	var shapes := [[]]   # (the outer corners to try: none: a bay filled straight across)
+	for depth in [700.0, 550.0, 420.0, 300.0, 200.0, 120.0]:
+		shapes.append([vpos(w, chain[0]) + out * depth, vpos(w, chain.back()) + out * depth])
+		shapes.append(range(chain.size()).map(func(i): return vpos(w, chain[i]) + norms[i] * depth))
+		shapes.append([vpos(w, chain[0]) + (out + norms[0]).normalized() * depth, vpos(w, chain.back()) + (out + norms.back()).normalized() * depth])
+		shapes.append([(vpos(w, chain[0]) + vpos(w, chain.back())) / 2.0 + out * depth])
+	for outer in shapes:
+		var P := PackedVector2Array(base.map(func(v): return vpos(w, v)) + outer)
+		if P.size() < 3 or signf(area(P)) != turn or land.any(func(s): return Geometry2D.is_point_in_polygon(s, P)):
+			continue
+		var n: int = w.vertices.size()
+		var vs := base.duplicate()
+		for x in outer:
+			vs.append(w.vertices.size())
+			w.vertices.append([x.x, x.y])
+		w.provinces.append({"id": 0, "site": [0, 0], "verts": vs, "terrain": w.provinces[home].terrain, "adj": [], "nbr": [], "edges": [], "coast": []})
+		var bad := problems(w, [w.provinces.size() - 1])
+		w.provinces.pop_back()
+		w.vertices.resize(n)
+		if not bad.is_empty():
+			why = bad[0]
+			continue
+		var off := absf(absf(area(P)) - usual) + (usual if outer.size() == 1 else 0.0)   # (a point only when nothing else fits)
+		if best.is_empty() or off < best[0]:
+			best = [off, outer]
+	if best.is_empty():
+		restore(sc, saved)
+		return why
+	var vs := base.duplicate()
+	for x in best[1]:
+		vs.append(w.vertices.size())
+		w.vertices.append([x.x, x.y])
+	w.provinces.append({"id": 0, "site": [0, 0], "verts": vs, "terrain": w.provinces[home].terrain, "adj": [], "nbr": [], "edges": [], "coast": []})
+	rebuild(w)
+	return ""
+
+
 # --- rivers ---
 
 ## A river along corners vs (its mouth, the first, on the sea; every step along a border between two provinces).

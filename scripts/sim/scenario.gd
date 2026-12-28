@@ -180,7 +180,7 @@ static func _step_norm(c: Dictionary) -> Dictionary:
 	var out := {}
 	for k in c:
 		var v = c[k]
-		if k in ["player", "other", "prov", "third"]:
+		if k in ["player", "other", "prov", "third", "to"]:
 			out[k] = int(v)
 		elif k == "n":
 			out[k] = float(v)
@@ -380,7 +380,7 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no other player for \"%s\"" % [nm, c.kind])
 			elif c.kind in ["alliance", "war", "met", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
-			elif c.kind in ["explored", "bandits_killed"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
+			elif c.kind in ["explored", "bandits_killed", "holds"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
 				errs.append("%s: no province picked" % nm)
 		for e in T.effects:
 			if not EFFECTS.has(e.kind):
@@ -396,6 +396,8 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no nation picked to follow into war" % nm)
 			elif e.kind == "stance" and (int(e.get("other", 0)) < 0 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
 				errs.append("%s: no other player for the alliance answers" % nm)
+			elif e.kind == "way" and way_edge(w.edges, int(e.get("prov", -1)), int(e.get("to", -1))) < 0:
+				errs.append("%s: no river, mountains or trees between the two provinces for a way to go through" % nm)
 			elif e.kind == "ask" and (str(e.get("what", "")) == "" or answers_of(e).size() < 2):
 				errs.append("%s: a choice needs a name and at least two answers" % nm)
 			elif e.kind in ["spawn_unit", "spawn_building"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
@@ -613,17 +615,19 @@ static func place_building(g: Game, o: int, p: int, type: String) -> bool:
 #   orders, kept in N.orders: state (type: dormant | awake), plays_as (what: a rule set), attack (other, type: ATTACKS, n,
 #   third), demand (type: DEMANDS, at 100 warscore), stance (other or everyone (0), type: STANCES), guard (prov, -1: no
 #   longer), help (other, type: on | off); ally, unally, declare_war, peace (other): at once.
+# 0.47.7: cause holds (prov: the nation owns that province); effect way (player: whose doing, prov, to, type: open |
+#   close): a bridge over the river, an Underground Passage through the mountains or a path through the trees between them.
 # A trigger fires when its causes come true (a repeating one again each time they come true after being false); its
 # effects run in order, a wait holding the rest back (game time: paused, it waits too).
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
 const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer",
-	"choice", "met", "power", "invaded", "declared", "flirt", "growl"]
+	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl"]
 
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
-	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help"]
+	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way"]
 ## 0.47.6: what the effects that steer a computer nation can say: [[id, what the editor shows]].
 const STATES := [["dormant", "Dormant (no income, does nothing)"], ["awake", "Awake"]]
 const ATTACKS := [["normal", "By its own judgment"], ["never", "Never"], ["period", "Periodically: this many seconds after a truce ends"],
@@ -635,6 +639,8 @@ const STANCES := [["normal", "By its own opinion"], ["always", "Always friend"],
 const MOODS := [["any", "However it went"], ["good", "They liked it"], ["bad", "They took it badly"]]
 const ORDER_EFFECTS := ["state", "plays_as", "attack", "demand", "stance", "guard", "help"]   # (a computer nation's only)
 const PAIR_EFFECTS := ["ally", "unally", "declare_war", "peace", "attack", "help"]   # (toward another nation)
+## 0.47.7: what a way through each kind of closed border is (Game.paths).
+const WAYS := {"river": "bridge", "mountains": "tunnel", "ruins": "tunnel", "trees": "forest", "palms": "forest"}
 const EVENTS := ["declared", "flirt", "growl"]   # (causes that are true for the moment it happens)
 const ANSWERS := ["a", "b", "c", "d"]
 const FRIEND_OP := 100   # (an "always enemy" counts as much against)
@@ -807,6 +813,8 @@ static func cause(g: Game, c: Dictionary) -> bool:
 			return _cmp(c, k)
 		"choice":
 			return str(g.scn_run.get("choices", {}).get(what, "")) == str(c.get("answer", "1"))
+		"holds":
+			return o != 0 and g.nation_of(int(c.get("prov", -1))) == o
 		"met":
 			return o != 0 and g.has_met(o, nation(g, c.get("other", 0)))
 		"power":
@@ -908,6 +916,8 @@ static func effect(g: Game, e: Dictionary) -> void:
 			_event(g, ev)
 		"ally", "unally", "declare_war", "peace":
 			_pair_now(g, str(e.kind), o, nation(g, e.get("other", 0)))
+		"way":
+			_way(g, o, int(e.get("prov", -1)), int(e.get("to", -1)), str(e.get("type", "open")) == "close")
 		_:
 			if ORDER_EFFECTS.has(str(e.kind)) and g.nations.has(o):
 				_give_order(g, g.nations[o], e)
@@ -915,6 +925,32 @@ static func effect(g: Game, e: Dictionary) -> void:
 
 # ---------------------------------------------------------------------------------------------------------------------
 # 0.47.6: choices, and what a scenario tells its computer nations (N.orders, saved with the nation)
+
+## The border between provinces p and q in the edges E: its index (-1: none that a way can go through).
+static func way_edge(E: Array, p: int, q: int) -> int:
+	for i in E.size():
+		if WAYS.has(str(E[i].get("style", ""))) and [int(E[i].a), int(E[i].b)] in [[p, q], [q, p]]:
+			return i
+	return -1
+
+
+## A way through the closed border between p and q, opened (or closed again) by nation o.
+static func _way(g: Game, o: int, p: int, q: int, close: bool) -> void:
+	var i := way_edge(g.world.edges, p, q)
+	if i < 0 or bool(g.world.edges[i].open) == not close or (close and not g.paths.has(i)):
+		return
+	var kind: String = WAYS[g.world.edges[i].style]
+	if close:
+		g.close_edge(i)
+	else:
+		g.open_edge(i, kind)
+	g.walls_ver += 1   # (routes are worked out again)
+	if o != 0:
+		g.in_seat(Game.HOST, func(): g.sfx({"bridge": "bld_done", "tunnel": "mg_death", "forest": "mg_life"}[kind], p))   # (the spells' own sounds)
+	if g.explored.has(p) or g.explored.has(q):
+		var what: String = {"bridge": "a bridge", "tunnel": "an Underworld Passage", "forest": "a path through the trees"}[kind]
+		g.toast("The %s %s %s between %s and %s." % [g.player_info(o).name if o != 0 else "land", "closed" if close else "built" if kind == "bridge" else "opened", what, g.prov_name(p), g.prov_name(q)], o != Game.HOST)
+
 
 ## An ask's answers that aren't empty: [[number, label]].
 static func answers_of(e: Dictionary) -> Array:

@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.6)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.7)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,10 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-27: 0.47.7 (ways through closed borders, land along the coast)
+- Effect "way" (player: whose doing, prov, to, type open | close): Scenario._way opens the closed border as Game.paths does (WAYS: river -> bridge, mountains / ruins -> tunnel, trees / palms -> forest), free and at once; cause "holds" (player owns prov). The Triggers window's province picker takes a key ("prov" or "to").
+- MapEdit.raise_along(sc, segs) and coast_near: the Shape tab's "Raise by coast" (coast_pick, Finish land / Enter). Coast lists hold their borders either way round: MapEdit.coast_dir gives them as the province's outline runs.
 
 ## 2026-12-27: 0.47.6 (choices, scripted nations, branches)
 - Scenario (scripts/sim/scenario.gd). Effect "ask" (what = the choice's name, answers a..d): scn_run.asking until answered (a loaded game asks again), order Game.scenario_choice -> Scenario.choose -> scn_run.choices[what] = "1".."4"; the dialog has no way out but an answer (DialogBox.must). Cause "choice".

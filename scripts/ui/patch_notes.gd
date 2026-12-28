@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.7", "date": "December 27, 2026", "items": [
+		["Missions", "Nations can bridge a river, open an Underworld Passage through the mountains or a path through the woods as the story goes on."]]},
 	{"v": "Godot 0.47.6", "date": "December 27, 2026", "items": [
 		["Missions", "People can offer you a choice, and what you choose changes the mission. The campaign can branch: win a mission both ways and both paths stay open, while Next Mission follows your latest win."],
 		["Missions", "Other nations can be dormant, sworn friends, neutrals or enemies, strike on their own schedule or together, come to your help, and answer a flirt or a growl in their own words."],

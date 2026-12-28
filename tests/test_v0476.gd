@@ -20,6 +20,7 @@ func run() -> Array:
 	_help(errs)
 	_flirts(errs)
 	_branches(errs)
+	_ways(errs)
 	_links(errs)
 	_checks(errs)
 	_editor(errs)
@@ -402,6 +403,44 @@ func _branches(errs: Array) -> void:
 	if all[0].asks != [{"what": "side", "title": "Whose side?", "answers": [["1", "Join"], ["2", "Refuse"]]}]:
 		errs.append("branches: the header's choices %s" % [all[0].asks])
 	Progress.write(keep)
+
+
+## 0.47.7: a way through a closed border: each kind opens, armies can go there, and it closes again.
+func _ways(errs: Array) -> void:
+	for style in ["river", "mountains", "trees"]:
+		var sc := _sc()
+		var n := -1
+		for i in sc.map.edges.size():
+			var E: Dictionary = sc.map.edges[i]
+			if E.get("b") != null and int(E.b) >= 0 and int(E.a) >= 0 and E.open and land.has(int(E.a)) and land.has(int(E.b)):
+				n = i
+				break
+		var e: Dictionary = sc.map.edges[n]
+		e.open = false
+		e.style = style
+		var p := int(e.a)
+		var q := int(e.b)
+		var way := {"kind": "way", "player": 2, "type": "open", "prov": p, "to": q}
+		sc.triggers = [_t("w", [{"kind": "holds", "player": 1, "prov": p}], [way])]
+		if not Scenario.check(Scenario.normalize(sc)).is_empty():
+			errs.append("way %s: %s" % [style, Scenario.check(sc)])
+		var g := Scenario.start(Scenario.normalize(sc))
+		if g.open_between(p, q):
+			errs.append("way %s: open from the start" % style)
+		_run(g, 1)
+		if g.nation_of(p) != 1:
+			if g.open_between(p, q):
+				errs.append("way %s: opened before the player held the province" % style)
+			g.buildings[p] = {"stage": 0, "born": -10, "owner": 1}
+			_run(g, 1)
+		if not g.open_between(p, q) or g.paths.values() != [Scenario.WAYS[style]]:
+			errs.append("way %s: open %s, %s" % [style, g.open_between(p, q), g.paths])
+		way.type = "close"
+		_now(g, way)
+		if g.open_between(p, q) or not g.paths.is_empty():
+			errs.append("way %s: not closed again" % style)
+	if not Scenario.check(_sc([_t("b", [{"kind": "time", "n": 1.0}], [{"kind": "way", "player": 2, "type": "open", "prov": -1, "to": -1}])])).any(func(x): return x.contains("between the two provinces")):
+		errs.append("way: no provinces picked passes the check")
 
 
 func _links(errs: Array) -> void:

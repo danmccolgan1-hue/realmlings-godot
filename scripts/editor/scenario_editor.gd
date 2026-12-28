@@ -111,10 +111,11 @@ var lefting := false
 var rebuild_queued := false
 var tab_shape: VBoxContainer
 var shape_from := []      # (split: [province, point]; merge: [province])
+var coast_pick := []      # 0.47.7: (the coast borders clicked for new land: [[u, v]])
 var river_path := []      # (corners clicked for a new river)
 var corner_drag := -1     # (the corner being moved)
 var drag_to := Vector2.ZERO
-const SHAPE_TOOLS := ["corner", "split", "merge", "sink", "lake", "raise", "grow", "shrink", "river", "unriver"]
+const SHAPE_TOOLS := ["corner", "split", "merge", "sink", "lake", "raise", "raisealong", "grow", "shrink", "river", "unriver"]
 
 
 func _ready() -> void:
@@ -375,6 +376,11 @@ func _build_shape_tab(v: VBoxContainer) -> void:
 	_tool_row(v, "sink", "Sink to sea", "Click a province on the coast: it goes under the sea")
 	_tool_row(v, "lake", "Make a lake", "Click an inland province: it becomes a lake (or part of the lake next to it)")
 	_tool_row(v, "raise", "Raise land", "Click the sea near the coast for a new province there, or a lake to make it land again")
+	_tool_row(v, "raisealong", "Raise by coast", "Click every coast border the new province should touch (again to let one go), then Finish: it joins all the provinces behind them")
+	var cr := HBoxContainer.new()
+	cr.add_child(_button("Finish land", _finish_land, "New land against the coast borders clicked"))
+	cr.add_child(_button("Clear", func(): coast_pick = []; overlay.queue_redraw(), "Pick the borders again"))
+	v.add_child(cr)
 	var ir := HBoxContainer.new()
 	ir.add_child(_button("Island bigger", func(): _shape_edit(func(): return MapEdit.scale_island(sc, 1.1), "The island is 10% bigger."), "Everything 10% further apart"))
 	ir.add_child(_button("Island smaller", func(): _shape_edit(func(): return MapEdit.scale_island(sc, 1.0 / 1.1), "The island is 10% smaller."), "Everything 10% closer together"))
@@ -449,6 +455,16 @@ func _shape_click(at: Vector2) -> void:
 				_shape_edit(func(): return MapEdit.sink(sc, p, true), "%s is a lake now." % _pname(p))
 		"raise":
 			_shape_edit(func(): return MapEdit.raise(sc, at), "New land: #%d." % sc.map.provinces.size())
+		"raisealong":
+			var c := MapEdit.coast_near(sc.map, at, maxf(reach, 150.0))
+			if c.is_empty():
+				_say("Click on a border between land and sea.")
+			else:
+				if coast_pick.has(c):
+					coast_pick.erase(c)
+				else:
+					coast_pick.append(c)
+				_say("New land along %d coast border%s. Finish when it's done." % [coast_pick.size(), "" if coast_pick.size() == 1 else "s"])
 		"grow", "shrink":
 			if p >= 0:
 				var by := 1.1 if tool == "grow" else 1.0 / 1.1
@@ -474,6 +490,14 @@ func _corner_done() -> void:
 	corner_drag = -1
 	var to := drag_to
 	_shape_edit(func(): return MapEdit.move_corner(sc, v, to), "Corner moved.")
+
+
+func _finish_land() -> void:
+	var segs := coast_pick.duplicate()
+	if _shape_edit(func(): return MapEdit.raise_along(sc, segs), "New land: #%d." % sc.map.provinces.size()):
+		coast_pick = []
+		var P: Dictionary = sc.map.provinces.back()
+		_say("New land: #%d, next to %s." % [sc.map.provinces.size() - 1, ", ".join(P.nbr.map(func(q): return _pname(int(q))))])
 
 
 func _finish_river() -> void:
@@ -525,6 +549,8 @@ func _set_tool(id: String, n := 0) -> void:
 	corner_drag = -1
 	if id != "river":
 		river_path = []
+	if id != "raisealong":
+		coast_pick = []
 	if id == "start":
 		start_for = n
 	if tool_btns.has(id) and is_instance_valid(tool_btns[id]):
@@ -536,7 +562,7 @@ func _set_tool(id: String, n := 0) -> void:
 		"erase": "Erase: click a province to take away everything set up there.", "pick": "Click the province for the trigger.",
 		"corner": "Move corner: drag a corner.", "split": "Split: click two points across a province.", "merge": "Merge: click two neighbouring provinces.",
 		"sink": "Sink: click a coastal province.", "lake": "Lake: click an inland province.", "raise": "Raise land: click the sea by the coast, or a lake.",
-		"grow": "Bigger: click a province.", "shrink": "Smaller: click a province.", "river": "River: click corners from the coast inland, then Finish.",
+		"grow": "Bigger: click a province.", "shrink": "Smaller: click a province.", "raisealong": "Raise by coast: click each coast border the land should touch, then Finish land.", "river": "River: click corners from the coast inland, then Finish.",
 		"unriver": "Remove river: click near one."}.get(id, ""))
 	overlay.queue_redraw()
 
@@ -1329,7 +1355,7 @@ func _use_tool(p: int, at: Vector2) -> void:
 			if not pick.is_empty():
 				var tgt: Dictionary = pick
 				pick = {}
-				_change(func(): _pick_target(tgt).prov = p, false)
+				_change(func(): _pick_target(tgt)[tgt.get("key", "prov")] = p, false)
 				tabs.current_tab = tabs.get_tab_idx_from_control(tab_triggers.get_parent())
 				trig_force = int(tgt.trig)
 			_set_tool("select")
@@ -1658,6 +1684,13 @@ func _draw_overlay() -> void:
 			line.append(line[0])
 			overlay.draw_polyline(line, Color("#ffe066"), 4.0 / cam.zoom.x)
 		overlay.draw_circle(drag_to, dot * 1.6, Color("#ffe066"))
+	if tool == "raisealong":
+		for P in w.provinces:
+			for c in P.coast:
+				if c[2] == 0:
+					var on := coast_pick.has(MapEdit.coast_dir(P, c))
+					overlay.draw_line(MapEdit.vpos(w, c[0]), MapEdit.vpos(w, c[1]), Color("#ffe066") if on else Color(1, 1, 1, 0.45), (12.0 if on else 4.0) / cam.zoom.x)
+					overlay.draw_circle(MapEdit.vpos(w, c[0]), dot, Color(1, 1, 1, 0.7))
 	if not river_path.is_empty():
 		var rl := PackedVector2Array(river_path.map(func(v): return MapEdit.vpos(w, v)))
 		if rl.size() > 1:
@@ -1794,6 +1827,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_ESCAPE:
 			_set_tool("select")
+		elif ev.keycode == KEY_ENTER and tool == "raisealong":
+			_finish_land()
 		elif ev.keycode == KEY_ENTER and tool == "river":
 			_finish_river()
 		elif ev.ctrl_pressed and ev.keycode == KEY_Z:
@@ -1849,7 +1884,7 @@ func _process(dt: float) -> void:
 const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource": "Has resources", "tech": "Has researched",
 	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
 	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
-	"choice": "The player chose", "met": "Has met", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
+	"choice": "The player chose", "holds": "Holds the province", "met": "Has met", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
@@ -1857,9 +1892,11 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"ask": "Message with a choice (pauses the game)", "state": "Put a nation to sleep, or wake it", "plays_as": "Change how a nation plays",
 	"attack": "When a nation attacks", "demand": "What a nation demands at 100 warscore", "stance": "Set a nation's attitude (friend, neutral, enemy)",
 	"ally": "Make an alliance now", "unally": "End an alliance now", "declare_war": "Declare war now", "peace": "Make peace now",
-	"guard": "Send a nation's armies to guard a province", "help": "Send help when enemies enter a nation's land"}
+	"guard": "Send a nation's armies to guard a province", "help": "Send help when enemies enter a nation's land",
+	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
+	"way": "Pick the two provinces on each side of a closed border: a river gets a bridge, mountains an Underworld Passage (Necromancy), trees a path through the woods (Herbomancy's Speak with the Forest). It is there at once (a Wait before it gives them time to build), and anyone may use it.",
 	"ask": "The answer is remembered by the choice's name: \"The player chose\" checks it in this mission, and a later mission can open by it (its Scenario tab).",
 	"flirt": "Leaders of the same race, a man and a woman. Set the trigger to Repeats to answer it every time.",
 	"growl": "Only a Swampling player can growl. Set the trigger to Repeats to answer it every time.",
@@ -1873,7 +1910,7 @@ const STEP_NOTE := {
 const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["player", "cmp", "n", "what"], "resource": ["player", "cmp", "n", "what"],
 	"tech": ["player", "what"], "provinces": ["player", "cmp", "n"], "explored": ["player", "prov"], "alliance": ["player", "other"],
 	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
-	"choice": ["what", "answer"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
+	"choice": ["what", "answer"], "holds": ["player", "prov"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
 	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
@@ -1881,7 +1918,8 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"ask": ["what", "speaker", "title", "text", "answers"], "state": ["player", "type"], "plays_as": ["player", "what"],
 	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
 	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other"], "peace": ["player", "other"],
-	"guard": ["player", "prov"], "help": ["player", "other", "type"]}
+	"guard": ["player", "prov"], "help": ["player", "other", "type"],
+	"way": ["player", "type", "prov", "to"]}
 const ANYONE := {"invaded": "Anyone", "declared": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
 const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
@@ -2134,8 +2172,8 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 			"answers":
 				d.a = "Accept"
 				d.b = "Refuse"
-			"prov":
-				d.prov = -1
+			"prov", "to":
+				d[k] = -1
 			"what" when kind == "ask":
 				var k2 := 1
 				while Scenario.asks_of(sc).any(func(a): return a.what == "choice%d" % k2):
@@ -2169,6 +2207,8 @@ func _types(kind: String) -> Array:
 			return Scenario.DEMANDS
 		"stance":
 			return Scenario.STANCES
+		"way":
+			return [["open", "Open it"], ["close", "Close it again"]]
 		"help":
 			return [["on", "Send help from now on"], ["off", "Stop sending help"]]
 	return [["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"]]
@@ -2272,15 +2312,15 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 						box.add_child(_wrap("No choices yet: add the effect \"%s\" to a trigger first." % EFFECT_TEXT.ask, 13))
 						continue
 					_row(box, "Which", _options(W, str(e.get("what", "")), func(x): set.call("what", x)))
-			"prov":
+			"prov", "to":
 				var pr := HBoxContainer.new()
-				pr.add_child(_label(_pname(int(e.get("prov", -1))) if int(e.get("prov", -1)) >= 0 else "no longer" if e.kind == "guard" else "no province yet", 14))
-				if e.kind == "guard" and int(e.get("prov", -1)) >= 0:
+				pr.add_child(_label(_pname(int(e.get(k, -1))) if int(e.get(k, -1)) >= 0 else "no longer" if e.kind == "guard" else "no province yet", 14))
+				if e.kind == "guard" and int(e.get(k, -1)) >= 0:
 					pr.add_child(_button("None", func(): set.call("prov", -1), "It stops guarding"))
 				pr.add_child(_button("Pick…", func():
-					pick = {"trig": i, "list": list, "j": j}
+					pick = {"trig": i, "list": list, "j": j, "key": k}
 					_set_tool("pick"), "Then click the province on the map"))
-				_row(box, "Province", pr)
+				_row(box, ("From" if k == "prov" else "To") if e.kind == "way" else "Province", pr)
 			"status":
 				var qk := "main"
 				for q in sc.quests:

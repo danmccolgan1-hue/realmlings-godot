@@ -123,6 +123,7 @@ func run() -> Array:
 	if MapEdit.raise(sc, Vector2(-99999, -99999)) == "":
 		errs.append("raise: land far out at sea was taken")
 	_plays(sc, "land raised", errs)
+	_raise_along(errs)
 
 	# a river from the coast inland along borders (not already a river); then taken away
 	var sea := {}
@@ -272,3 +273,62 @@ func _plays(sc: Dictionary, what: String, errs: Array) -> void:
 	var h := Game.load_text(g.save_text())
 	if h.checksum() != g.checksum():
 		errs.append("%s: a save doesn't load the same" % what)
+
+
+## 0.47.7: new land against several coast borders at once touches every province behind them.
+func _raise_along(errs: Array) -> void:
+	var made := 0
+	var tried := 0
+	var whys := {}
+	for seed in ["ember", "harbor7", "river559"]:
+		var base := Scenario.make("along", seed, 40)
+		base.player.start = 0
+		var w: Dictionary = base.map
+		var segs := {}   # corner -> [next corner, province]
+		for i in w.provinces.size():
+			for c in w.provinces[i].coast:
+				if c[2] == 0:
+					var cd := MapEdit.coast_dir(w.provinces[i], c)
+					segs[cd[0]] = [cd[1], i]
+		for u in segs.keys().slice(0, 24):
+			for want in [2, 3]:   # (borders of this many provinces in a row)
+				var pick := []
+				var of := {}
+				var v: int = u
+				while segs.has(v) and (of.size() < want or of.has(segs[v][1])) and pick.size() < 12:
+					if of.size() == want:
+						break
+					of[segs[v][1]] = true
+					pick.append([v, segs[v][0]])
+					v = segs[v][0]
+				if of.size() < want:
+					continue
+				tried += 1
+				var sc: Dictionary = base.duplicate(true)
+				var n: int = sc.map.provinces.size()
+				pick.reverse()   # (in any order)
+				var why := MapEdit.raise_along(sc, pick)
+				if why != "":
+					whys[why.left(30)] = int(whys.get(why.left(30), 0)) + 1
+					if sc.map.provinces.size() != n or sc.map.vertices.size() != w.vertices.size():
+						errs.append("raise along: a refused one changed the map")
+					continue
+				made += 1
+				var P: Dictionary = sc.map.provinces[n]
+				if not of.keys().all(func(i): return P.nbr.any(func(q): return int(q) == i)):
+					errs.append("raise along: %s doesn't border all of %s" % [P.nbr, of.keys()])
+				if not MapEdit.problems(sc.map).is_empty():
+					errs.append("raise along: %s" % [MapEdit.problems(sc.map)])
+				if made == 1:
+					_plays(sc, "land raised along the coast", errs)
+	if made < tried * 0.6 or tried < 20:
+		errs.append("raise along: only %d of %d places took it" % [made, tried])
+	print("    raise along the coast: %d of %d places; refused: %s" % [made, tried, whys])
+	var far := Scenario.make("far", "ember", 40)
+	var cs: Array = []
+	for P in far.map.provinces:
+		for c in P.coast:
+			if c[2] == 0:
+				cs.append(MapEdit.coast_dir(P, c))
+	if not MapEdit.raise_along(far, [cs[0], cs[cs.size() / 2]]).contains("follow one another"):
+		errs.append("raise along: borders far apart were taken")
