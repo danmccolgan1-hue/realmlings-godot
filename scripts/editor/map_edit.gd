@@ -551,10 +551,19 @@ static func remap_provs(sc: Dictionary, f: Callable) -> void:
 		R[k] = keep
 	for o in R.explored:
 		R.explored[o] = R.explored[o].map(func(p): return f.call(p)).filter(func(p): return p >= 0)
+	for k in ["gangs", "digs"]:   # (0.47.8: these stayed behind on the old numbers)
+		var kept := []
+		for x in R.get(k, []):
+			x.prov = f.call(int(x.prov))
+			if x.prov >= 0:
+				kept.append(x)
+		R[k] = kept
+	R.deposits = R.get("deposits", []).map(func(p): return f.call(int(p))).filter(func(p): return p >= 0)
 	for T in sc.triggers:
 		for e in T.causes + T.effects:
-			if e.has("prov") and int(e.prov) >= 0:
-				e.prov = f.call(int(e.prov))
+			for k in ["prov", "to"]:
+				if e.has(k) and int(e[k]) >= 0:
+					e[k] = f.call(int(e[k]))
 	var w: Dictionary = sc.map
 	for key in ["names", "variants"]:
 		var out := {}

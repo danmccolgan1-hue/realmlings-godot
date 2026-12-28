@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.7)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.8)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,11 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-28: 0.47.8 (creatures and Ghouls in scenarios)
+- preset.gangs entries may have "monster" (Scenario.MOBS: the three beasts of the wild and the four primal ones; never bosses) or "undead" (Ghouls: a gang's soldiers with the risen dead's skin, u.undead, Art.GHOUL). Scenario.place_mob makes them; effect "mob" (what: a MOBS kind, gang:<design>, ghoul:<design>; n, prov, item) spawns them. Setup tab: Creatures tool, Undead box on the Bandit Gang tool.
+- computers[i].undead -> N.undead (saved with the nation): all its soldiers, garrisons too, drawn as Ghouls (Art.is_ghoul; not Mages or workers). Look only. Players tab. Only scenarios set it.
+- MapEdit.remap_provs: gangs, dig sites, deposits and an effect's "to" follow the provinces' new numbers (they used to stay on the old ones after Sink / Merge).
 
 ## 2026-12-27: 0.47.7 (ways through closed borders, land along the coast)
 - Effect "way" (player: whose doing, prov, to, type open | close): Scenario._way opens the closed border as Game.paths does (WAYS: river -> bridge, mountains / ruins -> tunnel, trees / palms -> forest), free and at once; cause "holds" (player owns prov). The Triggers window's province picker takes a key ("prov" or "to").

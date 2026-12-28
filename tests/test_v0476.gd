@@ -21,6 +21,7 @@ func run() -> Array:
 	_flirts(errs)
 	_branches(errs)
 	_ways(errs)
+	_mobs(errs)
 	_links(errs)
 	_checks(errs)
 	_editor(errs)
@@ -403,6 +404,58 @@ func _branches(errs: Array) -> void:
 	if all[0].asks != [{"what": "side", "title": "Whose side?", "answers": [["1", "Join"], ["2", "Refuse"]]}]:
 		errs.append("branches: the header's choices %s" % [all[0].asks])
 	Progress.write(keep)
+
+
+## 0.47.8: creatures and Ghouls, placed and spawned; each can be fought and beaten; sinking land renumbers them.
+func _mobs(errs: Array) -> void:
+	var sc := _sc([_t("m", [{"kind": "time", "cmp": "at_least", "n": 1.0}], [{"kind": "mob", "what": "zombie", "n": 5.0, "prov": -1, "item": ""},
+		{"kind": "mob", "what": "ghoul:d-sword", "n": 3.0, "prov": -1, "item": "bmap"}, {"kind": "mob", "what": "gang:d-spear", "n": 2.0, "prov": -1, "item": ""}])])
+	var free: Array = land.filter(func(p): return not [sc.player.start, sc.computers[0].start, sc.computers[1].start].has(p))
+	for i in 3:
+		sc.triggers[0].effects[i].prov = free[i]
+	sc.preset.gangs = []
+	for i in Scenario.MOBS.size():
+		sc.preset.gangs.append({"prov": free[4 + i], "troops": {Scenario.mob_troop(Scenario.MOBS[i][0]): 2}, "drop": "", "monster": Scenario.MOBS[i][0]})
+	sc.preset.gangs.append({"prov": free[12], "troops": {"d-sword": 4}, "drop": "", "undead": true})
+	sc = Scenario.normalize(sc)
+	if not Scenario.check(sc).is_empty():
+		errs.append("mobs: %s" % [Scenario.check(sc)])
+	var g := Scenario.start(sc)
+	var at := func(p): return g.units.filter(func(u): return u.get("bandit", false) and u.prov == p)
+	for i in Scenario.MOBS.size():
+		var L: Array = at.call(free[4 + i])
+		if L.size() != 1 or L[0].get("monster") != Scenario.MOBS[i][0] or g.troop_count(L[0]) != 2 or g.raw_strength(L) <= 0:
+			errs.append("mobs: %s isn't there: %s" % [Scenario.MOBS[i][1], L.map(func(u): return [u.get("monster"), u.troops])])
+	if at.call(free[12]).size() != 1 or not at.call(free[12])[0].get("undead", false):
+		errs.append("mobs: no Ghouls placed")
+	_run(g, 2)
+	if at.call(free[0]).size() != 1 or at.call(free[0])[0].troops != {"m-zombie": 5} or not at.call(free[1])[0].get("undead", false) or at.call(free[1])[0].get("drop") != "bmap" or at.call(free[2])[0].troops != {"d-spear": 2}:
+		errs.append("mobs: the trigger's aren't as set")
+	for p in [free[0], free[1], free[4]]:   # beaten in battle
+		Scenario.place_troops(g, 1, p, {"d-sword": 80})
+	_run(g, 120)
+	for p in [free[0], free[1], free[4]]:
+		if not at.call(p).is_empty():
+			errs.append("mobs: 80 Footmen didn't beat %s" % [at.call(p).map(func(u): return [u.name, u.troops])])
+	if not Scenario.cause(g, {"kind": "bandits_killed", "what": "monsters", "prov": free[4], "cmp": "at_least", "n": 1.0}):
+		errs.append("mobs: the Ents beaten aren't counted")
+	var s2 := Game.load_text(g.save_text())
+	if s2.units.filter(func(u): return u.get("undead", false)).size() != 1:
+		errs.append("mobs: Ghouls lost in a save")
+	sc.computers[1].undead = true
+	sc = Scenario.normalize(sc)
+	g = Game.load_text(Scenario.start(sc).save_text())
+	var dead: int = g.scn.slots[3]
+	var alive: int = g.scn.slots[2]
+	if not Art.is_ghoul(g, {}, dead, "d-sword") or Art.is_ghoul(g, {}, dead, Game.MAGE) or Art.is_ghoul(g, {}, alive, "d-sword") or Art.is_ghoul(g, {}, 1, "d-sword"):
+		errs.append("mobs: the undead nation's soldiers aren't Ghouls, or others are")
+	sc.preset.digs = [{"prov": 5, "item": "", "gold": 5, "wood": 0, "food": 0, "tech": "", "shown": false}]
+	sc.preset.deposits = [5, 2]
+	sc.triggers[0].effects.append({"kind": "way", "player": 2, "type": "open", "prov": 3, "to": 5})
+	var was: Array = sc.preset.gangs.map(func(x): return x.prov)
+	MapEdit.remap_provs(sc, func(p): return -1 if p == 2 else p - 1 if p > 2 else p)
+	if sc.preset.gangs.map(func(x): return x.prov) != was.filter(func(p): return p != 2).map(func(p): return p - 1 if p > 2 else p) or sc.preset.digs[0].prov != 4 or sc.preset.deposits != [4] or sc.triggers[0].effects[3].to != 4:
+		errs.append("mobs: they don't follow the provinces' new numbers")
 
 
 ## 0.47.7: a way through a closed border: each kind opens, armies can go there, and it closes again.

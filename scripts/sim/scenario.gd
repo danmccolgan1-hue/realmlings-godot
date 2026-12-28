@@ -14,12 +14,14 @@ extends RefCounted
 ##   "player": {"race": "realm", "leaders": ["havva", ...] (empty: any of the race's), "start": prov,
 ##              "nation": {"name", "color", "emblem", "secondary", "capital"}},
 ##   "computers": [{"race", "start", "leader", "ai": a rule set id (data/ai_rules.json: easy, moderate, difficult and
-##              the scenarios' own; Ai.rule_set), "nation": {...}, "dormant": true (0.47.6: until a trigger wakes it)}],
+##              the scenarios' own; Ai.rule_set), "nation": {...}, "dormant": true (0.47.6: until a trigger wakes it),
+##              "undead": true (0.47.8: its soldiers are all Ghouls to look at)}],
 ##   "preset": {"settlements": [{"prov", "owner", "stage"}], "buildings": [{"prov", "owner", "type"}],
 ##              "units": [{"prov", "owner", "troops": {kind: n}} | {"prov", "owner", "kind": "mason" | "wayfinder"}],
 ##              "stock": {player: {gold, wood, food}}, "techs": {player: [id]}, "explored": {player: [prov]},
 ##              "banned": {player: [id]} (0.45.0: research that player can never take, schools of magic too),
-##              "gangs": [{"prov", "troops": {kind: n}, "drop": item id or ""}] (0.45.1: Bandit Gangs that stay put),
+##              "gangs": [{"prov", "troops": {kind: n}, "drop": item id or "", "undead": true (0.47.8: Ghouls),
+##              "monster": kind (0.47.8: creatures: MOBS; its troops are {its own soldier: n})}] (0.45.1: Bandit Gangs that stay put),
 ##              "digs": [{"prov", "item": relic id or "", "gold", "wood", "food", "tech": id or "", "shown": bool}]
 ##              (0.45.1: dig sites; a quest's prize site stays hidden until its quest shows it),
 ##              "deposits": [prov] (0.45.2: Hidden Gold Deposits), "deposits_only": bool (no others at random),
@@ -120,6 +122,8 @@ static func normalize(d: Dictionary) -> Dictionary:
 			"ai": str(c.get("ai", "moderate")), "nation": _nation(c.get("nation", {}))})
 		if bool(c.get("dormant", false)):   # (0.47.6)
 			C.back().dormant = true
+		if bool(c.get("undead", false)):   # (0.47.8)
+			C.back().undead = true
 	d.computers = C
 	var R: Dictionary = d.get("preset", {})
 	var out := {}
@@ -149,6 +153,10 @@ static func normalize(d: Dictionary) -> Dictionary:
 		for k in gg.get("troops", {}):
 			tr[str(k)] = int(gg.troops[k])
 		out.gangs.append({"prov": int(gg.prov), "troops": tr, "drop": str(gg.get("drop", ""))})
+		if str(gg.get("monster", "")) != "":
+			out.gangs.back().monster = str(gg.monster)
+		if bool(gg.get("undead", false)):
+			out.gangs.back().undead = true
 	out.deposits = R.get("deposits", []).map(func(x): return int(x))
 	out.deposits_only = bool(R.get("deposits_only", false))
 	out.digs = R.get("digs", []).map(func(x): return {"prov": int(x.prov), "item": str(x.get("item", "")), "gold": int(x.get("gold", 0)),
@@ -400,7 +408,7 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no river, mountains or trees between the two provinces for a way to go through" % nm)
 			elif e.kind == "ask" and (str(e.get("what", "")) == "" or answers_of(e).size() < 2):
 				errs.append("%s: a choice needs a name and at least two answers" % nm)
-			elif e.kind in ["spawn_unit", "spawn_building"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
+			elif e.kind in ["spawn_unit", "spawn_building", "mob"] and (int(e.get("prov", -1)) < 0 or int(e.get("prov", -1)) >= n):
 				errs.append("%s: no province picked to spawn in" % nm)
 			elif e.kind == "quest" and not qids.has(str(e.get("what", ""))):
 				errs.append("%s: no quest %s" % [nm, e.get("what", "")])
@@ -506,12 +514,16 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 	var used := {}   # (0.45.1: the relics the gangs and dig sites hold: their campaign quests join the game)
 	for gg in R.get("gangs", []):
 		if gg.prov >= 0 and gg.prov < g.G.provs.size() and not gg.troops.is_empty():
-			var a := g.spawn_bandit(gg.prov)
-			a.troops = gg.troops.duplicate()
-			a.placed = true   # (drawn as the soldiers chosen, not as a gang of a random race)
+			var n := 0
+			for k in gg.troops:
+				n += int(gg.troops[k])
+			place_mob(g, gg.prov, str(gg.get("monster", "")), gg.troops, n, gg.drop, bool(gg.get("undead", false)))
 			if gg.drop != "":
-				a.drop = gg.drop
 				used[gg.drop] = true
+	for T in sc.triggers:   # (0.47.8: and those of the gangs and creatures still to come)
+		for e in T.effects:
+			if e.kind == "mob" and str(e.get("item", "")) != "":
+				used[str(e.item)] = true
 	for dg in R.get("digs", []):
 		if dg.prov < 0 or dg.prov >= g.G.provs.size():
 			continue
@@ -530,7 +542,9 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 				D.hidden = true
 				D.shown = false
 		g.digs[dg.prov] = D
-	for i in sc.computers.size():   # (0.47.6: who starts dormant)
+	for i in sc.computers.size():   # (0.47.6: who starts dormant; 0.47.8: whose soldiers are undead)
+		if bool(sc.computers[i].get("undead", false)) and g.nations.has(ids[i + 2]):
+			g.nations[ids[i + 2]].undead = true
 		if bool(sc.computers[i].get("dormant", false)) and g.nations.has(ids[i + 2]):
 			g.nations[ids[i + 2]].orders = {"dormant": true}
 	g.scn_run.events = []   # (the wars it starts with weren't declared)
@@ -549,6 +563,45 @@ static func is_prize(id: String) -> bool:
 
 
 # --- putting things on the map (the setup, and the triggers' Spawn effects) ---
+
+## 0.47.8: the creatures a scenario can place: [[kind, name]].
+const MOBS := [["ent", "Walking Ents"], ["zombie", "Roaming Zombies"], ["jackal", "Jackal-men"], ["knuckledragger", "Plains Knuckledragger"],
+	["ursacub", "Cub of Ursa"], ["dunestalker", "Dunestalker"], ["bogwalker", "Bogwalker"]]
+
+
+## The soldier kind creatures of kind monster are.
+static func mob_troop(monster: String) -> String:
+	if Quests.BEASTS.has(monster):
+		return str(Quests.BEASTS[monster].troop)
+	return str(GameData.c("MONSTERS").get(monster, {}).get("troop", ""))
+
+
+## A gang of troops, or n creatures of kind monster, in province p, hostile to everyone and staying put; drop: the relic
+## they carry (""); undead: its soldiers are Ghouls.
+static func place_mob(g: Game, p: int, monster: String, troops: Dictionary, n: int, drop := "", undead := false):
+	if p < 0 or p >= g.G.provs.size() or g.G.provs[p].get("lake", false):
+		return null
+	var a: Dictionary
+	if monster != "":
+		if Quests.BEASTS.has(monster):
+			Quests.install_beasts()
+		if not GameData.c("MONSTERS").has(monster):
+			return null
+		a = g.spawn_monster(p, monster, maxi(1, n))
+		if Quests.BEASTS.has(monster):
+			a.primal = true
+	else:
+		a = g.spawn_bandit(p)
+		a.troops = troops.duplicate()
+		a.placed = true   # (drawn as the soldiers chosen, not as a gang of a random race)
+		if undead:
+			a.undead = true
+			var names: Array = GameData.c("MONSTERS").zombie.names
+			a.name = "%s %s" % [g.prov_name(p), names[int(a.id) % names.size()]]
+	if drop != "":
+		a.drop = drop
+	return a
+
 
 ## Soldiers troops ({design: n}) for nation o in province p (a new army).
 static func place_troops(g: Game, o: int, p: int, troops: Dictionary) -> void:
@@ -617,6 +670,7 @@ static func place_building(g: Game, o: int, p: int, type: String) -> bool:
 #   longer), help (other, type: on | off); ally, unally, declare_war, peace (other): at once.
 # 0.47.7: cause holds (prov: the nation owns that province); effect way (player: whose doing, prov, to, type: open |
 #   close): a bridge over the river, an Underground Passage through the mountains or a path through the trees between them.
+# 0.47.8: effect mob (prov, what: a MOBS kind, "gang:<design>" or "ghoul:<design>", n, item: the relic they carry or "").
 # A trigger fires when its causes come true (a repeating one again each time they come true after being false); its
 # effects run in order, a wait holding the rest back (game time: paused, it waits too).
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
@@ -627,7 +681,7 @@ const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored"
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
-	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way"]
+	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way", "mob"]
 ## 0.47.6: what the effects that steer a computer nation can say: [[id, what the editor shows]].
 const STATES := [["dormant", "Dormant (no income, does nothing)"], ["awake", "Awake"]]
 const ATTACKS := [["normal", "By its own judgment"], ["never", "Never"], ["period", "Periodically: this many seconds after a truce ends"],
@@ -916,6 +970,13 @@ static func effect(g: Game, e: Dictionary) -> void:
 			_event(g, ev)
 		"ally", "unally", "declare_war", "peace":
 			_pair_now(g, str(e.kind), o, nation(g, e.get("other", 0)))
+		"mob":
+			var sp := what.split(":")
+			var id := str(e.get("item", ""))
+			if sp.size() == 2 and not g.unit_defs.has(sp[1]):
+				return
+			place_mob(g, int(e.get("prov", -1)), what if sp.size() == 1 else "", {} if sp.size() == 1 else {sp[1]: maxi(1, int(e.get("n", 1)))},
+				int(e.get("n", 1)), id, sp[0] == "ghoul")
 		"way":
 			_way(g, o, int(e.get("prov", -1)), int(e.get("to", -1)), str(e.get("type", "open")) == "close")
 		_:

@@ -59,6 +59,9 @@ var t_civ := "mason"
 var t_gang_design := "d-sword"   # 0.45.1: a Bandit Gang placed by hand: its soldiers, how many, what it drops
 var t_gang_count := 4
 var t_gang_drop := ""
+var t_gang_undead := false   # 0.47.8: Ghouls; and the creatures
+var t_mob := "ent"
+var t_mob_count := 3
 var t_dig := {"item": "", "gold": 0, "wood": 0, "food": 0, "tech": "", "shown": false}   # a dig site placed by hand
 var research_win: Control = null   # the full-screen research picker
 var panel_bg: PanelContainer = null   # 0.45.13: the editor's panel (Expand makes it fill the screen, larger)
@@ -736,6 +739,15 @@ func _fill_players() -> void:
 				sc.computers[i].erase("dormant")))
 		dz.tooltip_text = "Dormant: no income, and it does nothing at all until a trigger with \"%s\" wakes it" % EFFECT_TEXT.state
 		_row(v, "At the start", dz)
+		var un := _check("Undead soldiers (Ghouls)", 14)
+		un.button_pressed = bool(C.get("undead", false))
+		un.tooltip_text = "Every soldier this nation has or trains is a Ghoul to look at (its Mages and workers are alive). They fight as strongly as living ones"
+		un.toggled.connect(func(on): _change(func():
+			if on:
+				sc.computers[i].undead = true
+			else:
+				sc.computers[i].erase("undead")))
+		v.add_child(un)
 		_nation_rows(v, C.nation, C.race, func(f): _change(func(): f.call(sc.computers[i].nation)))
 		var sr := _start_row(n, C.start)
 		sr.add_child(_button("Remove", func(): _remove_computer(i), "Take this computer nation out (everything set up for it goes too)"))
@@ -892,12 +904,27 @@ func _fill_setup() -> void:
 	gc.custom_minimum_size = Vector2(70, 0)
 	gc.value_changed.connect(func(x): t_gang_count = int(x))
 	gr.add_child(gc)
+	var gu := _check("Undead (Ghouls)", 13)
+	gu.button_pressed = t_gang_undead
+	gu.tooltip_text = "The same soldiers risen from the dead: Ghouls to look at, and by name"
+	gu.toggled.connect(func(on): t_gang_undead = on)
+	var gur := HBoxContainer.new()
+	gur.add_child(_label("     ", 14))
+	gur.add_child(gu)
+	v.add_child(gur)
+	var mb := _tool_row(v, "mob", "Creatures", "Click a province to put these creatures there: hostile to everyone, they stay in it (again adds to them)")
+	mb.add_child(_options(Scenario.MOBS, t_mob, func(k): t_mob = k))
+	var mc := _spin(1, 99, t_mob_count)
+	mc.custom_minimum_size = Vector2(70, 0)
+	mc.value_changed.connect(func(x): t_mob_count = int(x))
+	mb.add_child(mc)
 	var items := [["", "Drops nothing"]]
 	for id in Quests.data().ITEMS:
 		if not Scenario.is_prize(str(id)):
 			items.append([str(id), "Drops: " + str(Quests.data().ITEMS[id].name)])
 	var gd := HBoxContainer.new()
 	gd.add_child(_label("     ", 14))
+	gd.add_child(_label("Both carry:", 14))
 	gd.add_child(_options(items, t_gang_drop, func(k): t_gang_drop = k))
 	v.add_child(gd)
 	var dr := _tool_row(v, "dig", "Dig site", "Click a province to bury this there (again to take it away). A quest's prize stays hidden until its quest shows it")
@@ -930,7 +957,7 @@ func _fill_setup() -> void:
 	var nd: int = sc.preset.get("digs", []).size()
 	var ng: int = sc.preset.get("gangs", []).size()
 	var ndp: int = sc.preset.get("deposits", []).size()
-	v.add_child(_label("%d Bandit Gang%s, %d dig site%s and %d Gold Deposit%s placed. Bandits that drop a quest's relic start that quest (the Quests switch must be on)." % [ng, "" if ng == 1 else "s", nd, "" if nd == 1 else "s", ndp, "" if ndp == 1 else "s"], 13))
+	v.add_child(_wrap("%d gang%s or creatures, %d dig site%s and %d Gold Deposit%s placed. Bandits that drop a quest's relic start that quest (the Quests switch must be on)." % [ng, "" if ng == 1 else "s", nd, "" if nd == 1 else "s", ndp, "" if ndp == 1 else "s"], 13))
 	_head(v, "Wars and alliances at the start", 19)
 	for a in range(1, players + 1):
 		for b in range(a + 1, players + 1):
@@ -1435,20 +1462,30 @@ func _use_tool(p: int, at: Vector2) -> void:
 				else:
 					E.append(p)
 				sc.preset.explored[1] = E)
-		"gang":
+		"gang", "mob":
 			if P.get("lake", false):
 				_say("Not in a lake.")
 				return
+			var mob := t_mob if tool == "mob" else ""   # (0.47.8: creatures: a gang of their own soldier)
+			var kind := Scenario.mob_troop(mob) if mob != "" else t_gang_design
+			var n := t_mob_count if mob != "" else t_gang_count
+			var dead := mob == "" and t_gang_undead
 			_change(func():
 				if not sc.preset.has("gangs"):
 					sc.preset.gangs = []
 				for gg in sc.preset.gangs:
-					if gg.prov == p:
-						gg.troops[t_gang_design] = int(gg.troops.get(t_gang_design, 0)) + t_gang_count
+					if gg.prov == p and str(gg.get("monster", "")) == mob and bool(gg.get("undead", false)) == dead:
+						gg.troops[kind] = int(gg.troops.get(kind, 0)) + n
 						if t_gang_drop != "":
 							gg.drop = t_gang_drop
 						return
-				sc.preset.gangs.append({"prov": p, "troops": {t_gang_design: t_gang_count}, "drop": t_gang_drop}))
+				sc.preset.gangs = sc.preset.gangs.filter(func(x): return x.prov != p)   # (one kind to a province: the new one)
+				var made := {"prov": p, "troops": {kind: n}, "drop": t_gang_drop}
+				if mob != "":
+					made.monster = mob
+				if dead:
+					made.undead = true
+				sc.preset.gangs.append(made))
 		"dig":
 			if P.get("lake", false):
 				_say("Not in a lake.")
@@ -1658,7 +1695,7 @@ func _draw_overlay() -> void:
 			var n := 0
 			for k in gg.troops:
 				n += int(gg.troops[k])
-			overlay.draw_circle(c2, mk * 1.3, Color("#7a1f1f", 0.85))
+			overlay.draw_circle(c2, mk * 1.3, Color("#2f5a2a", 0.9) if gg.has("monster") or gg.has("undead") else Color("#7a1f1f", 0.85))
 			overlay.draw_arc(c2, mk * 1.3, 0, TAU, 24, Color("#ff8c7a"), mk * 0.2)
 			overlay.draw_string(font, c2 + Vector2(-mk * 0.8, mk * 0.45), str(n), HORIZONTAL_ALIGNMENT_CENTER, mk * 1.6, int(mk * 1.3), Color.WHITE)
 			if str(gg.get("drop", "")) != "":
@@ -1893,9 +1930,11 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"attack": "When a nation attacks", "demand": "What a nation demands at 100 warscore", "stance": "Set a nation's attitude (friend, neutral, enemy)",
 	"ally": "Make an alliance now", "unally": "End an alliance now", "declare_war": "Declare war now", "peace": "Make peace now",
 	"guard": "Send a nation's armies to guard a province", "help": "Send help when enemies enter a nation's land",
+	"mob": "Spawn a gang, Ghouls or creatures",
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
+	"mob": "They are hostile to everyone and stay in their province. \"Bandits left on the map\" and \"Bandits destroyed in a province\" see them: gangs and Ghouls as Bandit Gangs, creatures as Monsters.",
 	"way": "Pick the two provinces on each side of a closed border: a river gets a bridge, mountains an Underworld Passage (Necromancy), trees a path through the woods (Herbomancy's Speak with the Forest). It is there at once (a Wait before it gives them time to build), and anyone may use it.",
 	"ask": "The answer is remembered by the choice's name: \"The player chose\" checks it in this mission, and a later mission can open by it (its Scenario tab).",
 	"flirt": "Leaders of the same race, a man and a woman. Set the trigger to Repeats to answer it every time.",
@@ -1919,7 +1958,7 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
 	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other"], "peace": ["player", "other"],
 	"guard": ["player", "prov"], "help": ["player", "other", "type"],
-	"way": ["player", "type", "prov", "to"]}
+	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"]}
 const ANYONE := {"invaded": "Anyone", "declared": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
 const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
@@ -2234,6 +2273,16 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return Scenario.BANDIT_KINDS
 		"choice":
 			return Scenario.asks_of(sc).map(func(a): return [a.what, a.what + ((": " + a.title) if a.title != "" else "")])
+		"mob":
+			var L: Array = Scenario.MOBS.duplicate()
+			for pre in [["gang", "Bandits"], ["ghoul", "Ghouls"]]:
+				var seen := {}
+				for r2 in Scenario.RACES:
+					for d2 in Scenario.designs_of(r2):
+						if not seen.has(d2[0]):
+							seen[d2[0]] = true
+							L.append(["%s:%s" % [pre[0], d2[0]], "%s: %s" % [pre[1], d2[1]]])
+			return L
 		"plays_as":
 			return Ai.rule_sets().map(func(x): return [x[0], x[1]])
 		"quest":
@@ -2267,6 +2316,12 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 	var type := str(e.get("type", ""))
 	for k in (CAUSE_PARAMS if cause else EFFECT_PARAMS).get(e.kind, []):
 		match k:
+			"item":
+				var IT := [["", "Nothing"]]
+				for id in Quests.data().ITEMS:
+					if not Scenario.is_prize(str(id)):
+						IT.append([str(id), str(Quests.data().ITEMS[id].name)])
+				_row(box, "Carries", _options(IT, str(e.get("item", "")), func(x): set.call("item", x)))
 			"answer":
 				var AN := []
 				for a in Scenario.asks_of(sc):

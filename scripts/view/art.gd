@@ -86,6 +86,14 @@ const WALK_FPS := 10.0
 ## 0.42.0: a Bandit Gang of another race is drawn with that race's soldiers and weapons: [race, kind to draw].
 ## (Swamplings with axes, Woodlings with their swords; Realmlings keep the sword.)
 ## [race, kind whose figure to draw, kind whose gear to draw]: the gear kinds are pretend designs (BANDIT_GEAR).
+const GHOUL := Color(0.52, 0.62, 0.5)   # (the risen dead, darker)
+
+## 0.47.8: whether the soldiers of kind k in army u (or {}: a garrison) of nation o are drawn as Ghouls: a gang of them, or a
+## nation a scenario made undead (its Mages are alive: they raise the others).
+static func is_ghoul(game, u: Dictionary, o: int, k: String) -> bool:
+	return u.get("undead", false) or (k != Game.MAGE and game.nations.has(o) and game.nations[o].get("undead", false))
+
+
 const BANDIT_LOOK := {"swamp": ["d-sw-axe", "d-bandit-swamp"], "wood": ["d-wd-sword", "d-bandit-wood"]}
 const BANDIT_GEAR := {"d-bandit-swamp": {"id": "d-bandit-swamp", "race": "swamp", "weapon": "handaxe", "base": "d-sw-axe"},
 	"d-bandit-wood": {"id": "d-bandit-wood", "race": "wood", "weapon": "rapier", "base": "d-wd-sword"}}

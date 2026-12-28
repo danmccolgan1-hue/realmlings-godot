@@ -300,7 +300,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
 		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(f.gk) if str(f.get("gk", "")) != "" else str(bl[2]), anim), int(f.o)) if anim != null else {}
 		if f.get("risen", false):   # (0.44.0: the risen dead; 0.44.2: green / blackish-brown skin where there's a sheet for it)
-			gear.mod = Color(0.52, 0.62, 0.5)
+			gear.mod = Art.GHOUL
 			gear.risen = true
 		if anim != null and gear.get("walk") != null:
 			var lunge := maxf(0.0, (f.swing - 0.55) / 0.45) * 5.0
@@ -397,7 +397,7 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 				var swing := sin(PI * age / 0.45) if age >= 0 and age < 0.45 else 0.0
 				var hit_age: float = g.t - float(b.get("hits", {}).get(o, -9.0))
 				var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
-				out.append({"risen": sd.get("risen", false), "k": k, "gk": ("gar:%d" % o) if sd.k == "gar" else "", "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
+				out.append({"risen": sd.get("risen", false) or Art.is_ghoul(g, a if a is Dictionary else {}, int(o), str(sd.k)), "k": k, "gk": ("gar:%d" % o) if sd.k == "gar" else "", "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
 					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0,
 					"hp": clampf(float(sd.hp) / maxf(1.0, float(sd.mx)), 0.0, 1.0)})
 	return out

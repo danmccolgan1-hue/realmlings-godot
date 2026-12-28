@@ -8465,7 +8465,7 @@ func end_battle(b: Dictionary, winner: int, sides: Dictionary) -> void:
 	var where: String = world.provinces[b.prov].terrain
 	sfx("bat_win" if winner == ME else "bat_lose")
 	if winner == ME:
-		toast("Victory in the %s! You lost %d, the enemy lost %d.%s" % [where, mine, theirs, " The Bandit Gang is broken: +%d gold bounty." % b.bounty if b.has("bounty") else ""])
+		toast("Victory in the %s! You lost %d, the enemy lost %d.%s" % [where, mine, theirs, (" The Ghouls are laid to rest: +%d gold bounty." if b.get("undead", false) else " The Bandit Gang is broken: +%d gold bounty.") % b.bounty if b.has("bounty") else ""])
 	elif b.get("retreatedMe", false):
 		toast("You withdrew from the %s. You lost %d, the enemy lost %d." % [where, mine, theirs], true)
 	else:
@@ -8481,6 +8481,8 @@ func bandit_slain(a: Dictionary, b: Dictionary) -> void:
 	if b.start.has(ME):
 		stock.gold += BANDIT.bounty
 		b.bounty = b.get("bounty", 0) + BANDIT.bounty
+		if a.get("undead", false):   # (0.47.8)
+			b.undead = true
 	else:
 		var o := first_nation_in(b.start)
 		if o:
@@ -8987,9 +8989,11 @@ func bandit_flee(u: Dictionary) -> bool:
 		if v.get("bandit", false) and v.prov == p:
 			v.seen = true
 			v.seenAt = p   # (0.19.7: where it was seen: the map keeps it in view there)
-			if v.get("monster") != null and what == "a Bandit Gang":
+			if (v.get("monster") != null or v.get("undead", false)) and what == "a Bandit Gang":
 				var M: Dictionary = Quests.BEASTS.get(str(v.monster), GameData.c("MONSTERS").get(str(v.monster), {}))
-				if M.has("found"):   # ("a grove of Walking Ents")
+				if v.has("undead"):
+					what = "Ghouls"
+				elif M.has("found"):   # ("a grove of Walking Ents")
 					what = str(M.found)
 				else:
 					var nm := str(M.get("name", "monster"))

@@ -344,7 +344,7 @@ func _bandit_tag():
 	for v in list:
 		if v.get("monster") != null:
 			mon = v
-	var t := "Bandit Gang · %d soldier%s · %d gold bounty" % [n, "s" if n > 1 else "", GameData.c("BANDIT").bounty]
+	var t := ("Ghouls" if list.all(func(v): return v.get("undead", false)) else "Bandit Gang") + " · %d soldier%s · %d gold bounty" % [n, "s" if n > 1 else "", GameData.c("BANDIT").bounty]
 	var tip := "Hostile to everyone. Wayfinders can’t enter until they are beaten."
 	if mon != null and mon.get("boss"):
 		var B: Dictionary = GameData.c("BOSSES")[mon.boss]

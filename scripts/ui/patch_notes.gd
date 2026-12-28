@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.8", "date": "December 28, 2026", "items": [
+		["Missions", "Ghouls, Walking Ents, Roaming Zombies, Jackal-men and primal beasts can stand in a mission's provinces, or turn up as the story goes on. A necromancer nation's soldiers can all be undead."]]},
 	{"v": "Godot 0.47.7", "date": "December 27, 2026", "items": [
 		["Missions", "Nations can bridge a river, open an Underworld Passage through the mountains or a path through the woods as the story goes on."]]},
 	{"v": "Godot 0.47.6", "date": "December 27, 2026", "items": [

@@ -996,8 +996,12 @@ func _army(u: Dictionary) -> void:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
 			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
 			var hit_off := _siege_lunge(u, Vector2(sp_.x, sp_.y), t, sp_.i, K)   # (0.44.0: swinging at the wall)
+			var gear := Art.in_colors(game, Art.unit_gear(game, str(bl[2]), anim), int(u.owner))
+			if Art.is_ghoul(game, u, int(u.owner), str(sp_.k)):   # (0.47.8: Ghouls: the risen dead's skin)
+				gear.mod = Art.GHOUL
+				gear.risen = true
 			Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, dk)), Vector2(sp_.x, sp_.y + bob_a) + hit_off, army_th, walking,
-				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(dk) * sc, 0.55 if u.get("exiting", false) else 1.0, Art.in_colors(game, Art.unit_gear(game, str(bl[2]), anim), int(u.owner)))
+				"cast" if casting else "", t, float(u.id) * 3.0 + sp_.i * 2.3, _army_mul(dk) * sc, 0.55 if u.get("exiting", false) else 1.0, gear)
 			continue
 		var sp = _run_sprite(game.race(u.owner), Art.design_art(game, sp_.k), _dir(u.th), tt + u.id + sp_.i * 0.3) if walking else null
 		if sp == null and sp_.k == game.MAGE and u.get("cast") != null:
