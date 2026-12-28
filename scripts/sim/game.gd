@@ -4574,7 +4574,7 @@ func garrison_design(o: int) -> Dictionary:
 	var ar := "leather1" if rc == "realm" else "stag1" if rc == "swamp" else "spirit1"
 	for k in AS:
 		var A: Dictionary = AS[k]
-		if A.race != rc or not ok.call(A) or A.type == "ornate":
+		if A.race != rc or not ok.call(A) or A.type == "ornate" or not Quests.gear_unlocked(self, o, A):
 			continue
 		if float(A.armor) > float(AS[ar].armor):
 			ar = k
@@ -4582,7 +4582,7 @@ func garrison_design(o: int) -> Dictionary:
 	if rc == "realm" and not WS[w].twoH:
 		var SD: Dictionary = GameData.c("SHIELD_DEFS")
 		for k in SD:
-			if ok.call(SD[k]) and (sh == null or float(SD[k].armor) > float(SD[sh].armor)):
+			if ok.call(SD[k]) and Quests.gear_unlocked(self, o, SD[k]) and (sh == null or float(SD[k].armor) > float(SD[sh].armor)):
 				sh = k
 	return {"type": "inf", "weapon": w, "armor": ar, "shield": sh, "race": rc}
 

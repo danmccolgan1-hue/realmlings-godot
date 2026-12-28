@@ -284,6 +284,9 @@ func _garrisons(errs: Array) -> void:
 		g.declare_war(a, b, true)
 		var cap: int = g.capital_of(b)
 		g.gar_sync(cap)
+		var gd := g.garrison_design(b)
+		if GameData.c("ARMORS")[gd.armor].get("quest") != null or (gd.shield != null and GameData.c("SHIELD_DEFS")[gd.shield].get("quest") != null):
+			errs.append("garrisons: quest gear nobody earned: %s" % gd)
 		if Ai.gar_strength(g, cap, [b]) <= 0.0 or Ai.gar_strength(g, cap, []) != 0.0:
 			errs.append("garrisons: strength %s" % Ai.gar_strength(g, cap, [b]))
 		var from := -1
