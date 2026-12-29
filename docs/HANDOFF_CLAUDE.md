@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.9)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.10)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,13 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-28: 0.47.10 (Striders cross rivers, monsters as groups, the editor's Armory tab)
+- path_nbr: a Swampling WAYFINDER also takes tree_nbr(a, "river"). paths_mana(kind, close): 100 to open any way, 200 to seal a tunnel.
+- Monsters: _line_figs gives each its battle figure (bosses still fight as their one picture); map_view hides the group's map picture while it is in a battle's lines, and MapView.pack_spots stands up to 10 on the map.
+- Scenario "designs" [{id "dx-<race>-<n>", name, race, type, weapon, shield, off, armor, horse}] (Scenario.design normalises, soldiers_of lists, design_used). g.scn.designs: registered at start and by from_save, found by design_by_id, never in the player's own Armory. Editor: Armory tab = the game's ArmoryWindow with `editor` set, over a bare Game with all gear open (_arm_game); Setup's caster tool places Game.MAGE; a "school-..." among a computer's starting research sets its N.school.
+- Editor preview: units' `born` is erased (computer armies were drawn at size 0 on the paused map).
+- tests/test_v04710.gd.
 
 ## 2026-12-28: 0.47.9 (AI behaviors, locks, reserved plots, Arrange)
 - Scenario field "behaviors" [{id, name, ai, dormant, prio {expand, economy, army, research}, max, want / avoid / guard, stances, war_at (threshold %), posture, attacks, demand, help}] (Scenario.behavior normalises; consts LEVELS, PRIOS, POSTURES). computers[i].behavior gives one at the start, effect "behavior" (player, what) later: it REPLACES everything the nation was told. ai.gd reads it through Scenario.prio / ai_say (_plan_priorities, _build_priorities, consider_war_at, war_goal, outpost_why, masons, fort_up, tech_payday, train). A nation without one plays as before.

@@ -711,6 +711,8 @@ func _draw_game() -> void:
 		if u.kind == "army" and not u.get("monster"):
 			_army(u)
 			continue
+		if u.kind == "army" and u.get("boss") == null and u.get("battle") != null and u.battle.get("ln") is Dictionary and not u.get("retreating", false):
+			continue   # (0.47.10: monsters stand in the melee, each its own figure)
 		var kind: String = u.kind
 		var n := 0
 		if kind == "army":
@@ -726,8 +728,12 @@ func _draw_game() -> void:
 		# the selected one glowing (web: game.js drawUnitBody, ownRing; v78.js selRing)
 		var t2: float = game.t
 		var big := u.get("monster") != null
+		var pack := pack_spots(mini(n, 10)) if big and u.get("boss") == null else [Vector2.ZERO]   # (0.47.10: a figure for each monster, up to 10)
 		var rrx := (30.0 if big else 16.0) * UK_K
 		var rry := (12.0 if big else 6.5) * UK_K
+		if pack.size() > 1:
+			rrx += pack.map(func(q): return absf(q.x)).max()
+			rry += pack.map(func(q): return absf(q.y)).max()
 		if u.owner == Game.LOCAL and not _is_sel(u) and not u.get("exiting", false):
 			var pulse := 1.0 + sin(t2 * 4 + float(u.id)) * 0.07
 			_ellipse(Vector2(u.x, u.y + 1), rrx * pulse, rry * pulse, OL, 3.0)
@@ -786,9 +792,16 @@ func _draw_game() -> void:
 			var sq := sin(ph * (10.0 if fly else 14.0)) * (0.06 if mv else 0.02) * calm
 			if fly and mv:
 				_ellipse(Vector2(u.x, u.y + 2), 26.0 * (1.0 - bob / 40.0), 9.0 * (1.0 - bob / 40.0), Color(0, 0, 0, 0.18), 6.0)
-			Art.draw_xf(self, sp, at - Vector2(0, bob), Vector2(usc * (1.0 - sq * 0.5), usc * (1.0 + sq)), sin(ph * 3.5) * (0.07 if mv else 0.015) * calm, ua)
+			if pack.size() > 1:
+				for i in pack.size():   # (each a little out of step with the next)
+					var ph2 := ph + i * 1.3
+					var bob2 := absf(sin(ph2 * 7.0)) * 5.0 if mv else sin(ph2 * 2.0) * 1.5
+					var sq2 := sin(ph2 * 14.0) * (0.06 if mv else 0.02)
+					Art.draw_xf(self, sp, at + pack[i] - Vector2(0, bob2), Vector2(usc * (1.0 - sq2 * 0.5), usc * (1.0 + sq2)), sin(ph2 * 3.5) * (0.07 if mv else 0.015), ua)
+			else:
+				Art.draw_xf(self, sp, at - Vector2(0, bob), Vector2(usc * (1.0 - sq * 0.5), usc * (1.0 + sq)), sin(ph * 3.5) * (0.07 if mv else 0.015) * calm, ua)
 			if game.troop_count(u) > 0:   # 2026-12-06: a monster's health over its head
-				var mtop: float = float(sp.ay) / float(sp.scale) * usc + bob
+				var mtop: float = float(sp.ay) / float(sp.scale) * usc + (bob if pack.size() <= 1 else -pack[0].y)
 				_army_health(u, u.x, u.y - mtop - 10 * UK_K, 46 * UK_K, UK_K)
 		elif sp:
 			Art.draw(self, sp, at, usc, ua)
@@ -894,6 +907,20 @@ func army_figures(u: Dictionary) -> Array:
 	for w in want:
 		for j in w.n:
 			out.append(w.k)
+	return out
+
+
+## 0.47.10: where n monsters of a group stand round its spot, back to front (one stands on it).
+static func pack_spots(n: int) -> Array:
+	if n <= 1:
+		return [Vector2.ZERO]
+	var per := n if n <= 3 else 4 if n <= 8 else 5
+	var rows := ceili(float(n) / per)
+	var out := []
+	for r in rows:
+		var in_row := mini(per, n - r * per)
+		for c in in_row:
+			out.append(Vector2((c - (in_row - 1) / 2.0 + (0.35 if r % 2 else 0.0)) * 26.0 * UK_K, (r - (rows - 1) / 2.0) * 15.0 * UK_K))
 	return out
 
 

@@ -1408,6 +1408,9 @@ func design_by_id(id: String):
 	for d in designs:
 		if d.id == id:
 			return d
+	for d in scn.get("designs", []):   # (0.47.10: a scenario's own soldiers)
+		if d.id == id:
+			return d
 	return null
 
 
@@ -5391,6 +5394,10 @@ func path_nbr(u: Dictionary, a: int, siege := false) -> Array:
 		var tn := tree_nbr(a)
 		if not tn.is_empty():
 			return path_nbr0(u, a, siege) + tn
+	elif u.kind == WAYFINDER and is_sw(u.owner):   # (0.47.10, Daniel: Striders cross rivers as Scouts cross trees)
+		var rn := tree_nbr(a, "river")
+		if not rn.is_empty():
+			return path_nbr0(u, a, siege) + rn
 	return path_nbr0(u, a, siege)
 
 
@@ -6605,10 +6612,11 @@ const MANA_REGEN := [0, 1, 2, 3]
 const SPELL_MANA := {"harvest": "drain", "mending": 25, "graverob": "all", "haunt": 25, "trading": "all", "mind": 50, "stasis": 50, "rift": 100, "eyes": 25,
 	"spyre": 25, "ftrap": 50, "pfire": 50, "sacred": 100, "wrocks": 25, "tportal": 100, "fspirit": "drain", "gelem": 100}
 const PATHS_MANA := 200
-const FOREST_PATH_MANA := 100   # (0.44.0, Daniel: a forest path 100 mana; a tunnel stays 200)
+const PATH_MANA := 100   # (0.44.0, Daniel: a forest path 100 mana; 0.47.10: an Underworld Passage too)
 
-func paths_mana(kind: String) -> int:
-	return FOREST_PATH_MANA if kind == "forest" else PATHS_MANA
+## Mana to open (or close) a way of this kind: sealing a tunnel still takes 200.
+func paths_mana(kind: String, close := false) -> int:
+	return PATHS_MANA if close and kind != "forest" else PATH_MANA
 const CAST_TIME := 3.0
 const GRAVE_RATE := [0, 1, 2, 3]
 const TRADE_RATE := [0, 1.0 / 3, 2.0 / 3, 1]
@@ -6785,7 +6793,7 @@ func cd_left_of(k: String, c = null) -> float:
 
 func start_cast(c: Dictionary, spell: String, dur: float, data := {}) -> void:
 	if spell == "pathopen" or spell == "pathclose":
-		spend_mana(c, paths_mana(str(data.get("kind", "tunnel"))))
+		spend_mana(c, paths_mana(str(data.get("kind", "tunnel")), spell == "pathclose"))
 	var m: float = STAVE_CAST.get(mage_gear.weapon, 1.0)
 	if is_finite(dur) and m != 1.0:
 		dur = JS.round_js(dur * m * 10) / 10.0
@@ -7068,8 +7076,8 @@ func path_why(c: Dictionary, q: int, kind: String, close: bool):
 	if c.moving:
 		return "Stop moving first"
 	# (0.40.0: from any province the caster stands in, whoever holds it; 0.39.0 allowed occupied and unclaimed ones)
-	if mana_of(c) < mc(paths_mana(kind)):
-		return "Not enough mana (%d/%d)" % [int(floor(mana_of(c))), mc(paths_mana(kind))]
+	if mana_of(c) < mc(paths_mana(kind, close)):
+		return "Not enough mana (%d/%d)" % [int(floor(mana_of(c))), mc(paths_mana(kind, close))]
 	return null
 
 
@@ -7542,6 +7550,8 @@ static func from_save(d: Dictionary, map: Dictionary = {}) -> Game:
 		g._load_seat(sd[k].get("mana_prev", []))
 	g.use_seat(HOST)
 	g._load_seat(d.mana_prev)
+	for x in g.scn.get("designs", []):   # (0.47.10)
+		g.register_design(x)
 	if g.quest_events.has("jail"):   # (quests: the Convicts' soldier, for the gangs and a pardoned army)
 		Dungeons.ensure_convict(g)
 	g.rng.seed = d.rng[0]
@@ -13746,10 +13756,10 @@ func pure_front(a: Dictionary, dmg: float) -> int:
 
 
 # web: wood.js treeNbr / pathNbr: Woodling Scouts slip through closed borders of trees
-func tree_nbr(a: int) -> Array:
+func tree_nbr(a: int, style := "trees") -> Array:
 	var out := []
 	for e in world.edges:
-		if e.style == "trees" and not e.open and (e.a == a or e.b == a):
+		if e.style == style and not e.open and (e.a == a or e.b == a):
 			var A: Array = world.vertices[e.v[0]]
 			var B: Array = world.vertices[e.v[1]]
 			out.append({"q": e.b if e.a == a else e.a, "m": [(A[0] + B[0]) / 2.0, (A[1] + B[1]) / 2.0]})

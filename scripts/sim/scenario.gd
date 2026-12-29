@@ -17,6 +17,7 @@ extends RefCounted
 ##              the scenarios' own; Ai.rule_set), "nation": {...}, "dormant": true (0.47.6: until a trigger wakes it),
 ##              "undead": true (0.47.8: its soldiers are all Ghouls to look at)}],
 ##   "preset": {"settlements": [{"prov", "owner", "stage"}], "buildings": [{"prov", "owner", "type"}],
+##              "designs" (beside "preset", 0.47.10): the scenario's own soldiers [{id "dx-realm-1", name, race, type, weapon, shield, off, armor, horse}],
 ##              "units": [{"prov", "owner", "troops": {kind: n}} | {"prov", "owner", "kind": "mason" | "wayfinder"}],
 ##              "stock": {player: {gold, wood, food}}, "techs": {player: [id]}, "explored": {player: [prov]},
 ##              "banned": {player: [id]} (0.45.0: research that player can never take, schools of magic too),
@@ -171,6 +172,7 @@ static func normalize(d: Dictionary) -> Dictionary:
 	out.wars = R.get("wars", []).map(func(w): return [int(w[0]), int(w[1])])
 	out.alliances = R.get("alliances", []).map(func(w): return [int(w[0]), int(w[1])])
 	d.preset = out
+	d.designs = d.get("designs", []).map(func(x): return design(x))   # (0.47.10)
 	d.quests = d.get("quests", []).map(func(Q): return {"id": str(Q.get("id", "")), "kind": str(Q.get("kind", "main")),
 		"title": str(Q.get("title", "")), "text": str(Q.get("text", "")), "status": str(Q.get("status", "hidden"))})
 	d.behaviors = d.get("behaviors", []).map(behavior)
@@ -238,6 +240,42 @@ static func designs_of(rc: String) -> Array:
 	if rc == "realm":
 		return [["d-spear", "Spearman"], ["d-sword", "Footman"], ["d-club", "Clubman"], ["d-rider", "Rider"]]
 	return Races.BUILTIN.get(rc, []).map(func(d): return [d[0], d[1]])
+
+
+## 0.47.10: a scenario's own soldier (the editor's Armory tab), as Game's designs are; its id is "dx-<race>-<n>".
+static func design(x: Dictionary) -> Dictionary:
+	var o := {"id": str(x.get("id", "")), "name": str(x.get("name", "Design")), "race": str(x.get("race", "realm")) if x.get("race") != null else "realm", "type": str(x.get("type", "inf")),
+		"weapon": str(x.get("weapon", "spear")), "armor": str(x.get("armor", "leather1")), "builtin": false}
+	for k in ["shield", "off", "horse"]:
+		o[k] = str(x[k]) if x.get(k) != null and str(x[k]) != "" else null
+	if o.type == "cav" and o.horse == null and o.race != "wood":
+		o.horse = "riding"
+	if bool(x.get("two", false)):
+		o.two = true
+	return o
+
+
+## [id, name] of every soldier of race rc a scenario can place: the starting designs, then its own.
+static func soldiers_of(sc: Dictionary, rc: String) -> Array:
+	return designs_of(rc) + sc.get("designs", []).filter(func(d): return d.race == rc).map(func(d): return [d.id, d.name])
+
+
+## 0.47.10: [id, name] of race rc's caster (Mage, Warlock, Druid).
+static func caster_of(rc: String) -> Array:
+	return [Game.MAGE, str(tables_of(rc).unit_defs[Game.MAGE].name)]
+
+
+## Where scenario sc uses its own soldier id ("": nowhere).
+static func design_used(sc: Dictionary, id: String) -> String:
+	if sc.preset.units.any(func(u): return u.get("troops", {}).has(id)):
+		return "an army in Setup"
+	if sc.preset.gangs.any(func(x): return x.troops.has(id)):
+		return "a Bandit Gang in Setup"
+	for T in sc.triggers:
+		for e in T.causes + T.effects:
+			if str(e.get("what", "")).get_slice(":", 1 if str(e.get("what", "")).contains(":") else 0) == id:
+				return "the trigger %s" % (T.name if str(T.get("name", "")) != "" else T.id)
+	return ""
 
 
 ## [id, name] of race rc's leaders.
@@ -457,7 +495,9 @@ static func start(sc: Dictionary, leader := "") -> Game:
 		ids[i + 2] = int(GameData.c("AI_IDS")[i])
 	g.scn = {"id": sc.id, "version": sc.version, "title": sc.title, "switches": sc.switches.duplicate(), "slots": ids,
 		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true), "banned": {}, "kind": sc.kind,
-		"behaviors": sc.behaviors.duplicate(true), "reserved": sc.preset.reserved.duplicate()}
+		"behaviors": sc.behaviors.duplicate(true), "reserved": sc.preset.reserved.duplicate(), "designs": sc.designs.duplicate(true)}
+	for x in g.scn.designs:   # (0.47.10: the scenario's own soldiers)
+		g.register_design(x)
 	for pl in sc.preset.get("banned", {}):   # (0.45.0: by the game's own player ids)
 		if ids.has(pl):
 			g.scn.banned[ids[pl]] = sc.preset.banned[pl].duplicate()
@@ -519,6 +559,8 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			continue
 		for id in R.techs[pl]:
 			g.add_start_tech(id, ids[pl])
+			if str(id).begins_with("school-") and g.nations.has(ids[pl]):   # (0.47.10: a computer's placed casters know their school)
+				g.nations[ids[pl]].school = str(id).substr(7)
 	for pl in R.explored:
 		if ids[pl] == Game.HOST:
 			for p in R.explored[pl]:
@@ -634,6 +676,14 @@ static func place_mob(g: Game, p: int, monster: String, troops: Dictionary, n: i
 
 ## Soldiers troops ({design: n}) for nation o in province p (a new army).
 static func place_troops(g: Game, o: int, p: int, troops: Dictionary) -> void:
+	for k in troops:
+		if not g.DSTATS.has(k):   # (0.47.10: a soldier the scenario no longer has)
+			troops = troops.duplicate()
+			troops.erase(k)
+			place_troops(g, o, p, troops)
+			return
+	if troops.is_empty():
+		return
 	if o == Game.HOST:
 		g.in_seat(Game.HOST, func(): g.new_army(p, troops.duplicate()))
 	elif g.nations.has(o):

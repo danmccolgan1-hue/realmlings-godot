@@ -1624,7 +1624,7 @@ func _refresh_actions() -> void:
 					continue
 				var why = game.path_why(unit, q, kind, false)
 				if why == null or str(why).begins_with("Not enough mana"):
-					rows.append({"btn": "Open a %s to %s (200 mana)" % ["forest path" if kind == "forest" else "tunnel", game.prov_name(q)], "why": why, "do": func(): game.do("start_path", [unit, q, kind, false])})
+					rows.append({"btn": "Open a %s to %s (%d mana)" % ["forest path" if kind == "forest" else "tunnel", game.prov_name(q), game.mc(game.paths_mana(kind))], "why": why, "do": func(): game.do("start_path", [unit, q, kind, false])})
 	if unit != null and unit.kind == Game.MASON and unit.prov == prov and not unit.moving:
 		rows.append({"label": "%s: walls to a neighbour (roads: from his command card)" % game.unit_defs[game.MASON].name if game.race() == "realm" else "%s: walls to a neighbour" % game.unit_defs[game.MASON].name})
 		for q in game.all_nbr[prov]:

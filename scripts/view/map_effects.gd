@@ -317,7 +317,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 			v.draw_arc(s, 11, a0, a1, 12, Color(1, 1, 1, (f.swing - 0.55) * 2), 3.2, true)
 	for f in all:   # 0.43.0: each soldier's health, over his head
 		if f.has("hp"):
-			_hp_bar(Vector2(f.x, f.y - 33), float(f.hp))
+			_hp_bar(Vector2(f.x, f.y - _fig_top(str(f.k))), float(f.hp))
 	for f in all:   # 0.43.3: Rock Armor: stones circle every soldier of the army while it holds
 		var rk = f.u.get("rock") if f.u is Dictionary else null
 		if f.has("hp") and rk is Dictionary and float(rk.hp) > 0:
@@ -336,6 +336,12 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 				_boss_attack(a, Vector2(cx, cy), t, -1 if _camp_dir(b, int(o), bo) < 0 else 1)
 	_battle_marks(cx, cy, t)
 	_side_marks(g, b, cx, cy)
+
+
+## How high over its feet a battle figure's health bar hangs (a monster: over its own picture).
+func _fig_top(k: String) -> float:
+	var sp = Art.get_sprite("units", "common", Art.unit_file("monster-" + k, "d2")) if k.begins_with("m-") else null
+	return float(sp.ay) / float(sp.scale) + 4.0 if sp != null else 33.0
 
 
 ## A soldier's health bar: green, yellow below half, red below a quarter, on a dark strip.
@@ -365,7 +371,7 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 	var who := {}   # soldier id -> [soldier, army or the garrison's owner]
 	for o in sides:
 		for a in sides[o]:
-			if a.get("sol") is Array and a.get("monster") == null and a.get("boss") == null:   # (0.43.2: a monster fights as itself, its own picture)
+			if a.get("sol") is Array and a.get("boss") == null:   # (a boss fights as itself, its own picture; 0.47.10: every monster has its figure)
 				for s2 in a.sol:
 					who[int(s2.u)] = [s2, a]
 	var gr = b.get("gar")
@@ -389,8 +395,9 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 				var a = w[1]
 				var o: int = int(a.owner) if a is Dictionary else int(a)
 				var k: String = str(sd.k) if sd.k != "gar" else g.garrison_art(o)
-				var yy := cy + 2 + (Duel.col(i, n) - 5.5) * LINE_GAP
-				var xx := cx + dir * (18 + row * 30) * sqrt(UKK)
+				var beast := k.begins_with("m-")   # (0.47.10: monsters are bigger: a short line stands wider apart)
+				var yy := cy + 2 + (Duel.col(i, n) - 5.5) * (clampf(132.0 / n, LINE_GAP, 34.0) if beast else LINE_GAP)
+				var xx := cx + dir * (18 + row * 30 + (30 if beast and n > 4 and i % 2 else 0)) * sqrt(UKK)   # (a long line of monsters stands in zigzag)
 				var ph := j * 1.37 + o * 2.1
 				j += 1
 				var age: float = g.t - float(sd.get("at", -9.0))   # (0.44.0: a lunge only when he really strikes)

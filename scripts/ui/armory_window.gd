@@ -30,6 +30,7 @@ var order_rally := -1
 var order_army := -1     # 0.42.0: the army the order joins (-1: it gathers in order_rally)
 var order_recur := false  # 0.42.0: place it as a recurring order
 var order_key := ""
+var editor = null         # 0.47.10: the Scenario Editor, when its Armory tab opened this window: it keeps the designs (armory_save, armory_delete)
 
 
 ## The spinning preview on its green patch (web: equip.js drawArmPreview). The port has art for the starting
@@ -194,7 +195,7 @@ func _rebuild() -> void:
 		sub.text = "Order a whole army: every Barracks%s trains its share, and they gather in one province." % ((" and " + game.BUILD_DEFS.stable.name) if game.is_sw() else "")
 		_build_orders()
 	else:
-		sub.text = "Design the soldiers your Barracks train. Better gear costs more."
+		sub.text = "Design the soldiers your Barracks train. Better gear costs more." if editor == null else "Soldiers for this scenario: all gear is open. Place them from the Setup tab."
 		_build_designs()
 	win.panel.reset_size()
 	_fit.call_deferred()
@@ -251,6 +252,8 @@ func _design_list() -> Control:
 		nb.add_theme_color_override("font_hover_color", UiKit.INK)
 		nb.custom_minimum_size = Vector2(0, 34)
 		col.add_child(nb)
+	if editor != null:   # (a nation's casters share its own gear)
+		return col
 	col.add_child(_group_head(game.unit_defs[game.MAGE].name + "s"))
 	col.add_child(_card(hud.unit_icon(game.MAGE), game.unit_defs[game.MAGE].name + " gear", game.DSTATS[game.MAGE], sel == "mage", edit.bind("mage")))
 	return col
@@ -451,7 +454,7 @@ func _design_editor(ed: VBoxContainer) -> void:
 	btns.add_theme_constant_override("separation", 8)
 	sm.add_child(btns)
 	btns.add_child(_btn("Save changes" if cur != null and not cur.builtin and not in_use else "Save as new design", UiKit.GOLD, _save))
-	if cur != null:
+	if cur != null and editor == null:
 		var rb := _btn("Retrofit armies", Color("#dff0d0"), _retrofit)
 		rb.tooltip_text = UiKit.wrap("Re-equip every %s soldier standing in your own provinces with this design; you pay the difference in gear cost" % ("cavalry" if cur.type == "cav" else "infantry"))
 		btns.add_child(rb)
@@ -749,12 +752,21 @@ func _pick(kind: String, k: String) -> void:
 
 
 func _save() -> void:
+	if editor != null:
+		var id: String = editor.armory_save(draft)
+		if id != "":
+			edit(id)
+		return
 	var d = game.do("save_design", [draft])
 	if d is Dictionary:   # (multiplayer: the design arrives with the next steps)
 		edit(d.id)
 
 
 func _delete() -> void:
+	if editor != null:
+		if draft.get("id") != null and editor.armory_delete(str(draft.id)):
+			edit(game.designs[0].id)
+		return
 	if draft.get("id") != null and game.do("delete_design", [draft.id]) != false:
 		edit(game.designs[0].id)
 

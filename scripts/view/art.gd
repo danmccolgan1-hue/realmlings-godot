@@ -100,6 +100,8 @@ const BANDIT_GEAR := {"d-bandit-swamp": {"id": "d-bandit-swamp", "race": "swamp"
 
 static func bandit_look(u: Dictionary, race: String, kind: String) -> Array:
 	if u.get("bandit", false) and u.get("monster") == null:   # (0.45.2: a gang a scenario made of any race's soldiers)
+		if kind.begins_with("dx-"):   # (0.47.10: a scenario's own soldier: its id names its race)
+			return [kind.get_slice("-", 1), kind, kind]
 		if kind.begins_with("d-sw-"):
 			return ["swamp", kind, kind]
 		if kind.begins_with("d-wd-"):

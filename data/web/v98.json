@@ -101,7 +101,7 @@
   "curse1": "Autocast (50 mana): when an army with a Mage starts a battle, its weapons deal +5% damage. 5-minute cooldown per army.",
   "curse2": "Cursed Weapons deal +10% damage; cooldown 3 minutes.",
   "curse3": "Cursed Weapons deal +15% damage; cooldown 90 seconds.",
-  "underworld": "A Mage standing in a province you own or occupy can open a tunnel through a mountain border after 20 seconds of casting (200 mana).",
+  "underworld": "A Mage standing in a province you own or occupy can open a tunnel through a mountain border after 20 seconds of casting (100 mana).",
   "hallways": "Opening a mountain tunnel takes 10 seconds.",
   "sealed": "A Mage can seal a mountain tunnel again with 10 seconds of casting (200 mana).",
   "risen": "Autocast: the first time a soldier of the army falls in a battle, the Mage spends 50 mana and the dead rise: that soldier and the next 4 to fall get straight back up, looking rather worse for it (same strength). Then it stops; when the battle ends it has a 2-minute cooldown. One Mage keeps this or Cursed Weapons ready, not both.",

@@ -55,6 +55,11 @@ var t_stage := 0
 var t_building := "farm"
 var t_design := "d-sword"
 var t_count := 5
+var t_caster_count := 1   # 0.47.10
+var arm_race := "realm"   # 0.47.10: the Armory tab: whose soldiers, and the game's Armory window over a bare game with all gear open
+var arm_games := {}
+var arm_win: ArmoryWindow
+var arm_hud: Hud
 var t_civ := "mason"
 var t_gang_design := "d-sword"   # 0.45.1: a Bandit Gang placed by hand: its soldiers, how many, what it drops
 var t_gang_count := 4
@@ -88,6 +93,7 @@ var tab_setup: VBoxContainer
 var tab_switches: VBoxContainer
 var tab_quests: VBoxContainer
 var tab_triggers: VBoxContainer
+var tab_armory: VBoxContainer      # 0.47.10: the scenario's own soldiers
 var tab_ai: VBoxContainer          # 0.47.9: the AI behaviors
 var beh_open := 0                  # (the one laid open)
 var beh_pick := {}                 # (the land being picked on the map for one: {"i", "key": want | avoid | guard})
@@ -233,6 +239,7 @@ func _build_ui() -> void:
 	tab_shape = _tab("Shape")
 	_build_shape_tab(tab_shape)
 	tab_players = _tab("Players")
+	tab_armory = _tab("Armory")
 	tab_setup = _tab("Setup")
 	tab_switches = _tab("Switches")
 	tab_quests = _tab("Quests")
@@ -570,7 +577,7 @@ func _set_tool(id: String, n := 0) -> void:
 	_say({"select": "Select: click a province.", "terrain": "Terrain: click or drag over provinces.", "variant": "Variant: click provinces.",
 		"border": "Border: click near a border.", "unique": "Unique place: click a province.", "start": "Click Player %d's start." % start_for,
 		"settle": "Settlement: click a province (again to remove).", "building": "Building: click one of the player's provinces.",
-		"army": "Army: click a province.", "civ": "Worker: click a province.", "explore": "Explore: click provinces (again to unexplore).",
+		"army": "Army: click a province.", "caster": "Casters: click a province.", "civ": "Worker: click a province.", "explore": "Explore: click provinces (again to unexplore).",
 		"erase": "Erase: click a province to take away everything set up there.", "pick": "Click the province for the trigger.",
 		"corner": "Move corner: drag a corner.", "split": "Split: click two points across a province.", "merge": "Merge: click two neighbouring provinces.",
 		"sink": "Sink: click a coastal province.", "lake": "Lake: click an inland province.", "raise": "Raise land: click the sea by the coast, or a lake.",
@@ -870,6 +877,137 @@ func _remove_computer(i: int) -> void:
 		for_player = mini(for_player, 1 + sc.computers.size()))
 
 
+func _exit_tree() -> void:
+	if arm_hud != null:
+		arm_hud.free()
+
+
+# --- Armory tab (0.47.10): the scenario's own soldiers, made in the game's Armory window ---
+
+func _fill_armory() -> void:
+	UiKit.clear(tab_armory)
+	var v := tab_armory
+	v.add_child(_wrap("Make soldiers of any tier here. They are then in the Setup tab's Army and Bandit Gang lists, and in the triggers' Spawn units.", 14))
+	_row(v, "Race", _options([["realm", "Realmlings"], ["swamp", "Swamplings"], ["wood", "Woodlings"]], arm_race, func(r):
+		arm_race = r
+		if arm_win != null and arm_win.visible:
+			arm_win.close()
+		_queue_fill()))
+	var h := HBoxContainer.new()
+	h.add_child(_button("New infantry…", func(): _open_armory("", "inf"), "Weapons, shield and armor of every tier"))
+	h.add_child(_button("New %s…" % {"swamp": "Ogre", "wood": "Champion"}.get(arm_race, "cavalry"), func(): _open_armory("", "cav"), "Weapons, armor and mount of every tier"))
+	v.add_child(h)
+	var mine: Array = sc.designs.filter(func(d): return d.race == arm_race)
+	_head(v, "Made for this scenario", 17)
+	if mine.is_empty():
+		v.add_child(_label("None yet.", 14))
+	var g := _arm_game(arm_race)
+	for d in mine:
+		var st := g.design_stats(d)
+		var r := HBoxContainer.new()
+		var ic := TextureRect.new()
+		ic.texture = arm_hud.unit_icon(d.id)
+		ic.custom_minimum_size = Vector2(38, 38)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.add_child(ic)
+		var l := _label("%s\nAttack %s, health %s, armor %d%%" % [d.name, UiKit.num(st.atk), UiKit.num(st.hp), roundi(st.red * 100)], 14)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		l.tooltip_text = st.blurb
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		r.add_child(l)
+		r.add_child(_button("Edit", func(): _open_armory(d.id), "Changes every one already placed too"))
+		r.add_child(_button("Delete", func(): armory_delete(d.id)))
+		v.add_child(r)
+
+
+## A bare game of race rc with every gear open and the scenario's designs in its Armory.
+func _arm_game(rc: String) -> Game:
+	if not arm_games.has(rc):
+		var n := Game.new()
+		n.pick_race(rc, "")
+		for tr in Game.TREE_KEYS:
+			if not n.tech.has(tr):
+				n.tech[tr] = {"done": [], "opts": [], "cur": null, "prog": 0}
+		for t in n.TECH_BY_ID.values():
+			if n.tech.has(t.get("tree")) and not n.tech[t.tree].done.has(t.id):
+				n.tech[t.tree].done.append(t.id)
+		for tb in ["WEAPONS", "ARMORS", "SHIELD_DEFS"]:
+			for k in GameData.c(tb):
+				var q = GameData.c(tb)[k].get("quest")
+				if q != null and not n.quest_unlocks.has(str(q)):
+					n.quest_unlocks.append(str(q))
+		n.on_toast = func(t, _bad = false): _say(str(t))
+		arm_games[rc] = n
+	var g: Game = arm_games[rc]
+	g.designs = g.designs.filter(func(d): return d.get("builtin", false))
+	for d in sc.designs:
+		if d.race == rc:
+			var c: Dictionary = d.duplicate()
+			g.designs.append(c)
+			g.register_design(c)
+	if arm_hud == null:
+		arm_hud = Hud.new()   # (never shown: only for its portraits)
+	arm_hud.game = g
+	return g
+
+
+func _open_armory(id := "", type := "inf") -> void:
+	var g := _arm_game(arm_race)
+	if arm_win == null:
+		arm_win = ArmoryWindow.new()
+		arm_win.editor = self
+		ui.add_child(arm_win)
+	arm_win.setup(g, arm_hud)
+	arm_win.open()
+	for b in arm_win.mode_btns:
+		b.hide()
+	if id != "":
+		arm_win.edit(id)
+	else:
+		arm_win.new_design(type)
+
+
+## The Armory window's Save: a design of the scenario's is changed in place, a starting one or a new one is added.
+func armory_save(draft: Dictionary) -> String:
+	var had: Array = sc.designs.filter(func(d): return d.id == str(draft.get("id", "")))
+	var x := draft.duplicate()
+	x.race = arm_race
+	x.name = str(x.name).strip_edges().left(24)
+	if x.name == "":
+		x.name = "Design"
+	if GameData.c("WEAPONS")[x.weapon].twoH:
+		x.shield = null
+		x.off = null
+	if had.is_empty():
+		var n := 1
+		while sc.designs.any(func(d): return d.id == "dx-%s-%d" % [arm_race, n]):
+			n += 1
+		x.id = "dx-%s-%d" % [arm_race, n]
+	if Scenario.soldiers_of(sc, arm_race).any(func(s): return s[1] == x.name and s[0] != x.id):   # (two of one name can't be told apart in the lists)
+		x.name = _arm_game(arm_race).next_design_name(x.name)
+	x = Scenario.design(x)
+	_change(func():
+		if had.is_empty():
+			sc.designs.append(x)
+		else:
+			sc.designs[sc.designs.find(had[0])] = x)
+	_arm_game(arm_race)
+	_say("%s saved: place it from the Setup tab." % x.name)
+	return x.id
+
+
+func armory_delete(id: String) -> bool:
+	var at := Scenario.design_used(sc, id)
+	if at != "":
+		_say("It is used by %s: take it away there first." % at)
+		return false
+	_change(func(): sc.designs = sc.designs.filter(func(d): return d.id != id))
+	_arm_game(arm_race)
+	return true
+
+
 # --- Setup tab ---
 
 func _fill_setup() -> void:
@@ -889,15 +1027,20 @@ func _fill_setup() -> void:
 	if not T.BUILD_DEFS.has(t_building):
 		t_building = "farm"
 	bl.add_child(_options(T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name]), t_building, func(k): t_building = k))
-	var designs := Scenario.designs_of(rc)
+	var designs := Scenario.soldiers_of(sc, rc)
 	if not designs.any(func(d): return d[0] == t_design):
 		t_design = designs[1][0]
-	var ar := _tool_row(v, "army", "Army", "Click a province to put these soldiers there (they join the player's army already there)")
+	var ar := _tool_row(v, "army", "Army", "Click a province to put these soldiers there (they join the player's army already there). Make your own soldiers on the Armory tab")
 	ar.add_child(_options(designs, t_design, func(k): t_design = k))
 	var cnt := _spin(1, 99, t_count)
 	cnt.custom_minimum_size = Vector2(70, 0)
 	cnt.value_changed.connect(func(x): t_count = int(x))
 	ar.add_child(cnt)
+	var mg := _tool_row(v, "caster", Scenario.caster_of(rc)[1], "Click a province to put casters there (they join the player's army already there). They cast once the player has a School: give it under Research")
+	var mgc := _spin(1, 99, t_caster_count)
+	mgc.custom_minimum_size = Vector2(70, 0)
+	mgc.value_changed.connect(func(x): t_caster_count = int(x))
+	mg.add_child(mgc)
 	var cr := _tool_row(v, "civ", "Worker", "Click a province to put a worker there")
 	cr.add_child(_options([["mason", T.unit_defs["mason:A"].name], ["wayfinder", T.unit_defs[str(GameData.c("WAYFINDER"))].name]], t_civ, func(k): t_civ = k))
 	_tool_row(v, "explore", "Explore", "Click provinces Player 1 knows from the start (again to forget them; only for Player 1)")
@@ -926,7 +1069,7 @@ func _fill_setup() -> void:
 	_head(v, "Bandits and dig sites (no player's)", 19)
 	var all_designs := []
 	for r2 in Scenario.RACES:
-		for d2 in Scenario.designs_of(r2):
+		for d2 in Scenario.soldiers_of(sc, r2):
 			if not all_designs.any(func(x): return x[0] == d2[0]):
 				all_designs.append(d2)
 	var gr := _tool_row(v, "gang", "Bandit Gang", "Click a province to put a Bandit Gang there that stays put (again adds these soldiers to it)")
@@ -1220,6 +1363,7 @@ func _fill_tabs() -> void:
 		focus.release_focus()
 	_note_tab_scroll()
 	_fill_players()
+	_fill_armory()
 	_fill_setup()
 	_fill_switches()
 	_fill_quests()
@@ -1318,7 +1462,7 @@ func make_island(seed: String) -> bool:
 		_say("No island came out of seed \"%s\" with these settings: try another seed." % seed)
 		return false
 	_change(func():
-		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs, "after": sc.after}
+		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs, "after": sc.after, "designs": sc.designs}
 		var P: Dictionary = sc.player
 		var C: Array = sc.computers
 		sc = fresh
@@ -1381,6 +1525,8 @@ func _show_preview() -> void:
 	preview = Scenario.start(sc.duplicate(true))
 	Game.QUESTS = quests
 	preview.paused = true
+	for u in preview.units:   # (0.47.10: a computer's new army grows in as it appears; on this standing map it stayed at nothing)
+		u.erase("born")
 	preview.reveal_all = true
 	preview.compute_fog()
 	Game.LOCAL = preview.view_seat
@@ -1497,13 +1643,15 @@ func _use_tool(p: int, at: Vector2) -> void:
 				_say("No plot left there (%d for a %s)." % [plots, ["outpost", "fort", "capital"][stage]])
 				return
 			_change(func(): sc.preset.buildings.append({"prov": p, "owner": for_player, "type": t_building}))
-		"army":
+		"army", "caster":
+			var what: String = t_design if tool == "army" else Game.MAGE
+			var many := t_count if tool == "army" else t_caster_count
 			_change(func():
 				for u in sc.preset.units:
 					if u.prov == p and u.owner == for_player and u.has("troops"):
-						u.troops[t_design] = int(u.troops.get(t_design, 0)) + t_count
+						u.troops[what] = int(u.troops.get(what, 0)) + many
 						return
-				sc.preset.units.append({"prov": p, "owner": for_player, "troops": {t_design: t_count}}))
+				sc.preset.units.append({"prov": p, "owner": for_player, "troops": {what: many}}))
 		"civ":
 			_change(func(): sc.preset.units.append({"prov": p, "owner": for_player, "kind": t_civ}))
 		"explore":
@@ -2670,7 +2818,7 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name])
 		"unit", "spawn_unit":
 			var T := Scenario.tables_of(rc)
-			return Scenario.designs_of(rc) + [["mason", T.unit_defs["mason:A"].name], ["wayfinder", T.unit_defs[str(GameData.c("WAYFINDER"))].name]]
+			return Scenario.soldiers_of(sc, rc) + [Scenario.caster_of(rc), ["mason", T.unit_defs["mason:A"].name], ["wayfinder", T.unit_defs[str(GameData.c("WAYFINDER"))].name]]
 		"resource":
 			return Scenario.RES.map(func(r): return [r, r.capitalize()])
 		"tech":
@@ -2686,7 +2834,7 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			for pre in [["gang", "Bandits"], ["ghoul", "Ghouls"]]:
 				var seen := {}
 				for r2 in Scenario.RACES:
-					for d2 in Scenario.designs_of(r2):
+					for d2 in Scenario.soldiers_of(sc, r2):
 						if not seen.has(d2[0]):
 							seen[d2[0]] = true
 							L.append(["%s:%s" % [pre[0], d2[0]], "%s: %s" % [pre[1], d2[1]]])
