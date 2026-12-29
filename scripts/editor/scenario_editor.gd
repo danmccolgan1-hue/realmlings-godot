@@ -1024,9 +1024,9 @@ func _fill_setup() -> void:
 	st.add_child(_options(STAGE_TEXT, t_stage, func(k): t_stage = k))
 	var T := Scenario.tables_of(rc)
 	var bl := _tool_row(v, "building", "Building", "Click one of this player's provinces to put this building on a plot")
-	if not T.BUILD_DEFS.has(t_building):
+	if not T.BUILD_DEFS.has(t_building) and t_building != Dungeons.DUNGEON:
 		t_building = "farm"
-	bl.add_child(_options(T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name]), t_building, func(k): t_building = k))
+	bl.add_child(_options(_buildings(rc), t_building, func(k): t_building = k))
 	var designs := Scenario.soldiers_of(sc, rc)
 	if not designs.any(func(d): return d[0] == t_design):
 		t_design = designs[1][0]
@@ -1348,6 +1348,11 @@ func _fill_switches() -> void:
 		cb.button_pressed = sc.switches.get(k, true)
 		cb.toggled.connect(func(on): _change(func(): sc.switches[k] = on))
 		tab_switches.add_child(cb)
+	_head(tab_switches, "Wars", 19)   # (0.47.12)
+	var tr := _spin(0, 60, sc.truce)
+	tr.tooltip_text = "How long a truce lasts after every war in this mission. 0: the usual %d minutes" % (GameData.c("WAR").truce / 60)
+	tr.value_changed.connect(func(x): _change(func(): sc.truce = int(x), false))
+	_row(tab_switches, "Truce minutes (0: usual)", tr)
 
 
 func _queue_fill() -> void:
@@ -1462,7 +1467,7 @@ func make_island(seed: String) -> bool:
 		_say("No island came out of seed \"%s\" with these settings: try another seed." % seed)
 		return false
 	_change(func():
-		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs, "after": sc.after, "designs": sc.designs}
+		var keep := {"id": sc.id, "title": sc.title, "kind": sc.kind, "blurb": sc.blurb, "switches": sc.switches, "order": sc.order, "needs": sc.needs, "after": sc.after, "designs": sc.designs, "truce": sc.truce}
 		var P: Dictionary = sc.player
 		var C: Array = sc.computers
 		sc = fresh
@@ -2181,7 +2186,8 @@ const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource
 	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
 	"choice": "The player chose", "holds": "Holds the province", "met": "Has met (a nation)", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)",
-	"developed": "Has developed a province"}
+	"developed": "Has developed a province", "occupies": "Occupies a province (or owns it)", "war_over": "A war of theirs ends (the moment it happens)",
+	"jailed": "Their leader is in the Dungeon", "prisoners": "Leaders in the Dungeon"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
 	"tech": "Give research", "timer": "Start a timer (or stop one)", "wait": "Wait",
@@ -2191,10 +2197,14 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"guard": "Set a nation's rally point", "help": "Send help when enemies enter a nation's land",
 	"behavior": "Set a nation's AI behavior (from the AI tab)", "give_prov": "Give a province to a nation", "explore": "Explore a province",
 	"meet": "Two nations meet", "lock": "Prohibit or allow a diplomatic action",
+	"imprison": "Imprison a nation's leader",
 	"mob": "Spawn a gang, Ghouls or creatures",
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
+	"imprison": "The leader's portrait goes into Player 1's Dungeon (place one on the Setup tab: Building). The nation's wars end and it goes dormant, keeping the land it has left. A leader whose nation Player 1 or an ally annexes goes there by itself.",
+	"occupies": "Its armies hold the province in a war, before any peace. For a nation's capital, pick the province it starts in.",
+	"war_over": "However it ended: provinces taken, white peace, or a leader imprisoned.",
 	"behavior": "It replaces everything the nation was told before: its attitudes, attacks, its rally point, whom it helps, and whether it is dormant.",
 	"give_prov": "With its buildings, whoever holds it; an unclaimed one becomes an outpost. A capital can't be given.",
 	"meet": "The same as finding them with a Wayfinder: they appear in Diplomacy. Then \"Has met\" comes true.",
@@ -2217,17 +2227,17 @@ const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["pla
 	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
 	"choice": ["what", "answer"], "holds": ["player", "prov"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
 	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"],
-	"developed": ["player", "prov", "cmp", "n"]}
+	"developed": ["player", "prov", "cmp", "n"], "occupies": ["player", "prov"], "war_over": ["player", "other"], "jailed": ["player"], "prisoners": ["cmp", "n"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
 	"tech": ["player", "what"], "timer": ["what", "type", "n", "show"], "wait": ["n"],
 	"ask": ["what", "speaker", "title", "text", "answers"], "state": ["player", "type"], "plays_as": ["player", "what"],
 	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
-	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other"], "peace": ["player", "other"],
+	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other", "type"], "peace": ["player", "other"],
 	"guard": ["player", "prov"], "help": ["player", "other", "type"],
 	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"],
-	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"]}
-const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
+	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"]}
+const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
 const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
 
@@ -2364,6 +2374,20 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 	_row(v, "War threshold %", wa)
 	_row(v, "In a war", _options(Scenario.POSTURES, B.posture, func(x): put.call("posture", x)))
 	_row(v, "At 100 warscore", _options(Scenario.DEMANDS, B.demand, func(x): put.call("demand", x)))
+	var ls := _spin(0, 99, B.lose)   # (0.47.12)
+	ls.tooltip_text = "Whoever beats it, it gives up at most this many provinces in one peace. Its capital only goes with its last ones. 0: no limit"
+	ls.value_changed.connect(func(x): put.call("lose", int(x)))
+	_row(v, "Loses at most", ls)
+	if B.lose > 0:
+		var lm := _spin(0, 99, B.lose_more)
+		lm.tooltip_text = "The limit grows by this many each time it has lost land in a war. 0: always the same"
+		lm.value_changed.connect(func(x): put.call("lose_more", int(x)))
+		_row(v, "   more each time", lm)
+	var so := _check("The wars it declares stay between the two", 14)
+	so.tooltip_text = "The allies of the nation it attacks aren't drawn in"
+	so.button_pressed = B.solo
+	so.toggled.connect(func(on): put.call("solo", on))
+	v.add_child(so)
 	v.add_child(_label("When it attacks:", 14))
 	for n in all:
 		var A: Dictionary = B.attacks.get(n[0], {"type": "normal", "n": 120.0, "third": 0})
@@ -2672,6 +2696,17 @@ func _trig_page(i: int) -> Control:
 	nm.custom_minimum_size.x = 280
 	head.add_child(nm)
 	head.add_child(_options([[false, "Once"], [true, "Repeats"]], T.repeat, func(k): _change(func(): sc.triggers[i].repeat = k, false)))
+	if T.repeat:   # (0.47.12)
+		head.add_child(_label("again every", 14))
+		var ev := _spin(0, 9999, int(T.get("every", 0)))
+		ev.tooltip_text = "Seconds: it fires again this often while its causes still hold. 0: only when they come true anew"
+		ev.value_changed.connect(func(x): _change(func():
+			if x > 0:
+				sc.triggers[i].every = float(x)
+			else:
+				sc.triggers[i].erase("every"), false))
+		head.add_child(ev)
+		head.add_child(_label("s", 14))
 	head.add_child(_options(MODE_TEXT, T.mode, func(k): _change(func(): sc.triggers[i].mode = k, false)))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2751,7 +2786,7 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 			continue
 		match k:
 			"player":
-				d.player = 2 if not is_cause and (Scenario.ORDER_EFFECTS + Scenario.PAIR_EFFECTS).has(kind) and sc.computers.size() > 0 else 1
+				d.player = 2 if (kind in ["jailed", "imprison"] or not is_cause and (Scenario.ORDER_EFFECTS + Scenario.PAIR_EFFECTS).has(kind)) and sc.computers.size() > 0 else 1
 			"other":
 				d.other = 0 if ANYONE.has(kind) and is_cause else 1 if d.get("player", 1) != 1 else 2 if sc.computers.size() > 0 else 1
 			"cmp":
@@ -2810,9 +2845,17 @@ func _types(kind: String) -> Array:
 			return [["prohibit", "Prohibit"], ["allow", "Allow again"]]
 		"way":
 			return [["open", "Open it"], ["close", "Close it again"]]
+		"declare_war":
+			return [["all", "Everyone: the other side's allies join"], ["alone", "Just the two of them"]]
 		"help":
 			return [["on", "Send help from now on"], ["off", "Stop sending help"]]
 	return [["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"], ["stop", "Stop it (and hide it)"]]
+
+
+## The buildings race rc can have, and a mission's Dungeon (0.47.12).
+func _buildings(rc: String) -> Array:
+	var T := Scenario.tables_of(rc)
+	return T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name]) + [[Dungeons.DUNGEON, "Dungeon (for enemy leaders)"]]
 
 
 ## What a cause or effect of kind can name, for player n's race: [[id, text]] (a timer's name is typed instead).
@@ -2820,8 +2863,7 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 	var rc := _race(clampi(n, 1, 1 + sc.computers.size()))
 	match kind:
 		"building", "spawn_building":
-			var T := Scenario.tables_of(rc)
-			return T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name])
+			return _buildings(rc)
 		"unit", "spawn_unit":
 			var T := Scenario.tables_of(rc)
 			return Scenario.soldiers_of(sc, rc) + [Scenario.caster_of(rc), ["mason", T.unit_defs["mason:A"].name], ["wayfinder", T.unit_defs[str(GameData.c("WAYFINDER"))].name]]
@@ -2883,7 +2925,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 		if e.get(k) != val:
 			_change(func(): sc.triggers[i][list][j][k] = val, false)
 	var players: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
-	if not cause and Scenario.ORDER_EFFECTS.has(e.kind):   # (0.47.6: only computer nations take orders)
+	if e.kind in ["jailed", "imprison"] or (not cause and Scenario.ORDER_EFFECTS.has(e.kind)):   # (0.47.6: only computer nations take orders)
 		players = players.slice(1)
 	var type := str(e.get("type", ""))
 	for k in (CAUSE_PARAMS if cause else EFFECT_PARAMS).get(e.kind, []):
@@ -2966,7 +3008,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				var st: Array = Scenario.MAIN_STATUS if qk == "main" else Scenario.SIDE_STATUS
 				_row(box, "Status", _options(st.map(func(x): return [x, x.capitalize()]), str(e.get("status", "completed")), func(x): set.call("status", x)))
 			"type":
-				_row(box, {"lock": "Do", "stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
+				_row(box, {"lock": "Do", "stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help", "declare_war": "Who fights"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
 			"speaker":
 				var L := [["", "No one"]]
 				for rc in Scenario.RACES:

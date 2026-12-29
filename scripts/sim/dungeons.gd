@@ -10,6 +10,7 @@ extends RefCounted
 
 const DUNGEON := "dungeon"
 const SLOTS := 3
+const MISSION_CELLS := 4   # (0.47.12: a mission's Dungeon, for its leaders: Scenario's scn_run.jail)
 const ESCAPE_CYCLES := 3
 ## the prisoners who go home (not to the victor) when freed in a peace deal
 const NOTABLE := ["lady", "envoy", "general", "noble", "merchant", "apprentice"]
@@ -21,6 +22,22 @@ const KIND_NAME := {"lady": "Noble Lady", "envoy": "Envoy", "general": "General"
 ## used to take a second human nation).
 static func on(g) -> bool:
 	return g.quests_on and (g.seats.size() > 1 or g.mp_game)
+
+
+## 0.47.12: whether this is a mission with a Dungeon for leaders (Scenario.uses_dungeon): placed by the scenario, never built,
+## and with none of the multiplayer events.
+static func mission(g) -> bool:
+	return bool(g.scn.get("dungeon", false)) and not on(g)
+
+
+## A mission's Dungeon on the current seat's building tables, but on no Mason's card.
+static func mission_table(g) -> void:
+	if not mission(g) or g.BUILD_DEFS.has(DUNGEON):
+		return
+	var d: Dictionary = Quests.c("BUILD_DEFS")[DUNGEON].duplicate(true)
+	d.merge({"cost": {}, "upkeep": {}, "note": "%d cells" % MISSION_CELLS, "variant": 0,
+		"blurb": "Holds the enemy leaders you capture. They can't escape."}, true)
+	g.BUILD_DEFS[DUNGEON] = d
 
 
 ## Nation o's Dungeons, in province order: [{p, e}].

@@ -9,6 +9,18 @@ animated units with weapons drawn in their fists, armor colors, full-size unit a
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
 
+## 2026-12-29: 0.47.12, second part (leaders taken prisoner, for Realm_3A)
+- Behaviors: `lose` / `lose_more` (most provinces lost in one peace, more each time land was lost: `Scenario.loss_cap`,
+  `scn_run.losses`; `demand_max(s, o, loser)`), `solo` (wars it declares don't draw in the defender's allies).
+- Mission `truce` (minutes, Switches tab; `Game.truce_len()`). Trigger `every` (a repeating one fires again after N s while
+  its causes hold). Effect `declare_war` has type all | alone.
+- Causes `occupies` (player, prov), `war_over` (player, other), `jailed` (player), `prisoners` (n). Effect `imprison`: wars
+  end, the nation goes dormant, its leader is in `scn_run.jail`. Annexed by Player 1 or an ally: jailed too
+  (`leader_fell`); by anyone else: `scn_run.captives`, until that nation's leader falls.
+- The mission's Dungeon (`Dungeons.mission`, `scn.dungeon` when the mission uses any of this): placed in Setup (Building) or
+  by Spawn a building, never built or torn down by the player, no ransoms; the card shows 4 cells with portraits.
+- `tests/test_v04712.gd`.
+
 ## 2026-12-28: 0.47.12 (trigger cause "developed")
 - Cause "developed" {player, prov, cmp, n: level 0 to 3}: the player holds the province at that development level. Editor: "Has developed a province" (starts at the player's start province, at least 3). Tested in tests/test_v04711.gd.
 

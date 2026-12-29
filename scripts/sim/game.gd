@@ -6438,7 +6438,7 @@ func destroy_extra(p: int, slot: int) -> void:
 	for x in extras_in(p):
 		if x.slot == slot:
 			e = x
-	if e == null or not owned(p):
+	if e == null or not owned(p) or (e.type == Dungeons.DUNGEON and Dungeons.mission(self)):   # (0.47.12: a mission's Dungeon stays)
 		return
 	Quests.extras_lost(self, p, [e])
 	extras[p] = extras_in(p).filter(func(x): return not is_same(x, e))
@@ -11559,7 +11559,7 @@ func new_war(att: int, def: int, parent) -> Dictionary:
 
 
 ## scripted: a scenario's doing (0.47.6): no cost, and no reason stops it.
-func declare_war(att: int, def: int, scripted := false):
+func declare_war(att: int, def: int, scripted := false, alone := false):
 	var why := "" if scripted else declare_why(att, def)
 	if why != "":
 		if att == ME:
@@ -11570,7 +11570,7 @@ func declare_war(att: int, def: int, scripted := false):
 		for k in W("declareCost"):
 			st[k] -= W("declareCost")[k]
 	var w := new_war(att, def, null)
-	var joins := allies_of(def).filter(func(j): return (j != att and not allied(att, j) and not at_war(att, j)
+	var joins := [] if alone or Scenario.solo(self, att) else allies_of(def).filter(func(j): return (j != att and not allied(att, j) and not at_war(att, j)
 		and not Scenario.peaceful(self, j, att) and not Scenario.asleep(self, j)))   # (0.47.6: a friend of the attacker's doesn't join, nor a dormant nation)
 	for j in joins:
 		new_war(att, j, w.id)
@@ -11847,7 +11847,7 @@ func ai_peace(w: Dictionary, now: float) -> void:
 		if sc >= W("total") and Victory.raid_pieces_of(self, loser) > 0:   # (0.29.1: Treasure Hunt: the map pieces first)
 			make_peace(w, lead, {"kind": "raid"})
 			return
-		var provs: Array = provs_of(loser) if sc >= W("total") and annexable(lead, loser) and provs_of(loser).size() <= demand_max(sc, lead) else connected_pick(lead, loser, demand_max(sc, lead))
+		var provs: Array = provs_of(loser) if sc >= W("total") and annexable(lead, loser) and provs_of(loser).size() <= demand_max(sc, lead, loser) else connected_pick(lead, loser, demand_max(sc, lead, loser))
 		make_peace(w, lead, {"kind": "provs", "provs": provs} if not provs.is_empty() else {"kind": "gold"})
 
 
@@ -11888,8 +11888,15 @@ func demand_max0(s: int, o := ME) -> int:
 	return 1 + (s - W("provs")) / 5 if s >= W("provs") else 0
 
 
-func demand_max(s: int, o := ME) -> int:
-	return demand_max0(s, o)
+## (loser: whose land it is; 0.47.12: a mission can limit what a nation loses in one war)
+func demand_max(s: int, o := ME, loser := 0) -> int:
+	var cap := Scenario.loss_cap(self, loser)
+	return demand_max0(s, o) if cap < 0 else mini(cap, demand_max0(s, o))
+
+
+## How long a truce lasts, in seconds (0.47.12: a mission can say).
+func truce_len() -> float:
+	return float(scn.truce) if int(scn.get("truce", 0)) > 0 else float(W("truce"))
 
 
 func annexable(winner: int, loser: int) -> bool:
@@ -11992,7 +11999,9 @@ func peace_check(w, kind: String, provs := []) -> String:
 			var un := provs.filter(func(p): return not scouted_by(ME, p))
 			if not un.is_empty():
 				return "%s %s been explored by a scout or an army" % [", ".join(un.map(func(p): return prov_name(p))), "haven’t" if un.size() > 1 else "hasn’t"]
-			var dm := demand_max(s)
+			var dm := demand_max(s, ME, foe)
+			if provs.size() > dm and Scenario.loss_cap(self, foe) == dm:
+				return "At most %d of their provinces in one war" % dm
 			if provs.size() > dm:
 				return "At most %d province%s at %d warscore (1 at 50, +1 for every 5 more)" % [dm, "s" if dm > 1 else "", s]
 			if provs.any(func(p): return nation_of(p) != foe):
@@ -12106,6 +12115,7 @@ func end_war(w: Dictionary) -> void:
 
 
 func end_war0(w: Dictionary) -> void:
+	var live := wars.has(w)
 	var rec = null
 	for r in war_log:
 		if r.id == w.id and r.end == null:
@@ -12125,7 +12135,9 @@ func end_war0(w: Dictionary) -> void:
 				Duel.end(self, b, -1, {})
 			else:
 				end_battle(b, -1, {})
-	truces[pair_key(w.a, w.b)] = t + W("truce")
+	truces[pair_key(w.a, w.b)] = t + truce_len()
+	if live and w.get("parent") == null:
+		Scenario.happened(self, "war_over", w.a, w.b)
 	if demand != null and demand.war == w.id:
 		demand = null
 	for c in wars.filter(func(x): return x.get("parent") == w.id):
@@ -12190,6 +12202,8 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 					annexed = loser
 			for p in provs:
 				transfer_prov(p, winner)
+			if not provs.is_empty():
+				Scenario.lost_land(self, loser)
 			var lst := ", ".join(provs.map(func(p): return prov_name(p)))
 			lines.append("You gain %d province%s: %s" % [provs.size(), "s" if provs.size() > 1 else "", lst] if winner == ME else "You cede %d province%s: %s" % [provs.size(), "s" if provs.size() > 1 else "", lst] if loser == ME else "The %s takes %d province%s" % [Wn, provs.size(), "s" if provs.size() > 1 else ""])
 		"treasury":   # 0.42.0 (Advanced Warfare): everything in their treasury
@@ -12221,9 +12235,12 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 			var cn := Victory._list(got.map(func(c): return Victory.crown_name(self, c)))
 			lines.append("You take %s" % cn if winner == ME else "The %s takes %s" % [Wn, cn])
 		"surrender":
-			var provs := connected_pick(winner, loser, max_take(winner))
+			var most := Scenario.loss_cap(self, loser)
+			var provs := connected_pick(winner, loser, max_take(winner) if most < 0 else mini(most, max_take(winner)))
 			for p in provs:
 				transfer_prov(p, winner)
+			if not provs.is_empty():
+				Scenario.lost_land(self, loser)
 			war_lock[loser] = t + W("surrenderLock")
 			lines.append("The war ends in surrender: %d province%s change hands" % [provs.size(), "" if provs.size() == 1 else "s"])
 		_:
@@ -12244,7 +12261,7 @@ func make_peace(w, winner: int, terms: Dictionary) -> void:
 		return
 	if me:
 		sfx("war_peace")
-		toast("Peace with the %s! %s. Truce for %d minutes." % [player_info(foe_of(w, ME)).name, ". ".join(lines), W("truce") / 60])
+		toast("Peace with the %s! %s. Truce for %d minutes." % [player_info(foe_of(w, ME)).name, ". ".join(lines), int(truce_len()) / 60])
 	elif knows(winner) or knows(loser):
 		news("The %s and the %s made peace. %s." % [Wn, player_info(loser).name, ". ".join(lines)])
 
@@ -12254,6 +12271,7 @@ func kill_nation(o: int, by: int) -> void:
 		return
 	nations[o].alive = false
 	Victory.nation_gone(self, o, by)   # (0.29.0: the crowns it held)
+	Scenario.leader_fell(self, o, by)
 	for v in units:
 		if v.owner == o:
 			Quests.unit_lost(self, v)

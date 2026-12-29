@@ -799,7 +799,7 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 		choose.modulate.a = 0.55
 		choose.tooltip_text = "Needs +%d warscore" % game.W("provs")
 	else:
-		choose.tooltip_text = UiKit.wrap("Pick which of their provinces to demand: the window steps aside while you click them on the map (Esc brings it back, with the list). Up to %d now." % game.demand_max(s))
+		choose.tooltip_text = UiKit.wrap("Pick which of their provinces to demand: the window steps aside while you click them on the map (Esc brings it back, with the list). Up to %d now." % game.demand_max(s, Game.LOCAL, Game.foe_of(w, Game.LOCAL)))
 	terms.add_child(choose)
 	if pick_war == int(w.id):
 		v.add_child(_pick_panel(w, o, s))
@@ -852,7 +852,7 @@ func _bar_refresh() -> void:
 	h.add_theme_constant_override("separation", 10)
 	pick_bar.add_child(h)
 	var foe := Game.foe_of(w, Game.LOCAL)
-	var dm := game.demand_max(game.warscore(w, Game.LOCAL))
+	var dm := game.demand_max(game.warscore(w, Game.LOCAL), Game.LOCAL, Game.foe_of(w, Game.LOCAL))
 	h.add_child(_note("Choose the %s’s provinces on the map: %d / %d picked. Esc: back to Diplomacy." % [game.player_info(foe).name, picked.size(), dm], 15))
 	var why := game.peace_check(w, "provs", picked)
 	var take := _plain_btn("Take these %d" % picked.size(), func():
@@ -922,7 +922,7 @@ func toggle_pick(p: int) -> void:
 		picked.erase(p)
 	else:
 		var foe := Game.foe_of(w, Game.LOCAL)
-		var dm := game.demand_max(game.warscore(w, Game.LOCAL))
+		var dm := game.demand_max(game.warscore(w, Game.LOCAL), Game.LOCAL, Game.foe_of(w, Game.LOCAL))
 		var why := ""
 		if game.nation_of(p) != foe:
 			why = "%s isn’t theirs" % game.prov_name(p)
@@ -964,7 +964,7 @@ func map_click(p: int) -> bool:
 func _pick_panel(w: Dictionary, o: int, s: int) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
-	var dm := game.demand_max(s)
+	var dm := game.demand_max(s, Game.LOCAL, Game.foe_of(w, Game.LOCAL))
 	box.add_child(_note("Choose up to %d of the %s’s provinces: click them on the map (outlined in red), or pick them from the list. Each must join your capital through your land or the provinces already picked. Picked: %d / %d." % [dm, game.player_info(o).name, picked.size(), dm], 14))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -1092,13 +1092,13 @@ func _province_pick(s: int, foe: int) -> Array:
 		return []
 	if _can_annex(foe, s):
 		return game.provs_of(foe)
-	return game.connected_pick(Game.LOCAL, foe, game.demand_max(s))
+	return game.connected_pick(Game.LOCAL, foe, game.demand_max(s, Game.LOCAL, foe))
 
 
 ## Annexing takes every province: only when every one is yours to take and explored (2026-12-06: with some still
 ## unseen, you take the explored ones instead of nothing at all).
 func _can_annex(foe: int, s: int) -> bool:
-	return s >= game.W("total") and game.annexable(Game.LOCAL, foe) and game.provs_of(foe).all(func(p): return game.scouted_by(Game.LOCAL, p))
+	return s >= game.W("total") and (Scenario.loss_cap(game, foe) < 0 or game.provs_of(foe).size() <= Scenario.loss_cap(game, foe)) and game.annexable(Game.LOCAL, foe) and game.provs_of(foe).all(func(p): return game.scouted_by(Game.LOCAL, p))
 
 
 func _terms_tip(kind: String, provs: Array) -> String:

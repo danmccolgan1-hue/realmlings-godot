@@ -2132,6 +2132,15 @@ func part_commands() -> Array:
 	if game.BUILD_DEFS[e.type].has("levels"):   # a Forge: its next upgrade (0.41.0: on R, cell 3)
 		var xc := _xup_cmd(e)
 		out[3] = null if xc.is_empty() else xc
+	if e.type == Dungeons.DUNGEON and Dungeons.mission(game):   # (0.47.12: a mission's Dungeon: the leaders taken)
+		var lot: Array = game.scn_run.get("jail", [])
+		for i in mini(12, maxi(Dungeons.MISSION_CELLS, lot.size())):
+			if i < lot.size():
+				out[i] = {"id": "slot", "slot": true, "label": str(lot[i].name), "why": null, "name": str(lot[i].name), "icon_tex": leader_icon(lot[i].leader),
+					"desc": "Leader of the %s, your prisoner." % game.player_info(int(lot[i].o)).name, "ok": "Locked up"}
+			else:
+				out[i] = {"id": "slot", "slot": true, "label": "", "why": null, "name": "Empty cell", "desc": "An empty cell for an enemy leader.", "ok": "Empty"}
+		return out
 	if e.type == Dungeons.DUNGEON:   # its 3 cells: each prisoner's silhouette (Godot only)
 		var held: Array = Dungeons.held_in(e)
 		for i in Dungeons.SLOTS:

@@ -167,6 +167,7 @@ static func setup(g, sw: Dictionary = {}) -> void:
 
 ## The Reliquary on the current seat's tables (Races.apply builds them afresh, so it is called after that too).
 static func add_tables(g) -> void:
+	Dungeons.mission_table(g)
 	if not g.quests_on:
 		return
 	var D: Dictionary = {}

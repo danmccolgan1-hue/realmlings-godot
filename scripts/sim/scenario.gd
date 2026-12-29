@@ -176,10 +176,13 @@ static func normalize(d: Dictionary) -> Dictionary:
 	d.quests = d.get("quests", []).map(func(Q): return {"id": str(Q.get("id", "")), "kind": str(Q.get("kind", "main")),
 		"title": str(Q.get("title", "")), "text": str(Q.get("text", "")), "status": str(Q.get("status", "hidden"))})
 	d.behaviors = d.get("behaviors", []).map(behavior)
+	d.truce = int(d.get("truce", 0))   # (0.47.12: how many minutes a truce lasts; 0: the usual)
 	var T := []
 	for t in d.get("triggers", []):
 		T.append({"id": str(t.get("id", "")), "name": str(t.get("name", "")), "repeat": bool(t.get("repeat", false)),
 			"mode": str(t.get("mode", "and")), "causes": t.get("causes", []).map(_step_norm), "effects": t.get("effects", []).map(_step_norm)})
+		if float(t.get("every", 0)) > 0:   # (0.47.12: a repeating one, again after this many seconds while its causes still hold)
+			T.back().every = float(t.every)
 	d.triggers = T
 	var names := {}
 	for k in d.map.get("names", {}):
@@ -448,22 +451,24 @@ static func check(sc: Dictionary) -> Array:
 		for c in T.causes:
 			if not CAUSES.has(c.kind):
 				errs.append("%s: no such cause %s" % [nm, c.kind])
-			elif not (c.kind in ["time", "timer", "bandits", "bandits_killed"]) and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
+			elif not (c.kind in ["time", "timer", "bandits", "bandits_killed", "prisoners"]) and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(c.get("player", 1))])
 			elif c.kind == "choice" and not asks.any(func(a): return a.what == str(c.get("what", "")) and a.answers.any(func(x): return x[0] == str(c.get("answer", "")))):
 				errs.append("%s: no such choice or answer (%s)" % [nm, c.get("what", "")])
-			elif c.kind in ["invaded", "declared", "met"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+			elif c.kind in ["invaded", "declared", "met", "war_over"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for \"%s\"" % [nm, c.kind])
 			elif c.kind in ["alliance", "war", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
-			elif c.kind in ["explored", "bandits_killed", "holds", "developed"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
+			elif c.kind == "jailed" and int(c.get("player", 1)) < 2:
+				errs.append("%s: only a computer nation's leader can be a prisoner" % nm)
+			elif c.kind in ["explored", "bandits_killed", "holds", "developed", "occupies"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
 				errs.append("%s: no province picked" % nm)
 		for e in T.effects:
 			if not EFFECTS.has(e.kind):
 				errs.append("%s: no such effect %s" % [nm, e.kind])
 			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify", "give_prov", "explore", "lock"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(e.get("player", 1))])
-			elif ORDER_EFFECTS.has(e.kind) and (int(e.get("player", 1)) < 2 or int(e.get("player", 1)) > players):
+			elif (ORDER_EFFECTS.has(e.kind) or e.kind == "imprison") and (int(e.get("player", 1)) < 2 or int(e.get("player", 1)) > players):
 				errs.append("%s: only a computer nation takes that order (%s)" % [nm, e.kind])
 			elif e.kind in PAIR_EFFECTS and not (e.kind == "attack" and int(e.get("other", 0)) == 0 and str(e.get("type", "")) in ["never", "normal"]) \
 					and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players or int(e.get("other", 0)) < 1 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
@@ -507,7 +512,9 @@ static func start(sc: Dictionary, leader := "") -> Game:
 		ids[i + 2] = int(GameData.c("AI_IDS")[i])
 	g.scn = {"id": sc.id, "version": sc.version, "title": sc.title, "switches": sc.switches.duplicate(), "slots": ids,
 		"triggers": sc.triggers.duplicate(true), "quests": sc.quests.duplicate(true), "banned": {}, "kind": sc.kind,
-		"behaviors": sc.behaviors.duplicate(true), "reserved": sc.preset.reserved.duplicate(), "designs": sc.designs.duplicate(true)}
+		"behaviors": sc.behaviors.duplicate(true), "reserved": sc.preset.reserved.duplicate(), "designs": sc.designs.duplicate(true),
+		"truce": sc.truce * 60, "dungeon": uses_dungeon(sc)}
+	Dungeons.mission_table(g)
 	for x in g.scn.designs:   # (0.47.10: the scenario's own soldiers)
 		g.register_design(x)
 	for pl in sc.preset.get("banned", {}):   # (0.45.0: by the game's own player ids)
@@ -768,6 +775,8 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 # 0.47.7: cause holds (prov: the nation owns that province); effect way (player: whose doing, prov, to, type: open |
 #   close): a bridge over the river, an Underground Passage through the mountains or a path through the trees between them.
 # 0.47.8: effect mob (prov, what: a MOBS kind, "gang:<design>" or "ghoul:<design>", n, item: the relic they carry or "").
+# 0.47.12, causes: occupies (prov: its armies hold it, or it owns it), war_over (other or anyone (0): the moment), jailed (its
+#   leader is in Player 1's Dungeon), prisoners (n); effect imprison (a computer nation); declare_war's type: all | alone.
 # 0.47.9, effects: behavior (a computer nation; what: a behavior's id: it replaces all its orders), give_prov (player: the new
 #   owner, prov; never a capital), explore (player, prov), meet (player, other), lock (player, other or everyone (0), what: ACTS,
 #   type: prohibit | allow). Behaviors: {"id", "name", "ai": rule set or "", "dormant", "prio": {PRIOS: LEVELS}, "max": provinces
@@ -779,13 +788,13 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
 const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer",
-	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed"]
+	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed", "occupies", "war_over", "jailed", "prisoners"]
 
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
 	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way", "mob",
-	"behavior", "give_prov", "explore", "meet", "lock"]
+	"behavior", "give_prov", "explore", "meet", "lock", "imprison"]
 ## 0.47.9: what an AI behavior (sc.behaviors) can say, besides what the effects above do: [[id, what the editor shows]].
 const LEVELS := [["none", "None at all"], ["low", "Low"], ["normal", "Normal"], ["high", "High"]]
 const PRIOS := [["expand", "Expansion"], ["economy", "Economy"], ["army", "Army"], ["research", "Research"]]
@@ -807,7 +816,7 @@ const ORDER_EFFECTS := ["behavior", "state", "plays_as", "attack", "demand", "st
 const PAIR_EFFECTS := ["meet", "ally", "unally", "declare_war", "peace", "attack", "help"]   # (toward another nation)
 ## 0.47.7: what a way through each kind of closed border is (Game.paths).
 const WAYS := {"river": "bridge", "mountains": "tunnel", "ruins": "tunnel", "trees": "forest", "palms": "forest"}
-const EVENTS := ["declared", "flirt", "growl"]   # (causes that are true for the moment it happens)
+const EVENTS := ["declared", "flirt", "growl", "war_over"]   # (causes that are true for the moment it happens)
 const ANSWERS := ["a", "b", "c", "d"]
 ## 0.47.11: the backgrounds a choice's buttons can have (the effect's "a_color" and so on): [id, name, color]
 const BTN_COLORS := [["", "Parchment (usual)", ""], ["red", "Red", "#a8322b"], ["orange", "Orange", "#c8691f"], ["gold", "Gold", "#e0b23a"], ["green", "Green", "#3f7d3a"],
@@ -855,6 +864,14 @@ static func step(g: Game) -> void:
 		if now and not was:
 			run.fired[tid] = int(run.fired.get(tid, 0)) + 1
 			run.seqs.append({"trig": i, "i": 0, "at": g.t})
+			if T.has("every"):
+				if not run.has("again"):
+					run.again = {}
+				run.again[tid] = g.t + float(T.every)
+		elif now and T.get("repeat", false) and T.has("every") and g.t >= float(run.get("again", {}).get(tid, INF)):   # (0.47.12)
+			run.fired[tid] = int(run.fired.get(tid, 0)) + 1
+			run.seqs.append({"trig": i, "i": 0, "at": g.t})
+			run.again[tid] = g.t + float(T.every)
 	run.now = []
 	var keep := []
 	for S in run.seqs:
@@ -988,6 +1005,17 @@ static func cause(g: Game, c: Dictionary) -> bool:
 			var p := int(c.get("prov", -1))
 			var r = g.dev_rec(p)
 			return o != 0 and g.nation_of(p) == o and _cmp(c, int(r.lv) if r != null else 0)
+		"occupies":   # 0.47.12: o's armies hold province prov in a war (or it is o's own)
+			var p := int(c.get("prov", -1))
+			return o != 0 and g.buildings.has(p) and (g.nation_of(p) == o or int(g.occ.get(p, 0)) == o)
+		"war_over":   # 0.47.12: a war between o and the other (0: anyone) ended just now
+			var on := nation(g, c.get("other", 0))
+			return o != 0 and g.scn_run.get("now", []).any(func(e): return (e.kind == "war_over" and ((int(e.by) == o and (on == 0 or int(e.on) == on))
+				or (int(e.on) == o and (on == 0 or int(e.by) == on)))))
+		"jailed":   # 0.47.12: o's leader is in Player 1's Dungeon
+			return o != 0 and is_jailed(g, o)
+		"prisoners":
+			return _cmp(c, g.scn_run.get("jail", []).size())
 		"met":
 			if int(c.get("other", 0)) == 0:   # (0.47.9: anyone at all)
 				return o != 0 and g.live_nations().any(func(x): return x != o and g.has_met(o, x))
@@ -1094,8 +1122,12 @@ static func effect(g: Game, e: Dictionary) -> void:
 				"text": str(e.get("text", "")), "answers": ans, "colors": ans.map(func(a): return btn_color(str(e.get(ANSWERS[int(a[0]) - 1] + "_color", ""))))}
 			run.asking = run.get("asking", []).filter(func(x): return x.what != what) + [ev]   # (kept till it's answered: a loaded game asks again)
 			_event(g, ev)
-		"ally", "unally", "declare_war", "peace":
+		"declare_war":
+			_pair_now(g, "declare_war", o, nation(g, e.get("other", 0)), str(e.get("type", "all")) == "alone")
+		"ally", "unally", "peace":
 			_pair_now(g, str(e.kind), o, nation(g, e.get("other", 0)))
+		"imprison":
+			imprison(g, o)
 		"give_prov":
 			_give_prov(g, o, int(e.get("prov", -1)))
 		"explore":
@@ -1220,7 +1252,8 @@ static func ai_say(N: Dictionary, k: String, dflt):
 ## Nation N takes up behavior B: it replaces every order it had.
 static func apply_behavior(g: Game, N: Dictionary, B: Dictionary) -> void:
 	var told := told_enemy(g, N.id)
-	N.orders = {"ai": {"id": B.id, "prio": B.prio.duplicate(), "max": B.max, "want": B.want.duplicate(), "avoid": B.avoid.duplicate(), "war_at": B.war_at, "posture": B.posture}}
+	N.orders = {"ai": {"id": B.id, "prio": B.prio.duplicate(), "max": B.max, "want": B.want.duplicate(), "avoid": B.avoid.duplicate(), "war_at": B.war_at, "posture": B.posture,
+		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more}}
 	N.warPlan = null
 	if B.ai != "":
 		_give_order(g, N, {"kind": "plays_as", "what": B.ai})
@@ -1246,7 +1279,8 @@ static func behavior(b: Dictionary) -> Dictionary:
 	var out := {"id": str(b.get("id", "")), "name": str(b.get("name", "")), "ai": str(b.get("ai", "")), "dormant": bool(b.get("dormant", false)), "prio": {},
 		"max": int(b.get("max", 0)), "want": b.get("want", []).map(func(p): return int(p)), "avoid": b.get("avoid", []).map(func(p): return int(p)),
 		"guard": int(b.get("guard", -1)), "stances": {}, "attacks": {}, "war_at": int(b.get("war_at", 0)), "posture": str(b.get("posture", "normal")),
-		"demand": str(b.get("demand", "normal")), "help": b.get("help", []).map(func(n): return int(n))}
+		"demand": str(b.get("demand", "normal")), "help": b.get("help", []).map(func(n): return int(n)),
+		"solo": bool(b.get("solo", false)), "lose": int(b.get("lose", 0)), "lose_more": int(b.get("lose_more", 0))}   # (0.47.12)
 	for k in PRIOS:
 		out.prio[k[0]] = str(b.get("prio", {}).get(k[0], "normal"))
 	for n in b.get("stances", {}):
@@ -1463,7 +1497,7 @@ static func _give_order(g: Game, N: Dictionary, e: Dictionary) -> void:
 
 
 ## An alliance made or ended, a war declared or ended, right now: the scenario's word goes over cost, border and truce.
-static func _pair_now(g: Game, kind: String, a: int, b: int) -> void:
+static func _pair_now(g: Game, kind: String, a: int, b: int, alone := false) -> void:
 	if a == 0 or b == 0 or a == b or not g.alive_nation(a) or not g.alive_nation(b):
 		return
 	var w = g.war_between(a, b)
@@ -1489,7 +1523,7 @@ static func _pair_now(g: Game, kind: String, a: int, b: int) -> void:
 			if w == null:
 				_pair_now(g, "unally", a, b)
 				g.truces.erase(Game.pair_key(a, b))
-				var nw = g.declare_war(a, b, true)
+				var nw = g.declare_war(a, b, true, alone)
 				if nw != null:
 					nw.scripted = true
 		"peace":
@@ -1534,6 +1568,85 @@ static func _step_attacks(g: Game) -> void:
 				if nw != null:
 					nw.scripted = true   # (time to march: it doesn't end for want of fighting)
 				A.since = g.t
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 0.47.12: what a nation can lose in a war, and the mission's Dungeon: leaders taken prisoner (scn_run.jail)
+
+## The most provinces nation o can lose in one peace, by its behavior ("lose", and "lose_more" for every war it has lost land
+## in before); -1: no limit.
+static func loss_cap(g: Game, o: int) -> int:
+	if not g.nations.has(o):
+		return -1
+	var n := int(ai_say(g.nations[o], "lose", 0))
+	return -1 if n <= 0 else n + int(ai_say(g.nations[o], "lose_more", 0)) * int(g.scn_run.get("losses", {}).get(str(o), 0))
+
+
+static func lost_land(g: Game, o: int) -> void:
+	if g.scn_run.is_empty():
+		return
+	if not g.scn_run.has("losses"):
+		g.scn_run.losses = {}
+	g.scn_run.losses[str(o)] = int(g.scn_run.losses.get(str(o), 0)) + 1
+
+
+## Whether the wars nation o declares stay between the two (the other side's allies aren't drawn in).
+static func solo(g: Game, o: int) -> bool:
+	return g.nations.has(o) and bool(ai_say(g.nations[o], "solo", false))
+
+
+## Whether scenario sc has a Dungeon for leaders: one placed, or anything about them in its triggers.
+static func uses_dungeon(sc: Dictionary) -> bool:
+	return (sc.preset.get("buildings", []).any(func(b): return b.type == Dungeons.DUNGEON)
+		or sc.triggers.any(func(T): return (T.effects.any(func(e): return e.kind == "imprison" or (e.kind == "spawn_building" and str(e.get("what", "")) == Dungeons.DUNGEON))
+			or T.causes.any(func(c): return c.kind in ["jailed", "prisoners"]))))
+
+
+static func is_jailed(g: Game, o: int) -> bool:
+	return g.scn_run.get("jail", []).any(func(x): return int(x.o) == o)
+
+
+## Nation o's leader goes to Player 1's Dungeon: its wars end, and it goes dormant with the land it has left.
+static func imprison(g: Game, o: int) -> void:
+	if not g.nations.has(o) or not g.nations[o].alive or is_jailed(g, o):
+		return
+	_lock_up(g, o)
+	for w in g.wars_of(o):
+		if g.wars.has(w):
+			g.end_war(w)
+	g.evict_armies()
+	_give_order(g, g.nations[o], {"kind": "state", "type": "dormant"})
+	g.compute_income()
+	g.compute_fog()
+
+
+static func _lock_up(g: Game, o: int) -> void:
+	var run: Dictionary = g.scn_run
+	if not run.has("jail"):
+		run.jail = []
+	var L = g.leader_of(o)
+	run.jail.append({"o": o, "leader": str(L.id) if L != null else "", "name": str(L.name) if L != null else g.player_info(o).name})
+	g.toast("%s is locked in your Dungeon." % run.jail.back().name)
+	for x in run.get("captives", {}).keys():   # (the leaders this one had taken come along)
+		if int(run.captives[x]) == o:
+			run.captives.erase(x)
+			_lock_up(g, int(x))
+
+
+## Nation o was annexed by nation by: in a mission with a Dungeon its leader is Player 1's prisoner when Player 1 or an ally
+## did it; anyone else keeps them, until that nation's own leader falls.
+static func leader_fell(g: Game, o: int, by: int) -> void:
+	if g.scn_run.is_empty() or not g.scn.get("dungeon", false) or is_jailed(g, o):
+		return
+	if by == 0 or by == Game.HOST or g.allied(by, Game.HOST):
+		_lock_up(g, o)
+		return
+	if not g.scn_run.has("captives"):
+		g.scn_run.captives = {}
+	for x in g.scn_run.captives:
+		if int(g.scn_run.captives[x]) == o:
+			g.scn_run.captives[x] = by
+	g.scn_run.captives[str(o)] = by
 
 
 ## Where nation N's armies are wanted by its orders: help first, then its rally point. {"help": {prov: [the
