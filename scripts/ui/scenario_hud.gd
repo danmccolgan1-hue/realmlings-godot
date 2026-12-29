@@ -218,6 +218,8 @@ func _notify(ev: Dictionary) -> void:
 	var choices := [{"id": "ok", "label": "Continue", "why": null}]
 	if ask:
 		choices = ev.answers.map(func(a): return {"id": a[0], "label": a[1], "why": null, "must": true})
+		for i in mini(choices.size(), ev.get("colors", []).size()):   # (0.47.11)
+			choices[i].color = str(ev.colors[i])
 	if hud.dialog.visible:
 		hud.dialog_queue.append([title, text, choices, close, pics, speech])
 	else:

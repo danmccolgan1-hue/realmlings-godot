@@ -640,7 +640,7 @@ func commands_of(u) -> Array:
 		var cmd = null
 		if id.begins_with("build:"):
 			var type := id.substr(6)
-			if type != "outpost" and not game.BUILD_DEFS.has(type):
+			if type != "outpost" and (not game.BUILD_DEFS.has(type) or not game.build_offered(type)):
 				continue
 			var name: String = "Outpost" if type == "outpost" else game.BUILD_DEFS[type].name
 			var cost: Dictionary = game.bog_cost(u.prov, game.ME, GameData.c("OUTPOST_COST") if type == "outpost" else game.BUILD_DEFS[type].cost)
@@ -2114,15 +2114,7 @@ func part_commands() -> Array:
 		if b.stage == 1:
 			out[3] = {"id": "dismantle", "label": "Dismantle\nfort", "why": game.dismantle_why(prov), "name": "Dismantle fort",
 				"desc": "Turn this fort back into an outpost. Every building in the province is destroyed, with no refund, and the fort no longer counts toward your fort limit (or allows more provinces). Click twice to confirm."}
-		var dr = game.dev_rec(prov)
-		var lv: int = dr.lv if dr != null else 0
-		if dr != null and dr.job != null:
-			out[1] = {"id": "develop", "label": "Developing\n%d%%" % int(dr.job.done / game.dev_time(lv) * 100), "why": "Already developing", "q": true, "prog": dr.job.done / game.dev_time(lv), "name": "Developing to level %d…" % (lv + 1),
-				"desc": "%d s left%s." % [ceili(game.dev_time(lv) - dr.job.done), " (stalled: hostile soldiers in the province)" if dr.job.get("stall", false) else ""]}
-		elif lv >= GameData.c("DEV").max:
-			out[1] = {"id": "develop", "label": "Fully\ndeveloped", "why": "Fully developed", "name": "Fully developed"}
-		else:
-			out[1] = {"id": "develop", "label": "Develop\n%s" % _short_cost(game.dev_cost(lv)), "why": game.dev_why(prov), "name": "Develop further", "cost": game.dev_cost(lv), "desc": _dev_desc(lv)}
+		# (0.47.11, Daniel: Develop Province is on the province panel only)
 		return out
 	var e = part_extra()
 	if e == null:
@@ -2258,7 +2250,7 @@ func open_plot_menu(p0: int, slot: int, anchor: Control, at0 = null) -> void:
 	var m = game.nearest_mason(p0)
 	var MN: String = game.mason_word()   # (0.37.1: the race's word: Wright, Architect or Mason)
 	var T: String = game.terrain_name(p0).capitalize()
-	var order: Array = game.BUILD_ORDER.filter(func(t): return game.BUILD_DEFS.has(t))
+	var order: Array = game.BUILD_ORDER.filter(func(t): return game.BUILD_DEFS.has(t) and game.build_offered(t))
 	order.sort_custom(func(a, b): return int(game.build_check(p0, a) == null) > int(game.build_check(p0, b) == null))
 	var items := []
 	for type in order:
@@ -2299,7 +2291,7 @@ func open_build_menu(p: int, at: Vector2, shift: bool, pt: Vector2) -> void:
 			w = v
 		if game.is_caster(v) and c == null:
 			c = v
-	var types: Array = [] if m == null or not game.explored.has(p) else (game.BUILD_ORDER.filter(func(ty): return game.BUILD_DEFS.has(ty)) if game.owned(p) else ["outpost"])
+	var types: Array = [] if m == null or not game.explored.has(p) else (game.BUILD_ORDER.filter(func(ty): return game.BUILD_DEFS.has(ty) and game.build_offered(ty)) if game.owned(p) else ["outpost"])
 	var ws := sel.filter(func(v): return v.kind == game.WAYFINDER)
 	var items := []
 	var all_w := sel.all(func(v): return v.kind == game.WAYFINDER)

@@ -4414,6 +4414,12 @@ func scn_banned(id: String, o := ME) -> bool:
 	return L is Array and L.has(id)
 
 
+## 0.47.11: whether the menus offer this building: not one whose research a scenario shut away (until a trigger gives it).
+func build_offered(type: String) -> bool:
+	var id = BUILD_DEFS[type].get("tech") if BUILD_DEFS.has(type) else null
+	return id == null or has_tech(id) or not scn_banned(str(id))
+
+
 # web: game.js levelsOf(type)
 func levels_of(type: String) -> Array:
 	var out := []
@@ -4775,7 +4781,16 @@ func abandon_school() -> void:
 	draw_options("mag")
 	compute_income()
 	toast("The School of %s is abandoned and its spells forgotten. Choose a new school." % GameData.c("SCHOOLS")[sc].name, true)
-	school_popup = true
+	school_popup = school_open()
+
+
+## 0.47.11: is there a school of magic this player could choose? (A scenario can shut them all away.)
+func school_open() -> bool:
+	var L = leader_of(ME)
+	for k in GameData.c("SCHOOLS"):
+		if (L == null or L.get("school") == null or L.school == k) and TECH_BY_ID.has("school-" + k) and tech_for(TECH_BY_ID["school-" + k]):
+			return true
+	return false
 
 
 # web: magic.js pickSchool (+ v105.js a school-locked leader allows only his school)
@@ -5053,8 +5068,11 @@ func tech_payday() -> void:
 		if T != st.tier:
 			if T > st.tier:
 				var nm: String = TECH_TREES[tree].name
-				toast("%s research unlocked! Open Research (T) to pick a technology." % nm if st.tier == 0 else "%s Tier %s technologies are now available." % [nm, ["", "I", "II", "III"][T]])
-			if tree == "mag" and st.tier == 0 and T > 0 and current_school() == null:
+				if techs_left(tree) == 0:   # (0.47.11: a scenario shut this whole tree away: nothing to announce)
+					pass
+				else:
+					toast("%s research unlocked! Open Research (T) to pick a technology." % nm if st.tier == 0 else "%s Tier %s technologies are now available." % [nm, ["", "I", "II", "III"][T]])
+			if tree == "mag" and st.tier == 0 and T > 0 and current_school() == null and school_open():
 				school_popup = true
 			st.tier = T
 			if st.cur == null or st.opts.is_empty():

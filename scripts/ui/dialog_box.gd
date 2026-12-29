@@ -6,6 +6,8 @@ extends Control
 var win: Dictionary
 var text: RichTextLabel
 var row: VBoxContainer
+var pad: Control
+const FACE := 240.0   # 0.47.11: a speaker's portrait is always this big (it used to grow and shrink with the words)
 var pics: HBoxContainer
 var side: TextureRect   # 0.45.5: a speaker's portrait, down the whole left side of the box
 var on_pick: Callable
@@ -27,6 +29,12 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	win = UiKit.window("", 640, func(): pick("close"))
+	win.title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # (0.47.11: a long title goes on to a second line, centered)
+	win.title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pad = Control.new()   # (as wide as the ✕, so the middle is the window's)
+	pad.custom_minimum_size = Vector2(32, 0)
+	win.title.get_parent().add_child(pad)
+	win.title.get_parent().move_child(pad, 0)
 	add_child(win.panel)
 	win.panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	var split := HBoxContainer.new()
@@ -35,19 +43,14 @@ func _ready() -> void:
 	side = TextureRect.new()
 	side.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	side.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	side.custom_minimum_size = Vector2(190, 0)
-	side.size_flags_vertical = Control.SIZE_FILL
+	side.custom_minimum_size = Vector2(FACE, FACE)
+	side.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	Hud.frame_portrait(side)
 	side.hide()
 	split.add_child(side)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	split.add_child(col)
-	col.resized.connect(func():   # (square art: as wide as the box is tall, so all of him shows)
-		var w := clampf(col.size.y, 150, 340)
-		if absf(side.custom_minimum_size.x - w) > 1:
-			side.custom_minimum_size.x = w
-			UiKit.center.call_deferred(win.panel))
 	pics = HBoxContainer.new()
 	pics.alignment = BoxContainer.ALIGNMENT_CENTER
 	pics.add_theme_constant_override("separation", 16)
@@ -57,7 +60,8 @@ func _ready() -> void:
 	text.meta_clicked.connect(CodexWindow.follow)   # (0.46.2: [[links]] to the Codex)
 	col.add_child(text)
 	row = VBoxContainer.new()   # the choices, one above the other, centered
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.alignment = BoxContainer.ALIGNMENT_END   # (at the foot of the box, however short the words)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)
 	hide()
@@ -69,6 +73,7 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 	win.title.text = title
 	must = choices.any(func(c): return c.get("must", false))   # (0.47.6: a scenario's choice: no way out but an answer)
 	win.title.get_parent().get_child(-1).visible = not must
+	pad.visible = not must
 	text.text = body
 	type_to = -1
 	text.visible_characters = -1
@@ -134,12 +139,26 @@ func ask(title: String, body: String, choices: Array, f: Callable, images := [],
 		b.custom_minimum_size = Vector2(340, 0)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.disabled = c.get("why") != null
+		if str(c.get("color", "")) != "":
+			_paint(b, Color(str(c.color)))
 		if c.get("why") != null:
 			b.tooltip_text = str(c.why)
 			b.text += "\n%s" % c.why
 		row.add_child(b)
+	win.title.custom_minimum_size.x = (FACE + 16 + 560 if side.visible else 600.0) - (0.0 if must else 72.0)
 	show()
 	UiKit.center.call_deferred(win.panel)
+
+
+## 0.47.11: a choice's own background, framed like the other buttons.
+static func _paint(b: Button, c: Color) -> void:
+	for st in [["normal", c], ["hover", c.lightened(0.15)], ["pressed", c.darkened(0.2)], ["focus", c]]:
+		var bx := UiKit.box(st[1], 0, 3, Color.BLACK)
+		bx.set_content_margin_all(8)
+		b.add_theme_stylebox_override(st[0], bx)
+	var ink := Color("#1f1a14") if c.get_luminance() > 0.5 else Color("#fdf6e3")
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, ink)
 
 
 func _process(dt: float) -> void:

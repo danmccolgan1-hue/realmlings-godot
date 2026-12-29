@@ -6,7 +6,7 @@ extends Control
 ## pick a kind. Built from the game's own tables when it opens. Views only.
 
 const SHOW_MAX := 80
-const KINDS := ["Technology", "Building", "Unit", "Monster", "Boss", "Relic", "Artifact", "Magic", "Leader", "Terrain", "Place", "Province", "Resource", "Race"]
+const KINDS := ["Technology", "Building", "Unit", "Monster", "Boss", "Relic", "Artifact", "Magic", "Leader", "Terrain", "Place", "Province", "Resource", "Race", "Feature"]
 
 var game: Game
 var hud
@@ -304,6 +304,7 @@ static func build(g: Game, h) -> Array:
 		"fort": "A grown outpost; each fort lets your nation hold a few more provinces.", "capital": "Your nation's seat, where it began."}
 	for st in ["outpost", "fort", "capital"]:
 		add.call(st.capitalize(), "Building", st_what[st], _sprite_tex("settlements", race, st + ".png"))
+	add.call("Armory", "Feature", "Where you design your soldiers: pick the weapon, shield, armor and mount of each, then train the design at a %s." % str(g.BUILD_DEFS.barracks.name), Hud.icon("icons/common/ui_armory.png"))   # 0.47.11
 	var mon_troops := {}
 	for m in GameData.c("MONSTERS"):
 		mon_troops[str(GameData.c("MONSTERS")[m].troop)] = true

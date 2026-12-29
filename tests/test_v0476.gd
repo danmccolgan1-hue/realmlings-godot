@@ -295,7 +295,7 @@ func _help(errs: Array) -> void:
 	for q in g.all_nbr[cap]:
 		if g.nation_of(q) == 0 and not g.G.provs[q].get("lake", false) and g.open_nbr[cap].any(func(x): return x.q == q):
 			post = q
-	g.buildings[post] = {"stage": 0, "born": -10, "owner": 1}
+	g.buildings[post] = {"stage": 0, "born": -10, "owner": a}   # (0.47.11: a rally point counts only in its own land)
 	_now(g, {"kind": "ally", "player": 2, "other": 1})
 	_now(g, {"kind": "guard", "player": 2, "prov": post})
 	_now(g, {"kind": "help", "player": 2, "other": 1, "type": "on"})

@@ -809,6 +809,9 @@ const PAIR_EFFECTS := ["meet", "ally", "unally", "declare_war", "peace", "attack
 const WAYS := {"river": "bridge", "mountains": "tunnel", "ruins": "tunnel", "trees": "forest", "palms": "forest"}
 const EVENTS := ["declared", "flirt", "growl"]   # (causes that are true for the moment it happens)
 const ANSWERS := ["a", "b", "c", "d"]
+## 0.47.11: the backgrounds a choice's buttons can have (the effect's "a_color" and so on): [id, name, color]
+const BTN_COLORS := [["", "Parchment (usual)", ""], ["red", "Red", "#a8322b"], ["orange", "Orange", "#c8691f"], ["gold", "Gold", "#e0b23a"], ["green", "Green", "#3f7d3a"],
+	["teal", "Teal", "#2b7f82"], ["blue", "Blue", "#2f5fa8"], ["purple", "Purple", "#6d438f"], ["gray", "Gray", "#6f6f73"], ["black", "Black", "#26242a"], ["white", "White", "#f2efe6"]]
 const FRIEND_OP := 100   # (an "always enemy" counts as much against)
 const MODES := ["and", "or", "xor", "xand"]
 const CMPS := ["at_least", "at_most", "exactly"]
@@ -1084,7 +1087,7 @@ static func effect(g: Game, e: Dictionary) -> void:
 			if ans.is_empty():
 				return
 			var ev := {"kind": "ask", "what": what, "speaker": str(e.get("speaker", "")), "title": str(e.get("title", "")),
-				"text": str(e.get("text", "")), "answers": ans}
+				"text": str(e.get("text", "")), "answers": ans, "colors": ans.map(func(a): return btn_color(str(e.get(ANSWERS[int(a[0]) - 1] + "_color", ""))))}
 			run.asking = run.get("asking", []).filter(func(x): return x.what != what) + [ev]   # (kept till it's answered: a loaded game asks again)
 			_event(g, ev)
 		"ally", "unally", "declare_war", "peace":
@@ -1284,6 +1287,13 @@ static func answers_of(e: Dictionary) -> Array:
 		if l != "":
 			out.append([str(i + 1), l])
 	return out
+
+
+static func btn_color(id: String) -> String:
+	for c in BTN_COLORS:
+		if c[0] == id:
+			return c[2]
+	return ""
 
 
 ## Every choice scenario sc's triggers offer: [{what, title, answers}] (each name once).
@@ -1522,7 +1532,7 @@ static func _step_attacks(g: Game) -> void:
 				A.since = g.t
 
 
-## Where nation N's armies are wanted by its orders: help first, then the province it guards. {"help": {prov: [the
+## Where nation N's armies are wanted by its orders: help first, then its rally point. {"help": {prov: [the
 ## invaders' armies there]}, "guard": prov or -1}. A helper joins the war against whoever invades the nation it helps.
 static func army_calls(g: Game, N: Dictionary) -> Dictionary:
 	var O: Dictionary = N.get("orders", {})
@@ -1541,13 +1551,13 @@ static func army_calls(g: Game, N: Dictionary) -> Dictionary:
 				out.help[u.prov] = []
 			out.help[u.prov].append(u)
 	var p := int(O.get("guard", -1))
-	if p >= 0 and not g.units.any(func(u): return u.kind == "army" and g.nation_of(u.prov) == N.id and g.at_war(u.owner, N.id) and not u.get("retreating", false)):
-		out.guard = p   # (enemies in its own land: its armies see to them instead)
+	if p >= 0 and g.nation_of(p) == N.id and g.enemies_of(N.id).is_empty():
+		out.guard = p   # (0.47.11: a rally point: only at peace, and only while the nation holds it)
 	return out
 
 
 ## Where army a goes under those calls (-1: nowhere in particular): the nearest invaded province that all its nation's
-## armies with the defenders there stand a chance in, else the guarded one.
+## armies with the defenders there stand a chance in, else the rally point.
 static func army_call(g: Game, N: Dictionary, a: Dictionary, C: Dictionary, all: float) -> int:
 	if not C.help.is_empty():
 		var hops: Array = g.hops_list(a.prov, g.all_nbr)

@@ -1058,6 +1058,15 @@ func _army(u: Dictionary) -> void:
 		bar_y -= bar_step
 	if game.mages_in(u) > 0:
 		_cast_bar(u, base.x, bar_y - 1.0, minf(56 * K, half_w * 1.6), K)
+		if u.get("cast") != null:
+			bar_y -= bar_step
+	# 0.47.11: what the army is busy with, over its bars: the white flag of a retreat, the wrench and sword of a retrofit
+	var sign := "retreat" if u.get("retreating", false) or u.get("retreatHome", false) else "retrofit" if u.get("retro") != null else ""
+	if sign != "":
+		var tx = Hud.icon("icons/common/cmd_%s.png" % sign)
+		if tx != null:
+			var w := 21.0 * K
+			draw_texture_rect(tx, Rect2(base.x - w / 2, bar_y - w - 2 * K + sin(t * 3.0) * 1.5 * K, w, w), false)
 	_army_power(u, Vector2(base.x, base.y + ry + 6 * K))
 	if u.survey != null:
 		_bar(base + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))

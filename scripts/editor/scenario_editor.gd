@@ -2187,14 +2187,14 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"ask": "Message with a choice (pauses the game)", "state": "Put a nation to sleep, or wake it", "plays_as": "Change how a nation plays",
 	"attack": "When a nation attacks", "demand": "What a nation demands at 100 warscore", "stance": "Set a nation's attitude (friend, neutral, enemy)",
 	"ally": "Make an alliance now", "unally": "End an alliance now", "declare_war": "Declare war now", "peace": "Make peace now",
-	"guard": "Send a nation's armies to guard a province", "help": "Send help when enemies enter a nation's land",
+	"guard": "Set a nation's rally point", "help": "Send help when enemies enter a nation's land",
 	"behavior": "Set a nation's AI behavior (from the AI tab)", "give_prov": "Give a province to a nation", "explore": "Explore a province",
 	"meet": "Two nations meet", "lock": "Prohibit or allow a diplomatic action",
 	"mob": "Spawn a gang, Ghouls or creatures",
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
-	"behavior": "It replaces everything the nation was told before: its attitudes, attacks, what it guards and helps, and whether it is dormant.",
+	"behavior": "It replaces everything the nation was told before: its attitudes, attacks, its rally point, whom it helps, and whether it is dormant.",
 	"give_prov": "With its buildings, whoever holds it; an unclaimed one becomes an outpost. A capital can't be given.",
 	"meet": "The same as finding them with a Wayfinder: they appear in Diplomacy. Then \"Has met\" comes true.",
 	"lock": "It holds until a trigger allows it again. \"Ending their alliance\" and \"Making peace\" hold both ways, and a held alliance doesn't fall apart over a low opinion either. Triggers themselves can still do all of it.",
@@ -2209,8 +2209,8 @@ const STEP_NOTE := {
 	"stance": "Always friend: agrees to an alliance when asked, +100 opinion, and never attacks them, names them an enemy or joins a war against them. Two computer nations ally by themselves, again as soon as a truce is over.\nAlways neutral: no alliance, no attack, no joining wars against them; nothing changes its opinion.\nAlways enemy: proclaims them its enemy and never takes it back, −100 opinion, no alliance. When it attacks is its own judgment, or \"When a nation attacks\".",
 	"demand": "Taken at 100 warscore without asking; nothing is demanded before that.",
 	"declare_war": "At once: whatever the border, cost or truce; an alliance between them ends.",
-	"help": "The armies stay under their own nation's control. They join the war, leave what they guard to fight the invaders, and go back after. The nations must be allied to enter each other's land.",
-	"guard": "All its armies stand there while its own land is safe. Another nation's province needs an alliance to enter. No province: it stops guarding."}
+	"help": "The armies stay under their own nation's control. They join the war, leave their rally point to fight the invaders, and go back after. The nations must be allied to enter each other's land.",
+	"guard": "Its armies gather there while it is at peace. At war they leave it to fight. It must be the nation's own province: while it isn't, the rally point does nothing. No province: no rally point."}
 const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["player", "cmp", "n", "what"], "resource": ["player", "cmp", "n", "what"],
 	"tech": ["player", "what"], "provinces": ["player", "cmp", "n"], "explored": ["player", "prov"], "alliance": ["player", "other"],
 	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
@@ -2343,10 +2343,10 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 	gr.add_child(_label(_pname(B.guard) if B.guard >= 0 else "none", 14))
 	gr.add_child(_button("Pick…", func():
 		beh_pick = {"i": i, "key": "guard"}
-		_set_tool("behland"), "All its armies stand there while its own land is safe"))
+		_set_tool("behland"), "Its armies gather there while it is at peace. At war it is ignored, and also while the nation doesn't hold the province"))
 	if B.guard >= 0:
 		gr.add_child(_button("None", func(): put.call("guard", -1)))
-	_row(v, "Guards", gr)
+	_row(v, "Rally point", gr)
 	_head(v, "Attitudes", 16)
 	var all: Array = [[0, "Everyone else"]] + range(1, 2 + sc.computers.size()).map(func(n): return [n, _short_name(n)])
 	for n in all:
@@ -2911,6 +2911,8 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				for ai in Scenario.ANSWERS.size():
 					var ak: String = Scenario.ANSWERS[ai]
 					_row(box, "Answer %d" % (ai + 1), _edit("a button's words" if ai < 2 else "(only when you want more)", func(t): set.call(ak, t), str(e.get(ak, ""))))
+					if str(e.get(ak, "")) != "":   # (0.47.11: its background)
+						_row(box, "  its color", _options(Scenario.BTN_COLORS.map(func(c): return [c[0], c[1]]), str(e.get(ak + "_color", "")), func(x): set.call(ak + "_color", x)))
 			"player":
 				_row(box, "Whose land" if e.kind == "invaded" else "Nation" if not cause and players[0][0] != 1 else "Player", _options(players, int(e.get("player", 1)), func(x): set.call("player", x)))
 			"other":
@@ -2945,9 +2947,9 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 					_row(box, "Which", _options(W, str(e.get("what", "")), func(x): set.call("what", x)))
 			"prov", "to":
 				var pr := HBoxContainer.new()
-				pr.add_child(_label(_pname(int(e.get(k, -1))) if int(e.get(k, -1)) >= 0 else "no longer" if e.kind == "guard" else "no province yet", 14))
+				pr.add_child(_label(_pname(int(e.get(k, -1))) if int(e.get(k, -1)) >= 0 else "none" if e.kind == "guard" else "no province yet", 14))
 				if e.kind == "guard" and int(e.get(k, -1)) >= 0:
-					pr.add_child(_button("None", func(): set.call("prov", -1), "It stops guarding"))
+					pr.add_child(_button("None", func(): set.call("prov", -1), "No rally point"))
 				pr.add_child(_button("Pick…", func():
 					pick = {"trig": i, "list": list, "j": j, "key": k}
 					_set_tool("pick"), "Then click the province on the map"))

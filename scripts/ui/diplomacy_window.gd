@@ -700,6 +700,10 @@ func _leader_card(L: Dictionary) -> VBoxContainer:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nv.add_child(b)
 	v.add_child(_sec("%s likes nations with" % L.name))
+	if StartScreen.leader_like_text(L).is_empty():   # (0.47.11: the campaign's leaders)
+		var un := UiKit.ink(13)
+		un.text = "Unknown"
+		v.add_child(un)
 	for lk in StartScreen.leader_like_text(L):
 		var row := UiKit.rich(13, 290)
 		row.text = "[color=#%s][b]%s[/b][/color] %s" % [(UP if str(lk[0]).begins_with("+") else DOWN).to_html(false), lk[0], lk[1]]

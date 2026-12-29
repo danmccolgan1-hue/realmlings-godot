@@ -5,6 +5,12 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.11", "date": "December 28, 2026", "items": [
+		["Armies", "A white flag over an army shows it is retreating; a sword and wrench, that it is being retrofitted."],
+		["Provinces", "Develop Province is on the province panel only, no longer on the action card too."],
+		["Pop-ups", "Long titles go on to a second line, and a speaker's portrait is always the same size."],
+		["Missions", "Buildings and schools of magic a mission doesn't allow are no longer offered."],
+		["Codex", "The Armory has its entry."]]},
 	{"v": "Godot 0.47.10", "date": "December 28, 2026", "items": [
 		["Striders", "Swampling Striders swim across rivers, as Woodling Scouts slip through trees."],
 		["Underworld Passage", "Opening one costs 100 mana (was 200). Sealing it again still costs 200."],

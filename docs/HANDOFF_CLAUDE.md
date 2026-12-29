@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.10)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.11)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,13 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-28: 0.47.11 (rally point, retreat and retrofit signs, pop-up layout)
+- Behavior / effect "guard" is the RALLY POINT now (field name kept, missions use it): army_calls gives it only while the nation has no enemies and holds the province. Before, it held every army there at war too, whatever the posture.
+- Game.school_open(): no school prompt when a scenario banned every school. Game.build_offered(type): build menus leave out buildings whose research is banned (until a trigger gives it).
+- MapView._army: cmd_retreat / cmd_retrofit icon over the bars. HUD: no "develop" cell on the settlement card (the province panel has it).
+- DialogBox: title wraps, centered; portrait always FACE (240); choices may have "color" (effect "ask": a_color.. from Scenario.BTN_COLORS; event "colors").
+- Leaders without likes: "Unknown" (diplomacy). Codex kind "Feature": Armory. tests/test_v04711.gd.
 
 ## 2026-12-28: 0.47.10 (Striders cross rivers, monsters as groups, the editor's Armory tab)
 - path_nbr: a Swampling WAYFINDER also takes tree_nbr(a, "river"). paths_mana(kind, close): 100 to open any way, 200 to seal a tunnel.

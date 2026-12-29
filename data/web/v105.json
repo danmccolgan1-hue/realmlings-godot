@@ -427,7 +427,7 @@
    "start": "none",
    "emb": "shield",
    "campaign": true,
-   "bonus": "A campaign leader: starts with his capital alone, and has no special advantage.",
+   "bonus": "A grizzled war veteran multiple times over who seems genuine, but can he be trusted?",
    "id": "captain_anders",
    "full": "Captain Anders",
    "say": "#e8413a"
