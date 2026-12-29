@@ -8,7 +8,8 @@ const PORT_NOTES := [
 	{"v": "Godot 0.47.10", "date": "December 28, 2026", "items": [
 		["Striders", "Swampling Striders swim across rivers, as Woodling Scouts slip through trees."],
 		["Underworld Passage", "Opening one costs 100 mana (was 200). Sealing it again still costs 200."],
-		["Monsters", "Every monster of a group is seen, on the map (up to 10) and in battle, instead of one standing for them all."]]},
+		["Monsters", "Every monster of a group is seen, on the map (up to 10) and in battle, instead of one standing for them all."],
+		["Missions", "A mission can show a countdown or a stopwatch beside the game clock."]]},
 	{"v": "Godot 0.47.9", "date": "December 28, 2026", "items": [
 		["Missions", "Land can change hands, provinces can be revealed and nations can meet as the story goes on, and computer nations can change how they play."],
 		["Missions", "A mission can forbid a diplomatic action, such as breaking an alliance: its button is greyed out."],

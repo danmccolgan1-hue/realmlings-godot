@@ -255,14 +255,26 @@ static func design(x: Dictionary) -> Dictionary:
 	return o
 
 
-## [id, name] of every soldier of race rc a scenario can place: the starting designs, then its own.
+## [id, name] of every soldier of race rc a scenario can place: the starting designs, its ranged soldier, then the scenario's own.
 static func soldiers_of(sc: Dictionary, rc: String) -> Array:
-	return designs_of(rc) + sc.get("designs", []).filter(func(d): return d.race == rc).map(func(d): return [d.id, d.name])
+	var R: Dictionary = GameData.c("RANGED")[rc]
+	return designs_of(rc) + [[R.id, str(tables_of(rc).unit_defs[R.id].name)]] + sc.get("designs", []).filter(func(d): return d.race == rc).map(func(d): return [d.id, d.name])
 
 
 ## 0.47.10: [id, name] of race rc's caster (Mage, Warlock, Druid).
 static func caster_of(rc: String) -> Array:
 	return [Game.MAGE, str(tables_of(rc).unit_defs[Game.MAGE].name)]
+
+
+## 0.47.10: the timers the player sees, as text: a countdown's seconds left (gone once it has run out), a stopwatch's so far.
+static func shown_timers(g: Game) -> Array:
+	var out := []
+	var L: Dictionary = g.scn_run.get("timers", {})
+	for id in L:
+		var T: Dictionary = L[id]
+		if T.get("show", false) and not (T.kind == "countdown" and float(T.v) <= 0.0):
+			out.append(Game.fmt_time(float(T.v) if T.kind == "countdown" else floorf(float(T.v))))
+	return out
 
 
 ## Where scenario sc uses its own soldier id ("": nowhere).
@@ -1061,7 +1073,12 @@ static func effect(g: Game, e: Dictionary) -> void:
 				g.add_start_tech(what, o)
 		"timer":
 			var kind := str(e.get("type", "countdown"))
-			run.timers[what] = {"kind": kind, "v": float(e.get("n", 0)) if kind == "countdown" else 0.0, "on": true}
+			if kind == "stop":   # (0.47.10: it stands still, off the screen; the causes still read it)
+				if run.timers.has(what):
+					run.timers[what].on = false
+					run.timers[what].show = false
+				return
+			run.timers[what] = {"kind": kind, "v": float(e.get("n", 0)) if kind == "countdown" else 0.0, "on": true, "show": str(e.get("show", "hidden")) == "shown"}
 		"ask":
 			var ans := answers_of(e)
 			if ans.is_empty():

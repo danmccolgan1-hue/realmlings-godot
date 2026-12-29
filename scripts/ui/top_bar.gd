@@ -27,6 +27,7 @@ var tree_pts := {}
 var tree_ban := {}
 var research_btn: Button
 var clock_l: Label
+var timers: HBoxContainer   # 0.47.10: a scenario's timers its triggers show, left of the clock
 var play_g: Glyph
 var nation_l: Label
 var nation_sw: TextureRect
@@ -182,6 +183,9 @@ func _ready() -> void:
 	var right := HBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
 	add_child(right)
+	timers = HBoxContainer.new()
+	timers.add_theme_constant_override("separation", 8)
+	right.add_child(timers)
 	var clock_box := PanelContainer.new()
 	clock_box.add_theme_stylebox_override("panel", UiKit.skin("ui_panel_card", paper(), 10, 5))
 	clock_box.custom_minimum_size = Vector2(80, 46)
@@ -319,6 +323,7 @@ func _process(_dt: float) -> void:
 	rrow0.position = ((rs - rm) / 2).round()
 	ring.set_value(clampf(1.0 - (g.next_tick - g.t) / g.TICK, 0, 1) if g.next_tick > 0 else 0.0)
 	clock_l.text = Game.fmt_time(g.t)
+	_show_timers(Scenario.shown_timers(g) if not g.scn_run.is_empty() else [])
 	if observer:
 		return
 	_refresh_wars(g)
@@ -454,3 +459,28 @@ static func _icon_on(b: Button, path: String) -> void:
 ## Where things below the bar can start (the flags hang from here).
 func bottom() -> float:
 	return research_btn.position.y + research_btn.size.y
+
+
+## 0.47.10: a scenario's shown timers: gold on black (Daniel).
+func _show_timers(L: Array) -> void:
+	timers.visible = not L.is_empty()
+	while timers.get_child_count() > L.size():
+		var old := timers.get_child(timers.get_child_count() - 1)
+		timers.remove_child(old)
+		old.queue_free()
+	while timers.get_child_count() < L.size():
+		var box := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color.BLACK
+		st.border_color = Color("#f4c44f")
+		st.set_border_width_all(2)
+		st.set_content_margin_all(5)
+		box.add_theme_stylebox_override("panel", st)
+		box.custom_minimum_size = Vector2(80, 46)
+		var l := ink_label(20, Color("#f4c44f"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		box.add_child(l)
+		timers.add_child(box)
+	for i in L.size():
+		timers.get_child(i).get_child(0).text = L[i]

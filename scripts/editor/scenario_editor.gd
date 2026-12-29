@@ -2183,7 +2183,7 @@ const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
-	"tech": "Give research", "timer": "Start a timer", "wait": "Wait",
+	"tech": "Give research", "timer": "Start a timer (or stop one)", "wait": "Wait",
 	"ask": "Message with a choice (pauses the game)", "state": "Put a nation to sleep, or wake it", "plays_as": "Change how a nation plays",
 	"attack": "When a nation attacks", "demand": "What a nation demands at 100 warscore", "stance": "Set a nation's attitude (friend, neutral, enemy)",
 	"ally": "Make an alliance now", "unally": "End an alliance now", "declare_war": "Declare war now", "peace": "Make peace now",
@@ -2218,7 +2218,7 @@ const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["pla
 	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
-	"tech": ["player", "what"], "timer": ["what", "type", "n"], "wait": ["n"],
+	"tech": ["player", "what"], "timer": ["what", "type", "n", "show"], "wait": ["n"],
 	"ask": ["what", "speaker", "title", "text", "answers"], "state": ["player", "type"], "plays_as": ["player", "what"],
 	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
 	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other"], "peace": ["player", "other"],
@@ -2626,7 +2626,7 @@ func _step_words(e: Dictionary, cause: bool) -> String:
 			"prov", "to":
 				out.append(_pname(int(x)) if x != null and int(x) >= 0 else "no province")
 			"n":
-				if not (e.kind == "attack" and str(e.get("type", "")) in ["never", "normal"]):
+				if not (e.kind == "attack" and str(e.get("type", "")) in ["never", "normal"]) and not (e.kind == "timer" and str(e.get("type", "")) in ["stopwatch", "stop"]):
 					out.append(str(snappedf(float(x), 0.01)).trim_suffix(".0"))
 			"cmp", "speaker", "title", "answers":
 				pass
@@ -2778,6 +2778,8 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 				d.status = "completed"
 			"type":
 				d.type = _types(kind)[0][0] if kind != "attack" else "period"
+			"show":
+				d.show = "hidden"
 			"speaker":
 				d.speaker = ""
 			_:
@@ -2806,7 +2808,7 @@ func _types(kind: String) -> Array:
 			return [["open", "Open it"], ["close", "Close it again"]]
 		"help":
 			return [["on", "Send help from now on"], ["off", "Stop sending help"]]
-	return [["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"]]
+	return [["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"], ["stop", "Stop it (and hide it)"]]
 
 
 ## What a cause or effect of kind can name, for player n's race: [[id, text]] (a timer's name is typed instead).
@@ -2900,6 +2902,11 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				if type == "with":
 					var TH: Array = [[0, "(pick one)"]] + range(1, 2 + sc.computers.size()).filter(func(n): return not n in [int(e.get("player", 1)), int(e.get("other", 0))]).map(func(n): return [n, _player_name(n)])
 					_row(box, "After", _options(TH, int(e.get("third", 0)), func(x): set.call("third", x)))
+			"show":   # (0.47.10)
+				if type != "stop":
+					var on: bool = str(e.get("show", "hidden")) == "shown"
+					_row(box, "On screen", _button("Shown" if on else "Hidden", func(): set.call("show", "hidden" if on else "shown"),
+						"Shown: the player sees it left of the game clock, gold on black. Hidden: only the triggers know it. Click to change"))
 			"answers":
 				for ai in Scenario.ANSWERS.size():
 					var ak: String = Scenario.ANSWERS[ai]
@@ -2915,7 +2922,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 			"cmp":
 				_row(box, "How many", _options(CMP_TEXT, e.get("cmp", "at_least"), func(x): set.call("cmp", x)))
 			"n":
-				if e.kind == "attack" and type in ["never", "normal"]:
+				if e.kind == "attack" and type in ["never", "normal"] or e.kind == "timer" and type in ["stopwatch", "stop"]:
 					continue
 				var sp := _spin(-99999 if e.kind == "resource" else 0, 99999, int(e.get("n", 0)))
 				sp.value_changed.connect(func(x): set.call("n", float(x)))

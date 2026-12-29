@@ -9,6 +9,7 @@ func run() -> Array:
 	_rivers(errs)
 	_soldiers(errs)
 	_monsters(errs)
+	_timers(errs)
 	await _editor(errs)
 	return errs
 
@@ -65,6 +66,30 @@ func _soldiers(errs: Array) -> void:
 	else:
 		for i in 200:
 			h.step_fixed()
+
+
+func _timers(errs: Array) -> void:
+	var sc := _sc()
+	var tm := func(what, type, n, show): return {"kind": "timer", "what": what, "type": type, "n": n, "show": show}
+	sc.triggers = [{"id": "a", "name": "", "repeat": false, "mode": "and", "causes": [{"kind": "time", "cmp": "at_least", "n": 0.0}],
+		"effects": [tm.call("c", "countdown", 10.0, "shown"), tm.call("s", "stopwatch", 0.0, "shown"), tm.call("h", "stopwatch", 0.0, "hidden"),
+			{"kind": "spawn_unit", "player": 2, "prov": sc.computers[0].start, "what": "rng-realm", "n": 4.0}]},
+		{"id": "b", "name": "", "repeat": false, "mode": "and", "causes": [{"kind": "timer", "what": "h", "cmp": "at_least", "n": 12.0}], "effects": [tm.call("s", "stop", 0.0, "shown")]}]
+	var g := Scenario.start(Scenario.normalize(sc))
+	g.paused = false
+	g.started = true
+	var seen := []
+	for i in 280:
+		g.step_fixed()
+		if i in [85, 225, 270]:
+			seen.append(Scenario.shown_timers(g))
+	if seen != [["0:06", "0:04"], ["0:11"], []] or not is_equal_approx(g.scn_run.timers.s.v, 12.0) and absf(g.scn_run.timers.s.v - 12.0) > 0.2:
+		errs.append("timers: shown %s" % [seen])
+	if not g.units.any(func(u): return u.kind == "army" and u.owner == g.scn.slots[2] and u.troops.get("rng-realm", 0) >= 4):
+		errs.append("ranged: none placed")
+	for rc in Scenario.RACES:
+		if not Scenario.soldiers_of(sc, rc).any(func(x): return x[0] == "rng-" + rc and x[1] != ""):
+			errs.append("ranged: %s %s" % [rc, Scenario.soldiers_of(sc, rc)])
 
 
 func _monsters(errs: Array) -> void:

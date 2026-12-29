@@ -14,6 +14,7 @@ pictures for social media. Details by topic below.
 - Monsters: _line_figs gives each its battle figure (bosses still fight as their one picture); map_view hides the group's map picture while it is in a battle's lines, and MapView.pack_spots stands up to 10 on the map.
 - Scenario "designs" [{id "dx-<race>-<n>", name, race, type, weapon, shield, off, armor, horse}] (Scenario.design normalises, soldiers_of lists, design_used). g.scn.designs: registered at start and by from_save, found by design_by_id, never in the player's own Armory. Editor: Armory tab = the game's ArmoryWindow with `editor` set, over a bare Game with all gear open (_arm_game); Setup's caster tool places Game.MAGE; a "school-..." among a computer's starting research sets its N.school.
 - Editor preview: units' `born` is erased (computer armies were drawn at size 0 on the paused map).
+- Trigger effect "timer": show "shown" | "hidden" (default), type also "stop" (stands still, hidden; causes still read it). Scenario.shown_timers -> TopBar._show_timers (left of the clock, gold on black; a countdown at 0 goes away). soldiers_of includes the race's ranged soldier ("rng-<race>").
 - tests/test_v04710.gd.
 
 ## 2026-12-28: 0.47.9 (AI behaviors, locks, reserved plots, Arrange)
