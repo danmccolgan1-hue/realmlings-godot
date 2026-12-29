@@ -2180,7 +2180,8 @@ const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource
 	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
 	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
 	"choice": "The player chose", "holds": "Holds the province", "met": "Has met (a nation)", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
-	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)"}
+	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)",
+	"developed": "Has developed a province"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
 	"tech": "Give research", "timer": "Start a timer (or stop one)", "wait": "Wait",
@@ -2215,7 +2216,8 @@ const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["pla
 	"tech": ["player", "what"], "provinces": ["player", "cmp", "n"], "explored": ["player", "prov"], "alliance": ["player", "other"],
 	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
 	"choice": ["what", "answer"], "holds": ["player", "prov"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
-	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"]}
+	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"],
+	"developed": ["player", "prov", "cmp", "n"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
 	"tech": ["player", "what"], "timer": ["what", "type", "n", "show"], "wait": ["n"],
@@ -2755,7 +2757,7 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 			"cmp":
 				d.cmp = "at_least"
 			"n":
-				d.n = 0.0 if kind in ["flirt", "growl"] else 120.0 if kind == "attack" else 1.0
+				d.n = 3.0 if kind == "developed" else 0.0 if kind in ["flirt", "growl"] else 120.0 if kind == "attack" else 1.0
 			"answer":
 				d.answer = "1"
 			"mood":
@@ -2765,6 +2767,8 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 			"answers":
 				d.a = "Accept"
 				d.b = "Refuse"
+			"prov" when kind == "developed":
+				d.prov = int(sc.player.get("start", -1))   # (the player's capital, most often)
 			"prov", "to":
 				d[k] = -1
 			"what" when kind == "ask":
@@ -2926,11 +2930,11 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 			"n":
 				if e.kind == "attack" and type in ["never", "normal"] or e.kind == "timer" and type in ["stopwatch", "stop"]:
 					continue
-				var sp := _spin(-99999 if e.kind == "resource" else 0, 99999, int(e.get("n", 0)))
+				var sp := _spin(-99999 if e.kind == "resource" else 0, 3 if e.kind == "developed" else 99999, int(e.get("n", 0)))
 				sp.value_changed.connect(func(x): set.call("n", float(x)))
 				if e.kind in ["flirt", "growl"]:
 					sp.tooltip_text = "0: every time. 1: only the first time, 2: only the second…"
-				_row(box, "Seconds" if e.kind in ["time", "timer", "wait"] or (e.kind == "attack" and type != "power") else "Army Power" if e.kind in ["attack", "power"] else "Which time" if e.kind in ["flirt", "growl"] else "Number", sp)
+				_row(box, "Seconds" if e.kind in ["time", "timer", "wait"] or (e.kind == "attack" and type != "power") else "Army Power" if e.kind in ["attack", "power"] else "Which time" if e.kind in ["flirt", "growl"] else "Level (3: full)" if e.kind == "developed" else "Number", sp)
 			"what":
 				if e.kind == "ask":
 					_row(box, "Its name", _edit("a short name for this choice", func(t): set.call("what", t.strip_edges()), str(e.get("what", ""))))

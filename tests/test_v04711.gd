@@ -8,6 +8,7 @@ func run() -> Array:
 	var errs := []
 	_rally(errs)
 	_shut(errs)
+	_developed(errs)
 	await _dialog(errs)
 	return errs
 
@@ -49,6 +50,30 @@ func _shut(errs: Array) -> void:
 	var g2 := Scenario.start(TestV04710._sc())
 	if not CodexWindow.build(g2, null).any(func(e): return e.name == "Armory" and e.tex != null):
 		errs.append("codex: no Armory")
+
+
+## 0.47.12: the cause "developed": only once the last level is done, and only while the player holds the province.
+func _developed(errs: Array) -> void:
+	var sc := TestV04710._sc()
+	var full := {"kind": "developed", "player": 1, "prov": int(sc.player.start), "cmp": "at_least", "n": 3.0}
+	sc.triggers = [{"id": "a", "name": "", "repeat": false, "mode": "and", "causes": [full], "effects": [{"kind": "victory"}]}]
+	sc = Scenario.normalize(sc)
+	if not Scenario.check(sc).filter(func(x): return str(x).contains("province") or str(x).contains("cause")).is_empty():
+		errs.append("developed: check %s" % [Scenario.check(sc)])
+	var g := Scenario.start(sc)
+	for lv in 3:
+		if Scenario.cause(g, full):
+			errs.append("developed: true at level %d" % lv)
+		for k in g.stock:
+			g.stock[k] = 5000
+		if not g.start_develop(g.capital):
+			errs.append("developed: level %d didn't start: %s" % [lv + 1, g.dev_why(g.capital)])
+		for i in 200:
+			g.step_develop(1.0)
+	if not Scenario.cause(g, full):
+		errs.append("developed: not true at level %s" % [g.dev_rec(g.capital)])
+	if Scenario.cause(g, {"kind": "developed", "player": 2, "prov": g.capital, "cmp": "at_least", "n": 3.0}):
+		errs.append("developed: true for another nation")
 
 
 func _dialog(errs: Array) -> void:

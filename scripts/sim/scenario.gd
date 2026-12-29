@@ -456,7 +456,7 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no other player for \"%s\"" % [nm, c.kind])
 			elif c.kind in ["alliance", "war", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
-			elif c.kind in ["explored", "bandits_killed", "holds"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
+			elif c.kind in ["explored", "bandits_killed", "holds", "developed"] and (int(c.get("prov", -1)) < 0 or int(c.get("prov", -1)) >= n):
 				errs.append("%s: no province picked" % nm)
 		for e in T.effects:
 			if not EFFECTS.has(e.kind):
@@ -779,7 +779,7 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
 const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer",
-	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl"]
+	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed"]
 
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
@@ -984,6 +984,10 @@ static func cause(g: Game, c: Dictionary) -> bool:
 			return str(g.scn_run.get("choices", {}).get(what, "")) == str(c.get("answer", "1"))
 		"holds":
 			return o != 0 and g.nation_of(int(c.get("prov", -1))) == o
+		"developed":   # 0.47.12: o holds province prov, developed to level n (0 to 3: full)
+			var p := int(c.get("prov", -1))
+			var r = g.dev_rec(p)
+			return o != 0 and g.nation_of(p) == o and _cmp(c, int(r.lv) if r != null else 0)
 		"met":
 			if int(c.get("other", 0)) == 0:   # (0.47.9: anyone at all)
 				return o != 0 and g.live_nations().any(func(x): return x != o and g.has_met(o, x))

@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.12", "date": "December 28, 2026", "items": [
+		["Missions", "A mission can ask you to develop a province."]]},
 	{"v": "Godot 0.47.11", "date": "December 28, 2026", "items": [
 		["Armies", "A white flag over an army shows it is retreating; a sword and wrench, that it is being retrofitted."],
 		["Provinces", "Develop Province is on the province panel only, no longer on the action card too."],

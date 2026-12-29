@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.11)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.12)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,9 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-28: 0.47.12 (trigger cause "developed")
+- Cause "developed" {player, prov, cmp, n: level 0 to 3}: the player holds the province at that development level. Editor: "Has developed a province" (starts at the player's start province, at least 3). Tested in tests/test_v04711.gd.
 
 ## 2026-12-28: 0.47.11 (rally point, retreat and retrofit signs, pop-up layout)
 - Behavior / effect "guard" is the RALLY POINT now (field name kept, missions use it): army_calls gives it only while the nation has no enemies and holds the province. Before, it held every army there at war too, whatever the posture.
