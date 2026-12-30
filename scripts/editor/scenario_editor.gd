@@ -102,6 +102,7 @@ var trig_compact := false          # 0.47.9: the Triggers window's Arrange mode:
 var list_win: Control = null       # 0.47.13: the Triggers List
 var quick := {}                    # (the kinds in the "+ Add" lists: {"causes": [], "effects": []}, read from quick_path)
 var gray_check: Texture2D = null
+var committing := false            # (0.47.14: a text box is giving its text: _typed)
 var quick_path := "user://editor_lists.json"
 var trig_scroll := {}              # (how far each trigger's causes and effects were scrolled: "id:causes" -> pixels)
 var tab_scroll := {}               # (and the panel's tabs)
@@ -601,7 +602,9 @@ func _options(items: Array, cur, f: Callable) -> OptionButton:
 		o.set_item_metadata(o.item_count - 1, it[0])
 		if str(it[0]) == str(cur):
 			o.select(o.item_count - 1)
-	o.item_selected.connect(func(i): f.call(o.get_item_metadata(i)))
+	o.item_selected.connect(func(i):
+		if not _stale(o):
+			f.call(o.get_item_metadata(i)))
 	return o
 
 
@@ -633,8 +636,21 @@ func _button(t: String, f: Callable, tip := "") -> Button:
 	b.text = t
 	b.tooltip_text = tip
 	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(f)
+	b.pressed.connect(func():
+		if not _stale(b):
+			f.call())
 	return b
+
+
+## 0.47.14: whether c is on a page of the Triggers window that is about to be made again: a second quick click there would
+## reach a row that is gone.
+func _stale(c: Control) -> bool:
+	if trig_win == null or not trig_win.is_ancestor_of(c):
+		return false
+	var page: Node = c
+	while page.get_parent() != trig_win:
+		page = page.get_parent()
+	return rebuild_queued or int(page.get_meta("build", -1)) != trig_build
 
 
 func _row(v: Control, t: String, c: Control) -> HBoxContainer:
@@ -661,9 +677,26 @@ func _edit(ph: String, f: Callable, text := "") -> LineEdit:
 	var e := LineEdit.new()
 	e.placeholder_text = ph
 	e.text = text
-	e.text_submitted.connect(func(t): f.call(t))
-	e.focus_exited.connect(func(): f.call(e.text))
+	e.text_submitted.connect(func(t):
+		if e.has_focus():
+			e.release_focus()   # (its text counts then)
+		else:
+			f.call(t))
+	e.focus_exited.connect(func(): _typed(func(): f.call(e.text)))
 	return e
+
+
+## 0.47.14: a text box that loses the focus gives its text to the scenario (f); the box clicked next keeps the focus.
+func _typed(f: Callable) -> void:
+	var was := committing
+	committing = true
+	f.call()
+	committing = was
+
+
+## Whether x is still the i-th of L: a row's text box can outlive its row by a moment (Undo, a row taken out).
+func _there(L: Array, i: int, x) -> bool:
+	return i < L.size() and is_same(L[i], x)
 
 
 func _fill_open() -> void:
@@ -1469,7 +1502,10 @@ func _keep_tab_scroll() -> void:
 
 ## Every change goes through here: the scenario as it was goes on the undo stack; the preview is made again unless
 ## the change can't show on the map.
+## (0.47.14: a text still being typed is taken first: after the change its row may be another's, or gone)
 func _change(f: Callable, show := true) -> void:
+	if not committing:
+		_typed(_commit_text)
 	undo.append(sc.duplicate(true))
 	if undo.size() > UNDO_MAX:
 		undo.pop_front()
@@ -1480,6 +1516,7 @@ func _change(f: Callable, show := true) -> void:
 
 
 func _undo() -> void:
+	_typed(_commit_text)
 	if undo.is_empty():
 		_say("Nothing to undo.")
 		return
@@ -1490,6 +1527,7 @@ func _undo() -> void:
 
 
 func _redo() -> void:
+	_typed(_commit_text)
 	if redo.is_empty():
 		_say("Nothing to redo.")
 		return
@@ -2322,13 +2360,13 @@ func _fill_quests() -> void:
 		var Q: Dictionary = sc.quests[i]
 		_head(v, "%s quest %s" % ["Main" if Q.kind == "main" else "Side", Q.id], 17)
 		_row(v, "Kind", _options([["main", "Main"], ["side", "Side"]], Q.kind, func(k): _quest_kind(i, k)))
-		_row(v, "Title", _edit("what the player sees", func(t): if t != Q.title: _change(func(): sc.quests[i].title = t, false), Q.title))
+		_row(v, "Title", _edit("what the player sees", func(t): if _there(sc.quests, i, Q) and t != Q.title: _change(func(): sc.quests[i].title = t, false), Q.title))
 		var te := TextEdit.new()
 		te.text = Q.text
 		te.custom_minimum_size = Vector2(0, 60)
 		te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		te.placeholder_text = "what to do"
-		te.focus_exited.connect(func(): if te.text != Q.text: _change(func(): sc.quests[i].text = te.text, false))
+		te.focus_exited.connect(func(): if _there(sc.quests, i, Q) and te.text != Q.text: _typed(func(): _change(func(): sc.quests[i].text = te.text, false)))
 		v.add_child(te)
 		var st: Array = Scenario.MAIN_STATUS if Q.kind == "main" else Scenario.SIDE_STATUS
 		var r := _row(v, "At the start", _options(st.map(func(x): return [x, x.capitalize()]), Q.status, func(k): _change(func(): sc.quests[i].status = k, false)))
@@ -2398,7 +2436,7 @@ func _new_behavior(from: Dictionary) -> void:
 func _beh_rows(v: VBoxContainer, i: int) -> void:
 	var B: Dictionary = sc.behaviors[i]
 	var put := func(k: String, x) -> void:
-		if B[k] != x:
+		if _there(sc.behaviors, i, B) and B[k] != x:
 			_change(func(): sc.behaviors[i][k] = x, false)
 	_row(v, "Name", _edit("what you call it", func(t): put.call("name", t.strip_edges()), B.name))
 	_row(v, "Plays as", _options([["", "As it is"]] + Ai.rule_sets().map(func(x): return [x[0], x[1]]), B.ai, func(x): put.call("ai", x)))
@@ -2478,7 +2516,7 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 			_row(v, "   after", _options([[0, "(pick one)"]] + all.slice(1).filter(func(y): return y[0] != n[0]), A.third, func(x): _change(func(): sc.behaviors[i].attacks[n[0]].third = x, false)))
 		if not A.type in ["normal", "never"]:
 			var ns := _spin(0, 99999, A.n)
-			ns.value_changed.connect(func(x): _change(func(): sc.behaviors[i].attacks[n[0]].n = float(x), false))
+			ns.value_changed.connect(func(x): if _there(sc.behaviors, i, B) and B.attacks.has(n[0]): _change(func(): sc.behaviors[i].attacks[n[0]].n = float(x), false))
 			_row(v, "   Army Power" if A.type == "power" else "   seconds", ns)
 	v.add_child(_label("Sends help when enemies enter the land of:", 14))
 	for n in all.slice(1):
@@ -2635,7 +2673,9 @@ func _not_box(on: bool, f: Callable, tip: String) -> CheckBox:
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 			cb.add_theme_color_override(k, Color("#ff9d8a"))
 	cb.custom_minimum_size.x = 66   # (the theme's box is wider than it says: NOT was cut to NO)
-	cb.toggled.connect(f)
+	cb.toggled.connect(func(on):
+		if not _stale(cb):
+			f.call(on))
 	return cb
 
 
@@ -2825,6 +2865,7 @@ func _gray_check(tex: Texture2D) -> Texture2D:
 
 func _close_list() -> void:
 	if list_win != null:
+		list_win.hide()
 		list_win.queue_free()
 		list_win = null
 
@@ -2869,8 +2910,11 @@ func _fill_trig_win() -> void:
 		trig_sel = trig_tabs.current_tab
 	_note_trig_scroll()
 	var old := trig_win.get_children()
+	trig_build += 1
+	var me := trig_build
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
+	col.set_meta("build", me)
 	trig_win.add_child(col)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
@@ -2901,21 +2945,21 @@ func _fill_trig_win() -> void:
 		trig_tabs.add_theme_font_size_override("font_size", 16)
 		col.add_child(trig_tabs)
 		for i in sc.triggers.size():
-			trig_tabs.add_child(_trig_page(i))
+			trig_tabs.add_child(MarginContainer.new())   # (0.47.14: a tab's page is made when it is first looked at: many triggers were slow)
 			trig_tabs.set_tab_title(i, _trig_title(i))
 		trig_tabs.current_tab = clampi(trig_sel, 0, sc.triggers.size() - 1)
+		_make_page(trig_tabs.current_tab)
 		trig_tabs.tab_changed.connect(func(k):
 			trig_sel = k
+			_make_page(k)
 			_set_trig_scroll())
 	# (0.47.9: the new page takes over from the old one only once it is laid out and scrolled to the same place)
-	trig_build += 1
-	var me := trig_build
 	if old.is_empty():
 		_set_trig_scroll()
 		return
 	col.modulate.a = 0.0
 	for c in old:
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	await get_tree().process_frame
 	await get_tree().process_frame
 	for c in old:
@@ -2924,6 +2968,12 @@ func _fill_trig_win() -> void:
 	if me == trig_build and is_instance_valid(col):
 		_set_trig_scroll()
 		col.modulate.a = 1.0
+
+
+func _make_page(k: int) -> void:
+	var at := trig_tabs.get_tab_control(k)
+	if at != null and at.get_child_count() == 0 and k < sc.triggers.size():
+		at.add_child(_trig_page(k))
 
 
 ## How far the causes and effects of the trigger that shows are scrolled, kept for when its page is made again.
@@ -3069,7 +3119,7 @@ func _trig_page(i: int) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	head.add_child(_label("Name", 16))
-	var nm := _edit("a note for you", func(t): if t != T.name: _change(func(): sc.triggers[i].name = t, false), T.name)
+	var nm := _edit("a note for you", func(t): if _there(sc.triggers, i, T) and t != T.name: _change(func(): sc.triggers[i].name = t, false), T.name)
 	nm.custom_minimum_size.x = 280
 	head.add_child(nm)
 	head.add_child(_options([[false, "Once"], [true, "Repeats"]], T.repeat, func(k): _change(func(): sc.triggers[i].repeat = k, false)))
@@ -3077,7 +3127,7 @@ func _trig_page(i: int) -> Control:
 		head.add_child(_label("again every", 14))
 		var ev := _spin(0, 9999, int(T.get("every", 0)))
 		ev.tooltip_text = "Seconds: it fires again this often while its causes still hold. 0: only when they come true anew"
-		ev.value_changed.connect(func(x): _change(func():
+		ev.value_changed.connect(func(x): if _there(sc.triggers, i, T): _change(func():
 			if x > 0:
 				sc.triggers[i].every = float(x)
 			else:
@@ -3304,7 +3354,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 	top.add_child(_button("✗", func(): _change(func(): sc.triggers[i][list].remove_at(j), false), "Take it out"))
 	box.add_child(top)
 	var set := func(k: String, val) -> void:
-		if e.get(k) != val:
+		if i < sc.triggers.size() and _there(sc.triggers[i][list], j, e) and e.get(k) != val:
 			_change(func(): sc.triggers[i][list][j][k] = val, false)
 	var players: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
 	if e.kind in ["jailed", "imprison"] or (not cause and Scenario.ORDER_EFFECTS.has(e.kind)):   # (0.47.6: only computer nations take orders)
@@ -3404,7 +3454,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				te.custom_minimum_size = Vector2(0, 70)
 				te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 				te.placeholder_text = "what they say ([[Reliquary]] links the Codex)"
-				te.focus_exited.connect(func(): set.call("text", te.text))
+				te.focus_exited.connect(func(): _typed(func(): set.call("text", te.text)))
 				box.add_child(te)
 				box.add_child(_wrap("[[Reliquary]] shows Reliquary as a gold link that opens the Codex there; [[Reliquary|a Reliquary]] shows other words. Letters right after the brackets are part of the link: [[Wayfinder]]s.", 12))
 	if cause and not sc.triggers[i].get("groups", []).is_empty():   # (0.47.13)

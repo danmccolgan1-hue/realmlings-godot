@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.13)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.14)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,12 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-29: 0.47.14 (editor crash while typing)
+- A focused text box gave its text only when its row was freed, to a row number that was by then another's or gone (since
+  0.47.6). Now `_change`, `_undo` and `_redo` take it first (`_commit_text` in `_typed`), and rows check `_there`.
+- A second quick click reached the old page while the new one was made: `_stale` pages take no clicks. A trigger's page is made
+  only when its tab is looked at (`_make_page`).
 
 ## 2026-12-29: 0.47.13 (groups of causes, NOT, the Triggers List, research groups)
 - A trigger's `groups` [{id, mode, not}]; causes stay one flat list, those with `g` count together as one (`Scenario.holds`,

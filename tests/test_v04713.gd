@@ -9,6 +9,7 @@ func run() -> Array:
 	_fired(errs)
 	_research(errs)
 	await _editor(errs)
+	await _typing(errs)
 	return errs
 
 
@@ -141,5 +142,34 @@ func _editor(errs: Array) -> void:
 	ed._r_copy([2, 3])
 	if not ed.sc.preset.banned.get(2, []).has("w-bearded") or not ed.sc.preset.banned.get(3, []).has("w-gladius") or ed.sc.preset.techs.get(3) != ["walls"]:
 		errs.append("editor: copied %s %s" % [ed.sc.preset.banned, ed.sc.preset.techs])
+	ed.queue_free()
+	await tree.process_frame
+
+
+## 0.47.14: an effect taken out while the text of another is being typed: the text stays with its own effect.
+func _typing(errs: Array) -> void:
+	var tree: SceneTree = Engine.get_main_loop()
+	var ed = load("res://scenes/editor.tscn").instantiate()
+	ed.play_scene = ""
+	ed.quick_path = "user://test_lists.json"
+	tree.root.add_child(ed)
+	var sc := TestV04710._sc()
+	sc.triggers = [{"id": "a", "causes": [_t(true)], "effects": [{"kind": "wait", "n": 1.0}, {"kind": "wait", "n": 2.0}, {"kind": "notify", "speaker": "", "title": "", "text": ""}]}]
+	ed.sc = Scenario.normalize(sc)
+	ed._refresh(true)
+	ed._open_triggers(0)
+	for i in 4:
+		await tree.process_frame
+	for k in 2:
+		var pg: Control = ed.trig_tabs.get_current_tab_control()
+		var f: LineEdit = pg.find_children("*", "LineEdit", true, false).filter(func(x): return x.placeholder_text == "the pop-up's title")[0]
+		f.grab_focus()
+		f.text = "typed %d" % k
+		pg.find_children("*", "Button", true, false).filter(func(b): return b.text == "✗")[1].pressed.emit()   # (the first effect's)
+		for i in 6:
+			await tree.process_frame
+		var E: Array = ed.sc.triggers[0].effects
+		if E.size() != 2 - k or E[-1].title != "typed %d" % k or E[0].has("title") != (k == 1):
+			errs.append("typing: %s" % [E])
 	ed.queue_free()
 	await tree.process_frame

@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.14", "date": "December 29, 2026", "items": [
+		["Editor", "Fixed two crashes in the Triggers window: taking out a cause or effect while still typing in another (what you were typing is kept, in the right place), and clicking twice quickly. The window is also faster with many triggers."]]},
 	{"v": "Godot 0.47.13", "date": "December 29, 2026", "items": [
 		["Editor", "Trigger causes can be put in groups, each with its own AND, OR, XOR or NAND, and any cause or group can be turned round with NOT. New cause: A trigger has fired."],
 		["Editor", "The + Add lists hold the 15 most used causes and effects; the Triggers List has them all, to tick into those lists or to use once."],
