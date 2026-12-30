@@ -102,6 +102,7 @@ var trig_compact := false          # 0.47.9: the Triggers window's Arrange mode:
 var list_win: Control = null       # 0.47.13: the Triggers List
 var quick := {}                    # (the kinds in the "+ Add" lists: {"causes": [], "effects": []}, read from quick_path)
 var gray_check: Texture2D = null
+var listen: AudioStreamPlayer = null
 var committing := false            # (0.47.14: a text box is giving its text: _typed)
 var quick_path := "user://editor_lists.json"
 var trig_scroll := {}              # (how far each trigger's causes and effects were scrolled: "id:causes" -> pixels)
@@ -2301,11 +2302,15 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"guard": "Set a nation's rally point", "help": "Send help when enemies enter a nation's land",
 	"behavior": "Set a nation's AI behavior (from the AI tab)", "give_prov": "Give a province to a nation", "explore": "Explore a province",
 	"meet": "Two nations meet", "lock": "Prohibit or allow a diplomatic action",
-	"imprison": "Imprison a nation's leader",
+	"imprison": "Imprison a nation's leader", "free": "Free a nation's leader",
+	"storm": "Storm: wipe out what a player has on a terrain", "sound": "Play a sound",
 	"mob": "Spawn a gang, Ghouls or creatures",
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
+	"free": "He leaves the Dungeon, and his cell is empty. His nation doesn't wake up or come back: use the other effects for that. Imprison puts him back, even when his nation is gone.",
+	"storm": "Its provinces on that terrain become nobody's, with all that is built there, and its armies and workers there are gone, in anyone's land. Its capital and those in it are spared. Other nations lose nothing.",
+	"sound": "Your own: put an mp3, ogg or wav in the game's folder scenarios/sounds, then open the scenario again.",
 	"fired": "True from the moment that trigger fires, and for the rest of the mission. Its effects may still be running if it has Waits.",
 	"imprison": "The leader's portrait goes into Player 1's Dungeon (place one on the Setup tab: Building). The nation's wars end and it goes dormant, keeping the land it has left. A leader whose nation Player 1 or an ally annexes goes there by itself.",
 	"occupies": "Its armies hold the province in a war, before any peace. For a nation's capital, pick the province it starts in.",
@@ -2341,7 +2346,8 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other", "type"], "peace": ["player", "other"],
 	"guard": ["player", "prov"], "help": ["player", "other", "type"],
 	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"],
-	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"]}
+	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"], "free": ["player"],
+	"storm": ["player", "what", "type"], "sound": ["what"]}
 const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"], ["nand", "Not all of these (NAND)"]]
 ## 0.47.13: the word between two causes, by how they are combined.
@@ -2863,6 +2869,22 @@ func _gray_check(tex: Texture2D) -> Texture2D:
 	return gray_check if gray_check != null else tex
 
 
+func _listen(id: String) -> void:
+	if listen == null:
+		listen = AudioStreamPlayer.new()
+		add_child(listen)
+	if listen.playing:
+		listen.stop()
+		return
+	var S := Sound.mission_stream(id)
+	if S[0] == null:
+		_say("That sound isn't there.")
+		return
+	listen.stream = S[0]
+	listen.volume_db = linear_to_db(S[1])
+	listen.play()
+
+
 func _close_list() -> void:
 	if list_win != null:
 		list_win.hide()
@@ -3209,7 +3231,7 @@ func _new_step(kind: String, is_cause: bool) -> Dictionary:
 			continue
 		match k:
 			"player":
-				d.player = 2 if (kind in ["jailed", "imprison"] or not is_cause and (Scenario.ORDER_EFFECTS + Scenario.PAIR_EFFECTS).has(kind)) and sc.computers.size() > 0 else 1
+				d.player = 2 if (kind in ["jailed", "imprison", "free"] or not is_cause and (Scenario.ORDER_EFFECTS + Scenario.PAIR_EFFECTS).has(kind)) and sc.computers.size() > 0 else 1
 			"other":
 				d.other = 0 if ANYONE.has(kind) and is_cause else 1 if d.get("player", 1) != 1 else 2 if sc.computers.size() > 0 else 1
 			"cmp":
@@ -3270,6 +3292,8 @@ func _types(kind: String) -> Array:
 			return [["open", "Open it"], ["close", "Close it again"]]
 		"declare_war":
 			return [["all", "Everyone: the other side's allies join"], ["alone", "Just the two of them"]]
+		"storm":
+			return [["all", "Land and units"], ["land", "Only the land"], ["units", "Only the units"]]
 		"help":
 			return [["on", "Send help from now on"], ["off", "Stop sending help"]]
 	return [["countdown", "Countdown (from the seconds, down)"], ["stopwatch", "Stopwatch (from 0, up)"], ["stop", "Stop it (and hide it)"]]
@@ -3298,6 +3322,10 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k)])
 		"bandits", "bandits_killed":
 			return Scenario.BANDIT_KINDS
+		"storm":
+			return ["swamp", "grassland", "forest", "desert"].map(func(t): return [t, t.capitalize()])
+		"sound":
+			return Sound.mission_sounds()
 		"fired":
 			return sc.triggers.map(func(t): return [t.id, t.id + ((": " + str(t.name)) if str(t.name) != "" else "")])
 		"choice":
@@ -3357,7 +3385,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 		if i < sc.triggers.size() and _there(sc.triggers[i][list], j, e) and e.get(k) != val:
 			_change(func(): sc.triggers[i][list][j][k] = val, false)
 	var players: Array = range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)])
-	if e.kind in ["jailed", "imprison"] or (not cause and Scenario.ORDER_EFFECTS.has(e.kind)):   # (0.47.6: only computer nations take orders)
+	if e.kind in ["jailed", "imprison", "free"] or (not cause and Scenario.ORDER_EFFECTS.has(e.kind)):   # (0.47.6: only computer nations take orders)
 		players = players.slice(1)
 	var type := str(e.get("type", ""))
 	for k in (CAUSE_PARAMS if cause else EFFECT_PARAMS).get(e.kind, []):
@@ -3422,7 +3450,9 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 					if W.is_empty() and e.kind == "choice":
 						box.add_child(_wrap("No choices yet: add the effect \"%s\" to a trigger first." % EFFECT_TEXT.ask, 13))
 						continue
-					_row(box, "Which", _options(W, str(e.get("what", "")), func(x): set.call("what", x)))
+					var wr := _row(box, "Terrain" if e.kind == "storm" else "Which", _options(W, str(e.get("what", "")), func(x): set.call("what", x)))
+					if e.kind == "sound":   # (0.47.15)
+						wr.add_child(_button("Listen", func(): _listen(str(e.get("what", ""))), "Play it here; again to stop"))
 			"prov", "to":
 				var pr := HBoxContainer.new()
 				pr.add_child(_label(_pname(int(e.get(k, -1))) if int(e.get(k, -1)) >= 0 else "none" if e.kind == "guard" else "no province yet", 14))
@@ -3440,7 +3470,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				var st: Array = Scenario.MAIN_STATUS if qk == "main" else Scenario.SIDE_STATUS
 				_row(box, "Status", _options(st.map(func(x): return [x, x.capitalize()]), str(e.get("status", "completed")), func(x): set.call("status", x)))
 			"type":
-				_row(box, {"lock": "Do", "stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help", "declare_war": "Who fights"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
+				_row(box, {"lock": "Do", "stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help", "declare_war": "Who fights", "storm": "Takes"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
 			"speaker":
 				var L := [["", "No one"]]
 				for rc in Scenario.RACES:

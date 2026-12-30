@@ -10,3 +10,4 @@ The campaign's missions and the challenges, one JSON file each (`<id>.json`), ma
 - The Campaign and Challenges menus list these files by `kind`, in `order` (then title). A campaign mission opens when
   the one before it is won; `needs` lists other scenarios that must be won first. Wins are kept per profile
   (`scripts/core/progress.gd`).
+- `sounds/`: your own mp3, ogg or wav files for the "Play a sound" trigger effect.

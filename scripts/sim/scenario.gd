@@ -538,9 +538,9 @@ static func check(sc: Dictionary) -> Array:
 		for e in T.effects:
 			if not EFFECTS.has(e.kind):
 				errs.append("%s: no such effect %s" % [nm, e.kind])
-			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify", "give_prov", "explore", "lock"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
+			elif e.kind in ["spawn_unit", "spawn_building", "resource", "tech", "notify", "give_prov", "explore", "lock", "storm"] and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(e.get("player", 1))])
-			elif (ORDER_EFFECTS.has(e.kind) or e.kind == "imprison") and (int(e.get("player", 1)) < 2 or int(e.get("player", 1)) > players):
+			elif (ORDER_EFFECTS.has(e.kind) or e.kind in ["imprison", "free"]) and (int(e.get("player", 1)) < 2 or int(e.get("player", 1)) > players):
 				errs.append("%s: only a computer nation takes that order (%s)" % [nm, e.kind])
 			elif e.kind in PAIR_EFFECTS and not (e.kind == "attack" and int(e.get("other", 0)) == 0 and str(e.get("type", "")) in ["never", "normal"]) \
 					and (int(e.get("player", 1)) < 1 or int(e.get("player", 1)) > players or int(e.get("other", 0)) < 1 or int(e.get("other", 0)) > players or int(e.get("other", 0)) == int(e.get("player", 1))):
@@ -851,6 +851,8 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 #   leader is in Player 1's Dungeon), prisoners (n); effect imprison (a computer nation); declare_war's type: all | alone.
 # 0.47.13: a trigger's "groups": [{"id", "mode", "not"}]: causes with "g": id count together as one; "not" turns a cause or a
 #   group round; mode nand: not all of them. Cause fired (what: a trigger's id): it has fired.
+# 0.47.15, effects: free (a computer nation: its leader leaves the Dungeon), storm (player, what: a terrain, type: all | land |
+#   units), sound (what: Sound.mission_sounds).
 # 0.47.9, effects: behavior (a computer nation; what: a behavior's id: it replaces all its orders), give_prov (player: the new
 #   owner, prov; never a capital), explore (player, prov), meet (player, other), lock (player, other or everyone (0), what: ACTS,
 #   type: prohibit | allow). Behaviors: {"id", "name", "ai": rule set or "", "dormant", "prio": {PRIOS: LEVELS}, "max": provinces
@@ -868,7 +870,7 @@ const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored"
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
 	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way", "mob",
-	"behavior", "give_prov", "explore", "meet", "lock", "imprison"]
+	"behavior", "give_prov", "explore", "meet", "lock", "imprison", "free", "storm", "sound"]
 ## 0.47.9: what an AI behavior (sc.behaviors) can say, besides what the effects above do: [[id, what the editor shows]].
 const LEVELS := [["none", "None at all"], ["low", "Low"], ["normal", "Normal"], ["high", "High"]]
 const PRIOS := [["expand", "Expansion"], ["economy", "Economy"], ["army", "Army"], ["research", "Research"]]
@@ -1218,6 +1220,12 @@ static func effect(g: Game, e: Dictionary) -> void:
 			_pair_now(g, str(e.kind), o, nation(g, e.get("other", 0)))
 		"imprison":
 			imprison(g, o)
+		"free":
+			free_leader(g, o)
+		"storm":
+			storm(g, o, what, str(e.get("type", "all")))
+		"sound":
+			_event(g, {"kind": "sound", "what": what})
 		"give_prov":
 			_give_prov(g, o, int(e.get("prov", -1)))
 		"explore":
@@ -1688,7 +1696,7 @@ static func solo(g: Game, o: int) -> bool:
 ## Whether scenario sc has a Dungeon for leaders: one placed, or anything about them in its triggers.
 static func uses_dungeon(sc: Dictionary) -> bool:
 	return (sc.preset.get("buildings", []).any(func(b): return b.type == Dungeons.DUNGEON)
-		or sc.triggers.any(func(T): return (T.effects.any(func(e): return e.kind == "imprison" or (e.kind == "spawn_building" and str(e.get("what", "")) == Dungeons.DUNGEON))
+		or sc.triggers.any(func(T): return (T.effects.any(func(e): return e.kind in ["imprison", "free"] or (e.kind == "spawn_building" and str(e.get("what", "")) == Dungeons.DUNGEON))
 			or T.causes.any(func(c): return c.kind in ["jailed", "prisoners"]))))
 
 
@@ -1698,14 +1706,72 @@ static func is_jailed(g: Game, o: int) -> bool:
 
 ## Nation o's leader goes to Player 1's Dungeon: its wars end, and it goes dormant with the land it has left.
 static func imprison(g: Game, o: int) -> void:
-	if not g.nations.has(o) or not g.nations[o].alive or is_jailed(g, o):
+	if not g.nations.has(o) or is_jailed(g, o):
 		return
 	_lock_up(g, o)
+	if not g.nations[o].alive:   # (0.47.15: a leader who escaped, his nation long gone)
+		return
 	for w in g.wars_of(o):
 		if g.wars.has(w):
 			g.end_war(w)
 	g.evict_armies()
 	_give_order(g, g.nations[o], {"kind": "state", "type": "dormant"})
+	g.compute_income()
+	g.compute_fog()
+
+
+## 0.47.15: nation o's leader is out of the Dungeon: his cell is empty. His nation stays as it is (asleep, or gone).
+static func free_leader(g: Game, o: int) -> void:
+	if not is_jailed(g, o):
+		return
+	var nm: String = str(g.scn_run.jail.filter(func(x): return int(x.o) == o)[0].name)
+	g.scn_run.jail = g.scn_run.jail.filter(func(x): return int(x.o) != o)
+	g.toast("%s has escaped from your Dungeon!" % nm, true)
+
+
+## 0.47.15: a storm over every province of a terrain: what nation o has there is gone (what: "all", "land" or "units"): its
+## outposts and forts with their buildings (the land is nobody's again; relics lie there in a chest), and its armies and workers,
+## whoever's land they stand in. Its capital, and those in it, are spared.
+static func storm(g: Game, o: int, terrain: String, what: String) -> void:
+	if o == 0:
+		return
+	var cap := g.capital_of(o)
+	var hit := range(g.G.provs.size()).filter(func(p): return p != cap and str(g.G.provs[p].terrain) == terrain and not g.G.provs[p].get("lake", false))
+	var land := 0
+	var men := 0
+	if what != "land":
+		for u in g.units.duplicate():
+			if u.owner == o and hit.has(int(u.prov)):
+				men += g.troop_count(u) if u.kind == "army" else 1
+				Quests.unit_lost(g, u)
+				if u.build != null:
+					if g.seats.has(o):
+						g.in_seat(o, func(): g.cancel_build(u))
+					else:
+						g.cancel_build(u)
+				u._gone = true
+				g.units = g.units.filter(func(v): return not is_same(v, u))
+		men += g.sheltered.filter(func(v): return v.owner == o and hit.has(int(v.shelter))).size()
+		g.sheltered = g.sheltered.filter(func(v): return v.owner != o or not hit.has(int(v.shelter)))
+	if what != "units":
+		for p in hit:
+			if g.nation_of(p) == o:
+				land += 1
+				g.stop_training_at(p, o)
+				g.transfer_prov(p, 0)   # (its sites, upgrades and shelter end as when it changes hands)
+				Quests.extras_lost(g, p, g.extras_in(p))
+				g.buildings.erase(p)
+				g.extras.erase(p)
+		if g.seats.has(o):
+			g.in_seat(o, func(): g.clamp_stock())
+	if o == Game.HOST:
+		var lost := []
+		if land > 0:
+			lost.append("%d province%s" % [land, "" if land == 1 else "s"])
+		if men > 0:
+			lost.append("%d of your people" % men)
+		if not lost.is_empty():
+			g.toast("The storm took %s." % " and ".join(lost), true)
 	g.compute_income()
 	g.compute_fog()
 

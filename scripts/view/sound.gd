@@ -14,6 +14,7 @@ const SFX_FILES := {
 	"talk_1": 0.18, "talk_2": 0.18, "talk_3": 0.18, "talk_4": 0.18, "talk_5": 0.18, "talk_6": 0.18, "talk_7": 0.18, "talk_8": 0.18,
 	# 0.47.5: the Victory card, by race: "Banners High" in brass, drums or harps (all three as loud in play)
 	"victory_realm": 0.60, "victory_swamp": 0.85, "victory_wood": 0.85,
+	"storm_howl": 0.75, "storm_shriek": 0.75, "storm_front": 0.75,   # 0.47.15: high winds for the missions (tools/audio/synth_storms.py)
 	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
 	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
 	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
@@ -26,7 +27,7 @@ const SFX_FILES := {
 const SFX_GAP := {"ui_click": 0.05, "ui_error": 0.4, "bat_fall": 0.35, "mg_risen": 0.6, "bld_work": 1.5, "wn_enemy": 30.0,
 	"sel_wayfinder": 0.25, "sel_mason": 0.25, "sel_soldier": 0.25, "sel_mage": 0.25}
 # stingers keep their pitch; everything else varies a little (web: SFX_STEADY)
-const SFX_STEADY := ["victory_realm", "victory_swamp", "victory_wood", "war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
+const SFX_STEADY := ["storm_howl", "storm_shriek", "storm_front", "victory_realm", "victory_swamp", "victory_wood", "war_declare", "war_alarm", "war_peace", "war_fort_win", "war_fort_lose", "bat_win", "bat_lose", "pr_research", "pr_research_magic",
 	"mg_school", "wn_exhaust", "wn_enemy", "wn_ally", "bat_loop"]
 # web: v102.js MUSIC_TRACKS (the Realmlings, the menus and the tutorial play the tavern piece)
 const MUSIC_TRACKS := {"briefing": "res://assets/audio/music/briefing.ogg", "tavern": "res://assets/audio/music/tavern.mp3", "swamp": "res://assets/audio/music/tavern_percussion.mp3", "wood": "res://assets/audio/music/tavern_harp.mp3"}
@@ -81,6 +82,7 @@ var takes := {}            # "<set>_<sel|mv>" -> its takes (0.44.8)
 var last_take := {}        # the take played last for each, so the next one is another
 var unit_voice: AudioStreamPlayer   # a new line cuts off the one before
 var campfire: AudioStreamPlayer
+var mission_player: AudioStreamPlayer = null
 var campfire_vol := 0.0
 const CAMPFIRE := "res://assets/audio/menu_campfire.ogg"   # (a 30-second loop)
 const CAMPFIRE_LEVEL := 0.8
@@ -197,6 +199,64 @@ func _click() -> void:
 
 func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+# --- 0.47.15: the sounds a mission's "Play a sound" can name: the game's own, and files put in scenarios/sounds ---
+
+const OWN_DIR := "res://scenarios/sounds/"
+const SOUND_NAMES := {"storm_howl": "High wind: howling gale", "storm_shriek": "High wind: shrieking gusts", "storm_front": "High wind: a storm rolling in",
+	"victory_realm": "Victory music (Realmlings)", "victory_swamp": "Victory music (Swamplings)", "victory_wood": "Victory music (Woodlings)",
+	"bld_work": "Hammering", "bld_done": "Building finished", "bld_outpost": "Outpost settled", "bat_loop": "Battle (long)", "bat_blades": "Battle: blades", "bat_wall": "Battle: a wall battered",
+	"bat_fall": "A soldier falls", "bat_win": "Battle won", "bat_lose": "Battle lost", "war_declare": "War horn", "war_alarm": "War alarm", "war_peace": "Peace",
+	"war_fort_win": "A fort taken", "war_fort_lose": "A fort lost", "pr_research": "Research finished", "pr_research_magic": "Magic research finished", "pr_trained": "Soldiers trained",
+	"pr_survey": "Province explored", "mg_life": "Spell: Herbomancy", "mg_death": "Spell: Necromancy", "mg_arcane": "Spell: Arcane", "mg_rift": "Spell: a rift", "mg_risen": "Spell: the dead rise",
+	"mg_school": "A school of magic", "wn_exhaust": "Exhaustion", "wn_unrest": "Unrest", "wn_enemy": "Enemies near", "wn_ally": "Alliance", "mv_cavalry": "Galloping", "mv_army": "Marching"}
+
+## [[id, name]]: every sound a mission can play ("own:<file>": one of the author's).
+static func mission_sounds() -> Array:
+	var out := SOUND_NAMES.keys().map(func(k): return [k, SOUND_NAMES[k]])
+	if DirAccess.dir_exists_absolute(OWN_DIR):
+		var seen := {}
+		for f in DirAccess.get_files_at(OWN_DIR):
+			var n := f.trim_suffix(".import").trim_suffix(".remap")
+			if n.get_extension().to_lower() in ["mp3", "ogg", "wav"] and not seen.has(n):
+				seen[n] = true
+				out.append(["own:" + n, "Yours: " + n.get_basename()])
+	return out
+
+
+## The stream of mission sound id and its volume: [AudioStream or null, 0..1].
+static func mission_stream(id: String) -> Array:
+	if not id.begins_with("own:"):
+		var path := "res://assets/audio/sfx/%s.mp3" % id
+		return [load(path) if SFX_FILES.has(id) and ResourceLoader.exists(path) else null, SFX_FILES.get(id, 1.0)]
+	var f := OWN_DIR + id.trim_prefix("own:").get_file()
+	if ResourceLoader.exists(f):
+		return [load(f), 0.7]
+	if FileAccess.file_exists(f):   # (just put there: not imported yet)
+		match f.get_extension().to_lower():
+			"mp3":
+				return [AudioStreamMP3.load_from_file(f), 0.7]
+			"ogg":
+				return [AudioStreamOggVorbis.load_from_file(f), 0.7]
+			"wav":
+				return [AudioStreamWAV.load_from_file(f), 0.7]
+	return [null, 0.7]
+
+
+## A mission's sound, on a player of its own: a new one ends the one before.
+static func play_mission(id: String) -> void:
+	if inst == null or not Settings.sfx_on:
+		return
+	var S := mission_stream(id)
+	if S[0] == null:
+		return
+	if inst.mission_player == null:
+		inst.mission_player = AudioStreamPlayer.new()
+		inst.add_child(inst.mission_player)
+	inst.mission_player.stream = S[0]
+	inst.mission_player.volume_db = linear_to_db(maxf(0.0001, S[1] * Settings.sfx_vol))
+	inst.mission_player.play()
 
 
 ## Play a sound effect. prov: where it comes from (quieter the further it is from the screen; -1 everywhere).

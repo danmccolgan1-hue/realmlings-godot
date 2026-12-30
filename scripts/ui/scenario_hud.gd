@@ -152,6 +152,8 @@ func _on_event(ev: Dictionary) -> void:
 	match str(ev.kind):
 		"notify", "ask":
 			_notify(ev)
+		"sound":   # (0.47.15)
+			Sound.play_mission(str(ev.what))
 		"end":
 			_show_end(str(ev.result))
 

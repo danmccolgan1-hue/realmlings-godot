@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.14)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.15)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,12 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-29: 0.47.15 (storm, free a leader, play a sound: for Realm_3A's secret hard mode)
+- Effects `storm` (player, what: terrain, type: all | land | units; capital spared), `free` (out of `scn_run.jail`; `imprison` now
+  also locks up the leader of a nation that is gone), `sound` (`Sound.mission_sounds`, `play_mission`; "own:<file>" is
+  scenarios/sounds/<file>). Winds `storm_howl`, `storm_shriek`, `storm_front` from `tools/audio/synth_storms.py`: Daniel picks one.
+- `tests/test_v04715.gd`.
 
 ## 2026-12-29: 0.47.14 (editor crash while typing)
 - A focused text box gave its text only when its row was freed, to a row number that was by then another's or gone (since

@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.15", "date": "December 29, 2026", "items": [
+		["Editor", "New trigger effects: Storm (wipes out a player's land and units on a terrain), Free a nation's leader, and Play a sound (the game's sounds, three new high winds, or your own files in scenarios/sounds)."]]},
 	{"v": "Godot 0.47.14", "date": "December 29, 2026", "items": [
 		["Editor", "Fixed two crashes in the Triggers window: taking out a cause or effect while still typing in another (what you were typing is kept, in the right place), and clicking twice quickly. The window is also faster with many triggers."]]},
 	{"v": "Godot 0.47.13", "date": "December 29, 2026", "items": [
