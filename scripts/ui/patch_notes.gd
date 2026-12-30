@@ -5,6 +5,8 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.16", "date": "December 30, 2026", "items": [
+		["Missions", "Fixed: a mission's timers ran about three times too fast. They now follow the game clock."]]},
 	{"v": "Godot 0.47.15", "date": "December 29, 2026", "items": [
 		["Editor", "New trigger effects: Storm (wipes out a player's land and units on a terrain), Free a nation's leader, and Play a sound (the game's sounds, three new high winds, or your own files in scenarios/sounds)."],
 		["Editor", "AI behaviors: Army Power at most, so a computer nation stops training soldiers at the strength you choose."]]},

@@ -9,6 +9,7 @@ func run() -> Array:
 	_free(errs)
 	_sound(errs)
 	_power(errs)
+	_timers(errs)
 	return errs
 
 
@@ -99,3 +100,17 @@ func _power(errs: Array) -> void:   # (the same nation with and without a limit,
 		got.append(top)
 	if got[0] < 1000 or got[1] > 720 or got[1] < 400:
 		errs.append("power: at most %s" % [got])
+
+
+func _timers(errs: Array) -> void:   # (30 seconds by the game clock, whatever the pictures a second)
+	for fps in [20.0, 60.0, 144.0]:
+		var sc := TestV04710._sc()
+		sc.triggers = [{"id": "a", "causes": [{"kind": "time", "cmp": "at_least", "n": 0.0}], "effects": [{"kind": "timer", "what": "x", "type": "countdown", "n": 30.0}, {"kind": "timer", "what": "y", "type": "stopwatch"}]},
+			{"id": "b", "causes": [{"kind": "timer", "what": "x", "cmp": "at_most", "n": 0.0}], "effects": [{"kind": "wait", "n": 1.0}]}]
+		var g := Scenario.start(Scenario.normalize(sc))
+		g.started = true
+		while not g.scn_run.fired.has("b") and g.t < 60.0:
+			g.paused = false
+			g.step_fixed(1.0 / fps)
+		if absf(g.t - 30.0) > 0.3 or absf(g.scn_run.timers.y.v - 30.0) > 0.3:
+			errs.append("timers at %d pictures a second: 30 s took %.1f, the stopwatch says %.1f" % [fps, g.t, g.scn_run.timers.y.v])

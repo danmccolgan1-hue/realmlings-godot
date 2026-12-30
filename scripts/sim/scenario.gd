@@ -921,10 +921,13 @@ static func step(g: Game) -> void:
 	var run: Dictionary = g.scn_run
 	if run.is_empty():
 		return
+	# (0.47.16: by the game clock: alone, the game steps once a picture, not every STEP, and timers ran about 3 times too fast)
+	var dt := maxf(0.0, g.t - float(run.get("at", g.t)))
+	run.at = g.t
 	for id in run.timers:
 		var T: Dictionary = run.timers[id]
 		if T.on:
-			T.v = maxf(0.0, T.v - Game.STEP) if T.kind == "countdown" else T.v + Game.STEP
+			T.v = maxf(0.0, T.v - dt) if T.kind == "countdown" else T.v + dt
 	_stock_stats(g, run)
 	run.now = run.get("events", [])   # (0.47.6: what happened since the last step: the "declared", "flirt" and "growl" causes)
 	run.events = []
