@@ -18,7 +18,8 @@ pictures for social media. Details by topic below.
   Barracks), `stay_off` (`Scenario.may_take`; land it held before is in `scn_run.held`), posture `counter` (strikes enemies whose
   Army Power x 1.25 is below its own).
 - Missions: no fort opinion, no big-ally fear, `placed` creatures give no loot or hides. Minimap pings (`ping_sources`), army
-  colors, gate strip in `MapView._wall`. `bat_wall.mp3` from `tools/audio/synth_wall.py`, every 2.8 s.
+  colors, gate strip in `MapView._wall`. Walls under attack: `Sound.wall_take`
+  plays one of `bat_wall_1..18.mp3` (`tools/audio/synth_rubble.py <folder> game`) every 5 to 10 s, never one twice running.
 
 ## 2026-12-30: 0.47.16 (mission timers)
 - Mission timers follow `g.t` (`scn_run.at`): single player steps once a frame, not every STEP, so nothing in `Scenario.step` may

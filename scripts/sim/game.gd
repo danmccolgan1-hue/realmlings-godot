@@ -5800,7 +5800,7 @@ func step_siege(dt: float) -> void:
 		for a in alive:
 			n += troop_count(a)
 		if n >= SIEGE_MIN:   # (Siegebreaker Runeplate: 20% faster)
-			if t - float(_siege_snd.get(i, -9.0)) >= 2.8:   # (0.44.0: blows on the wall are heard; 0.47.17: fewer, and softer)
+			if t - float(_siege_snd.get(i, -9.0)) >= 0.5:   # (0.44.0: blows on the wall are heard; 0.47.17: Sound plays one every 5 to 10 s)
 				_siege_snd[i] = t
 				sfx("bat_wall", alive[0].prov)   # (0.44.13: the old clash; bat_blades is the long battle loop now)
 			damage_wall(i, dt * (Quests.SIEGE_MUL if quests_on and alive.any(func(a): return Quests.wears(self, a, "armor:siegebreaker")) else 1.0), alive[0])

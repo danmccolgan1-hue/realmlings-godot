@@ -8,7 +8,31 @@ func run() -> Array:
 	var errs := []
 	_war(errs)
 	_mission(errs)
+	_walls(errs)
 	return errs
+
+
+func _walls(errs: Array) -> void:
+	var s := Sound.new()
+	for i in Sound.WALL_TAKES:
+		s.wall_buf.append(load("res://assets/audio/sfx/bat_wall_%d.mp3" % (i + 1)))
+	if s.wall_buf.has(null):
+		errs.append("walls: a take is missing")
+	var at := []
+	var heard := {}
+	var was = null
+	for i in 40000:   # (2000 s of two walls being torn down)
+		var x = s.wall_take(i * 0.05)
+		if x != null:
+			at.append(i * 0.05)
+			heard[x] = true
+			if x == was:
+				errs.append("walls: the same take twice running")
+			was = x
+	var gaps := range(1, at.size()).map(func(i): return at[i] - at[i - 1])
+	if gaps.min() < 4.99 or gaps.max() > 10.06 or heard.size() < Sound.WALL_TAKES - 1:
+		errs.append("walls: gaps %.2f to %.2f, %d takes heard" % [gaps.min(), gaps.max(), heard.size()])
+	s.free()
 
 
 func _war(errs: Array) -> void:

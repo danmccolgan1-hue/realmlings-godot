@@ -17,7 +17,7 @@ const SFX_FILES := {
 	"storm_howl": 0.75, "storm_shriek": 0.75, "storm_front": 0.75,   # 0.47.15: high winds for the missions (tools/audio/synth_storms.py)
 	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
 	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
-	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.2, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
+	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.35, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
 	"war_declare": 0.60, "war_alarm": 0.56, "war_peace": 0.67, "war_fort_win": 0.78, "war_fort_lose": 0.68,
 	"pr_research": 0.50, "pr_research_magic": 0.60, "pr_trained": 0.51, "pr_survey": 0.84,
 	"mg_life": 0.48, "mg_death": 0.56, "mg_arcane": 0.41, "mg_rift": 0.62, "mg_risen": 1.00, "mg_school": 0.58,
@@ -92,6 +92,27 @@ var sel_key := ""
 var last_input := -9.0     # a red message soon after your click or key press thunks (web: ui_error on refused commands)
 
 
+## 0.47.17: stones falling from a wall under attack (Daniel's picks, made by tools/audio/synth_rubble.py): one of these at
+## random, never the same twice running, every 5 to 10 seconds however many walls are being torn down.
+const WALL_TAKES := 18
+const WALL_GAP := [5.0, 10.0]
+var wall_buf := []
+var wall_next := -1.0   # when the next may be heard
+var wall_last := -1     # the take heard last
+
+
+## The take to play for a wall attacked at time t; null: too soon.
+func wall_take(t: float) -> AudioStream:
+	if t < wall_next or wall_buf.is_empty():
+		return null
+	wall_next = t + randf_range(WALL_GAP[0], WALL_GAP[1])
+	var i := randi() % wall_buf.size()
+	if i == wall_last:
+		i = (i + 1 + randi() % maxi(1, wall_buf.size() - 1)) % wall_buf.size()
+	wall_last = i
+	return wall_buf[i]
+
+
 func _ready() -> void:
 	inst = self
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -101,6 +122,10 @@ func _ready() -> void:
 			path = CLASSIC_DIR + k + ".mp3"
 		if ResourceLoader.exists(path):
 			buf[k] = load(path)
+	for i in WALL_TAKES:
+		var wp := "res://assets/audio/sfx/bat_wall_%d.mp3" % (i + 1)
+		if ResourceLoader.exists(wp):
+			wall_buf.append(load(wp))
 	if CLASSIC and buf.has("war_declare"):
 		buf["war_alarm"] = buf["war_declare"]   # (one war sound then)
 	# 0.19: a fanfare for meeting a nation, a confirming knock for orders that start a building or an upgrade, and
@@ -277,6 +302,11 @@ func sfx(name: String, prov := -1, vol := 1.0, pitch := 0.0) -> void:
 		return
 	if name == "ui_error" and t - last_big < 0.8:   # error thunks stay quiet right after a big sound (web: sndQuietFor)
 		return
+	var stream: AudioStream = buf[name]
+	if name == "bat_wall" and not CLASSIC:
+		stream = wall_take(t)
+		if stream == null:
+			return
 	last[name] = t
 	if not (name.begins_with("ui_") or name.begins_with("sel_") or name.begins_with("mv_")) or name == "ui_deny":
 		last_big = t   # (ui_deny: a refusal that already sounded, so the error thunk after it stays quiet)
@@ -290,7 +320,7 @@ func sfx(name: String, prov := -1, vol := 1.0, pitch := 0.0) -> void:
 		for q in players:
 			if q.get_playback_position() > p.get_playback_position():
 				p = q
-	p.stream = buf[name]
+	p.stream = stream
 	p.pitch_scale = pitch if pitch > 0 else 1.0 if SFX_STEADY.has(name) else randf_range(0.95, 1.05)
 	var lv: float = CLASSIC_FILES.get(name, SFX_FILES[name]) if CLASSIC else SFX_FILES[name]
 	p.volume_db = linear_to_db(maxf(0.0001, lv * near * vol * Settings.sfx_vol))
