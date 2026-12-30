@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.12)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.13)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,15 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-29: 0.47.13 (groups of causes, NOT, the Triggers List, research groups)
+- A trigger's `groups` [{id, mode, not}]; causes stay one flat list, those with `g` count together as one (`Scenario.holds`,
+  `_joined`); `not` on a cause or group; mode `nand`. One level only. Editor: `_when_rows`, `_in_group`, `_logic_words`.
+- Cause `fired` (what: a trigger's id). New triggers never take an id a `fired` cause still names (`_free_tid`).
+- "+ Add" lists: `QUICK` (15 of each) or what is ticked in the Triggers List (`_open_list`), kept in `user://editor_lists.json`.
+- Research page: `Scenario.tech_groups(rc)` (TECH_THEMES; every technology but the school spells must be in one, the test
+  checks), copy to one or all nations (`_r_copy`, `Scenario.tech_for`, TECH_TWINS).
+- `tests/test_v04713.gd`.
 
 ## 2026-12-29: 0.47.12, second part (leaders taken prisoner, for Realm_3A)
 - Behaviors: `lose` / `lose_more` (most provinces lost in one peace, more each time land was lost: `Scenario.loss_cap`,

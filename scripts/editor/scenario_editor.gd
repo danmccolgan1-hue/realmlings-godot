@@ -81,6 +81,7 @@ var trig_sel := 0
 var trig_force := -1   # (the tab to show after the next refill)
 var r_mode := "shut"               # what a click there marks: "shut" (never) or "start" (researched at the start)
 var r_btns := {}                   # tech id -> its button there
+var r_say: Label = null             # (0.47.13: what was copied where)
 
 var map: MapView
 var overlay: Node2D
@@ -98,6 +99,10 @@ var tab_ai: VBoxContainer          # 0.47.9: the AI behaviors
 var beh_open := 0                  # (the one laid open)
 var beh_pick := {}                 # (the land being picked on the map for one: {"i", "key": want | avoid | guard})
 var trig_compact := false          # 0.47.9: the Triggers window's Arrange mode: a line for each cause and effect, to drag
+var list_win: Control = null       # 0.47.13: the Triggers List
+var quick := {}                    # (the kinds in the "+ Add" lists: {"causes": [], "effects": []}, read from quick_path)
+var gray_check: Texture2D = null
+var quick_path := "user://editor_lists.json"
 var trig_scroll := {}              # (how far each trigger's causes and effects were scrolled: "id:causes" -> pixels)
 var tab_scroll := {}               # (and the panel's tabs)
 var trig_build := 0                # (which filling of the Triggers window is the newest)
@@ -1209,6 +1214,18 @@ func _open_research() -> void:
 		var mm: String = m[0]
 		mb.pressed.connect(func(): r_mode = mm)
 		top.add_child(mb)
+	if not sc.computers.is_empty():   # (0.47.13)
+		var others: Array = range(1, 2 + sc.computers.size()).filter(func(n): return n != for_player)
+		var tip := "What they had set is replaced. Another race gets its own version of each technology (Axes for Swords, Dragonbone for Plate); what it has no version of is left out"
+		top.add_child(_button("Copy to all nations", func(): _r_copy(others), tip))
+		var one := _options([[0, "Copy to one nation…"]] + others.map(func(n): return [n, _player_name(n)]), 0, func(n):
+			if n > 0:
+				_r_copy([n]))
+		one.item_selected.connect(func(_n): one.select(0))
+		one.size_flags_horizontal = Control.SIZE_FILL
+		one.custom_minimum_size.x = 210
+		one.tooltip_text = tip
+		top.add_child(one)
 	top.add_child(_button("Clear everything", func(): _r_set(r_btns.keys(), ""), "Nothing at the start, nothing shut away"))
 	top.add_child(_button("Done", func():
 		research_win.queue_free()
@@ -1223,12 +1240,32 @@ func _open_research() -> void:
 		key.add_child(sw)
 		key.add_child(_label(k2[1], 14))
 	col.add_child(key)
+	r_say = _label("", 14)
+	r_say.add_theme_color_override("font_color", Color("#b8f0a0"))
+	key.add_child(r_say)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(scroll)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 14)
 	scroll.add_child(cols)
+	var gc := VBoxContainer.new()   # (0.47.13: whole groups at a click)
+	gc.custom_minimum_size = Vector2(430, 0)
+	gc.add_theme_constant_override("separation", 4)
+	cols.add_child(gc)
+	for hd in Scenario.tech_groups(rc):
+		_head(gc, hd[0], 19)
+		for g3 in hd[1]:
+			var gr := HBoxContainer.new()
+			var gl := _label("%s (%d)" % [g3[0], g3[1].size()], 14)
+			gl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gl.clip_text = true
+			gl.mouse_filter = Control.MOUSE_FILTER_PASS
+			gl.tooltip_text = "%s: %s" % [g3[0], ", ".join(g3[1].map(func(id): return str(T.TECH_BY_ID[id].name)))]
+			gr.add_child(gl)
+			for st in [["Shut", "shut", "Shut all of these away"], ["Start", "start", "All of these researched at the start"], ["Clear", "", "Back to as usual"]]:
+				gr.add_child(_button(st[0], func(): _r_set(g3[1], st[1]), st[2]))
+			gc.add_child(gr)
 	var groups := [["Government", func(x): return x.tree == "gov"], ["Military", func(x): return x.tree == "mil"],
 		["Magic (any school)", func(x): return x.tree == "mag" and not str(x.id).begins_with("school-") and (x.get("school") == null or x.get("school") == "*")]]
 	var SC: Dictionary = GameData.c("SCHOOLS")
@@ -1265,6 +1302,35 @@ func _open_research() -> void:
 			r_btns[id] = b
 			cv.add_child(b)
 	_r_paint()
+
+
+## 0.47.13: this player's research settings given to players to, each in its own race's technologies; one change (one Undo).
+func _r_copy(to: Array) -> void:
+	var lost := 0
+	var new := {}
+	for n in to:
+		var rc := _race(n)
+		new[n] = {}
+		for k in ["techs", "banned"]:
+			var L := []
+			for id in sc.preset.get(k, {}).get(for_player, []):
+				var x := Scenario.tech_for(str(id), rc)
+				if x == "":
+					lost += 1
+				elif not L.has(x):
+					L.append(x)
+			new[n][k] = L
+	_change(func():
+		for k in ["techs", "banned"]:
+			if not sc.preset.has(k):
+				sc.preset[k] = {}
+			for n in to:
+				if new[n][k].is_empty():
+					sc.preset[k].erase(n)
+				else:
+					sc.preset[k][n] = new[n][k], false)
+	if r_say != null and is_instance_valid(r_say):
+		r_say.text = "Copied to %s%s." % [_player_name(to[0]) if to.size() == 1 else "%d nations" % to.size(), " (%d left out: their race has no such technology)" % lost if lost > 0 else ""]
 
 
 func _r_state(id: String) -> String:
@@ -2187,7 +2253,7 @@ const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource
 	"choice": "The player chose", "holds": "Holds the province", "met": "Has met (a nation)", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)",
 	"developed": "Has developed a province", "occupies": "Occupies a province (or owns it)", "war_over": "A war of theirs ends (the moment it happens)",
-	"jailed": "Their leader is in the Dungeon", "prisoners": "Leaders in the Dungeon"}
+	"jailed": "Their leader is in the Dungeon", "prisoners": "Leaders in the Dungeon", "fired": "A trigger has fired"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
 	"tech": "Give research", "timer": "Start a timer (or stop one)", "wait": "Wait",
@@ -2202,6 +2268,7 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
+	"fired": "True from the moment that trigger fires, and for the rest of the mission. Its effects may still be running if it has Waits.",
 	"imprison": "The leader's portrait goes into Player 1's Dungeon (place one on the Setup tab: Building). The nation's wars end and it goes dormant, keeping the land it has left. A leader whose nation Player 1 or an ally annexes goes there by itself.",
 	"occupies": "Its armies hold the province in a war, before any peace. For a nation's capital, pick the province it starts in.",
 	"war_over": "However it ended: provinces taken, white peace, or a leader imprisoned.",
@@ -2227,7 +2294,7 @@ const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["pla
 	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
 	"choice": ["what", "answer"], "holds": ["player", "prov"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
 	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"],
-	"developed": ["player", "prov", "cmp", "n"], "occupies": ["player", "prov"], "war_over": ["player", "other"], "jailed": ["player"], "prisoners": ["cmp", "n"]}
+	"developed": ["player", "prov", "cmp", "n"], "occupies": ["player", "prov"], "war_over": ["player", "other"], "jailed": ["player"], "prisoners": ["cmp", "n"], "fired": ["what"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
 	"tech": ["player", "what"], "timer": ["what", "type", "n", "show"], "wait": ["n"],
@@ -2238,7 +2305,12 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"],
 	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"]}
 const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
-const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"]]
+const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"], ["nand", "Not all of these (NAND)"]]
+## 0.47.13: the word between two causes, by how they are combined.
+const JOIN_TEXT := {"and": "AND", "or": "OR", "xor": "OR (only one of them)", "xand": "AND (all or none)", "nand": "AND (but not all)"}
+## 0.47.13: what the two "+ Add" lists offer until other ones are ticked in the Triggers List: Daniel's missions' most used, then the likeliest.
+const QUICK := {"causes": ["provinces", "choice", "timer", "jailed", "war", "occupies", "explored", "time", "fired", "bandits", "holds", "flirt", "declared", "met", "alliance"],
+	"effects": ["notify", "quest", "wait", "behavior", "resource", "ask", "spawn_unit", "victory", "declare_war", "timer", "imprison", "explore", "meet", "ally", "defeat"]}
 const CMP_TEXT := [["at_least", "at least"], ["at_most", "at most"], ["exactly", "exactly"]]
 
 
@@ -2453,11 +2525,308 @@ func _trig_title(i: int) -> String:
 	return "%s%s" % [T.id, (": " + str(T.name)) if str(T.name) != "" else ""]
 
 
-## A trigger in a line: "When: ... Then: ...".
-func _trig_summary(T: Dictionary) -> String:
-	var c: Array = T.causes.map(func(e): return CAUSE_TEXT.get(e.kind, e.kind))
+## A trigger in a line: "When: ... Then: ..." (full: its causes with what they are set to).
+func _trig_summary(T: Dictionary, full := false) -> String:
 	var f: Array = T.effects.map(func(e): return EFFECT_TEXT.get(e.kind, e.kind))
-	return "%s. When: %s.  Then: %s." % ["Repeats" if T.repeat else "Once", (" %s " % ("and" if T.mode == "and" else "or")).join(c) if not c.is_empty() else "nothing yet", ", ".join(f) if not f.is_empty() else "nothing yet"]
+	return "%s. When: %s.  Then: %s." % ["Repeats" if T.repeat else "Once", _logic_words(T, full) if not T.causes.is_empty() else "nothing yet", ", ".join(f) if not f.is_empty() else "nothing yet"]
+
+
+## 0.47.13: T's causes as one line of logic: "A AND NOT (B OR C)".
+func _logic_words(T: Dictionary, full: bool) -> String:
+	var say := func(c: Dictionary) -> String:
+		var w: String = _step_words(c, true) if full else "%s%s" % ["NOT " if c.get("not", false) else "", str(CAUSE_TEXT.get(c.kind, c.kind)).get_slice(" (", 0)]
+		return w
+	var join := func(mode: String, L: Array) -> String:
+		if L.size() < 2 and mode != "nand":
+			return "".join(L)
+		match mode:
+			"xor":
+				return "exactly one of: " + ", ".join(L)
+			"xand":
+				return "all or none of: " + ", ".join(L)
+			"nand":
+				return "not all of: " + ", ".join(L)
+		return (" OR " if mode == "or" else " AND ").join(L)
+	var out: Array = _in_group(T, 0).map(func(j): return say.call(T.causes[j]))
+	for G in T.get("groups", []):
+		var js := _in_group(T, G.id)
+		if not js.is_empty():
+			out.append("%s(%s)" % ["NOT " if G.get("not", false) else "", join.call(G.mode, js.map(func(j): return say.call(T.causes[j])))])
+	return join.call(T.mode, out)
+
+
+## The places in T's list of the causes in group gid (0: those in none).
+func _in_group(T: Dictionary, gid: int) -> Array:
+	var ids: Array = T.get("groups", []).map(func(x): return int(x.id))
+	return range(T.causes.size()).filter(func(j): return (int(T.causes[j].get("g", 0)) if ids.has(int(T.causes[j].get("g", 0))) else 0) == gid)
+
+
+func _group_name(T: Dictionary, gid: int) -> String:
+	for k in T.get("groups", []).size():
+		if int(T.groups[k].id) == gid:
+			return "Group %s" % char(65 + k % 26)
+	return "No group"
+
+
+## The When side: the causes in no group, then a box for each group, with AND or OR between them.
+func _when_rows(v: VBoxContainer, i: int) -> void:
+	var T: Dictionary = sc.triggers[i]
+	var first := true
+	for j in _in_group(T, 0):
+		if not first:
+			_joiner(v, T.mode)
+		first = false
+		if trig_compact:
+			_step_line(v, i, "causes", j)
+		else:
+			_step_box(v, i, "causes", j)
+	for k in T.get("groups", []).size():
+		var G: Dictionary = T.groups[k]
+		if not first:
+			_joiner(v, T.mode)
+		first = false
+		var box := PanelContainer.new()
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = Color(0.62, 0.82, 1.0, 0.07)
+		bs.set_border_width_all(2)
+		bs.border_color = Color("#e08a7a", 0.8) if G.get("not", false) else Color("#9fd0ff", 0.55)
+		bs.set_corner_radius_all(6)
+		bs.set_content_margin_all(10)
+		box.add_theme_stylebox_override("panel", bs)
+		v.add_child(box)
+		var gv := VBoxContainer.new()
+		gv.add_theme_constant_override("separation", 8)
+		box.add_child(gv)
+		var top := HBoxContainer.new()
+		var gl := _label(_group_name(T, G.id), 17)
+		gl.add_theme_color_override("font_color", Color("#9fd0ff"))
+		top.add_child(gl)
+		top.add_child(_not_box(bool(G.get("not", false)), func(on): _change(func(): sc.triggers[i].groups[k]["not"] = on, false), "Turn the whole group round: true when what it says is false"))
+		top.add_child(_options(MODE_TEXT, G.mode, func(x): _change(func(): sc.triggers[i].groups[k].mode = x, false)))
+		top.add_child(_button("Ungroup", func(): _change(func(): _drop_group(i, k, true), false), "Take the box away and keep its causes"))
+		top.add_child(_button("✗", func(): _change(func(): _drop_group(i, k, false), false), "Take the group out with its causes"))
+		gv.add_child(top)
+		var js := _in_group(T, G.id)
+		for n in js.size():
+			if n > 0:
+				_joiner(gv, G.mode)
+			if trig_compact:
+				_step_line(gv, i, "causes", js[n])
+			else:
+				_step_box(gv, i, "causes", js[n])
+		if js.is_empty():
+			gv.add_child(_wrap("Empty: it counts for nothing until it has a cause.", 13))
+		if not trig_compact:
+			gv.add_child(_add_list(i, "causes", G.id))
+
+
+func _joiner(v: VBoxContainer, mode: String) -> void:
+	var l := _label(JOIN_TEXT.get(mode, "AND"), 15)
+	l.add_theme_color_override("font_color", Color("#f6d97b"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+
+
+func _not_box(on: bool, f: Callable, tip: String) -> CheckBox:
+	var cb := _check("NOT", 14)
+	cb.button_pressed = on
+	cb.tooltip_text = tip
+	if on:
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			cb.add_theme_color_override(k, Color("#ff9d8a"))
+	cb.custom_minimum_size.x = 66   # (the theme's box is wider than it says: NOT was cut to NO)
+	cb.toggled.connect(f)
+	return cb
+
+
+func _add_group(i: int) -> void:
+	_change(func():
+		var T: Dictionary = sc.triggers[i]
+		if not T.has("groups"):
+			T.groups = []
+		T.groups.append({"id": T.groups.reduce(func(a, x): return maxi(a, int(x.id)), 0) + 1, "mode": "and", "not": false}), false)
+
+
+func _drop_group(i: int, k: int, keep: bool) -> void:
+	var T: Dictionary = sc.triggers[i]
+	var gid: int = T.groups[k].id
+	if keep:
+		for c in T.causes:
+			if int(c.get("g", 0)) == gid:
+				c.erase("g")
+	else:
+		T.causes = T.causes.filter(func(c): return int(c.get("g", 0)) != gid)
+	T.groups.remove_at(k)
+	if T.groups.is_empty():
+		T.erase("groups")
+
+
+## A new trigger's id: one no trigger has, and none still names ("A trigger has fired").
+func _free_tid() -> String:
+	var n := 1
+	while sc.triggers.any(func(t): return t.id == "t%d" % n or t.causes.any(func(c): return c.kind == "fired" and str(c.get("what", "")) == "t%d" % n)):
+		n += 1
+	return "t%d" % n
+
+
+# --- 0.47.13: the "+ Add" lists and the Triggers List: every cause and effect, ticked: in the "+ Add" lists ---
+
+## The kinds ticked, kept on this computer for every scenario (list: "causes" or "effects").
+func _quick(list: String) -> Array:
+	if quick.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string(quick_path)) if FileAccess.file_exists(quick_path) else null
+		for l in QUICK:
+			quick[l] = d[l].map(func(x): return str(x)) if d is Dictionary and d.get(l) is Array else QUICK[l].duplicate()
+	return quick[list].filter(func(k): return _kinds(list).has(k))
+
+
+func _set_quick(list: String, kind: String, on: bool) -> void:
+	_quick(list)
+	quick[list].erase(kind)
+	if on:
+		quick[list].append(kind)
+	_save_quick()
+
+
+func _save_quick() -> void:
+	var f := FileAccess.open(quick_path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(quick))
+
+
+func _kinds(list: String) -> Array:
+	return Scenario.CAUSES if list == "causes" else Scenario.EFFECTS
+
+
+func _add_step(i: int, list: String, gid: int, kind: String) -> void:
+	_change(func():
+		var d := _new_step(kind, list == "causes")
+		if gid > 0:
+			d.g = gid
+		if kind == "fired":   # (the trigger before this one, most likely)
+			d.what = str(sc.triggers[i - 1 if i > 0 else 1].id) if sc.triggers.size() > 1 else ""
+		sc.triggers[i][list].append(d), false)
+
+
+func _add_list(i: int, list: String, gid := 0) -> OptionButton:
+	var text: Dictionary = CAUSE_TEXT if list == "causes" else EFFECT_TEXT
+	var ob := _options([["", "+ Add a cause…" if list == "causes" else "+ Add an effect…"]] + _quick(list).map(func(k): return [k, text[k]]) + [["*", "More… (the Triggers List)"]], "", func(k):
+		if k == "*":
+			_open_list(i, gid)
+		elif k != "":
+			_add_step(i, list, gid, k))
+	ob.item_selected.connect(func(_n): ob.select(0))
+	return ob
+
+
+## The Triggers List: every cause and effect. Ticked, it is in the "+ Add" lists; Input puts it once in trigger i (its group gid).
+func _open_list(i: int, gid := 0) -> void:
+	_close_list()
+	var win := PanelContainer.new()
+	win.set_anchors_preset(Control.PRESET_FULL_RECT)
+	win.offset_left = 440
+	win.offset_top = 10
+	win.offset_right = -10
+	win.offset_bottom = -10
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.07, 0.08, 0.12, 1.0)
+	bg.set_border_width_all(2)
+	bg.border_color = Color("#9fd0ff", 0.6)
+	bg.set_corner_radius_all(8)
+	bg.set_content_margin_all(14)
+	win.add_theme_stylebox_override("panel", bg)
+	ui.add_child(win)
+	list_win = win
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	win.add_child(col)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	col.add_child(top)
+	var title := _label("Triggers List", 24)
+	title.add_theme_color_override("font_color", Color("#f6d97b"))
+	top.add_child(title)
+	var find := LineEdit.new()
+	find.placeholder_text = "search"
+	find.custom_minimum_size.x = 260
+	find.add_theme_color_override("font_placeholder_color", Color("#6b5a3c"))
+	top.add_child(find)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	top.add_child(_button("Back to the usual 15", func():
+		quick = QUICK.duplicate(true)
+		_save_quick()
+		_open_list(i, gid), "Tick the 15 most used of each side, and nothing else"))
+	top.add_child(_button("Done", func():
+		_close_list()
+		if trig_win != null:
+			_fill_trig_win(), "Back to the trigger"))
+	var to := "no trigger is open" if i >= sc.triggers.size() else _trig_title(i) + (", " + _group_name(sc.triggers[i], gid) if gid > 0 else "")
+	col.add_child(_wrap("Ticked: it is in the \"+ Add\" lists (gray: the 15 most used, green: the ones you add). Input: put it once in the open trigger (%s)." % to, 14))
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 16)
+	col.add_child(cols)
+	var rows := []
+	for list in ["causes", "effects"]:
+		var scr := ScrollContainer.new()
+		scr.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cols.add_child(scr)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scr.add_child(v)
+		var h := _label("When (causes)" if list == "causes" else "Then (effects)", 20)
+		h.add_theme_color_override("font_color", Color("#9fd0ff") if list == "causes" else Color("#b8f0a0"))
+		v.add_child(h)
+		var text: Dictionary = CAUSE_TEXT if list == "causes" else EFFECT_TEXT
+		var q := _quick(list)
+		for k in q + _kinds(list).filter(func(x): return not q.has(x)):
+			var row := HBoxContainer.new()
+			var cb := _check(text[k], 15)
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.clip_text = true
+			cb.tooltip_text = "%s\n%s" % [text[k], STEP_NOTE.get(k, "")]
+			cb.button_pressed = q.has(k)
+			if QUICK[list].has(k):   # (one of the usual 15: a gray check; the ones he adds are green)
+				cb.add_theme_icon_override("checked", _gray_check(cb.get_theme_icon("checked", "CheckBox")))
+			cb.toggled.connect(func(on): _set_quick(list, k, on))
+			row.add_child(cb)
+			var b := _button("Input", func():
+				_close_list()
+				_add_step(i, list, gid if list == "causes" else 0, k), "Put it once in the open trigger")
+			b.disabled = i >= sc.triggers.size()
+			row.add_child(b)
+			row.set_meta("find", str(text[k]).to_lower())
+			v.add_child(row)
+			rows.append(row)
+	find.text_changed.connect(func(t):
+		for r in rows:
+			r.visible = t.strip_edges() == "" or str(r.get_meta("find")).contains(t.strip_edges().to_lower()))
+
+
+## The check box's checked picture with its green check in gray.
+func _gray_check(tex: Texture2D) -> Texture2D:
+	if gray_check == null and tex != null and tex.get_image() != null:
+		var im := tex.get_image()
+		if im.is_compressed():
+			im.decompress()
+		im.convert(Image.FORMAT_RGBA8)
+		for y in im.get_height():
+			for x in im.get_width():
+				var c := im.get_pixel(x, y)
+				if c.a > 0 and c.g > c.r * 1.15 and c.g > c.b * 1.15:
+					var l := c.get_luminance() * 0.9
+					im.set_pixel(x, y, Color(l, l, l, c.a))
+		gray_check = ImageTexture.create_from_image(im)
+	return gray_check if gray_check != null else tex
+
+
+func _close_list() -> void:
+	if list_win != null:
+		list_win.queue_free()
+		list_win = null
 
 
 ## The Triggers window: over the map beside the editor's panel, a tab for each trigger.
@@ -2485,6 +2854,7 @@ func _open_triggers(sel := 0) -> void:
 
 
 func _close_triggers() -> void:
+	_close_list()
 	if trig_win != null:
 		trig_win.queue_free()
 		trig_win = null
@@ -2516,6 +2886,8 @@ func _fill_trig_win() -> void:
 		trig_scroll.clear()
 		_fill_trig_win(), "Show every cause and effect on one line, to drag into the order you want" if not trig_compact else "Back to all their settings")
 	top.add_child(ar)
+	if not sc.triggers.is_empty():
+		top.add_child(_button("Triggers List", func(): _open_list(trig_sel), "Every cause and effect: which ones the \"+ Add\" lists offer, or put one in just this once"))
 	top.add_child(_button("+ New trigger", func():
 		trig_force = sc.triggers.size()
 		_add_trigger(), "Add a trigger"))
@@ -2599,7 +2971,7 @@ func _step_line(v: VBoxContainer, i: int, list: String, j: int) -> void:
 			var ok: bool = d is Dictionary and d.has("step") and d.step[0] == i and d.step[1] == list
 			_mark_drop(row, (1 if at.y > row.size.y / 2 else -1) if ok else 0)
 			return ok,
-		func(at, d): _move_step(i, list, int(d.step[2]), j + (1 if at.y > row.size.y / 2 else 0)))
+		func(at, d): _move_step(i, list, int(d.step[2]), j + (1 if at.y > row.size.y / 2 else 0), j))
 	row.draw.connect(func():
 		var m: int = row.get_meta("mark", 0)
 		if m != 0:
@@ -2618,14 +2990,19 @@ func _mark_drop(row: Control, at: int) -> void:
 
 
 ## Cause or effect number from of a trigger's list goes to where number to stands now (the list's size: to its end).
-func _move_step(i: int, list: String, from: int, to: int) -> void:
-	if to == from or to == from + 1:
+## (on: the one it was dropped on; a cause joins that one's group)
+func _move_step(i: int, list: String, from: int, to: int, on := -1) -> void:
+	var gid: int = int(sc.triggers[i][list][on].get("g", 0)) if on >= 0 else int(sc.triggers[i][list][from].get("g", 0))
+	if (to == from or to == from + 1) and gid == int(sc.triggers[i][list][from].get("g", 0)):
 		_fill_trig_win()
 		return
 	_change(func():
 		var L: Array = sc.triggers[i][list]
 		var x = L[from]
 		L.remove_at(from)
+		x.erase("g")
+		if gid > 0:
+			x.g = gid
 		L.insert(to - 1 if to > from else to, x), false)
 
 
@@ -2676,7 +3053,7 @@ func _step_words(e: Dictionary, cause: bool) -> String:
 			_:
 				if str(x) != "" and x != null:
 					out.append(str(x))
-	return str((CAUSE_TEXT if cause else EFFECT_TEXT).get(e.kind, e.kind)).get_slice(" (", 0).get_slice(":", 0) + (": " + ", ".join(out) if not out.is_empty() else "")
+	return ("NOT " if e.get("not", false) else "") + str((CAUSE_TEXT if cause else EFFECT_TEXT).get(e.kind, e.kind)).get_slice(" (", 0).get_slice(":", 0) + (": " + ", ".join(out) if not out.is_empty() else "")
 
 
 func _short_name(n: int) -> String:
@@ -2713,17 +3090,14 @@ func _trig_page(i: int) -> Control:
 	head.add_child(sp)
 	head.add_child(_button("Copy", func():
 		var c: Dictionary = sc.triggers[i].duplicate(true)
-		var n := 1
-		while sc.triggers.any(func(t): return t.id == "t%d" % n):
-			n += 1
-		c.id = "t%d" % n
+		c.id = _free_tid()
 		trig_force = sc.triggers.size()
 		_change(func(): sc.triggers.append(c), false), "Make a copy of this trigger in a new tab"))
 	head.add_child(_button("Remove", func():
 		trig_force = maxi(0, i - 1)
 		_change(func(): sc.triggers.remove_at(i), false), "Take this trigger out"))
 	page.add_child(head)
-	page.add_child(_wrap(_trig_summary(T), 14))
+	page.add_child(_wrap(_trig_summary(T, true), 14))
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cols.add_theme_constant_override("separation", 16)
@@ -2749,6 +3123,14 @@ func _trig_page(i: int) -> Control:
 		lh.add_theme_color_override("font_color", Color("#9fd0ff") if side[2] else Color("#b8f0a0"))
 		v.add_child(lh)
 		var list: String = side[0]
+		if side[2]:
+			_when_rows(v, i)
+			if trig_compact:
+				continue
+			v.add_child(HSeparator.new())
+			v.add_child(_add_list(i, list))
+			v.add_child(_button("+ Add a group", func(): _add_group(i), "A box of causes with its own AND, OR, XOR or NAND, that counts as one. The setting on top says how the boxes and the other causes are combined"))
+			continue
 		if trig_compact:
 			for j in T[list].size():
 				_step_line(v, i, list, j)
@@ -2758,22 +3140,13 @@ func _trig_page(i: int) -> Control:
 		for j in T[list].size():
 			_step_box(v, i, list, j)
 			v.add_child(HSeparator.new())
-		if side[2]:
-			v.add_child(_options([["", "+ Add a cause…"]] + Scenario.CAUSES.map(func(k): return [k, CAUSE_TEXT[k]]), "", func(k):
-				if k != "":
-					_change(func(): sc.triggers[i].causes.append(_new_step(k, true)), false)))
-		else:
-			v.add_child(_options([["", "+ Add an effect…"]] + Scenario.EFFECTS.map(func(k): return [k, EFFECT_TEXT[k]]), "", func(k):
-				if k != "":
-					_change(func(): sc.triggers[i].effects.append(_new_step(k, false)), false)))
+		v.add_child(_add_list(i, list))
 	return page
 
 
 func _add_trigger() -> void:
-	var n := 1
-	while sc.triggers.any(func(t): return t.id == "t%d" % n):
-		n += 1
-	_change(func(): sc.triggers.append({"id": "t%d" % n, "name": "", "repeat": false, "mode": "and", "causes": [], "effects": []}), false)
+	var id := _free_tid()
+	_change(func(): sc.triggers.append({"id": id, "name": "", "repeat": false, "mode": "and", "causes": [], "effects": []}), false)
 
 
 func _new_step(kind: String, is_cause: bool) -> Dictionary:
@@ -2875,6 +3248,8 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k)])
 		"bandits", "bandits_killed":
 			return Scenario.BANDIT_KINDS
+		"fired":
+			return sc.triggers.map(func(t): return [t.id, t.id + ((": " + str(t.name)) if str(t.name) != "" else "")])
 		"choice":
 			return Scenario.asks_of(sc).map(func(a): return [a.what, a.what + ((": " + a.title) if a.title != "" else "")])
 		"mob":
@@ -2906,19 +3281,26 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 	var top := HBoxContainer.new()
 	var kl := _label(("• " if cause else "%d. " % (j + 1)) + (CAUSE_TEXT if cause else EFFECT_TEXT).get(e.kind, e.kind), 15)
 	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kl.clip_text = true
+	kl.tooltip_text = kl.text
+	kl.mouse_filter = Control.MOUSE_FILTER_PASS
 	top.add_child(kl)
-	if j > 0:
-		top.add_child(_button("↑", func(): _change(func():
-			var E: Array = sc.triggers[i][list]
-			var x = E[j]
-			E[j] = E[j - 1]
-			E[j - 1] = x, false), "Earlier"))
-	if j < sc.triggers[i][list].size() - 1:
-		top.add_child(_button("↓", func(): _change(func():
-			var E: Array = sc.triggers[i][list]
-			var x = E[j]
-			E[j] = E[j + 1]
-			E[j + 1] = x, false), "Later"))
+	if cause:   # (0.47.13)
+		top.add_child(_not_box(bool(e.get("not", false)), func(on): _change(func():
+			if on:
+				sc.triggers[i][list][j]["not"] = true
+			else:
+				sc.triggers[i][list][j].erase("not"), false), "Turn it round: true when this is false"))
+	var mine: Array = _in_group(sc.triggers[i], sc.triggers[i].causes[j].get("g", 0)) if cause else range(sc.triggers[i][list].size())   # (it moves among those of its group)
+	var at := mine.find(j)
+	for mv in [[-1, "↑", "Earlier"], [1, "↓", "Later"]]:
+		if at >= 0 and at + mv[0] >= 0 and at + mv[0] < mine.size():
+			var j2: int = mine[at + mv[0]]
+			top.add_child(_button(mv[1], func(): _change(func():
+				var E: Array = sc.triggers[i][list]
+				var x = E[j]
+				E[j] = E[j2]
+				E[j2] = x, false), mv[2]))
 	top.add_child(_button("✗", func(): _change(func(): sc.triggers[i][list].remove_at(j), false), "Take it out"))
 	box.add_child(top)
 	var set := func(k: String, val) -> void:
@@ -3025,6 +3407,16 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 				te.focus_exited.connect(func(): set.call("text", te.text))
 				box.add_child(te)
 				box.add_child(_wrap("[[Reliquary]] shows Reliquary as a gold link that opens the Codex there; [[Reliquary|a Reliquary]] shows other words. Letters right after the brackets are part of the link: [[Wayfinder]]s.", 12))
+	if cause and not sc.triggers[i].get("groups", []).is_empty():   # (0.47.13)
+		_row(box, "In", _options([[0, "No group"]] + sc.triggers[i].groups.map(func(G): return [G.id, _group_name(sc.triggers[i], G.id)]), int(e.get("g", 0)), func(x): _change(func():
+			if x > 0:
+				sc.triggers[i].causes[j].g = x
+			else:
+				sc.triggers[i].causes[j].erase("g"), false)))
+	if cause and e.get("not", false) and Scenario.EVENTS.has(e.kind):
+		var nw := _wrap("This is only true for a moment, so NOT makes it true nearly all the time.", 13)
+		nw.add_theme_color_override("font_color", Color("#ff9d8a"))
+		box.add_child(nw)
 	if STEP_NOTE.has(e.kind):
 		box.add_child(_wrap(STEP_NOTE[e.kind], 12))
 	v.add_child(box)

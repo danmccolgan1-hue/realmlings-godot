@@ -5,6 +5,10 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.13", "date": "December 29, 2026", "items": [
+		["Editor", "Trigger causes can be put in groups, each with its own AND, OR, XOR or NAND, and any cause or group can be turned round with NOT. New cause: A trigger has fired."],
+		["Editor", "The + Add lists hold the 15 most used causes and effects; the Triggers List has them all, to tick into those lists or to use once."],
+		["Editor", "Research page: whole groups at a click (by tier, or by use: Economy, Expansion, Riders and more), and a nation's research copied to one nation or to all."]]},
 	{"v": "Godot 0.47.12", "date": "December 29, 2026", "items": [
 		["Missions", "A mission can ask you to develop a province, or to capture enemy leaders: click your Dungeon to see who is in its cells."]]},
 	{"v": "Godot 0.47.11", "date": "December 28, 2026", "items": [

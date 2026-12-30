@@ -183,6 +183,8 @@ static func normalize(d: Dictionary) -> Dictionary:
 			"mode": str(t.get("mode", "and")), "causes": t.get("causes", []).map(_step_norm), "effects": t.get("effects", []).map(_step_norm)})
 		if float(t.get("every", 0)) > 0:   # (0.47.12: a repeating one, again after this many seconds while its causes still hold)
 			T.back().every = float(t.every)
+		if not t.get("groups", []).is_empty():   # (0.47.13)
+			T.back().groups = t.groups.map(func(x): return {"id": int(x.get("id", 0)), "mode": str(x.get("mode", "and")), "not": bool(x.get("not", false))})
 	d.triggers = T
 	var names := {}
 	for k in d.map.get("names", {}):
@@ -204,6 +206,12 @@ static func _step_norm(c: Dictionary) -> Dictionary:
 			out[k] = int(v)
 		elif k == "n":
 			out[k] = float(v)
+		elif k == "not":   # (0.47.13: a cause turned round; g: the group it is in)
+			if v:
+				out[k] = true
+		elif k == "g":
+			if int(v) > 0:
+				out[k] = int(v)
 		else:
 			out[k] = str(v)
 	return out
@@ -317,6 +325,68 @@ static func tables_of(rc: String) -> Game:
 ## [id, name, tree] of the research race rc can have.
 static func techs_of(rc: String) -> Array:
 	return tables_of(rc).TECHS.filter(func(t): return Races.race_is(t.get("race"), rc)).map(func(t): return [t.id, t.name, t.tree])
+
+
+# --- 0.47.13: the research page's groups, and one nation's research copied to another race ---
+
+const TECH_THEMES := [
+	["Economy", ["market", "woodsurplus", "foodsurplus", "granary", "storehouse", "bank", "advfarms", "advmills", "advmines", "mushroom", "reffarms", "refmills",
+		"refmines", "traderoutes", "sophfarms", "sophmills", "sophmines", "thugs2", "thugs3", "rep-storage", "rep-trade", "rep-lumber"]],
+	["Expansion (Fort Charters, provinces)", ["forts", "forts2", "forts3", "effadmin", "rep-forts", "rep-admin"]],
+	["Roads, bridges and builders", ["roads", "roads2", "roads3", "bridges", "autobuild", "rep-masons"]],
+	["Scouting", ["autoscout", "stealth", "farsight", "scoutsight", "rep-wayfinders"]],
+	["Walls and defenses", ["walls", "walls2", "arrowslits", "moat", "garrisons", "magicforts", "magictowers"]],
+	["Forges and Advanced Warfare", ["forge", "battleforge", "warforge", "advwar"]],
+	["", ["stable", "horse-breeding", "horse-training", "horde", "charge", "ogrecrush", "rep-horsespeed", "rep-cavhp"]],   # (Riders, Ogres, Champions)
+	["Melee weapons and drills", ["w-pike", "w-polearm", "w-halberd", "w-bastard", "w-longsword", "w-greatsword", "w-mace", "w-morningstar", "w-warhammer",
+		"w-bearded", "w-battleaxe", "w-waraxe", "w-gladius", "w-rapier", "w-estoc", "dualwield", "twohand", "setpikes", "flanking", "flanking2",
+		"rep-sword", "rep-blunt", "rep-pole"]],
+	["Ranged weapons", ["w-levercrossbow", "w-windlass", "w-braidedsling", "w-leathersling", "w-compositebow", "w-longbow"]],
+	["Armor and shields", ["a-", "s-", "rep-armor", "rep-shield"]],   # (a name that ends in "-": all that begin so)
+	["Casters, their towers and gear", ["magetower", "apprentice", "sanctum", "arcanum", "magicwell", "magicabund", "grandstave", "mythicstave", "crypticwand",
+		"enigmaticwand", "skull-", "earthquake", "abandon", "rep-magecap", "rep-stave", "rep-wand", "rep-shockcast", "rep-quakecast"]],
+	["Schools of magic", ["school-"]],
+	["More research to choose from", ["retained", "retained2"]],
+	["Repeatable research", ["rep-"]]]
+const RIDERS := {"realm": "Riders and horses", "swamp": "Ogres", "wood": "Champions"}
+## The same step of research under each race's own id.
+const TECH_TWINS := [["w-bastard", "w-bearded", "w-gladius"], ["w-longsword", "w-battleaxe", "w-rapier"], ["w-greatsword", "w-waraxe", "w-estoc"],
+	["a-leather2", "a-stag2", "a-spirit2"], ["a-leather3", "a-stag3", "a-spirit3"], ["a-leather4", "a-stag4", "a-spirit4"],
+	["a-chain1", "a-wyvern1", "a-mithril1"], ["a-chain2", "a-wyvern2", "a-mithril2"], ["a-chain3", "a-wyvern3", "a-mithril3"], ["a-chain4", "a-wyvern4", "a-mithril4"],
+	["a-plate1", "a-dragon1", "a-ornate1"], ["a-plate2", "a-dragon2", "a-ornate2"], ["a-plate3", "a-dragon3", "a-ornate3"], ["a-plate4", "a-dragon4", "a-ornate4"],
+	["w-levercrossbow", "w-braidedsling", "w-compositebow"], ["w-windlass", "w-leathersling", "w-longbow"], ["charge", "ogrecrush"]]
+
+
+## The groups of race rc's research, for the editor: [[heading, [[name, [tech ids]]...]]...]. A tier leaves out the repeatable ones.
+static func tech_groups(rc: String) -> Array:
+	var L: Array = tables_of(rc).TECHS.filter(func(t): return Races.race_is(t.get("race"), rc))
+	var tiers := []
+	for b in [["Government", func(t): return t.tree == "gov"], ["Military", func(t): return t.tree == "mil"],
+			["Magic", func(t): return t.tree == "mag" and str(t.get("school", "*")) in ["*", "<null>"] and not str(t.id).begins_with("school-")],
+			["School spells", func(t): return t.tree == "mag" and not str(t.get("school", "*")) in ["*", "<null>"]]]:
+		for n in [1, 2, 3]:
+			var ids: Array = L.filter(func(t): return b[1].call(t) and int(t.get("tier", 0)) == n and not str(t.id).begins_with("rep-")).map(func(t): return str(t.id))
+			if not ids.is_empty():
+				tiers.append(["%s Tier %d" % [b[0], n], ids])
+	var themes := []
+	for th in TECH_THEMES:
+		var ids: Array = L.map(func(t): return str(t.id)).filter(func(id): return th[1].any(func(k): return id == k or (str(k).ends_with("-") and id.begins_with(k))))
+		if not ids.is_empty():
+			themes.append([th[0] if th[0] != "" else RIDERS[rc], ids])
+	return [["By tier", tiers], ["By use", themes]]
+
+
+## Tech id as race rc knows it: the same one, else its twin; "": it has none.
+static func tech_for(id: String, rc: String) -> String:
+	var T: Array = techs_of(rc).map(func(t): return str(t[0]))
+	if T.has(id):
+		return id
+	for tw in TECH_TWINS:
+		if tw.has(id):
+			for x in tw:
+				if T.has(x):
+					return x
+	return ""
 
 
 # --- making one ---
@@ -451,8 +521,10 @@ static func check(sc: Dictionary) -> Array:
 		for c in T.causes:
 			if not CAUSES.has(c.kind):
 				errs.append("%s: no such cause %s" % [nm, c.kind])
-			elif not (c.kind in ["time", "timer", "bandits", "bandits_killed", "prisoners"]) and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
+			elif not (c.kind in ["time", "timer", "bandits", "bandits_killed", "prisoners", "fired"]) and (int(c.get("player", 1)) < 1 or int(c.get("player", 1)) > players):
 				errs.append("%s: there's no Player %d" % [nm, int(c.get("player", 1))])
+			elif c.kind == "fired" and (str(c.get("what", "")) == T.id or not sc.triggers.any(func(x): return x.id == str(c.get("what", "")))):
+				errs.append("%s: no other trigger picked for \"has fired\"" % nm)
 			elif c.kind == "choice" and not asks.any(func(a): return a.what == str(c.get("what", "")) and a.answers.any(func(x): return x[0] == str(c.get("answer", "")))):
 				errs.append("%s: no such choice or answer (%s)" % [nm, c.get("what", "")])
 			elif c.kind in ["invaded", "declared", "met", "war_over"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
@@ -777,6 +849,8 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 # 0.47.8: effect mob (prov, what: a MOBS kind, "gang:<design>" or "ghoul:<design>", n, item: the relic they carry or "").
 # 0.47.12, causes: occupies (prov: its armies hold it, or it owns it), war_over (other or anyone (0): the moment), jailed (its
 #   leader is in Player 1's Dungeon), prisoners (n); effect imprison (a computer nation); declare_war's type: all | alone.
+# 0.47.13: a trigger's "groups": [{"id", "mode", "not"}]: causes with "g": id count together as one; "not" turns a cause or a
+#   group round; mode nand: not all of them. Cause fired (what: a trigger's id): it has fired.
 # 0.47.9, effects: behavior (a computer nation; what: a behavior's id: it replaces all its orders), give_prov (player: the new
 #   owner, prov; never a capital), explore (player, prov), meet (player, other), lock (player, other or everyone (0), what: ACTS,
 #   type: prohibit | allow). Behaviors: {"id", "name", "ai": rule set or "", "dormant", "prio": {PRIOS: LEVELS}, "max": provinces
@@ -788,7 +862,7 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
 const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer",
-	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed", "occupies", "war_over", "jailed", "prisoners"]
+	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed", "occupies", "war_over", "jailed", "prisoners", "fired"]
 
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
@@ -822,7 +896,7 @@ const ANSWERS := ["a", "b", "c", "d"]
 const BTN_COLORS := [["", "Parchment (usual)", ""], ["red", "Red", "#a8322b"], ["orange", "Orange", "#c8691f"], ["gold", "Gold", "#e0b23a"], ["green", "Green", "#3f7d3a"],
 	["teal", "Teal", "#2b7f82"], ["blue", "Blue", "#2f5fa8"], ["purple", "Purple", "#6d438f"], ["gray", "Gray", "#6f6f73"], ["black", "Black", "#26242a"], ["white", "White", "#f2efe6"]]
 const FRIEND_OP := 100   # (an "always enemy" counts as much against)
-const MODES := ["and", "or", "xor", "xand"]
+const MODES := ["and", "or", "xor", "xand", "nand"]
 const CMPS := ["at_least", "at_most", "exactly"]
 const MAIN_STATUS := ["hidden", "active", "completed"]
 const SIDE_STATUS := ["hidden", "active", "failed", "completed"]
@@ -912,18 +986,32 @@ static func holds(g: Game, T: Dictionary) -> bool:
 	var C: Array = T.get("causes", [])
 	if C.is_empty():
 		return false
-	var n := 0
+	# (0.47.13: each group counts as one, by its own mode; "not" turns a cause or a group round)
+	var by := {0: []}
+	for x in T.get("groups", []):
+		by[int(x.id)] = []
 	for c in C:
-		if cause(g, c):
-			n += 1
-	match str(T.get("mode", "and")):
+		by[int(c.get("g", 0)) if by.has(int(c.get("g", 0))) else 0].append(cause(g, c) != bool(c.get("not", false)))
+	var all: Array = by[0]
+	for x in T.get("groups", []):
+		if not by[int(x.id)].is_empty():
+			all.append(_joined(str(x.mode), by[int(x.id)]) != bool(x.get("not", false)))
+	return _joined(str(T.get("mode", "and")), all)
+
+
+## Whether the true and false of L together make true, by mode.
+static func _joined(mode: String, L: Array) -> bool:
+	var n := L.count(true)
+	match mode:
 		"or":
 			return n > 0
 		"xor":
 			return n == 1
 		"xand":
-			return n == 0 or n == C.size()
-	return n == C.size()
+			return n == 0 or n == L.size()
+		"nand":
+			return n < L.size()
+	return n == L.size()
 
 
 static func _cmp(c: Dictionary, x: float) -> bool:
@@ -1014,6 +1102,8 @@ static func cause(g: Game, c: Dictionary) -> bool:
 				or (int(e.on) == o and (on == 0 or int(e.by) == on)))))
 		"jailed":   # 0.47.12: o's leader is in Player 1's Dungeon
 			return o != 0 and is_jailed(g, o)
+		"fired":   # 0.47.13: that trigger has fired (once is enough)
+			return g.scn_run.fired.has(what)
 		"prisoners":
 			return _cmp(c, g.scn_run.get("jail", []).size())
 		"met":
