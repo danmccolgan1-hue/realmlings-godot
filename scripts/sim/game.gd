@@ -5800,7 +5800,7 @@ func step_siege(dt: float) -> void:
 		for a in alive:
 			n += troop_count(a)
 		if n >= SIEGE_MIN:   # (Siegebreaker Runeplate: 20% faster)
-			if t - float(_siege_snd.get(i, -9.0)) >= 0.9:   # (0.44.0: blows on the wall are heard)
+			if t - float(_siege_snd.get(i, -9.0)) >= 2.8:   # (0.44.0: blows on the wall are heard; 0.47.17: fewer, and softer)
 				_siege_snd[i] = t
 				sfx("bat_wall", alive[0].prov)   # (0.44.13: the old clash; bat_blades is the long battle loop now)
 			damage_wall(i, dt * (Quests.SIEGE_MUL if quests_on and alive.any(func(a): return Quests.wears(self, a, "armor:siegebreaker")) else 1.0), alive[0])
@@ -8454,13 +8454,14 @@ func apply_damage0(b: Dictionary, armies: Array, dmg: float, now: float, pierce 
 				a.troops.erase(k)
 			if a.get("monster") != null:
 				monster_loot(a, k, b)
-				if a.get("primal", false) and quests_on:   # (quests: its hide, for the victors)
+				if a.get("primal", false) and quests_on and not a.get("placed", false):   # (quests: its hide, for the victors)
 					Quests.beast_fell(self, a, b)
 			if str(a.get("drop", "")) != "" and troop_count(a) <= 0:   # (0.45.1: a scenario's gang drops what it carried)
 				Quests.gang_dropped(self, a, b)
 			if a.has("fallen"):
 				a.fallen[k] = a.fallen.get(k, 0) + 1
 			b.lost[owner] = b.lost.get(owner, 0) + 1
+			note_lost(owner, k)
 			if owner == ME or b.get("start", {}).has(ME):
 				sfx("bat_fall", b.prov)
 
@@ -8525,7 +8526,7 @@ func bandit_slain(a: Dictionary, b: Dictionary) -> void:
 
 func monster_loot(a: Dictionary, k: String, b: Dictionary) -> void:
 	var L = GameData.c("MONSTER_LOOT").get(k)
-	if L == null:
+	if L == null or a.get("placed", false):
 		return
 	if b.start.has(ME) and a.owner != ME:
 		if not b.has("loot"):
@@ -8784,6 +8785,7 @@ func retreat(a: Dictionary) -> void:
 		a.troops[k] -= 1
 		if not a.troops[k]:
 			a.troops.erase(k)
+		note_lost(a.owner, k)
 		fx.append({"kind": "fall", "prov": a.prov, "owner": a.owner, "unit": k, "t0": t, "r": fx_rand()})
 	var b: Dictionary = a.battle
 	b.lost[a.owner] = b.lost.get(a.owner, 0) + n
@@ -11243,7 +11245,7 @@ func opinion_parts(o: int, t2: int) -> Array:
 	if dc:
 		out.append(["Declared war on them" + (" (×%d)" % dc if dc > 1 else ""), DIPL.war * dc])
 	var forts := 0
-	for p in buildings:
+	for p in (buildings if scn_run.is_empty() else {}):   # (0.47.17: in missions forts on the border offend nobody)
 		if buildings[p].owner == t2 and buildings[p].stage == 1 and all_nbr[p].any(func(q): return nation_of(q) == o):
 			forts += 1
 	if forts:
@@ -11252,12 +11254,12 @@ func opinion_parts(o: int, t2: int) -> Array:
 		out.append(["Another race (%s)" % Races.NAME.get(race(t2), "others"), DIPL_OTHER_RACE])
 	if t2 == ME and nations[o].diff == "difficult":
 		out.append(["Difficult nation", DIPL.difficult])
-	if provs_of(t2).size() >= DIPL.threatProvs:
+	if provs_of(t2).size() >= DIPL.threatProvs and (scn_run.is_empty() or not allied(o, t2)):
 		out.append(["Existential Threat", DIPL.threat])
 	# 2026-12-06: an empire of 50 provinces looks down on everyone, and everyone fears it
-	if provs_of(o).size() >= EMPIRE_PROVS:
+	if provs_of(o).size() >= EMPIRE_PROVS and (scn_run.is_empty() or not allied(o, t2)):
 		out.append(["Imperialism (50+ provinces: domineering)", EMPIRE_OP])
-	if provs_of(t2).size() >= EMPIRE_PROVS:
+	if provs_of(t2).size() >= EMPIRE_PROVS and (scn_run.is_empty() or not allied(o, t2)):   # (0.47.17: nor do a mission's allies fear a big ally)
 		out.append(["Terrified (an empire of 50+ provinces)", EMPIRE_OP])
 	var L = leader_of(o)
 	if L != null:
@@ -11336,6 +11338,72 @@ func parent_war(w):
 	return null
 
 
+## 0.47.17: soldiers lost, by nation, in gold and wood: what a Proxy War's exhaustion counts. (It was read but never written:
+## exhaustion stayed at 0.)
+const EXH_ARMY_MIN := 600.0
+
+func note_lost(o: int, k: String, n := 1) -> void:
+	if is_nation(o) and n > 0:
+		var L: Dictionary = dipl_state().lost
+		L[o] = L.get(o, 0) + troop_value(k) * n
+
+
+## 0.47.17: the nation that f fights o for: f itself in a war of its own; the one it came to help in a Proxy War.
+func war_lead(f: int, o: int) -> int:
+	var w = war_between(f, o)
+	if w == null or w.get("proxy") != f:
+		return f
+	var s := int(w.get("joined", 0))
+	if not s:
+		var P = parent_war(w)
+		s = int(P.b) if P != null and P.a == o else 0
+	return s if s and s != f and at_war(s, o) else f
+
+
+## 0.47.17: whether f can't occupy o's provinces: o only joined to help an ally, against f or against the one f is helping.
+func war_shield(o: int, f: int) -> bool:
+	if proxy_shield(o, f):
+		return true
+	var s := war_lead(f, o)
+	return s != f and proxy_shield(o, s)
+
+
+## 0.47.17: the player makes a Proxy War with foe a war of its own (an order): both can occupy, and make their own peace.
+func full_war(foe: int, free := false) -> bool:
+	var w = war_between(ME, foe)
+	if w == null or w.get("proxy") == null:
+		return false
+	if not free:
+		var c: Dictionary = W("declareCost")
+		for k in c:
+			if stock[k] < c[k]:
+				toast("You need %s." % cost_text(c), true)
+				return false
+		for k in c:
+			stock[k] -= c[k]
+	w.proxy = null
+	w.parent = null
+	w.erase("joined")
+	w.merge({"base": 0.0, "since": t, "winStart": t, "nextTick": t + W("tickEvery"), "peak": 0.0, "battles": 0, "active": false, "demandAt": t + 30, "full": true}, true)
+	for r in war_log:
+		if r.id == w.id:
+			r.joined = false
+	for p in occ_prog.keys():
+		if int(occ_prog[p].by) in [ME, foe]:
+			occ_prog.erase(p)
+	met[foe] = true
+	toast("The %s are now a full enemy: you can occupy their land and demand it in a peace of their own, and they yours." % player_info(foe).name, true)
+	return true
+
+
+## 0.47.17: war on foe, and on those of its allies in with as full enemies (co-belligerents), at no further cost.
+func declare_war_with(foe: int, with: Array) -> void:
+	if declare_war(ME, foe) == null:
+		return
+	for j in with:
+		full_war(int(j), true)
+
+
 func proxy_shield(o: int, f: int) -> bool:
 	var w = war_between(o, f)
 	return w != null and w.get("proxy") == o
@@ -11345,7 +11413,7 @@ func exhaustion_of(w: Dictionary) -> int:
 	if w.get("proxy") == null:
 		return 0
 	var lost := maxf(0, dipl_state().lost.get(w.proxy, 0) - w.get("lost0", 0))
-	var pct: float = lost / w.cost0 * 100 if w.get("cost0", 0) > 0 else 0.0
+	var pct: float = lost / maxf(EXH_ARMY_MIN, w.get("cost0", 0)) * 100   # (0.47.17: a nation that joined with hardly an army tires too)
 	return mini(100, roundi(pct * DIPL.exhPer + w.get("exhB", 0)))
 
 
@@ -11717,7 +11785,7 @@ func step_war(now: float) -> void:
 		if occ_by != null and not at_war(O, occ_by):
 			occ.erase(p)
 			continue
-		var foes := enemies_of(O).filter(func(f): return not proxy_shield(O, f))
+		var foes := enemies_of(O).filter(func(f): return not war_shield(O, f))
 		if foes.is_empty():
 			occ_prog.erase(p)
 			continue
@@ -11754,6 +11822,9 @@ func step_war(now: float) -> void:
 			if mine:
 				toast("%s liberated!" % name if goal == ME else "The enemy has retaken %s." % name, goal != ME)
 		else:
+			if not seats.has(int(goal)):   # (0.47.17: a computer nation that came to help occupies for the one it helps)
+				goal = war_lead(goal, O)
+				mine = mine or goal == ME
 			occ[p] = goal
 			b.gar = 0   # (0.43.0: the garrison is lost)
 			kill_sheltered(p)   # (0.42.0)
@@ -11827,7 +11898,7 @@ func step_one_war(w: Dictionary, now: float) -> void:
 
 func all_occupied(o: int, by: int) -> bool:
 	var own := provs_of(o)
-	return not own.is_empty() and own.all(func(p): return occ.get(p) == by)
+	return not own.is_empty() and own.all(func(p): return occ.has(p) and takeable(p, by))
 
 
 func ai_peace(w: Dictionary, now: float) -> void:
@@ -11868,7 +11939,7 @@ func step_war_timers() -> void:
 # --- peace ---
 func takeable(p: int, winner: int) -> bool:
 	var o = occ.get(p)
-	return o == null or o == winner
+	return o == null or o == winner or (allied(o, winner) and not seats.has(int(o)))   # (0.47.17: a computer ally hands over what it occupies)
 
 
 func scouted_by(o: int, p: int) -> bool:
@@ -11944,7 +12015,7 @@ func connected_pick(winner: int, loser: int, n := -1) -> Array:
 	var land := capital_land(winner)
 	var cap := capital_of(loser)
 	var out := []
-	var cand := provs_of(loser).filter(func(p): return p != cap and takeable(p, winner) and scouted_by(winner, p))
+	var cand := provs_of(loser).filter(func(p): return p != cap and Scenario.may_take(self, winner, p) and takeable(p, winner) and scouted_by(winner, p))
 	while out.size() < n:
 		var ok := cand.filter(func(p): return not out.has(p) and all_nbr[p].any(func(q): return land.has(q)))
 		if ok.is_empty():
@@ -12021,6 +12092,8 @@ func transfer_prov(p: int, to: int) -> void:
 	var b: Dictionary = buildings[p]
 	var was_cap: bool = b.stage == 2 or b.get("cc", false)
 	var from: int = b.owner
+	if not scn_run.is_empty():
+		Scenario.note_held(self, from, p)
 	var cc := {"of": b.ccOf if b.get("cc", false) else from}
 	b.stage = 0
 	b.owner = to
@@ -13924,7 +13997,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"save_design", "delete_design", "retrofit_armies", "split_army", "combine_armies", "mage_join", "mage_detach", "dismiss", "send_to_rest",
 	"retreat", "retreat_to", "fly_army", "thugs_enter", "thug_out", "dx_act", "answer_request", "make_peace",
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
-	"answer_demand", "scenario_choice", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
+	"answer_demand", "scenario_choice", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "full_war", "declare_war_with", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
 	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide", "move_relic", "send_relic"]
 

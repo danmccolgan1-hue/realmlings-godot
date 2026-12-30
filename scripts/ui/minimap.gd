@@ -289,9 +289,13 @@ func _draw() -> void:
 	for u in game.units:
 		if u.owner != Game.LOCAL and not game.visible.has(u.prov):
 			continue
-		var c := Color("#fff6c8") if u.owner == Game.LOCAL else Color("#d8473a")
+		# 0.47.17: each in its nation's color, rimmed in ink (yours in white); bandits and creatures bone
+		var c := Color(game.player_info(u.owner).color) if game.is_nation(u.owner) else Color("#e9e2cf")
 		var at := _to_mini(Vector2(u.x, u.y))
-		draw_circle(at, 3.5 if u.kind == "army" else 2.5, c)
+		var rr := 3.5 if u.kind == "army" else 2.5
+		draw_circle(at, rr + 1.3, Color.WHITE if u.owner == Game.LOCAL else UiKit.INK)
+		draw_circle(at, rr, c)
+	_draw_pings()
 	if cam:
 		var vs := get_viewport().get_visible_rect().size / cam.zoom
 		var a := _to_mini(cam.position - vs / 2)
@@ -314,6 +318,57 @@ func _gui_input(ev: InputEvent) -> void:
 		accept_event()
 
 
+# --- 0.47.17: rings on the minimap where a battle is fought, a wall is torn down or a spell shakes the ground, as far as you
+# can see it or it is yours ---
+const PING := {"battle": ["#ff4b3a", 3.0], "wall": ["#ffb02e", 3.0], "spell": ["#c58bff", 0.0]}   # its color, and how often it comes again (0: once)
+var pings := {}   # what it is of -> {"kind", "at", "t0", "next"}
+
+
+## What there is to ping now: {key: [kind, where in the world]}.
+func ping_sources() -> Dictionary:
+	var out := {}
+	for b in game.battles:
+		if game.visible.has(b.prov) or b.get("start", {}).has(Game.LOCAL):
+			var ic: Array = game.G.provs[b.prov].ic
+			out["b%d" % b.prov] = ["battle", Vector2(ic[0], ic[1])]
+	for a in game.units:
+		if a.get("sieging") != null and a.get("battle") == null and game.walls.has(a.sieging) and game.troop_count(a) >= Game.SIEGE_MIN and (a.owner == Game.LOCAL or game.visible.has(a.prov)):
+			var e: Dictionary = game.world.edges[int(a.sieging)]
+			var V: Array = game.world.vertices
+			out["w%d" % int(a.sieging)] = ["wall", (Vector2(V[e.v[0]][0], V[e.v[0]][1]) + Vector2(V[e.v[1]][0], V[e.v[1]][1])) / 2]
+	for f in game.spell_fx:
+		if f.kind in ["shock", "quake"] and (int(f.get("o", 0)) == Game.LOCAL or game.visible.has(f.prov) or game.visible.has(int(f.get("to", -1)))):
+			out["s%s%.2f" % [f.prov, f.t0]] = ["spell", Vector2(f.at[0], f.at[1])]
+	return out
+
+
+func _step_pings() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var src := ping_sources()
+	for k in src:
+		if not pings.has(k):
+			pings[k] = {"kind": src[k][0], "at": src[k][1], "t0": now}
+		elif PING[src[k][0]][1] > 0 and now - pings[k].t0 >= PING[src[k][0]][1]:
+			pings[k].t0 = now
+	for k in pings.keys():
+		if not src.has(k) and now - pings[k].t0 > 1.6:
+			pings.erase(k)
+
+
+func _draw_pings() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	for k in pings:
+		var P: Dictionary = pings[k]
+		var at := _to_mini(P.at)
+		var col := Color(PING[P.kind][0])
+		for n in 2:   # two rings, one behind the other
+			var f: float = (now - P.t0 - n * 0.35) / 1.2
+			if f > 0.0 and f < 1.0:
+				draw_arc(at, 3.0 + 17.0 * f, 0, TAU, 28, Color(UiKit.INK, (1.0 - f) * 0.8), 4.0, true)
+				draw_arc(at, 3.0 + 17.0 * f, 0, TAU, 28, Color(col, 1.0 - f), 2.4, true)
+
+
 func _process(_dt: float) -> void:
 	if game:
+		_step_pings()
 		queue_redraw()

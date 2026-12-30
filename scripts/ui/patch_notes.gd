@@ -5,6 +5,14 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.17", "date": "December 30, 2026", "items": [
+		["War", "When you declare war you can choose to fight an ally of theirs as a full enemy too, or turn a Proxy War into a full war later: you can then occupy their provinces and take them in a peace of their own."],
+		["War", "What a computer ally occupies no longer blocks you: you can demand it, and an ally who came to help you occupies for you."],
+		["War", "Fixed: Proxy War exhaustion never rose. Soldiers lost now count."],
+		["Map", "The minimap shows each army in its nation's color, and rings where battles are fought, walls are torn down and Shockwaves strike. Every gate shows the colors of the nation that holds it."],
+		["Sound", "A new, softer sound for tearing down a wall, heard less often."],
+		["Missions", "Forts on the border no longer offend anyone, and a mission's creatures drop only what the mission gives them."],
+		["Editor", "AI behaviors: Trains mostly (riders, Ogres, ranged or a soldier of your own), Defends and strikes back when stronger, and Stays out of its enemies' home country."]]},
 	{"v": "Godot 0.47.16", "date": "December 30, 2026", "items": [
 		["Missions", "Fixed: a mission's timers ran about three times too fast. They now follow the game clock."]]},
 	{"v": "Godot 0.47.15", "date": "December 29, 2026", "items": [

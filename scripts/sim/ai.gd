@@ -1517,6 +1517,8 @@ static func next_building_v103(g: Game, N: Dictionary, P: Dictionary, skip: Dict
 				list.append([kt[1], false, false])
 	if N.has("orders") and N.orders.has("ai"):   # (0.47.9: a scenario's behavior)
 		list = _build_priorities(g, N, st, list, hs)
+		if wants_riders(g, N) and has(g, N, "stable") and hs.call("barracks") > 0 and hs.call("stable") < 1:   # (0.47.17: beside its Barracks)
+			list = [["stable", true, true]] + list.filter(func(x): return x[0] != "stable")
 	var pv := {}
 	for p in mine:
 		pv[p] = prov_value(g, p, N)
@@ -1536,6 +1538,8 @@ static func next_building_v103(g: Game, N: Dictionary, P: Dictionary, skip: Dict
 			continue
 		var where := -1
 		for p in (cap_first if item[2] or type == "lumber" else order):
+			if type == "stable" and wants_riders(g, N) and not g.extras_in(p).any(func(e): return e.type == "barracks"):
+				continue
 			if why_at(g, N, p, type) == "":
 				where = p
 				break
@@ -1973,7 +1977,7 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 		var kind := pick_kind(g, N, P, stable)
 		var cost := unit_cost(g, N, kind)
 		if not can_pay(st, cost) or st.gold - cost.get("gold", 0) < (0 if war or P.get("threat", false) else 40):
-			if kind != N.design.inf and can_pay(st, unit_cost(g, N, N.design.inf)) and war:
+			if kind != N.design.inf and can_pay(st, unit_cost(g, N, N.design.inf)) and war and (favorite(g, N, stable) != kind or soldiers < 6):   # (0.47.17: it saves up for the kind its behavior prefers)
 				pay(st, unit_cost(g, N, N.design.inf))
 				N.queue.append({"kind": N.design.inf, "prov": p, "t0": g.t})
 			continue
@@ -1983,6 +1987,18 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 
 # web: v104.js ranged share → v103.js mixed armies → v100.js counters → the standard design
 static func pick_kind(g: Game, N: Dictionary, P: Dictionary, stable: bool) -> String:
+	var fav := favorite(g, N, stable)   # (0.47.17: three soldiers in four are the kind its behavior prefers)
+	if fav != "":
+		var own := 1
+		var all := 1
+		for v in g.units:
+			if v.owner == N.id and v.kind == "army":
+				for k in v.troops:
+					if k != Game.MAGE and is_military(g, k):
+						all += v.troops[k]
+						own += v.troops[k] if favors(g, N, k) else 0
+		if float(own) / all < 0.75 or str(Scenario.ai_say(N, "prefer", "")) == "inf":
+			return fav
 	var rk: String = GameData.c("RANGED")[N.get("race", "realm")].id
 	if rng_forge(g, N.id):
 		var hv := 0
@@ -2062,6 +2078,41 @@ static func pick_kind_v100(g: Game, N: Dictionary, P: Dictionary, stable: bool) 
 			gap = gg
 			pk = f
 	return cd.pole if pk == "pole" else cd.blunt if pk == "blunt" else normal.call()
+
+
+## 0.47.17: the soldier nation N trains for its behavior's "prefer", at a Barracks with or without a Stable; "": as usual.
+static func favorite(g: Game, N: Dictionary, stable: bool) -> String:
+	var pf := str(Scenario.ai_say(N, "prefer", ""))
+	match pf:
+		"":
+			return ""
+		"cav":
+			return str(N.design.cav) if stable and N.design.get("cav") != null and g.unit_defs.has(N.design.cav) else ""
+		"inf":
+			return str(N.design.inf)
+		"rng":
+			return str(GameData.c("RANGED")[N.get("race", "realm")].id)
+	if not g.unit_defs.has(pf) or (g.DSTATS.get(pf, {}).get("cav", false) and not stable):
+		return ""
+	return pf
+
+
+static func favors(g: Game, N: Dictionary, k: String) -> bool:
+	var pf := str(Scenario.ai_say(N, "prefer", ""))
+	var S: Dictionary = g.DSTATS.get(k, {})
+	match pf:
+		"cav":
+			return S.get("cav", false)
+		"rng":
+			return g.is_rng(k)
+		"inf":
+			return not S.get("cav", false) and not g.is_rng(k)
+	return k == pf
+
+
+static func wants_riders(g: Game, N: Dictionary) -> bool:
+	var pf := str(Scenario.ai_say(N, "prefer", ""))
+	return pf == "cav" or (pf != "" and g.DSTATS.get(pf, {}).get("cav", false))
 
 
 static func rng_forge(g: Game, o: int) -> bool:
@@ -2685,7 +2736,8 @@ static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, dif
 	var pose := str(Scenario.ai_say(N, "posture", "normal"))   # (0.47.9: a scenario's behavior)
 	var want: Array = Scenario.ai_say(N, "want", [])
 	if pose != "normal":
-		offense = pose == "attack"
+		offense = pose in ["attack", "counter"]
+	var open := enemies.filter(func(f): return not g.war_shield(f, N.id) and (pose != "counter" or my_pow > army_power(g, f) * 1.25))   # (0.47.17: whose land it can occupy, and dares to)
 	for p in g.buildings:
 		if not d.has(p):
 			continue
@@ -2696,7 +2748,7 @@ static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, dif
 				goals.append([p, 0.0])
 			elif g.occ.has(p) and not f:
 				goals.append([p, 1.0])
-		elif offense and enemies.has(b.owner) and g.occ.get(p, 0) != N.id:
+		elif offense and open.has(b.owner) and not (g.occ.has(p) and g.takeable(p, N.id)) and Scenario.may_take(g, N.id, p):
 			var f2: float = foe_in.call(p) + gar_strength(g, p, enemies)
 			if f2 <= st * 0.9:
 				goals.append([p, 0.5 if want.has(p) else 1.5 if b.stage == 2 else 2.0])
@@ -2753,7 +2805,7 @@ static func war_goal_v100(g: Game, N: Dictionary, a: Dictionary, enemies: Array)
 			if not g.occ.has(p):
 				continue
 			w = 0.0
-		elif enemies.has(b.owner) and g.occ.get(p, 0) != N.id:
+		elif enemies.has(b.owner) and not (g.occ.has(p) and g.takeable(p, N.id)) and not g.war_shield(b.owner, N.id) and Scenario.may_take(g, N.id, p):
 			w = 0.5 if b.stage == 2 else 1.0 if b.stage == 1 else 2.0
 		else:
 			continue

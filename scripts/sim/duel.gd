@@ -759,7 +759,7 @@ static func _falls(g: Game, b: Dictionary, C: Dictionary, _F: Dictionary, now: f
 			a.troops.erase(k)
 		if a.get("monster") != null:
 			g.monster_loot(a, k, b)
-			if a.get("primal", false) and g.quests_on:
+			if a.get("primal", false) and g.quests_on and not a.get("placed", false):   # (0.47.17: a mission's own creatures drop only what the mission gives them)
 				Quests.beast_fell(g, a, b)
 		if str(a.get("drop", "")) != "" and g.troop_count(a) <= 0:   # (0.45.1: a scenario's gang drops what it carried)
 			Quests.gang_dropped(g, a, b)
@@ -772,6 +772,7 @@ static func _falls(g: Game, b: Dictionary, C: Dictionary, _F: Dictionary, now: f
 				b.down[str(a.id)] = {}
 			b.down[str(a.id)][k] = int(b.down[str(a.id)].get(k, 0)) + 1
 		b.lost[int(a.owner)] = b.lost.get(int(a.owner), 0) + 1
+		g.note_lost(int(a.owner), k)
 		if int(a.owner) == g.ME or b.get("start", {}).has(g.ME):
 			g.sfx("bat_fall", b.prov)
 

@@ -598,6 +598,11 @@ func _wall(i: int) -> void:
 	var gcol := Color(game.player_info(ctl).color) if ctl else Color("#3f72d9")
 	if not _px_gate(a, b, gcol, wk, game.race(int(wo)) if wo != null and int(wo) > 0 else ""):
 		_gate(a, b, gcol)
+	if ctl:   # 0.47.17: whose gate it is: a strip in the nation's two colors under it
+		var gm := (a + b) / 2 + Vector2(0, 14)
+		_c.draw_rect(Rect2(gm - Vector2(31, 2), Vector2(62, 15)), Color("#1d1a22"))
+		_c.draw_rect(Rect2(gm - Vector2(29, 0), Vector2(58, 11)), gcol)
+		_c.draw_rect(Rect2(gm + Vector2(-29, 8), Vector2(58, 3)), Color(game.secondary_of(ctl)))
 	if game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):
 		var w := _wall_hp_shown(i)
 		if w.x < w.y - 0.01:

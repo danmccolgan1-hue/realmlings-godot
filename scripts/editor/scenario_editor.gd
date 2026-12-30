@@ -2495,6 +2495,16 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 	pm.tooltip_text = "It trains no more soldiers at this Army Power, at war too, and starts again when it falls below. What it has stays: soldiers from triggers and better gear can take it higher. 0: no limit"
 	pm.value_changed.connect(func(x): put.call("power_max", int(x)))
 	_row(v, "Army Power at most", pm)
+	var mine: Array = sc.computers.filter(func(c): return str(c.get("behavior", "")) == B.id or B.id == "").map(func(c): return c.race)   # (0.47.17)
+	var pf: Array = Scenario.PREFERS + sc.designs.filter(func(d): return mine.is_empty() or mine.has(d.race) or B.prefer == d.id).map(func(d): return [d.id, d.name])
+	var po := _options(pf, B.prefer, func(x): put.call("prefer", x))
+	po.tooltip_text = "About three in four of the soldiers it trains. Riders, Ogres and Champions need their research: it builds the Stable (or Ogre Cave) beside its Barracks itself"
+	_row(v, "Trains mostly", po)
+	var sf := _check("Stays out of its enemies' home country", 14)
+	sf.tooltip_text = "In a war it doesn't go for swamp when it isn't a Swampling nation (nor the others' home terrain), unless it held that province before"
+	sf.button_pressed = B.stay_off
+	sf.toggled.connect(func(on): put.call("stay_off", on))
+	v.add_child(sf)
 	var ls := _spin(0, 99, B.lose)   # (0.47.12)
 	ls.tooltip_text = "Whoever beats it, it gives up at most this many provinces in one peace. Its capital only goes with its last ones. 0: no limit"
 	ls.value_changed.connect(func(x): put.call("lose", int(x)))

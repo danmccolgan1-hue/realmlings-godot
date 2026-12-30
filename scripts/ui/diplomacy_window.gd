@@ -598,6 +598,7 @@ func _detail_player(o: int) -> VBoxContainer:
 	if not game.at_war(Game.LOCAL, o) and not game.allied(Game.LOCAL, o):
 		var dc: Dictionary = game.W("declareCost")
 		gd.add_child(_act(o, "declare", "war", "Declare war", game.declare_why(Game.LOCAL, o), "−%s" % UiKit.cost_line(dc), true))
+		_cobs(v, o)
 	# Send Message
 	v.add_child(_sec("Send a message (%d gold)" % Game.MSG_COST.gold))
 	var mr := HBoxContainer.new()
@@ -747,6 +748,34 @@ func _facts(o: int) -> GridContainer:
 
 # ------------------------------------------------------------------ the war and its peace terms
 
+## 0.47.17: the allies that would join o's side, each with a box: fight them as a full enemy too (a co-belligerent).
+var cobs := {}
+
+func _joiners(o: int) -> Array:
+	var me: int = Game.LOCAL
+	return game.allies_of(o).filter(func(j): return j != me and not game.allied(me, j) and not game.at_war(me, j) and not Scenario.peaceful(game, j, me) and not Scenario.asleep(game, j))
+
+
+func _cob_list(o: int) -> Array:
+	return _joiners(o).filter(func(j): return cobs.get(o, {}).get(j, false))
+
+
+func _cobs(v: VBoxContainer, o: int) -> void:
+	for j in _joiners(o):
+		var cb := CheckBox.new()
+		cb.text = "Fight their ally, the %s, as a full enemy too" % game.player_info(j).name
+		cb.button_pressed = cobs.get(o, {}).get(j, false)
+		cb.focus_mode = Control.FOCUS_NONE
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			cb.add_theme_color_override(k, UiKit.INK)
+		cb.tooltip_text = UiKit.wrap("Ticked: you can occupy their provinces and take them in a peace of their own, and they can do the same to you. Not ticked: a Proxy War, where neither can. No further cost.")
+		cb.toggled.connect(func(on):
+			if not cobs.has(o):
+				cobs[o] = {}
+			cobs[o][j] = on)
+		v.add_child(cb)
+
+
 func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
@@ -760,6 +789,11 @@ func _war_block(o: int, w: Dictionary) -> VBoxContainer:
 			else "They joined to defend their ally%s. Their provinces can't be occupied; they leave the war at 100 exhaustion." % ((", the " + game.player_info(def).name) if def else ""), 14))
 		v.add_child(_bar(e / 100.0, DOWN, "%s exhaustion %d / 100" % ["Your" if mine else "Their", e]))
 		v.add_child(_note("+%d for every 1%% of the army's value lost; +%d if a third nation declares war on %s. At 100: white peace." % [Game.DIPL.exhPer, Game.DIPL.exhDeclare, "you" if mine else "them"], 12))
+		var fb := _plain_btn("Make it a full war (−%s)" % UiKit.cost_line(game.W("declareCost")), func():   # (0.47.17)
+			game.do("full_war", [o])
+			key = "")
+		fb.tooltip_text = UiKit.wrap("You can then occupy their provinces and take them in a peace of their own, whatever happens in the other war. They can do the same to you.")
+		v.add_child(fb)
 		return v
 	var s := game.warscore(w, Game.LOCAL)
 	v.add_child(_sec("War"))
@@ -1192,6 +1226,7 @@ func _actions(o: int) -> VBoxContainer:
 	if not game.at_war(Game.LOCAL, o) and not game.allied(Game.LOCAL, o):
 		var dc: Dictionary = game.W("declareCost")
 		gd.add_child(_act(o, "declare", "war", "Declare war", game.declare_why(Game.LOCAL, o), "−%s. −200 opinion with them, for good" % UiKit.cost_line(dc), true))
+		_cobs(v, o)
 	if bribe_o == o:
 		v.add_child(_sec("Bribe the %s (%d gold) to attack…" % [game.player_info(o).name, DL.bribe.gold]))
 		var ts := game.bribe_targets(o)
@@ -1262,6 +1297,9 @@ func _act(o: int, act: String, icon: String, name: String, why: String, ok: Stri
 				return
 			if act == "bribe":
 				bribe_o = 0 if bribe_o == o else o
+			elif act == "declare" and not _cob_list(o).is_empty():   # (0.47.17)
+				game.do("declare_war_with", [o, _cob_list(o)])
+				cobs.erase(o)
 			else:
 				game.do("dx_act", [act, o])
 			key = "")

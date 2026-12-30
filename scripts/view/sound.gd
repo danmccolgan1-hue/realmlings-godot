@@ -17,7 +17,7 @@ const SFX_FILES := {
 	"storm_howl": 0.75, "storm_shriek": 0.75, "storm_front": 0.75,   # 0.47.15: high winds for the missions (tools/audio/synth_storms.py)
 	"ui_click": 0.35, "ui_panel": 0.68, "ui_error": 0.37,
 	"bld_work": 0.46, "bld_done": 1.00, "bld_outpost": 1.00,
-	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.29, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
+	"bat_loop": 0.56, "bat_blades": 0.40, "bat_wall": 0.2, "bat_fall": 0.42, "bat_win": 0.69, "bat_lose": 0.52,
 	"war_declare": 0.60, "war_alarm": 0.56, "war_peace": 0.67, "war_fort_win": 0.78, "war_fort_lose": 0.68,
 	"pr_research": 0.50, "pr_research_magic": 0.60, "pr_trained": 0.51, "pr_survey": 0.84,
 	"mg_life": 0.48, "mg_death": 0.56, "mg_arcane": 0.41, "mg_rift": 0.62, "mg_risen": 1.00, "mg_school": 0.58,

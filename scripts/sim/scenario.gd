@@ -750,6 +750,7 @@ static func place_mob(g: Game, p: int, monster: String, troops: Dictionary, n: i
 		if not GameData.c("MONSTERS").has(monster):
 			return null
 		a = g.spawn_monster(p, monster, maxi(1, n))
+		a.placed = true   # (0.47.17: it drops what the scenario gives it, nothing of its kind's own)
 		if Quests.BEASTS.has(monster):
 			a.primal = true
 	else:
@@ -874,7 +875,10 @@ const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_b
 ## 0.47.9: what an AI behavior (sc.behaviors) can say, besides what the effects above do: [[id, what the editor shows]].
 const LEVELS := [["none", "None at all"], ["low", "Low"], ["normal", "Normal"], ["high", "High"]]
 const PRIOS := [["expand", "Expansion"], ["economy", "Economy"], ["army", "Army"], ["research", "Research"]]
-const POSTURES := [["normal", "By its difficulty"], ["defend", "Defends its own land only"], ["attack", "Goes on the attack"]]
+const POSTURES := [["normal", "By its difficulty"], ["defend", "Defends its own land only"], ["attack", "Goes on the attack"],
+	["counter", "Defends, and strikes back when stronger"]]   # (0.47.17: against each enemy whose Army Power is well below its own)
+## 0.47.17: which soldiers a computer nation mostly trains; or one of the scenario's own (its id).
+const PREFERS := [["", "A usual mix"], ["cav", "Riders, Ogres or Champions"], ["inf", "Foot soldiers"], ["rng", "Ranged soldiers"]]
 ## 0.47.9: the diplomatic actions a trigger can prohibit (Scenario.lock_why).
 const ACTS := [["ally_end", "Ending their alliance"], ["ally", "Making an alliance"], ["declare", "Declaring war"], ["join", "Joining a war against them"],
 	["peace", "Making peace"], ["proclaim", "Proclaiming or renouncing an enemy"], ["gift", "Gifts"], ["flirt", "Flirting"], ["growl", "Growling"], ["bribe", "Bribes"],
@@ -1354,7 +1358,7 @@ static func ai_say(N: Dictionary, k: String, dflt):
 static func apply_behavior(g: Game, N: Dictionary, B: Dictionary) -> void:
 	var told := told_enemy(g, N.id)
 	N.orders = {"ai": {"id": B.id, "prio": B.prio.duplicate(), "max": B.max, "want": B.want.duplicate(), "avoid": B.avoid.duplicate(), "war_at": B.war_at, "posture": B.posture,
-		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more, "power_max": B.power_max}}
+		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more, "power_max": B.power_max, "prefer": B.prefer, "stay_off": B.stay_off}}
 	N.warPlan = null
 	if B.ai != "":
 		_give_order(g, N, {"kind": "plays_as", "what": B.ai})
@@ -1382,6 +1386,7 @@ static func behavior(b: Dictionary) -> Dictionary:
 		"guard": int(b.get("guard", -1)), "stances": {}, "attacks": {}, "war_at": int(b.get("war_at", 0)), "posture": str(b.get("posture", "normal")),
 		"demand": str(b.get("demand", "normal")), "help": b.get("help", []).map(func(n): return int(n)),
 		"solo": bool(b.get("solo", false)), "lose": int(b.get("lose", 0)), "lose_more": int(b.get("lose_more", 0)),
+		"prefer": str(b.get("prefer", "")), "stay_off": bool(b.get("stay_off", false)),   # (0.47.17)
 		"power_max": int(b.get("power_max", 0))}   # (0.47.15: trains no more soldiers at this Army Power; 0: no limit)
 	for k in PRIOS:
 		out.prio[k[0]] = str(b.get("prio", {}).get(k[0], "normal"))
@@ -1682,6 +1687,29 @@ static func loss_cap(g: Game, o: int) -> int:
 		return -1
 	var n := int(ai_say(g.nations[o], "lose", 0))
 	return -1 if n <= 0 else n + int(ai_say(g.nations[o], "lose_more", 0)) * int(g.scn_run.get("losses", {}).get(str(o), 0))
+
+
+## 0.47.17: whether nation o goes for province p in a war: not, by its behavior ("stay_off"), into another race's home country
+## (a Swampling's swamp) that it never held itself.
+static func may_take(g: Game, o: int, p: int) -> bool:
+	if not g.nations.has(o) or not bool(ai_say(g.nations[o], "stay_off", false)):
+		return true
+	var rc := g.race(o)
+	var ter := str(g.G.provs[p].terrain)
+	if ter == Races.HOME[rc] or not Races.HOME.values().has(ter) or g.nation_of(p) == o:
+		return true
+	if ter == Races.HOME["wood"] and g.race(g.nation_of(p)) != "wood":   # (a forest is nobody's in a war without Woodlings)
+		return true
+	return g.scn_run.get("held", {}).get(str(o), []).any(func(q): return int(q) == p)
+
+
+static func note_held(g: Game, o: int, p: int) -> void:
+	if not g.scn_run.has("held"):
+		g.scn_run.held = {}
+	var L: Array = g.scn_run.held.get(str(o), [])
+	if not L.has(p):
+		L.append(p)
+	g.scn_run.held[str(o)] = L
 
 
 static func lost_land(g: Game, o: int) -> void:

@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.16)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.17)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,17 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-30: 0.47.17 (Daniel's list after playing Realm_3A)
+- `Game.full_war(foe)` turns a Proxy War into a war of its own (declareCost), `declare_war_with(foe, [allies])` does so at the
+  declaration (boxes under Declare war). `war_lead(f, o)`: whom f fights o for; `war_shield` = `proxy_shield` also for helpers. A
+  computer helper's occupation goes to the one it helps; `takeable` lets a winner take what a computer ally occupies.
+- `note_lost` fills `dipl.lost`, which nothing wrote: exhaustion was always 0. `EXH_ARMY_MIN` 600 for a joiner without an army.
+- Behaviors: `prefer` ("", cav, inf, rng or a design id; `Ai.favorite`: 3 in 4, saves up for it at war, builds a Stable by its
+  Barracks), `stay_off` (`Scenario.may_take`; land it held before is in `scn_run.held`), posture `counter` (strikes enemies whose
+  Army Power x 1.25 is below its own).
+- Missions: no fort opinion, no big-ally fear, `placed` creatures give no loot or hides. Minimap pings (`ping_sources`), army
+  colors, gate strip in `MapView._wall`. `bat_wall.mp3` from `tools/audio/synth_wall.py`, every 2.8 s.
 
 ## 2026-12-30: 0.47.16 (mission timers)
 - Mission timers follow `g.t` (`scn_run.at`): single player steps once a frame, not every STEP, so nothing in `Scenario.step` may
