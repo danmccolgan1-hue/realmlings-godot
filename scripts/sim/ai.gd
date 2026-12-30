@@ -1903,6 +1903,18 @@ static func unit_limit(g: Game, N: Dictionary, kind: String) -> int:
 	return GameData.c("UNIT_LIMIT")[kind] + rep(N, "rep-masons" if kind == Game.MASON else "rep-wayfinders")
 
 
+## 0.47.15: whether nation N has the most Army Power its scenario's behavior lets it train up to (what is in training counts as
+## an average soldier). It keeps what it has: better gear or a trigger's soldiers can still take it past the limit.
+static func at_power_max(g: Game, N: Dictionary) -> bool:
+	var most := int(Scenario.ai_say(N, "power_max", 0))
+	if most <= 0:
+		return false
+	var men := g.soldier_count(N.id)
+	var have := float(g.nation_shown_power(N.id))
+	var each := have / men if men > 0 else 60.0
+	return have + each * N.queue.filter(func(q): return is_military(g, q.kind)).size() >= most
+
+
 static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 	var st: Dictionary = N.stock
 	var cap := g.capital_of(N.id)
@@ -1916,7 +1928,8 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 				pay(st, g.unit_defs[kind].cost)
 				N.queue.append({"kind": kind, "prov": cap, "t0": g.t})
 				break
-	if N.school != null:
+	var full := at_power_max(g, N)
+	if N.school != null and not full:
 		var towers := []
 		for pe in extra_list(g, N):
 			if pe[1].type == "magetower" and not busy_at(N, pe[0]):
@@ -1925,7 +1938,7 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 		if not towers.is_empty() and mages(g, N) < 1 + (1 if has(g, N, "apprentice") else 0) + rep(N, "rep-magecap") and can_pay(st, mc) and (N.income.food >= 2 or (N.stock.food > 300 and N.income.food >= 0) or not mages(g, N)):
 			pay(st, mc)
 			N.queue.append({"kind": Game.MAGE, "prov": towers[0], "t0": g.t})
-	if P.get("noArmy", false):   # (0.47.9)
+	if P.get("noArmy", false) or full:   # (0.47.9)
 		return
 	var nq: int = N.queue.filter(func(q): return is_military(g, q.kind)).size()
 	var soldiers := g.soldier_count(N.id) + nq

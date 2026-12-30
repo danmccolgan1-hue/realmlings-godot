@@ -1351,7 +1351,7 @@ static func ai_say(N: Dictionary, k: String, dflt):
 static func apply_behavior(g: Game, N: Dictionary, B: Dictionary) -> void:
 	var told := told_enemy(g, N.id)
 	N.orders = {"ai": {"id": B.id, "prio": B.prio.duplicate(), "max": B.max, "want": B.want.duplicate(), "avoid": B.avoid.duplicate(), "war_at": B.war_at, "posture": B.posture,
-		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more}}
+		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more, "power_max": B.power_max}}
 	N.warPlan = null
 	if B.ai != "":
 		_give_order(g, N, {"kind": "plays_as", "what": B.ai})
@@ -1378,7 +1378,8 @@ static func behavior(b: Dictionary) -> Dictionary:
 		"max": int(b.get("max", 0)), "want": b.get("want", []).map(func(p): return int(p)), "avoid": b.get("avoid", []).map(func(p): return int(p)),
 		"guard": int(b.get("guard", -1)), "stances": {}, "attacks": {}, "war_at": int(b.get("war_at", 0)), "posture": str(b.get("posture", "normal")),
 		"demand": str(b.get("demand", "normal")), "help": b.get("help", []).map(func(n): return int(n)),
-		"solo": bool(b.get("solo", false)), "lose": int(b.get("lose", 0)), "lose_more": int(b.get("lose_more", 0))}   # (0.47.12)
+		"solo": bool(b.get("solo", false)), "lose": int(b.get("lose", 0)), "lose_more": int(b.get("lose_more", 0)),
+		"power_max": int(b.get("power_max", 0))}   # (0.47.15: trains no more soldiers at this Army Power; 0: no limit)
 	for k in PRIOS:
 		out.prio[k[0]] = str(b.get("prio", {}).get(k[0], "normal"))
 	for n in b.get("stances", {}):

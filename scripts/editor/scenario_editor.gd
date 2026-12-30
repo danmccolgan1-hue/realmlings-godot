@@ -2490,6 +2490,11 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 	_row(v, "War threshold %", wa)
 	_row(v, "In a war", _options(Scenario.POSTURES, B.posture, func(x): put.call("posture", x)))
 	_row(v, "At 100 warscore", _options(Scenario.DEMANDS, B.demand, func(x): put.call("demand", x)))
+	var pm := _spin(0, 100000, B.power_max)   # (0.47.15)
+	pm.step = 100
+	pm.tooltip_text = "It trains no more soldiers at this Army Power, at war too, and starts again when it falls below. What it has stays: soldiers from triggers and better gear can take it higher. 0: no limit"
+	pm.value_changed.connect(func(x): put.call("power_max", int(x)))
+	_row(v, "Army Power at most", pm)
 	var ls := _spin(0, 99, B.lose)   # (0.47.12)
 	ls.tooltip_text = "Whoever beats it, it gives up at most this many provinces in one peace. Its capital only goes with its last ones. 0: no limit"
 	ls.value_changed.connect(func(x): put.call("lose", int(x)))

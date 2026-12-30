@@ -8,6 +8,7 @@ func run() -> Array:
 	_storm(errs)
 	_free(errs)
 	_sound(errs)
+	_power(errs)
 	return errs
 
 
@@ -77,3 +78,24 @@ func _sound(errs: Array) -> void:
 			errs.append("sound: %s has no file" % x[0])
 	if Sound.mission_stream("own:nothing.mp3")[0] != null:
 		errs.append("sound: one that isn't there")
+
+
+func _power(errs: Array) -> void:   # (the same nation with and without a limit, 6 minutes on)
+	var got := []
+	for most in [0, 600]:
+		var sc := TestV04712.new()._mission(8, {"behaviors": [{"id": "b1", "power_max": most, "prio": {"army": "high"}, "attacks": {"0": {"type": "never"}}}]})
+		sc.computers[0].behavior = "b1"
+		sc = Scenario.normalize(sc)
+		var g := Scenario.start(sc)
+		g.started = true
+		var o: int = g.scn.slots[2]
+		Scenario.place_building(g, o, sc.computers[0].start, "barracks", true)
+		var top := 0
+		while g.t < 360.0:
+			g.paused = false
+			g.nations[o].stock = {"gold": 500, "wood": 500, "food": 500}
+			g.step_fixed()
+			top = maxi(top, g.nation_shown_power(o))
+		got.append(top)
+	if got[0] < 1000 or got[1] > 720 or got[1] < 400:
+		errs.append("power: at most %s" % [got])

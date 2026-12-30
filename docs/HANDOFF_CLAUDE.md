@@ -13,6 +13,7 @@ pictures for social media. Details by topic below.
 - Effects `storm` (player, what: terrain, type: all | land | units; capital spared), `free` (out of `scn_run.jail`; `imprison` now
   also locks up the leader of a nation that is gone), `sound` (`Sound.mission_sounds`, `play_mission`; "own:<file>" is
   scenarios/sounds/<file>). Winds `storm_howl`, `storm_shriek`, `storm_front` from `tools/audio/synth_storms.py`: Daniel picks one.
+- Behavior `power_max` ("Army Power at most", 2026-12-30): `Ai.at_power_max` stops training soldiers and mages; nothing is disbanded.
 - `tests/test_v04715.gd`.
 
 ## 2026-12-29: 0.47.14 (editor crash while typing)
