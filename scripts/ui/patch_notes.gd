@@ -9,7 +9,7 @@ const PORT_NOTES := [
 		["War", "When you declare war you can choose to fight an ally of theirs as a full enemy too, or turn a Proxy War into a full war later: you can then occupy their provinces and take them in a peace of their own."],
 		["War", "What a computer ally occupies no longer blocks you: you can demand it, and an ally who came to help you occupies for you."],
 		["War", "Fixed: Proxy War exhaustion never rose. Soldiers lost now count."],
-		["Map", "The minimap shows each army in its nation's color, and rings where battles are fought, walls are torn down and Shockwaves strike. Every gate shows the colors of the nation that holds it."],
+		["Map", "The minimap shows each army in its nation's color, and rings where battles are fought, walls are torn down and Shockwaves strike. Every gate flies flags in the color of the nation that holds it."],
 		["Sound", "Tearing down a wall: 18 new sounds of falling stones, one at random every 5 to 10 seconds."],
 		["Missions", "Forts on the border no longer offend anyone, and a mission's creatures drop only what the mission gives them."],
 		["Editor", "AI behaviors: Trains mostly (riders, Ogres, ranged or a soldier of your own), Defends and strikes back when stronger, and Stays out of its enemies' home country."]]},

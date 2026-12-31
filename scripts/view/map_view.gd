@@ -352,8 +352,12 @@ func _px_wall(a: Vector2, b: Vector2, f: float, kind: String, cracked: bool, rac
 	at.sort_custom(func(p, q): return p.y < q.y)
 	var crk = Art.get_sprite("walls", "common", "stone_cracked.png")
 	var rub = Art.get_sprite("walls", "common", "rubble.png")
+	var arch := own and f >= 1.0 and kind == "stone" and Art.get_sprite("walls", race, "gate_stone_front.png") != null
+	var mid := (a + b) / 2
 	for k in at.size():
 		var x: Vector2 = at[k]
+		if arch and absf(x.x - mid.x) < 13 and x.y - mid.y > -30 and x.y - mid.y < 6:   # (0.47.17: nothing stands in the open arch)
+			continue
 		var sp = piece
 		if cracked and (int(x.x * 0.13 + x.y * 0.07) % 3) == 0:
 			sp = crk if kind == "stone" and level and crk != null else rub
@@ -598,11 +602,6 @@ func _wall(i: int) -> void:
 	var gcol := Color(game.player_info(ctl).color) if ctl else Color("#3f72d9")
 	if not _px_gate(a, b, gcol, wk, game.race(int(wo)) if wo != null and int(wo) > 0 else ""):
 		_gate(a, b, gcol)
-	if ctl:   # 0.47.17: whose gate it is: a strip in the nation's two colors under it
-		var gm := (a + b) / 2 + Vector2(0, 14)
-		_c.draw_rect(Rect2(gm - Vector2(31, 2), Vector2(62, 15)), Color("#1d1a22"))
-		_c.draw_rect(Rect2(gm - Vector2(29, 0), Vector2(58, 11)), gcol)
-		_c.draw_rect(Rect2(gm + Vector2(-29, 8), Vector2(58, 3)), Color(game.secondary_of(ctl)))
 	if game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):
 		var w := _wall_hp_shown(i)
 		if w.x < w.y - 0.01:

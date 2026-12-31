@@ -35,18 +35,18 @@
   },
   "gate_stone_front.png": {
    "w": 60,
-   "h": 62,
+   "h": 100,
    "ax": 30.0,
-   "ay": 57,
-   "scale": 2.9,
+   "ay": 95,
+   "scale": 1.6,
    "pixel": true
   },
   "gate_stone_diag.png": {
-   "w": 54,
-   "h": 79,
+   "w": 75,
+   "h": 100,
    "ax": 27.0,
-   "ay": 70,
-   "scale": 2.9,
+   "ay": 94,
+   "scale": 1.6,
    "pixel": true
   },
   "tower.png": {
@@ -55,6 +55,22 @@
    "ax": 36.0,
    "ay": 100,
    "scale": 3.2727,
+   "pixel": true
+  },
+  "gate_stone_diag_flag.png": {
+   "w": 75,
+   "h": 100,
+   "ax": 27.0,
+   "ay": 94,
+   "scale": 1.6,
+   "pixel": true
+  },
+  "gate_stone_front_flag.png": {
+   "w": 60,
+   "h": 100,
+   "ax": 30.0,
+   "ay": 95,
+   "scale": 1.6,
    "pixel": true
   }
  }
