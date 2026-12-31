@@ -12,6 +12,7 @@ const PORT_NOTES := [
 		["Missions", "Fixed: research a mission bans could be on offer at the start, or a place on the list was empty."],
 		["War", "Diplomacy shows how exhausted an ally is in the wars where it helps."],
 		["Editor", "Spawn a gang: \"Looks like\" a nation (its colors and flag), and soldiers spawned where the same gang stands join it, so slingers shoot from the back."],
+		["Editor", "AI behavior \"With its allies\": nations told so gather, count their armies as one and attack together, as one great army or near each other to converge."],
 		["Editor", "AI behavior \"Never keeps its enemies' home country\" (was \"Stays out of\"): the nation now occupies it in a war for the warscore, but doesn't take it in the peace."]]},
 	{"v": "Godot 0.47.17", "date": "December 30, 2026", "items": [
 		["War", "When you declare war you can choose to fight an ally of theirs as a full enemy too, or turn a Proxy War into a full war later: you can then occupy their provinces and take them in a peace of their own."],

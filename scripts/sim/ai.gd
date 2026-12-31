@@ -2501,10 +2501,15 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 	if not calls.is_empty():
 		enemies = g.enemies_of(N.id)
 	var all_st := g.raw_strength(armies(g, N)) if not calls.is_empty() else 0.0
+	var pack := pack_of(g, N, enemies)   # (0.47.18: "Attacks together with its allies")
 	for a in armies(g, N):
 		if a.get("battle") != null:
 			var foes := g.units.filter(func(v): return v.kind == "army" and is_same(v.get("battle"), a.battle) and v.owner != N.id and not v.get("retreating", false))
-			if g.raw_strength([a]) < 0.35 * g.raw_strength(foes) and g.retreat_to(a) >= 0:
+			var ours := [a]
+			if str(Scenario.ai_say(N, "together", "")) != "":   # (0.47.18: beside its allies it counts them too)
+				ours += foes.filter(func(v): return g.allied(N.id, v.owner))
+				foes = foes.filter(func(v): return not g.allied(N.id, v.owner))
+			if g.raw_strength(ours) < 0.35 * g.raw_strength(foes) and g.retreat_to(a) >= 0:
 				g.retreat(a)
 			continue
 		if a.get("retreating", false) or a.get("exiting", false) or a.get("retreatHome", false):
@@ -2525,6 +2530,8 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 			var tgt := goal if goal >= 0 else cap
 			if tgt >= 0 and a.prov != tgt and not (a.moving and a.get("final", -1) == tgt):
 				g.order(a, tgt, true)
+			continue
+		if not pack.is_empty() and pack_send(g, a, pack):
 			continue
 		if a.moving and a.get("aiPlanT", -INF) > now - 5:
 			continue
@@ -2604,6 +2611,260 @@ static func bandit_goal(g: Game, N: Dictionary, a: Dictionary) -> int:
 			bd = d[p]
 			best = p
 	return best
+
+
+# ================================================================================================================
+# 0.47.18: "Attacks together with its allies" (a behavior's "together"). The nations told so, allied and at war with the same
+# enemy, share a plan (scn_run.packs): they gather ("gather") in one province of theirs near that enemy, and when most have
+# come and are strong enough for something, march ("march") province by province: "at" is where they are now, "goal" what
+# they go for. "stack": all in one province. "near": each at a place of its own next to the others; they take weak provinces
+# apart and all go in at once where the enemy is strong.
+const PACK_READY := 0.75     # (they leave when this part of their strength has gathered,
+const PACK_WAIT := 300.0     # or after this long, with at least PACK_LATE of it)
+const PACK_LATE := 0.4
+const PACK_LEG := 60.0       # (how long the others wait for the slowest in each province)
+const PACK_SURE := 0.9       # (they go for what is at most this part of their own strength)
+
+
+static func pack_members(g: Game, o: int, foe: int, mode: String) -> Array:
+	var out := [o]
+	var i := 0
+	while i < out.size():
+		for x in g.allies_of(out[i]):
+			if not out.has(x) and g.nations.has(x) and g.nations[x].alive and g.at_war(x, foe) and str(Scenario.ai_say(g.nations[x], "together", "")) == mode \
+					and not g.nations[x].get("orders", {}).get("dormant", false):
+				out.append(x)
+		i += 1
+	out.sort()
+	return out
+
+
+## The plan nation N shares with its allies now; {}: it has none to fight beside.
+static func pack_of(g: Game, N: Dictionary, enemies: Array) -> Dictionary:
+	var mode := str(Scenario.ai_say(N, "together", ""))
+	if mode == "" or enemies.is_empty() or g.scn_run.is_empty():
+		return {}
+	var team := []
+	var foe := 0
+	var es := enemies.duplicate()
+	es.sort()
+	for f in es:
+		var M := pack_members(g, N.id, f, mode)
+		if M.size() > 1 and M.size() > team.size():
+			team = M
+			foe = f
+	if team.is_empty():
+		return {}
+	if not g.scn_run.has("packs"):
+		g.scn_run.packs = {}
+	var key := "%s %d %d" % [mode, foe, team[0]]
+	var P = g.scn_run.packs.get(key)
+	if P == null or g.t - float(P.seen) > 30.0:
+		P = {"stage": "gather", "t0": g.t, "meet": -1, "goal": -1, "at": -1, "leg": g.t, "next": g.t, "ids": [], "dst": {}, "s0": 0.0, "seen": g.t}
+		g.scn_run.packs[key] = P
+	P.seen = g.t
+	if g.t >= float(P.next):
+		P.next = g.t + 2.0
+		_pack_think(g, P, team, foe, mode)
+	return P
+
+
+static func _pack_think(g: Game, P: Dictionary, team: Array, foe: int, mode: String) -> void:
+	var L: Array = g.units.filter(func(u): return u.kind == "army" and team.has(u.owner) and g.troop_count(u) > 0 and not u.get("retreating", false) and not u.get("exiting", false))
+	if L.is_empty():
+		return
+	var total := g.raw_strength(L)
+	var lead: Dictionary = L[0]
+	for u in L:
+		if g.raw_strength([u]) > g.raw_strength([lead]):
+			lead = u
+	var X := {"team": team, "foe": foe, "lead": lead, "stacks": {}, "home": str(Scenario.ai_say(g.nations[lead.owner], "posture", "normal")) == "defend"}
+	for v in g.units:
+		if v.kind == "army" and g.troop_count(v) > 0 and not team.has(v.owner) and g.at_war(v.owner, lead.owner) and not v.get("retreating", false):
+			X.stacks[v.prov] = X.stacks.get(v.prov, 0.0) + g.raw_strength([v])
+	var ids: Array = P.ids.map(func(x): return int(x))
+	if str(P.stage) == "march":
+		var band := L.filter(func(u): return ids.has(int(u.id)))
+		var s := g.raw_strength(band)
+		if band.is_empty() or s < float(P.s0) * 0.5:
+			_pack_gather(g, P)
+		else:
+			# those who came to the meeting place since then follow once they are worth it
+			var late := L.filter(func(u): return not ids.has(int(u.id)) and not u.moving and u.get("battle") == null and (int(u.prov) == int(P.meet) or (mode == "near" and _next_to(g, int(u.prov), int(P.meet)))))
+			if not late.is_empty() and g.raw_strength(late) >= s * 0.15:
+				ids += late.map(func(u): return int(u.id))
+				band += late
+				s = g.raw_strength(band)
+				P.s0 = maxf(float(P.s0), s)
+			P.ids = ids
+			if int(P.goal) < 0 or not _pack_wants(g, X, int(P.goal)) or _pack_need(g, X, int(P.goal)) > s * PACK_SURE:
+				var gl := _pack_goal(g, X, s, int(P.at))
+				if gl != int(P.goal):
+					P.goal = gl
+					P.dst = {}
+			if int(P.goal) < 0:
+				_pack_gather(g, P)
+			elif not band.any(func(u): return u.get("battle") != null):
+				_pack_step(g, P, X, band, s, mode)
+	if str(P.stage) == "gather":
+		var m := int(P.meet)
+		if m < 0 or not team.has(g.nation_of(m)) or g.occ.has(m) or _pack_near(g, X, m) > total * 1.2:
+			m = _pack_meet(g, X)
+			P.meet = m
+			P.dst = {}
+		if m < 0:
+			return
+		var here := L.filter(func(u): return not u.moving and u.get("battle") == null and (int(u.prov) == m or (mode == "near" and _next_to(g, int(u.prov), m))))
+		var h := g.raw_strength(here)
+		if h >= total * PACK_READY or (g.t - float(P.t0) > PACK_WAIT and h >= total * PACK_LATE):
+			var gl2 := _pack_goal(g, X, h, m)
+			if gl2 >= 0:
+				P.merge({"stage": "march", "goal": gl2, "at": m, "leg": g.t, "ids": here.map(func(u): return int(u.id)), "s0": h, "dst": {}}, true)
+	_pack_places(g, P, X, L, mode)
+
+
+static func _pack_gather(g: Game, P: Dictionary) -> void:
+	P.merge({"stage": "gather", "t0": g.t, "meet": -1, "goal": -1, "at": -1, "ids": [], "dst": {}}, true)
+
+
+static func _next_to(g: Game, p: int, q: int) -> bool:
+	return g.open_nbr[p].any(func(n): return n.q == q)
+
+
+## The enemy armies in and beside province p.
+static func _pack_near(g: Game, X: Dictionary, p: int) -> float:
+	var s: float = X.stacks.get(p, 0.0)
+	for n in g.open_nbr[p]:
+		s += X.stacks.get(n.q, 0.0)
+	return s
+
+
+static func _pack_need(g: Game, X: Dictionary, p: int) -> float:
+	return (_pack_near(g, X, p) + float(X.stacks.get(p, 0.0))) / 2.0 + gar_strength(g, p, [X.foe])
+
+
+## Whether there is still something for them to do in province p.
+static func _pack_wants(g: Game, X: Dictionary, p: int) -> bool:
+	var o := g.nation_of(p)
+	if X.team.has(o):
+		return X.stacks.has(p) or g.occ.has(p)
+	return o == X.foe and not X.home and not g.war_shield(o, X.lead.owner) and (X.stacks.has(p) or not (g.occ.has(p) and g.takeable(p, X.lead.owner)))
+
+
+static func _pack_goal(g: Game, X: Dictionary, s: float, from: int) -> int:
+	var d := g.hops_list(from if from >= 0 else int(X.lead.prov))
+	var can := reach(g, X.lead, 60)
+	var best := -1
+	var bd := INF
+	for p in g.buildings:
+		if not can.has(p) or d[p] == INF or not _pack_wants(g, X, p) or _pack_need(g, X, p) > s * PACK_SURE:
+			continue
+		var w: float = d[p] + (0.0 if X.team.has(g.nation_of(p)) else 4.5 if g.buildings[p].stage == 2 else 6.0)
+		if w < bd or (w == bd and p < best):
+			bd = w
+			best = p
+	return best
+
+
+## Where they gather: a province of theirs near the enemy's land, not too far from any of them.
+static func _pack_meet(g: Game, X: Dictionary) -> int:
+	var theirs: Array = g.provs_of(X.foe)
+	if theirs.is_empty():
+		return -1
+	var d := g.hops_list(theirs)
+	var far: Array = X.team.map(func(o): return g.hops_list(maxi(0, g.capital_of(o))))
+	var can := reach(g, X.lead, 60)
+	var best := -1
+	var bd := INF
+	for o in X.team:
+		for p in g.provs_of(o):
+			if g.occ.has(p) or d[p] == INF or not can.has(p) or _pack_near(g, X, p) > 0.0:
+				continue
+			var w: float = d[p] + 0.5 * far.map(func(h): return h[p] if h[p] != INF else 0.0).max()
+			if w < bd or (w == bd and p < best):
+				bd = w
+				best = p
+	return best
+
+
+## On the march: once the others have caught up, one province on.
+static func _pack_step(g: Game, P: Dictionary, X: Dictionary, band: Array, s: float, mode: String) -> void:
+	var at := int(P.at)
+	var goal := int(P.goal)
+	if at == goal:
+		return
+	var there := band.filter(func(u): return not u.moving and (int(u.prov) == at or (mode == "near" and _next_to(g, int(u.prov), at))))
+	if g.raw_strength(there) < s * 0.9 and g.t - float(P.leg) < PACK_LEG:
+		return
+	var d := g.hops_list(goal)
+	if d[at] == INF:   # (no open way, as through a wall: straight for it)
+		P.at = goal
+	else:
+		var nx := goal
+		var nd := INF
+		for n in g.open_nbr[at]:
+			var w: float = d[n.q] + (50.0 if n.q != goal and _pack_need(g, X, n.q) > s * PACK_SURE else 0.0) + (0.0 if g.nation_ok(X.lead, n.q) else 100.0)
+			if w < nd or (w == nd and n.q < nx):
+				nd = w
+				nx = n.q
+		P.at = nx
+	P.leg = g.t
+	P.dst = {}
+
+
+## Where each army goes now (P.dst: by its id).
+static func _pack_places(g: Game, P: Dictionary, X: Dictionary, L: Array, mode: String) -> void:
+	var march := str(P.stage) == "march"
+	var ids: Array = P.ids.map(func(x): return int(x))
+	var used := {}
+	for k in P.dst:
+		used[int(P.dst[k])] = true
+	for u in L:
+		var k := str(int(u.id))
+		var with: bool = march and ids.has(int(u.id))
+		var c: int = int(P.at) if with else int(P.meet)
+		if c < 0:
+			P.dst.erase(k)
+			continue
+		if mode != "near":
+			P.dst[k] = c
+			continue
+		if with and c == int(P.goal):
+			# at their goal: where the enemy is strong all go in at once; else each takes a weak province around it
+			var st := g.raw_strength([u])
+			if _pack_need(g, X, c) > st * PACK_SURE or X.stacks.has(c):
+				P.dst[k] = c
+				continue
+			if P.dst.has(k) and _pack_wants(g, X, int(P.dst[k])):
+				continue
+			var mine := c
+			for q in [c] + g.open_nbr[c].map(func(n): return n.q):
+				if not used.has(q) and _pack_wants(g, X, q) and _pack_need(g, X, q) <= st * PACK_SURE:
+					mine = q
+					break
+			used[mine] = true
+			P.dst[k] = mine
+		elif not P.dst.has(k):
+			var spot := c
+			for q in g.open_nbr[c].map(func(n): return n.q) + [c]:
+				if not used.has(q) and g.nation_ok(u, q) and not g.bandits_in(q) and _pack_near(g, X, q) <= g.raw_strength([u]) * PACK_SURE and (g.nation_of(q) == 0 or X.team.has(g.nation_of(q)) or g.nation_of(q) == X.foe):
+					spot = q
+					break
+			used[spot] = true
+			P.dst[k] = spot
+
+
+## Sends army a where the plan has it; false: it goes its own way.
+static func pack_send(g: Game, a: Dictionary, P: Dictionary) -> bool:
+	var to := int(P.dst.get(str(int(a.id)), -1))
+	if to < 0:
+		return false
+	if (a.moving and int(a.get("final", -1)) == to) or (not a.moving and int(a.prov) == to):
+		return true
+	var ok: bool = g.order0(a, to, true)
+	if not ok and int(P.meet) >= 0 and to != int(P.meet):
+		ok = (not a.moving and int(a.prov) == int(P.meet)) or g.order0(a, int(P.meet), true)
+	return ok
 
 
 static func stack_of(W: Dictionary, p: int) -> float:

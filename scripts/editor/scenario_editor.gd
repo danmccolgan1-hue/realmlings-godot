@@ -2489,6 +2489,9 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 	wa.value_changed.connect(func(x): put.call("war_at", int(x)))
 	_row(v, "War threshold %", wa)
 	_row(v, "In a war", _options(Scenario.POSTURES, B.posture, func(x): put.call("posture", x)))
+	var tg := _options(Scenario.TOGETHER, B.together, func(x): put.call("together", x))   # (0.47.18)
+	tg.tooltip_text = "Attacks together with its allies: those with the same setting who are at war with the same enemy count their armies as one, gather near that enemy, and march when most have come and they are strong enough. One great army: all in the same province, step by step. Near each other: each in a province of its own around the others; they take weak provinces separately and all go in at once where the enemy stands"
+	_row(v, "With its allies", tg)
 	_row(v, "At 100 warscore", _options(Scenario.DEMANDS, B.demand, func(x): put.call("demand", x)))
 	var pm := _spin(0, 100000, B.power_max)   # (0.47.15)
 	pm.step = 100

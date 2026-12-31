@@ -14,6 +14,9 @@ pictures for social media. Details by topic below.
 - `stay_off` (`Scenario.may_take`) now limits only what is taken in a peace (`connected_pick`), not where the armies go.
 - Effect "mob": `looks` (slot; `a.looks` = nation id, drawn through `Art.worn_by`: colors and flag); soldiers of the same band
   spawned where it stands join it, so ranged ones stand behind (bandits_killed counts one gang).
+- Behavior `together` ("", stack, near; `Scenario.TOGETHER`): `Ai.pack_of` / `_pack_think` / `_pack_step` / `_pack_places` /
+  `pack_send`; the shared plan is `scn_run.packs` (saved). Only nations with the same setting, allied and all at war with the
+  same enemy; an ally joins only wars declared ON its ally, so a lone attacker still comes alone unless triggers declare for both.
 - `DiplomacyWindow._ally_wars`: an ally's exhaustion in Proxy Wars.
 - `Scenario.start` draws the research offers again after bans and starting research; `war_wipe` scores for the side a helper helps
   (`war_lead`); `end_war0` ends the wars of those who `joined` one of the two against the other; `exhPer` 1 (was 2).

@@ -6,6 +6,8 @@ extends RefCounted
 
 func run() -> Array:
 	var errs := []
+	for mode in ["", "stack", "near"]:
+		_together(errs, mode)
 	var sc3: Dictionary = TestV04712.new()._mission(3)
 	var used: Array = [sc3.player.start] + sc3.computers.map(func(c): return c.start) + sc3.preset.settlements.map(func(x): return x.prov)
 	var free: Array = range(sc3.map.provinces.size()).filter(func(i): return not sc3.map.provinces[i].get("lake", false) and not used.has(i))
@@ -78,3 +80,51 @@ func run() -> Array:
 			errs.append("research: %s" % [g2.tech.gov.opts])
 			break
 	return errs
+
+
+## Two allied nations with 20 soldiers each against a third one's 25: alone neither dares; together they win, in one province
+## or side by side.
+func _together(errs: Array, mode: String) -> void:
+	var sc: Dictionary = TestV04712.new()._mission(3)
+	var used: Array = [sc.player.start] + sc.computers.map(func(c): return c.start) + sc.preset.settlements.map(func(x): return x.prov)
+	var free: Array = range(sc.map.provinces.size()).filter(func(i): return not sc.map.provinces[i].get("lake", false) and not used.has(i))
+	sc.computers.append({"race": "realm", "start": free[free.size() / 3], "leader": "", "ai": "moderate", "nation": {}})
+	sc.behaviors = [Scenario.behavior({"id": "b1", "name": "Together", "together": mode, "prio": {"expand": "none", "army": "none", "research": "none"}})]
+	sc.computers[0].behavior = "b1"
+	sc.computers[2].behavior = "b1"
+	var g := Scenario.start(Scenario.normalize(sc))
+	var me := Game.HOST
+	var a: int = g.scn.slots[2]
+	var c: int = g.scn.slots[4]
+	g.started = true
+	Scenario.effect(g, {"kind": "ally", "player": 2, "other": 4})
+	for x in [[a, 20], [c, 20]]:
+		Scenario.place_troops(g, x[0], g.capital_of(x[0]), {g.nations[x[0]].design.inf: x[1]})
+	Scenario.place_troops(g, me, g.capital_of(me), {"d-sword": 25})
+	g.new_war(a, me, null)
+	g.new_war(c, me, null)
+	var same := 0
+	var apart := 0
+	var marched := false
+	var hit := false
+	for i in 20 * 420:
+		g.paused = false
+		g.stock.food = 200.0
+		for o in [a, c]:
+			g.nations[o].stock.food = 200.0
+		g.step_fixed()
+		var P: Dictionary = g.scn_run.get("packs", {}).values()[0] if not g.scn_run.get("packs", {}).is_empty() else {}
+		if not P.is_empty() and str(P.stage) == "march":
+			marched = true
+			var d: Array = P.dst.values()
+			if d.size() > 1 and d[0] == d[1]:
+				same += 1
+			elif d.size() > 1:
+				apart += 1
+		if g.battles.any(func(b): return b.prov == g.capital_of(me)):
+			hit = true
+			break
+	if marched != (mode != "") or (mode == "stack" and (apart > 0 or not hit)) or (mode == "near" and (apart == 0 or not hit)):
+		errs.append("together '%s': marched %s, attacked %s, %d in one place, %d apart" % [mode, marched, hit, same, apart])
+	if mode != "" and marched and JSON.stringify(Game.load_text(g.save_text()).scn_run.packs) != JSON.stringify(g.scn_run.packs):
+		errs.append("together '%s': the plan is lost in a save" % mode)

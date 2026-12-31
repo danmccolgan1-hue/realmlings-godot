@@ -896,6 +896,7 @@ const PRIOS := [["expand", "Expansion"], ["economy", "Economy"], ["army", "Army"
 const POSTURES := [["normal", "By its difficulty"], ["defend", "Defends its own land only"], ["attack", "Goes on the attack"],
 	["counter", "Defends, and strikes back when stronger"]]   # (0.47.17: against each enemy whose Army Power is well below its own)
 ## 0.47.17: which soldiers a computer nation mostly trains; or one of the scenario's own (its id).
+const TOGETHER := [["", "Each nation on its own"], ["stack", "As one great army"], ["near", "Near each other, converging to attack"]]   # (0.47.18)
 const PREFERS := [["", "A usual mix"], ["cav", "Riders, Ogres or Champions"], ["inf", "Foot soldiers"], ["rng", "Ranged soldiers"]]
 ## 0.47.9: the diplomatic actions a trigger can prohibit (Scenario.lock_why).
 const ACTS := [["ally_end", "Ending their alliance"], ["ally", "Making an alliance"], ["declare", "Declaring war"], ["join", "Joining a war against them"],
@@ -1376,7 +1377,7 @@ static func ai_say(N: Dictionary, k: String, dflt):
 static func apply_behavior(g: Game, N: Dictionary, B: Dictionary) -> void:
 	var told := told_enemy(g, N.id)
 	N.orders = {"ai": {"id": B.id, "prio": B.prio.duplicate(), "max": B.max, "want": B.want.duplicate(), "avoid": B.avoid.duplicate(), "war_at": B.war_at, "posture": B.posture,
-		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more, "power_max": B.power_max, "prefer": B.prefer, "stay_off": B.stay_off}}
+		"solo": B.solo, "lose": B.lose, "lose_more": B.lose_more, "power_max": B.power_max, "prefer": B.prefer, "stay_off": B.stay_off, "together": B.together}}
 	N.warPlan = null
 	if B.ai != "":
 		_give_order(g, N, {"kind": "plays_as", "what": B.ai})
@@ -1404,6 +1405,7 @@ static func behavior(b: Dictionary) -> Dictionary:
 		"guard": int(b.get("guard", -1)), "stances": {}, "attacks": {}, "war_at": int(b.get("war_at", 0)), "posture": str(b.get("posture", "normal")),
 		"demand": str(b.get("demand", "normal")), "help": b.get("help", []).map(func(n): return int(n)),
 		"solo": bool(b.get("solo", false)), "lose": int(b.get("lose", 0)), "lose_more": int(b.get("lose_more", 0)),
+		"together": str(b.get("together", "")),   # (0.47.18: how it fights beside allies told the same: TOGETHER)
 		"prefer": str(b.get("prefer", "")), "stay_off": bool(b.get("stay_off", false)),   # (0.47.17)
 		"power_max": int(b.get("power_max", 0))}   # (0.47.15: trains no more soldiers at this Army Power; 0: no limit)
 	for k in PRIOS:
