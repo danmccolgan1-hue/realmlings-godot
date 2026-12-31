@@ -15,8 +15,8 @@ pictures for social media. Details by topic below.
 - Effect "mob": `looks` (slot; `a.looks` = nation id, drawn through `Art.worn_by`: colors and flag); soldiers of the same band
   spawned where it stands join it, so ranged ones stand behind (bandits_killed counts one gang).
 - `DiplomacyWindow._ally_wars`: an ally's exhaustion in Proxy Wars.
-- Known, waiting for Daniel's yes: research offers drawn before a mission's bans; `war_wipe` scores an attacker's helper for the
-  enemy; helpers stay at war when the one they helped makes peace but the root war goes on.
+- `Scenario.start` draws the research offers again after bans and starting research; `war_wipe` scores for the side a helper helps
+  (`war_lead`); `end_war0` ends the wars of those who `joined` one of the two against the other; `exhPer` 1 (was 2).
 
 ## 2026-12-30: 0.47.17 (Daniel's list after playing Realm_3A)
 - `Game.full_war(foe)` turns a Proxy War into a war of its own (declareCost), `declare_war_with(foe, [allies])` does so at the

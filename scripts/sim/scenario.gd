@@ -595,6 +595,13 @@ static func start(sc: Dictionary, leader := "") -> Game:
 	g.scn_run = new_run(sc)
 	_set_up(g, sc, ids)
 	g.prov_names = []   # (made again with the locked names)
+	# 0.47.18: the research on offer was drawn before the bans and the starting research were known: what can't be had is taken
+	# off, and the free places filled
+	g.in_seat(Game.HOST, func():
+		for tr in g.tech:
+			var can: Array = g.avail_techs(tr).map(func(x): return x.id)
+			g.tech[tr].opts = g.tech[tr].opts.filter(func(id): return can.has(id))
+			g.top_up_options(tr))
 	g.compute_income()
 	g.compute_fog()
 	return g

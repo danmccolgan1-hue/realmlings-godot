@@ -7,6 +7,9 @@ extends Control
 const PORT_NOTES := [
 	{"v": "Godot 0.47.18", "date": "December 30, 2026", "items": [
 		["War", "When you help an ally in its war, what you occupy is theirs, in their color, and counts for their warscore."],
+		["War", "Proxy War exhaustion rises half as fast from soldiers lost."],
+		["War", "Fixed: an ally who came to help you stays at war no longer when you make peace, and its victories count for you instead of the enemy when you declared the war."],
+		["Missions", "Fixed: research a mission bans could be on offer at the start, or a place on the list was empty."],
 		["War", "Diplomacy shows how exhausted an ally is in the wars where it helps."],
 		["Editor", "Spawn a gang: \"Looks like\" a nation (its colors and flag), and soldiers spawned where the same gang stands join it, so slingers shoot from the back."],
 		["Editor", "AI behavior \"Never keeps its enemies' home country\" (was \"Stays out of\"): the nation now occupies it in a war for the warscore, but doesn't take it in the peace."]]},

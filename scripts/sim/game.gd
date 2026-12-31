@@ -11149,7 +11149,7 @@ func news(msg: String, warn := false) -> void:
 
 # --- v105 opinion: what a computer nation thinks of another ---
 const DIPL := {"ally": 50, "trade": 25, "crime": 25, "war": -200, "race": -200, "fort": -25, "den": -25, "difficult": -25,
-	"like": 50, "dislike": -25, "boss": 25, "threat": -100, "threatProvs": 100, "exhPer": 2, "exhDeclare": 50,
+	"like": 50, "dislike": -25, "boss": 25, "threat": -100, "threatProvs": 100, "exhPer": 1, "exhDeclare": 50,
 	"flirt": {"v": 25, "dur": 600}, "growl": {"v": 25, "dur": 600}, "gift": {"v": 25, "dur": 600, "gold": 1000}, "bribe": {"gold": 2000}, "offer": -50,
 	"spy": {"gold": 200, "dur": 180, "fail": 0.1, "cost": -50, "lock": 600, "provs": 0.3, "power": 0.3, "show": 3},
 	"reqTime": 30, "tradeBonus": 0.1}
@@ -11719,9 +11719,15 @@ func war_wipe(b: Dictionary, a: Dictionary) -> void:
 		var n2: int = a.get("wsSize", b.lost.get(a.owner, 0))
 		var all2: int = maxi(n2, a.get("wsTotal", 0))
 		var pts2: int = W("wipe") if n2 > all2 / 2.0 else W("wipeBig") if n2 > W("wipeMin") else 0
-		if pts2:
-			add_score(P, P.b, pts2)
-			P.battles += pts2 if P.b == P.a else -pts2
+		if pts2:   # (0.47.18: for the side it helps: a helper of the attacker's used to score for the enemy)
+			var against := foe_of(w, int(w.proxy))
+			var lead := war_lead(int(w.proxy), against)
+			var M = war_between(lead, against)
+			if lead == int(w.proxy) or M == null or M.get("proxy") != null:
+				M = P
+				lead = P.b
+			add_score(M, lead, pts2)
+			M.battles += pts2 if lead == M.a else -pts2
 		return
 	if a.owner != w.a and a.owner != w.b:
 		return
@@ -12221,6 +12227,12 @@ func end_war0(w: Dictionary) -> void:
 		end_war(c)
 		if c.a == ME or c.b == ME:
 			toast("The war that drew you in is over: white peace with the %s." % player_info(foe_of(c, ME)).name)
+	# 0.47.18: whoever came to help one of the two against the other goes home too, even when a bigger war goes on
+	for c in wars.filter(func(x): return x.get("proxy") != null and int(x.get("joined", 0)) != 0 and pair.call(int(x.joined)) and pair.call(foe_of(x, int(x.proxy)))):
+		if wars.has(c):
+			end_war(c)
+			if c.a == ME or c.b == ME:
+				toast("The war you joined is over: white peace with the %s." % player_info(foe_of(c, ME)).name)
 	if rec != null:
 		rec.end = t
 		rec.result = rec.get("result_pending", "White peace · the ally’s war ended" if rec.joined else "Ended")

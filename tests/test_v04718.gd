@@ -6,7 +6,11 @@ extends RefCounted
 
 func run() -> Array:
 	var errs := []
-	var g := Scenario.start(TestV04712.new()._mission(3))
+	var sc3: Dictionary = TestV04712.new()._mission(3)
+	var used: Array = [sc3.player.start] + sc3.computers.map(func(c): return c.start) + sc3.preset.settlements.map(func(x): return x.prov)
+	var free: Array = range(sc3.map.provinces.size()).filter(func(i): return not sc3.map.provinces[i].get("lake", false) and not used.has(i))
+	sc3.computers.append({"race": "realm", "start": free[free.size() / 3], "leader": "", "ai": "moderate", "nation": {}})
+	var g := Scenario.start(Scenario.normalize(sc3))
 	var me := Game.HOST
 	var a: int = g.scn.slots[2]
 	var b: int = g.scn.slots[3]
@@ -43,4 +47,34 @@ func run() -> Array:
 			break
 	if g.occ.get(q) != b or g.warscore(w, b) <= before:
 		errs.append("helper: %s occupies, warscore %d to %d" % [g.occ.get(q), before, g.warscore(w, b)])
+	# peace: who came to help goes home, though the war it all began with goes on; a helper's victory is its friend's
+	g.wars = []
+	g.occ = {}
+	var root := g.new_war(me, a, null)
+	var main := g.new_war(me, b, root.id)
+	var c: int = g.scn.slots[4] if g.scn.slots.has(4) else 0
+	if c:
+		var hw := g.new_war(b, c, root.id)
+		hw.joined = me
+		g.end_war(main)
+		if g.at_war(b, c) or not g.at_war(me, a):
+			errs.append("peace: the helper stays, or the first war ended too")
+		g.wars = []
+		root = g.new_war(me, a, null)
+		hw = g.new_war(a, c, root.id)
+		hw.joined = me
+		g.war_wipe({"order": [a, c], "lost": {a: 30}}, {"owner": a, "wsSize": 30, "wsTotal": 30})
+		if g.warscore(root, me) <= 0:
+			errs.append("helper's victory: %d for me" % g.warscore(root, me))
+	else:
+		errs.append("no third nation to help")
+	# research at a mission's start: three to choose from, none banned
+	for i in 25:
+		var sc = TestV04712.new()._mission(3)
+		sc.preset.techs[1] = ["forge"]
+		sc.preset.banned[1] = ["granary", "roads", "stable"]
+		var g2 := Scenario.start(sc)
+		if g2.tech.gov.opts.size() != 3 or g2.tech.gov.opts.any(func(id): return id in ["forge", "granary", "roads", "stable"]):
+			errs.append("research: %s" % [g2.tech.gov.opts])
+			break
 	return errs
