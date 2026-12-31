@@ -2345,7 +2345,7 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"attack": ["player", "other", "type", "third", "n"], "demand": ["player", "type"], "stance": ["player", "other", "type"],
 	"ally": ["player", "other"], "unally": ["player", "other"], "declare_war": ["player", "other", "type"], "peace": ["player", "other"],
 	"guard": ["player", "prov"], "help": ["player", "other", "type"],
-	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item"],
+	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item", "looks"],
 	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"], "free": ["player"],
 	"storm": ["player", "what", "type"], "sound": ["what"]}
 const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
@@ -2500,8 +2500,8 @@ func _beh_rows(v: VBoxContainer, i: int) -> void:
 	var po := _options(pf, B.prefer, func(x): put.call("prefer", x))
 	po.tooltip_text = "About three in four of the soldiers it trains. Riders, Ogres and Champions need their research: it builds the Stable (or Ogre Cave) beside its Barracks itself"
 	_row(v, "Trains mostly", po)
-	var sf := _check("Stays out of its enemies' home country", 14)
-	sf.tooltip_text = "In a war it doesn't go for swamp when it isn't a Swampling nation (nor the others' home terrain), unless it held that province before"
+	var sf := _check("Never keeps its enemies' home country", 14)
+	sf.tooltip_text = "In a peace it doesn't take swamp when it isn't a Swampling nation (nor the others' home terrain), unless it held that province before. It does occupy such provinces during the war, for the warscore"
 	sf.button_pressed = B.stay_off
 	sf.toggled.connect(func(on): put.call("stay_off", on))
 	v.add_child(sf)
@@ -3411,6 +3411,11 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 					if not Scenario.is_prize(str(id)):
 						IT.append([str(id), str(Quests.data().ITEMS[id].name)])
 				_row(box, "Carries", _options(IT, str(e.get("item", "")), func(x): set.call("item", x)))
+			"looks":   # (0.47.18)
+				if str(e.get("what", "")).contains(":"):
+					var lo := _options([[0, "Bandits"]] + range(1, 2 + sc.computers.size()).map(func(n): return [n, _player_name(n)]), int(e.get("looks", 0)), func(x): set.call("looks", x))
+					lo.tooltip_text = "In that nation's colors, under its flag. They still belong to nobody: hostile to everyone, and they stay in their province"
+					_row(box, "Looks like", lo)
 			"answer":
 				var AN := []
 				for a in Scenario.asks_of(sc):

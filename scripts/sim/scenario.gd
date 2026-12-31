@@ -740,7 +740,7 @@ static func mob_troop(monster: String) -> String:
 
 ## A gang of troops, or n creatures of kind monster, in province p, hostile to everyone and staying put; drop: the relic
 ## they carry (""); undead: its soldiers are Ghouls.
-static func place_mob(g: Game, p: int, monster: String, troops: Dictionary, n: int, drop := "", undead := false):
+static func place_mob(g: Game, p: int, monster: String, troops: Dictionary, n: int, drop := "", undead := false, looks := 0):
 	if p < 0 or p >= g.G.provs.size() or g.G.provs[p].get("lake", false):
 		return null
 	var a: Dictionary
@@ -754,8 +754,19 @@ static func place_mob(g: Game, p: int, monster: String, troops: Dictionary, n: i
 		if Quests.BEASTS.has(monster):
 			a.primal = true
 	else:
+		# 0.47.18: soldiers of the same band who come to a province where it already stands join it: one gang, its slingers behind
+		for u in g.units:
+			if u.get("bandit", false) and u.get("placed", false) and u.get("monster") == null and u.prov == p and u.get("battle") == null and g.troop_count(u) > 0 \
+					and bool(u.get("undead", false)) == undead and int(u.get("looks", 0)) == looks and (drop == "" or str(u.get("drop", "")) == ""):
+				for k in troops:
+					u.troops[k] = int(u.troops.get(k, 0)) + int(troops[k])
+				if drop != "":
+					u.drop = drop
+				return u
 		a = g.spawn_bandit(p)
 		a.troops = troops.duplicate()
+		if looks and g.is_nation(looks):   # (in a nation's colors; still nobody's)
+			a.looks = looks
 		a.placed = true   # (drawn as the soldiers chosen, not as a gang of a random race)
 		if undead:
 			a.undead = true
@@ -1254,7 +1265,7 @@ static func effect(g: Game, e: Dictionary) -> void:
 			if sp.size() == 2 and not g.unit_defs.has(sp[1]):
 				return
 			place_mob(g, int(e.get("prov", -1)), what if sp.size() == 1 else "", {} if sp.size() == 1 else {sp[1]: maxi(1, int(e.get("n", 1)))},
-				int(e.get("n", 1)), id, sp[0] == "ghoul")
+				int(e.get("n", 1)), id, sp[0] == "ghoul", nation(g, e.get("looks", 0)) if int(e.get("looks", 0)) > 0 else 0)
 		"way":
 			_way(g, o, int(e.get("prov", -1)), int(e.get("to", -1)), str(e.get("type", "open")) == "close")
 		_:
@@ -1689,8 +1700,8 @@ static func loss_cap(g: Game, o: int) -> int:
 	return -1 if n <= 0 else n + int(ai_say(g.nations[o], "lose_more", 0)) * int(g.scn_run.get("losses", {}).get(str(o), 0))
 
 
-## 0.47.17: whether nation o goes for province p in a war: not, by its behavior ("stay_off"), into another race's home country
-## (a Swampling's swamp) that it never held itself.
+## 0.47.17: whether nation o takes province p in a peace: not, by its behavior ("stay_off"), another race's home country (a
+## Swampling's swamp) that it never held itself. (0.47.18: it does occupy it in the war, for the warscore.)
 static func may_take(g: Game, o: int, p: int) -> bool:
 	if not g.nations.has(o) or not bool(ai_say(g.nations[o], "stay_off", false)):
 		return true

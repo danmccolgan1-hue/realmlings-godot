@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.18", "date": "December 30, 2026", "items": [
+		["War", "When you help an ally in its war, what you occupy is theirs, in their color, and counts for their warscore."],
+		["War", "Diplomacy shows how exhausted an ally is in the wars where it helps."],
+		["Editor", "Spawn a gang: \"Looks like\" a nation (its colors and flag), and soldiers spawned where the same gang stands join it, so slingers shoot from the back."],
+		["Editor", "AI behavior \"Never keeps its enemies' home country\" (was \"Stays out of\"): the nation now occupies it in a war for the warscore, but doesn't take it in the peace."]]},
 	{"v": "Godot 0.47.17", "date": "December 30, 2026", "items": [
 		["War", "When you declare war you can choose to fight an ally of theirs as a full enemy too, or turn a Proxy War into a full war later: you can then occupy their provinces and take them in a peace of their own."],
 		["War", "What a computer ally occupies no longer blocks you: you can demand it, and an ally who came to help you occupies for you."],

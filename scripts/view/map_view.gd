@@ -992,7 +992,7 @@ func _army(u: Dictionary) -> void:
 	var ring_y := base.y + 2
 	if u.owner != Game.LOCAL:   # other nations, bandits and monsters: a ring in their color
 		_ellipse(Vector2(base.x, ring_y), rx, ry, OL, 5.0)
-		_ellipse(Vector2(base.x, ring_y), rx, ry, Color(game.player_info(u.owner).color), 3.0)
+		_ellipse(Vector2(base.x, ring_y), rx, ry, Color(game.player_info(Art.worn_by(u, u.owner)).color), 3.0)
 	elif not _is_sel(u):   # yours: a thin pulsing ring in your color (web: ownRing)
 		var pulse := 1.0 + sin(t * 4 + float(u.id)) * 0.07
 		_ellipse(Vector2(base.x, base.y + 1), rx * pulse, ry * pulse, OL, 3.0)
@@ -1027,7 +1027,7 @@ func _army(u: Dictionary) -> void:
 			var casting: bool = sp_.k == game.MAGE and u.get("cast") != null
 			var bob_a := -2.0 if anim.glide else 0.0   # (2026-12-04: no bobbing)
 			var hit_off := _siege_lunge(u, Vector2(sp_.x, sp_.y), t, sp_.i, K)   # (0.44.0: swinging at the wall)
-			var gear := Art.in_colors(game, Art.unit_gear(game, str(bl[2]), anim), int(u.owner))
+			var gear := Art.in_colors(game, Art.unit_gear(game, str(bl[2]), anim), Art.worn_by(u, int(u.owner)))
 			if Art.is_ghoul(game, u, int(u.owner), str(sp_.k)):   # (0.47.8: Ghouls: the risen dead's skin)
 				gear.mod = Art.GHOUL
 				gear.risen = true
@@ -1228,9 +1228,9 @@ func _army_flag(u: Dictionary, px: float, y_foot: float, y_top: float, t: float,
 	draw_line(Vector2(px, y_foot), Vector2(px, top - 3 * K), Color("#c99a2c"), 2.2)
 	draw_circle(Vector2(px, top - 4 * K), 2.6 * K + 1.5, OL)
 	draw_circle(Vector2(px, top - 4 * K), 2.6 * K, Color("#f4c44f"))
-	var tex = nation_flag(u.owner)
+	var tex = nation_flag(Art.worn_by(u, u.owner))
 	if tex == null:
-		draw_rect(Rect2(px + 1, top, fw, fh), Color(game.player_info(u.owner).color))
+		draw_rect(Rect2(px + 1, top, fw, fh), Color(game.player_info(Art.worn_by(u, u.owner)).color))
 		return
 	var N := 8
 	var tw: float = tex.get_width()

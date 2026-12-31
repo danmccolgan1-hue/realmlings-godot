@@ -748,7 +748,7 @@ static func _falls(g: Game, b: Dictionary, C: Dictionary, _F: Dictionary, now: f
 			e.s.risen = true   # (0.44.0: drawn darker, a ghoul)
 			continue
 		g.ghoul_fall(a, k)
-		g.fx.append({"kind": "fall", "prov": b.prov, "owner": a.owner, "unit": k, "t0": now, "r": g.fx_rand()})
+		g.fx.append({"kind": "fall", "prov": b.prov, "owner": a.owner, "unit": k, "t0": now, "r": g.fx_rand(), "looks": int(a.get("looks", 0))})
 		if not g.scn_run.is_empty():
 			Scenario.soldier_fell(g, a.owner, b)
 		if not g.vic.is_empty():

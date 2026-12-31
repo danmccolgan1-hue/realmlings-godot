@@ -2748,7 +2748,7 @@ static func war_goal0(g: Game, N: Dictionary, a: Dictionary, enemies: Array, dif
 				goals.append([p, 0.0])
 			elif g.occ.has(p) and not f:
 				goals.append([p, 1.0])
-		elif offense and open.has(b.owner) and not (g.occ.has(p) and g.takeable(p, N.id)) and Scenario.may_take(g, N.id, p):
+		elif offense and open.has(b.owner) and not (g.occ.has(p) and g.takeable(p, N.id)):
 			var f2: float = foe_in.call(p) + gar_strength(g, p, enemies)
 			if f2 <= st * 0.9:
 				goals.append([p, 0.5 if want.has(p) else 1.5 if b.stage == 2 else 2.0])
@@ -2805,7 +2805,7 @@ static func war_goal_v100(g: Game, N: Dictionary, a: Dictionary, enemies: Array)
 			if not g.occ.has(p):
 				continue
 			w = 0.0
-		elif enemies.has(b.owner) and not (g.occ.has(p) and g.takeable(p, N.id)) and not g.war_shield(b.owner, N.id) and Scenario.may_take(g, N.id, p):
+		elif enemies.has(b.owner) and not (g.occ.has(p) and g.takeable(p, N.id)) and not g.war_shield(b.owner, N.id):
 			w = 0.5 if b.stage == 2 else 1.0 if b.stage == 1 else 2.0
 		else:
 			continue

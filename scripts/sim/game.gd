@@ -11822,9 +11822,9 @@ func step_war(now: float) -> void:
 			if mine:
 				toast("%s liberated!" % name if goal == ME else "The enemy has retaken %s." % name, goal != ME)
 		else:
-			if not seats.has(int(goal)):   # (0.47.17: a computer nation that came to help occupies for the one it helps)
-				goal = war_lead(goal, O)
-				mine = mine or goal == ME
+			var helper: int = goal   # (0.47.17: who came to help occupies for the one it helps; 0.47.18: a player too)
+			goal = war_lead(goal, O)
+			mine = mine or goal == ME
 			occ[p] = goal
 			b.gar = 0   # (0.43.0: the garrison is lost)
 			kill_sheltered(p)   # (0.42.0)
@@ -11836,7 +11836,11 @@ func step_war(now: float) -> void:
 				w.active = true
 				if mine:
 					toast("A %s has fallen: the war has turned serious, and the side ahead now gains warscore over time." % what)
-			if mine:
+			if mine and goal != ME and O != ME:   # (0.47.18: you helped)
+				toast("%s occupied for your ally, the %s: +%d warscore for them." % [name, player_info(goal).name, W("occVal")[b.stage]])
+			elif mine and helper != goal and goal == ME:
+				toast("The %s occupied %s for you! +%d warscore while it is held." % [player_info(helper).name, name, W("occVal")[b.stage]])
+			elif mine:
 				toast("%s occupied! +%d warscore while you hold this %s." % [name, W("occVal")[b.stage], what] if goal == ME else "The %s has occupied your %s at %s! (−%d)" % [player_info(goal).name, what, name, W("occVal")[b.stage]], goal != ME)
 		if mine:
 			mine_changed = true

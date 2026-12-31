@@ -290,7 +290,7 @@ func _draw() -> void:
 		if u.owner != Game.LOCAL and not game.visible.has(u.prov):
 			continue
 		# 0.47.17: each in its nation's color, rimmed in ink (yours in white); bandits and creatures bone
-		var c := Color(game.player_info(u.owner).color) if game.is_nation(u.owner) else Color("#e9e2cf")
+		var c := Color(game.player_info(Art.worn_by(u, u.owner)).color) if game.is_nation(Art.worn_by(u, u.owner)) else Color("#e9e2cf")
 		var at := _to_mini(Vector2(u.x, u.y))
 		var rr := 3.5 if u.kind == "army" else 2.5
 		draw_circle(at, rr + 1.3, Color.WHITE if u.owner == Game.LOCAL else UiKit.INK)

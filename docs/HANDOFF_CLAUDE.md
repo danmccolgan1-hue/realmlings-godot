@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.17)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.18)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,15 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2026-12-30: 0.47.18 (after Daniel's full playthrough of Realm_3A)
+- `step_war`: a human helper too occupies for the one it helps (`war_lead`), with its own message.
+- `stay_off` (`Scenario.may_take`) now limits only what is taken in a peace (`connected_pick`), not where the armies go.
+- Effect "mob": `looks` (slot; `a.looks` = nation id, drawn through `Art.worn_by`: colors and flag); soldiers of the same band
+  spawned where it stands join it, so ranged ones stand behind (bandits_killed counts one gang).
+- `DiplomacyWindow._ally_wars`: an ally's exhaustion in Proxy Wars.
+- Known, waiting for Daniel's yes: research offers drawn before a mission's bans; `war_wipe` scores an attacker's helper for the
+  enemy; helpers stay at war when the one they helped makes peace but the root war goes on.
 
 ## 2026-12-30: 0.47.17 (Daniel's list after playing Realm_3A)
 - `Game.full_war(foe)` turns a Proxy War into a war of its own (declareCost), `declare_war_with(foe, [allies])` does so at the

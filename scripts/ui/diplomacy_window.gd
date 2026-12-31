@@ -463,9 +463,22 @@ func _detail_ai(o: int) -> VBoxContainer:
 	var w = game.war_between(Game.LOCAL, o)
 	if w != null:
 		v.add_child(_war_block(o, w))
+	_ally_wars(v, o)
 	_join_rows(v, o)
 	v.add_child(_actions(o))
 	return v
+
+
+## 0.47.18: how exhausted your ally is in the wars where it only helps.
+func _ally_wars(v: VBoxContainer, o: int) -> void:
+	if not game.allied(Game.LOCAL, o):
+		return
+	for w in game.wars.filter(func(x): return x.get("proxy") == o):
+		var foe := Game.foe_of(w, o)
+		var lead := game.war_lead(o, foe)
+		var e := game.exhaustion_of(w)
+		v.add_child(_note("At war with the %s, helping %s" % [game.player_info(foe).name, "you" if lead == Game.LOCAL else "the " + str(game.player_info(lead).name)], 14))
+		v.add_child(_bar(e / 100.0, DOWN, "Their exhaustion %d / 100 (at 100 they leave the war)" % e))
 
 
 ## 0.31.0: the wars you could join on nation o's side (your ally's, or against your proclaimed enemy).
@@ -553,6 +566,7 @@ func _detail_player(o: int) -> VBoxContainer:
 	var w = game.war_between(Game.LOCAL, o)
 	if w != null:
 		v.add_child(_war_block(o, w))
+	_ally_wars(v, o)
 	_join_rows(v, o)
 	# the actions: no opinion between players, so each is your choice, or theirs to accept
 	v.add_child(_sec("Actions"))

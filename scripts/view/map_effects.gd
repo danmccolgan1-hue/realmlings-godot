@@ -290,7 +290,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	for f in all:
 		if f.get("blk", false):   # (0.43.0: a shield block's flash)
 			_glow(Vector2(f.x - f.dir * 8, f.y - 14), 7, 1.0, [Color(1, 1, 0.85), Color(1, 1, 0.85, 0)], 0.8)
-		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(f.o).color)), 0.28))
+		_disc(Vector2(f.x, f.y + 2), 12, 4.5, Color(Color(str(g.player_info(Art.worn_by(f.u, int(f.o))).color)), 0.28))
 		var frc := g.race(int(f.o)) if g.is_nation(int(f.o)) else "realm"   # (0.19.7: each side in its own race's art)
 		var bl := Art.bandit_look(f.u, frc, str(f.k))   # (0.42.0: gangs of every race)
 		frc = bl[0]
@@ -298,7 +298,7 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 		# 0.39.0: soldiers fight in their hand-drawn walk art (standing, with a small lunge on each blow), as armies
 		# march in it; the old single pictures only for what has no walk art (monsters, mages and the like)
 		var anim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
-		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(f.gk) if str(f.get("gk", "")) != "" else str(bl[2]), anim), int(f.o)) if anim != null else {}
+		var gear: Dictionary = Art.in_colors(g, Art.unit_gear(g, str(f.gk) if str(f.get("gk", "")) != "" else str(bl[2]), anim), Art.worn_by(f.u, int(f.o))) if anim != null else {}
 		if f.get("risen", false):   # (0.44.0: the risen dead; 0.44.2: green / blackish-brown skin where there's a sheet for it)
 			gear.mod = Art.GHOUL
 			gear.risen = true
@@ -837,12 +837,12 @@ func _battle_fx(g: Game, t: float) -> void:
 			var x: float = c.x + dir * (36 + f.r * 30)
 			var y: float = c.y + 22 + f.r * 26
 			var a := maxf(0, 1 - dt / 1.4)
-			var frc := g.race(int(f.owner)) if g.is_nation(int(f.owner)) else "realm"
+			var frc := g.race(Art.worn_by(f, int(f.owner))) if g.is_nation(Art.worn_by(f, int(f.owner))) else "realm"
 			var fk := str(f.unit)
 			# 0.42.7 (Daniel: the fallen keep their nation's colours): a soldier falls in his walk art and colours, as he
 			# fought, tipping over; the old single pictures only for what has no walk art
 			var fanim = Art.unit_anim(g, frc, fk) if not fk.begins_with("m-") and not fk.begins_with("b-") else null
-			var fgear: Dictionary = Art.in_colors(g, Art.unit_gear(g, fk, fanim), int(f.owner)) if fanim != null else {}
+			var fgear: Dictionary = Art.in_colors(g, Art.unit_gear(g, fk, fanim), Art.worn_by(f, int(f.owner))) if fanim != null else {}
 			if fanim != null and fgear.get("walk") != null:
 				Art.draw_unit(v, Art.armored(fanim, Art.armor_look(g, fk)), Vector2(x, y), PI / 2 if dir < 0 else -PI / 2, false, "", t, 0.0,
 					v._army_mul(fk), a, fgear, -dir * minf(1.4, dt * 4))

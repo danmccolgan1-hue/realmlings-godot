@@ -167,6 +167,11 @@ static func nc_tex(sp: Dictionary):
 
 
 ## `gear` (from unit_gear) wearing owner o's colour, when o is a nation (not bandits or monsters).
+## 0.47.18: a gang a mission dressed in a nation's colors ("looks") wears that nation's.
+static func worn_by(u: Dictionary, o: int) -> int:
+	return int(u.get("looks", 0)) if int(u.get("looks", 0)) != 0 else o
+
+
 static func in_colors(game, gear: Dictionary, o: int) -> Dictionary:
 	if game != null and game.has_method("is_nation") and game.is_nation(o):
 		gear.tint = Color(str(game.player_info(o).color))
