@@ -1916,7 +1916,7 @@ func upkeep() -> Dictionary:
 func leader_upkeep_cut(troops: Dictionary, o := ME) -> int:
 	var L = leader_of(o)
 	var lid: String = str(L.id) if L != null else ""
-	var riders: bool = lid == "hisola" or Quests.owns(self, o, Quests.LOCKET)   # (0.47.20: Hisola's Locket)
+	var riders: bool = lid == "hisola" or has_art(o, Quests.LOCKET)   # (0.47.20: Hisola's Locket)
 	if not riders and not (lid in ["taal", "cerathon"]):   # (0.44.2: 1 less food each, Cerathon's Champions too)
 		return 0
 	var cut := 0
@@ -7323,7 +7323,7 @@ func mana_regen(o: int) -> int:
 		r += 4
 	if Quests.has_triune(self, o):   # (the quests' Triune Staff)
 		r += Quests.TRIUNE_REGEN
-	if Quests.owns(self, o, Quests.COUNCIL):   # (0.47.20)
+	if has_art(o, Quests.COUNCIL):   # (0.47.20)
 		r += Quests.COUNCIL_MANA
 	return r
 
@@ -7331,7 +7331,6 @@ func mana_regen(o: int) -> int:
 # --- 0.47.20: the Orb of Darkness: an Army of the Dead -------------------------------------------------------------
 const DEAD_N := 5
 const DEAD_CD := 300.0
-var relic_own := {}   # the campaign's artifacts each nation has (Quests.step_own)
 
 ## The soldier kind "dead-<weapon>-<armor>" as a design (Art and the Armory's numbers read it); null for any other kind.
 static func dead_design(kind: String):
@@ -7365,8 +7364,8 @@ func dead_kind(o: int) -> String:
 
 
 func raise_dead_why():
-	if not Quests.owns(self, ME, Quests.ORB):
-		return "The Orb of Darkness must lie in a Reliquary of yours"
+	if not has_art(ME, Quests.ORB):
+		return "You need the Orb of Darkness"
 	if capital < 0 or not owned(capital) or occ.has(capital):
 		return "You need your capital, free of enemies"
 	var left: float = float(cd.get("darkorb", 0.0)) - t
@@ -7499,7 +7498,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "sheltered", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "relic_sends", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen", "relic_own"]
+	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "relic_sends", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -7838,7 +7837,7 @@ func art_stats(k: String, st: Dictionary, o := ME) -> Dictionary:
 	if not o or o == RAIDERS:
 		return out
 	var L = leader_of(o)
-	if Quests.owns(self, o, Quests.LOCKET) and out.get("cav", false) and not out.get("ogre", false) and not out.get("champ", false) and (L == null or L.id != "hisola"):
+	if has_art(o, Quests.LOCKET) and out.get("cav", false) and not out.get("ogre", false) and not out.get("champ", false) and (L == null or L.id != "hisola"):
 		out = out.duplicate()   # (0.47.20: Hisola's Locket; not twice for Hisola herself)
 		out.hp = out.hp * 1.1
 	if L == null:
@@ -10303,7 +10302,11 @@ const ARTIFACTS := {
 	"eye": {"name": "Lidless Eye", "desc": "you always see every army on the map and the province it stands in."},
 	"stump": {"name": "Enchanted Stump", "desc": "+50 wood every payout."},
 	"grips": {"name": "Grips of the Beast", "desc": "maces of every level (clubs, maces, morning stars, war hammers) deal 15 more damage."},
-	"slippers": {"name": "Winged Slippers", "desc": "your armies can fly over any border into a neighboring province (an ability on the army’s card, 1-minute cooldown for your whole nation)."}}
+	"slippers": {"name": "Winged Slippers", "desc": "your armies can fly over any border into a neighboring province (an ability on the army’s card, 1-minute cooldown for your whole nation)."},
+	# 0.47.20: the campaign's (no boss has them: Quests.is_art)
+	"locket": {"name": "Hisola's Locket", "desc": "your riders cost 1 less food and have 10% more health, and research for riders costs half."},
+	"darkorb": {"name": "Orb of Darkness", "desc": "raise an Army of the Dead: 5 Undead Soldiers appear in your capital with the best sword and armor you have researched (a button on the capital's card, every 5 minutes)."},
+	"council": {"name": "Seraphinous' Council", "desc": "your Mages regain 10 more mana each payday, and magic research costs 25% less."}}
 var artifacts := {}   # owner -> [artifact ids]
 
 func has_art(o: int, id: String) -> bool:
@@ -10320,6 +10323,17 @@ func grant_artifact(o: int, id: String, boss: Dictionary) -> void:
 	if artifacts[o].has(id):
 		return
 	artifacts[o].append(id)
+	if boss.is_empty():   # (0.47.20: found, not won from a boss)
+		if o == ME:
+			compute_income()
+			sfx("war_fort_win")
+			if on_dialog.is_valid() and ME == view_seat:
+				on_dialog.call("Artifact: " + ARTIFACTS[id].name, "You claim %s: %s" % [ARTIFACTS[id].name, ARTIFACTS[id].desc], [{"id": "ok", "label": "Splendid", "why": null}], func(_x): pass)
+			else:
+				toast("Artifact! You claim %s: %s" % [ARTIFACTS[id].name, ARTIFACTS[id].desc])
+		elif nations.has(o):
+			nations[o].income = Ai.income(self, nations[o])
+		return
 	var B: Dictionary = GameData.c("BOSSES")[boss.boss]
 	if o == ME:
 		compute_income()

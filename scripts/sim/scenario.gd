@@ -657,7 +657,7 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 	for b in R.buildings:
 		if ok.call(b.owner, b.prov):
 			if place_building(g, ids[b.owner], b.prov, b.type) and b.type == Quests.RELIQUARY and not b.get("items", []).is_empty():
-				Quests.reliquary_at(g, b.prov)["items"] = b.items.filter(func(i): return Quests.item(str(i)) != null).slice(0, Quests.slots())
+				Quests.reliquary_at(g, b.prov)["items"] = b.items.filter(func(i): return Quests.item(str(i)) != null and not Quests.is_art(str(i))).slice(0, Quests.slots())
 	for u in R.units:
 		if not ok.call(u.owner, u.prov):
 			continue
@@ -1122,7 +1122,7 @@ static func cause(g: Game, c: Dictionary) -> bool:
 		"war":
 			return g.at_war(o, nation(g, c.get("other", 0)))
 		"item":   # (in a Reliquary: a relic a scouting unit carries doesn't count; "carried" is that)
-			return Quests.count(g, o, what) > 0
+			return Quests.count(g, o, what) > 0 or g.has_art(o, what)   # (0.47.20: or it is an artifact of theirs)
 		"carried":   # 0.46.5: carried by one of the nation's scouting units (a Wayfinder's pack)
 			return Quests.carried(g, o, what) > 0
 		"bandits":   # 0.46.5: how many bandit gangs / monsters are on the map now

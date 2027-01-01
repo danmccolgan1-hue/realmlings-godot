@@ -16,7 +16,7 @@ func run() -> Array:
 	sc.computers[0].race = "swamp"
 	sc.computers[0].leader = ""
 	var home: int = sc.player.start
-	sc.preset.buildings.append_array([{"prov": home, "owner": 1, "type": "reliquary", "items": ["locket", "darkorb", "council"]},
+	sc.preset.buildings.append_array([{"prov": home, "owner": 1, "type": "reliquary", "items": ["star"]},
 		{"prov": int(sc.computers[0].start), "owner": 2, "type": "reliquary", "items": ["trmap"]}])
 	sc.preset.techs[1] = ["w-bastard", "w-longsword", "a-chain1", "a-chain2", "a-chain3", "a-plate1", "a-plate2", "s-round"]
 	Scenario.write("user://t20.json", Scenario.normalize(sc))
@@ -27,7 +27,7 @@ func run() -> Array:
 	var g := Scenario.start(nz)
 	g.started = true
 	var ai: int = g.scn.slots[2]
-	if Quests.items_of(g, ai) != ["trmap"] or Quests.items_of(g, 1).size() != 3:
+	if Quests.items_of(g, ai) != ["trmap"] or Quests.items_of(g, 1) != ["star"]:
 		errs.append("the Reliquaries hold %s and %s" % [Quests.items_of(g, 1), Quests.items_of(g, ai)])
 	if not g.quest_pick.has("treasure"):
 		errs.append("the map's quest isn't in the game")
@@ -36,8 +36,18 @@ func run() -> Array:
 		if g.TECH_BY_ID.has(id):
 			T[id] = [g.tech_cost(g.TECH_BY_ID[id])]
 	var rider := [g.stats_of("d-rider", 1).hp, g.leader_upkeep_cut({"d-rider": 4}, 1), g.mana_regen(1)]
-	g.paused = false
-	g.step_fixed()
+	# dug up with a full bag and no room: an artifact is the nation's all the same, and lies in no Reliquary
+	var u: Dictionary = g.mk_unit(g.next_id, g.WAYFINDER, "Scout", g.capital, 0)
+	g.next_id += 1
+	u.bag = ["star"]
+	g.units.append(u)
+	for id in ["locket", "council"]:
+		g.digs[g.capital] = {"item": id, "shown": true, "star": false}
+		Quests.dug_up(g, u, g.capital)
+	Quests.drop(g, g.capital, ["darkorb"])
+	Quests.open_chest(g, u, g.capital)
+	if g.artifacts.get(1, []) != ["locket", "council", "darkorb"] or Quests.items_of(g, 1) != ["star"] or g.chests.has(g.capital):
+		errs.append("artifacts %s, Reliquary %s, chests %s" % [g.artifacts, Quests.items_of(g, 1), g.chests])
 	for id in T:
 		T[id].append(g.tech_cost(g.TECH_BY_ID[id]))
 	if T["horse-training"][1] != roundi(T["horse-training"][0] * 0.5) or T["w-pike"][1] != T["w-pike"][0]:
@@ -66,11 +76,15 @@ func run() -> Array:
 	if g.raise_dead_why() != null:
 		errs.append("not ready after the cooldown: %s" % g.raise_dead_why())
 	var g2 := Game.load_text(g.save_text())
-	if g2 == null or not g2.DSTATS.has(k) or not Quests.owns(g2, 1, "darkorb"):
+	if g2 == null or not g2.DSTATS.has(k) or not g2.has_art(1, "darkorb"):
 		errs.append("lost in a save")
-	# occupied: nothing works
-	g.occ[home] = ai
-	Quests.step_own(g)
-	if Quests.owns(g, 1, "locket"):
-		errs.append("artifacts work in an occupied Reliquary")
+	# its button is on the capital's card
+	var hud := Hud.new()
+	hud.game = g
+	hud.prov = g.capital
+	hud.part = "settlement"
+	var b: Array = hud.part_commands().filter(func(c): return c != null and c.id == "raise_dead")
+	if b.size() != 1 or b[0].why != null or Hud.icon(b[0].icon_path) == null:
+		errs.append("the capital's card: %s" % [b])
+	hud.free()
 	return errs

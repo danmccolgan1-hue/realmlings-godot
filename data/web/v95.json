@@ -35,6 +35,21 @@
   "slippers": {
    "name": "Winged Slippers",
    "desc": "your armies can fly over any border into a neighboring province (an ability on the army’s card, 1-minute cooldown for your whole nation)."
+  },
+  "locket": {
+   "name": "Hisola's Locket",
+   "desc": "your riders cost 1 less food and have 10% more health, and research for riders costs half.",
+   "campaign": true
+  },
+  "darkorb": {
+   "name": "Orb of Darkness",
+   "desc": "raise an Army of the Dead: 5 Undead Soldiers appear in your capital with the best sword and armor you have researched (a button on the capital's card, every 5 minutes).",
+   "campaign": true
+  },
+  "council": {
+   "name": "Seraphinous' Council",
+   "desc": "your Mages regain 10 more mana each payday, and magic research costs 25% less.",
+   "campaign": true
   }
  },
  "BOSSES": {

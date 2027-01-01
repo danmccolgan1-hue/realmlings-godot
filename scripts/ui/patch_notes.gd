@@ -6,7 +6,7 @@ extends Control
 
 const PORT_NOTES := [
 	{"v": "Godot 0.47.20", "date": "January 1, 2027", "items": [
-		["Campaign artifacts", "Three artifacts that work while they lie in a Reliquary of yours: Hisola's Locket (riders eat 1 less food, have 10% more health, and their research costs half), the Orb of Darkness (every 5 minutes, 5 Undead Soldiers rise in your capital with your best sword and armor: a button on the Reliquary), and Seraphinous' Council (10 more mana each payday, magic research 25% cheaper)."],
+		["Campaign artifacts", "Three artifacts to find, yours for good like the bosses': Hisola's Locket (riders eat 1 less food, have 10% more health, and their research costs half), the Orb of Darkness (every 5 minutes, 5 Undead Soldiers rise in your capital with your best sword and armor: a button on the capital's card), and Seraphinous' Council (10 more mana each payday, magic research 25% cheaper)."],
 		["Scenario Editor", "New speakers for messages, choices and briefings: Necromancer Captive, Swampling Envoy, Admiral Acosta and Seraphinous."],
 		["Scenario Editor", "The Building tool places a Reliquary for any player, with the relics you choose in it."],
 	]},

@@ -1072,6 +1072,8 @@ func _fill_setup() -> void:
 	if t_building == Quests.RELIQUARY:   # 0.47.20: what lies in it
 		var hold := [["", "Nothing in it"]]
 		for id in Quests.data().ITEMS:
+			if Quests.is_art(str(id)):   # (never kept in one)
+				continue
 			hold.append([str(id), "Holds: " + str(Quests.data().ITEMS[id].name)])
 		var rh := HBoxContainer.new()
 		rh.add_child(_label("     ", 14))
@@ -1155,7 +1157,7 @@ func _fill_setup() -> void:
 	var dr := _tool_row(v, "dig", "Dig site", "Click a province to bury this there (again to take it away). A quest's prize stays hidden until its quest shows it")
 	var relics := [["", "No relic"]]
 	for id in Quests.data().ITEMS:
-		relics.append([str(id), str(Quests.data().ITEMS[id].name) + (" (a quest's prize: hidden)" if Scenario.is_prize(str(id)) else "")])
+		relics.append([str(id), str(Quests.data().ITEMS[id].name) + (" (a quest's prize: hidden)" if Scenario.is_prize(str(id)) else " (artifact)" if Quests.is_art(str(id)) else "")])
 	dr.add_child(_options(relics, t_dig.item, func(k): t_dig.item = k))
 	var dr2 := HBoxContainer.new()
 	for res in ["gold", "wood", "food"]:

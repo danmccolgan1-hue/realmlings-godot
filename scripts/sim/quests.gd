@@ -394,6 +394,9 @@ static func count(g, o: int, id: String) -> int:
 
 ## Put a relic into one of nation o's Reliquaries; false when none has room.
 static func deposit(g, o: int, id: String) -> bool:
+	if is_art(id):   # (0.47.20: an artifact is the nation's at once)
+		g.grant_artifact(o, id, {})
+		return true
 	var e = room(g, o)
 	if e == null:
 		return false
@@ -460,7 +463,7 @@ static func _active_for(g, o: int, id: String) -> Array:
 
 static func give(g, o: int, id: String, u, p: int) -> String:
 	if deposit(g, o, id):
-		return "reliquary"
+		return "artifact" if is_art(id) else "reliquary"
 	if u != null and is_scout(g, u) and bag(u).size() < carry():
 		bag(u).append(id)
 		check(g, o)   # (0.19.3: a relic picked up starts its quest at once, carried or not)
@@ -529,6 +532,8 @@ static func notice(g, o: int, msg: String, p: int) -> void:
 
 
 static func _where_text(where: String, u: Dictionary) -> String:
+	if where == "artifact":
+		return "Its power is your nation's from now on."
 	if where == "reliquary":
 		return "It goes into your Reliquary."
 	if where == "bag":
@@ -539,7 +544,6 @@ static func _where_text(where: String, u: Dictionary) -> String:
 ## Every frame (not while paused): Fallen Stars, diggers who walked off, and scouting units opening the chests in
 ## the provinces they stand in.
 static func step(g) -> void:
-	step_own(g)
 	step_stars(g)
 	if not g.ransoms.is_empty():
 		Dungeons.step(g)
@@ -584,7 +588,7 @@ static func open_chest(g, u: Dictionary, p: int) -> bool:
 	var before := {}
 	for id in list:
 		# (a full bag and no Reliquary room: the rest stays in the chest)
-		if room(g, o) == null and bag(u).size() >= carry():
+		if room(g, o) == null and bag(u).size() >= carry() and not is_art(str(id)):
 			left.append(id)
 			continue
 		if not before.has(id):
@@ -1370,44 +1374,24 @@ static func install_arms() -> void:
 
 ## Nation o carries the Triune Staff (its Mages all carry the nation's Mage gear).
 # ---------------------------------------------------------------------------------------------------------------
-# 0.47.20: the campaign's artifacts (Daniel): each works for a nation while it lies in a Reliquary of its own that isn't
-# occupied. Which nation has which is worked out once a step (g.relic_own: {nation: {relic: true}}).
+# 0.47.20: the campaign's artifacts (Daniel): found like relics (dug up, dropped by a gang), but never kept in a Reliquary: the
+# finder's nation has them for good from then on, as it has the bosses' (Game.artifacts).
 const LOCKET := "locket"     # Hisola's Locket: her riders' bonuses, rider research at half its cost
 const ORB := "darkorb"       # Orb of Darkness: the Army of the Dead (Game.raise_dead)
 const COUNCIL := "council"   # Seraphinous' Council: mana, and magic research 25% cheaper
 const RIDER_TECHS := ["stable", "horse-breeding", "horse-training", "rep-horsespeed", "rep-cavhp", "charge"]
 const COUNCIL_MANA := 10
 
-static func owns(g, o: int, id: String) -> bool:
-	return not g.relic_own.is_empty() and g.relic_own.get(o, {}).has(id)
-
-
-static func step_own(g) -> void:
-	var out := {}
-	for p in g.extras:
-		if g.occ.has(p):
-			continue
-		for e in g.extras[p]:
-			if e.type == RELIQUARY:
-				for id in items_in(e):
-					if id in [LOCKET, ORB, COUNCIL]:
-						var o: int = g.nation_of(p)
-						if not out.has(o):
-							out[o] = {}
-						out[o][id] = true
-	if out.hash() != g.relic_own.hash():
-		g.relic_own = out
-		g.each_seat(func(): g.compute_income())
+static func is_art(id: String) -> bool:
+	return id in [LOCKET, ORB, COUNCIL]
 
 
 ## What research x costs nation o with its artifacts, as a part of the usual price.
 static func tech_mult(g, o: int, x: Dictionary) -> float:
-	if g.relic_own.is_empty():
-		return 1.0
 	var m := 1.0
-	if str(x.id) in RIDER_TECHS and g.race(o) == "realm" and owns(g, o, LOCKET):
+	if str(x.id) in RIDER_TECHS and g.race(o) == "realm" and g.has_art(o, LOCKET):
 		m *= 0.5
-	if str(x.tree) == "mag" and owns(g, o, COUNCIL):
+	if str(x.tree) == "mag" and g.has_art(o, COUNCIL):
 		m *= 0.75
 	return m
 

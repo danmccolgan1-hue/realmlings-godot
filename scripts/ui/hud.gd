@@ -2058,6 +2058,14 @@ func part_commands() -> Array:
 			var ac := _all_clear_cmd()
 			if not ac.is_empty():
 				out[11 if out[11] == null else 10] = ac
+		if src == "capital" and game.has_art(Game.LOCAL, Quests.ORB):   # 0.47.20
+			var left: float = float(game.cd.get("darkorb", 0.0)) - game.t
+			var at := 11
+			while at > 1 and out[at] != null:   # (the last free cell)
+				at -= 1
+			out[at] = {"id": "raise_dead", "label": "Raise the\ndead" + ("\n%d s" % ceili(left) if left > 0 else ""), "why": game.raise_dead_why(), "name": "Army of the Dead",
+				"desc": "%d Undead Soldiers rise in your capital at once, with the best sword and armor you have researched. Once every 5 minutes. They can't be retrofitted." % Game.DEAD_N,
+				"icon_path": "icons/common/art_darkorb.png"}
 		if te == null and Q.size() > 4:   # (the capital's card: no Tear down there)
 			out[15] = {"id": "noop", "label": "+%d more" % (Q.size() - 3), "why": "", "name": "%d more in the queue" % (Q.size() - 3)}
 		if te != null:
@@ -2183,11 +2191,6 @@ func part_commands() -> Array:
 				out[cells[i]] = _relic_cell("", "An empty slot: the next relic your nation finds goes here.")
 			if mine:
 				out[cells[i]].drop = true
-	if e.type == Quests.RELIQUARY and game.owned(prov) and not game.spectator and Quests.items_in(e).has(Quests.ORB):   # 0.47.20
-		var left: float = float(game.cd.get("darkorb", 0.0)) - game.t
-		out[12] = {"id": "raise_dead", "label": "Raise the\ndead" + ("\n%d s" % ceili(left) if left > 0 else ""), "why": game.raise_dead_why(), "name": "Army of the Dead",
-			"desc": "%d Undead Soldiers rise in your capital at once, with the best sword and armor you have researched. Once every 5 minutes. They can't be retrofitted." % Game.DEAD_N,
-			"icon_path": "icons/common/item_%s.png" % Quests.icon_of(Quests.ORB)}
 	var nm2: String = game.BUILD_DEFS[e.type].name
 	out[15] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + nm2,
 		"desc": "Tear down this %s to free its plot. No refund; its upkeep stops. Click twice to confirm." % nm2}

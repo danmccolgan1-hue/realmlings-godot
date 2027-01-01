@@ -325,6 +325,8 @@ static func build(g: Game, h) -> Array:
 		add.call(str(B.get("short", B.name)), "Boss", "A boss of %s whose slayer wins the %s: %s" % [sites.get(str(B.site), "a unique place"), str(A.get("name", "a trophy")), str(A.get("desc", "a great reward"))],
 			_sheet_frame("units", "common", "monster_b_%s_d2.png" % b))
 	for a in arts:
+		if arts[a].get("campaign", false):   # (0.47.20)
+			continue
 		add.call(str(arts[a].name), "Artifact", "A boss's trophy: %s" % str(arts[a].desc), Hud.icon("icons/common/art_%s.png" % a))
 	var items: Dictionary = Quests.data().get("ITEMS", {})
 	var quests: Dictionary = Quests.data().get("QUESTS", {})

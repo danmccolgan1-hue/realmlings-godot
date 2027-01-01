@@ -1219,7 +1219,7 @@
    "quest": "",
    "campaign": true,
    "icon": "signet",
-   "desc": "Kept in your Reliquary: your riders cost 1 less food and have 10% more health, and research for riders costs half.",
+   "desc": "An artifact: your riders cost 1 less food and have 10% more health, and research for riders costs half.",
    "look": {
     "shape": "ring",
     "c": "#f4c44f",
@@ -1234,7 +1234,7 @@
    "quest": "",
    "campaign": true,
    "icon": "torb",
-   "desc": "Kept in your Reliquary: raise an Army of the Dead, 5 Undead Soldiers in your capital with the best sword and armor you have researched, every 5 minutes.",
+   "desc": "An artifact: raise an Army of the Dead, 5 Undead Soldiers in your capital with the best sword and armor you have researched, every 5 minutes.",
    "look": {
     "shape": "orb",
     "c": "#3a1f5a"
@@ -1248,7 +1248,7 @@
    "quest": "",
    "campaign": true,
    "icon": "tbind",
-   "desc": "Kept in your Reliquary: your Mages regain 10 more mana each payday, and magic research costs 25% less.",
+   "desc": "An artifact: your Mages regain 10 more mana each payday, and magic research costs 25% less.",
    "look": {
     "shape": "belt",
     "c": "#4aa8ff"
