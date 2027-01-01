@@ -1946,20 +1946,8 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 		return
 	var nq: int = N.queue.filter(func(q): return is_military(g, q.kind)).size()
 	var soldiers := g.soldier_count(N.id) + nq
-	var fd: int = N.income.food
-	var farms_ok: bool = wood(N) >= 8 and N.stock.wood >= g.BUILD_DEFS.farm.cost.wood
-	var want: bool
-	if war:
-		want = fd >= 0 or (fd >= -6 and N.stock.food > 150)
-	elif soldiers < P.army:
-		want = fd >= 2 or (N.stock.food > 400 and fd >= -2 and farms_ok)
-	elif P.late:
-		want = fd >= 2
-	else:
-		want = P.powerGoal > 0 and nation_power(g, N.id) + nq * 75 < P.powerGoal and (fd >= 2 or (N.stock.food > 400 and fd >= -3 and farms_ok))
-	if P.get("threat", false):
-		want = fd >= -8 or N.stock.food > 200
-	if not want:
+	# (0.47.19: whether it can feed them: can_feed, below)
+	if not (war or soldiers < P.army or P.late or P.get("threat", false) or (P.powerGoal > 0 and nation_power(g, N.id) + nq * 75 < P.powerGoal)):
 		return
 	if not war and soldiers >= P.army and not P.get("threat", false):
 		if N.get("saveFort", false):
@@ -1976,13 +1964,34 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 		var stable := g.extras_in(p).any(func(e): return e.type == "stable")
 		var kind := pick_kind(g, N, P, stable)
 		var cost := unit_cost(g, N, kind)
+		if not can_feed(g, N, kind, war):
+			if kind == N.design.inf or food_of(g, kind) <= food_of(g, N.design.inf) or not can_feed(g, N, N.design.inf, war):
+				continue
+			kind = N.design.inf
+			cost = unit_cost(g, N, kind)
 		if not can_pay(st, cost) or st.gold - cost.get("gold", 0) < (0 if war or P.get("threat", false) else 40):
-			if kind != N.design.inf and can_pay(st, unit_cost(g, N, N.design.inf)) and war and (favorite(g, N, stable) != kind or soldiers < 6):   # (0.47.17: it saves up for the kind its behavior prefers)
+			if kind != N.design.inf and can_pay(st, unit_cost(g, N, N.design.inf)) and war and can_feed(g, N, N.design.inf, war) and (favorite(g, N, stable) != kind or soldiers < 6):   # (0.47.17: it saves up for the kind its behavior prefers)
 				pay(st, unit_cost(g, N, N.design.inf))
 				N.queue.append({"kind": N.design.inf, "prov": p, "t0": g.t})
 			continue
 		pay(st, cost)
 		N.queue.append({"kind": kind, "prov": p, "t0": g.t})
+
+
+## 0.47.19 (Daniel): whether nation N can feed one more soldier of this kind, those in training counted. At peace some food must
+## be left over each payday; at war what it has stored must last WAR_FOOD seconds at the loss it would have then.
+const WAR_FOOD := 600.0
+const PEACE_FOOD := 2
+
+static func food_of(g: Game, k: String) -> int:
+	return int(g.unit_defs[k].get("upkeep", {}).get("food", 0)) if g.unit_defs.has(k) else 0
+
+
+static func can_feed(g: Game, N: Dictionary, kind: String, war: bool) -> bool:
+	var left: int = int(income(g, N).food) - food_of(g, kind)
+	for q in N.queue:
+		left -= food_of(g, str(q.kind))
+	return left >= PEACE_FOOD or (war and left * WAR_FOOD / g.TICK + float(N.stock.food) >= 0.0)
 
 
 # web: v104.js ranged share → v103.js mixed armies → v100.js counters → the standard design
@@ -3134,6 +3143,48 @@ static func step_surge(g: Game) -> void:
 # ================================================================================================================
 # declaring war (web: ai.js aiConsiderWar → v103.js aggressive Difficult → v104.js the Rival first)
 
+## 0.47.19 (Daniel): the allied computers that go to war with nation foe beside N: free to (no other war, no truce, not told
+## otherwise) and not under threat. Easy ones don't start wars, unless a behavior has them do so.
+static func war_partners(g: Game, N: Dictionary, foe: int) -> Array:
+	if Scenario.solo(g, N.id):
+		return []
+	var out: Array = g.allies_of(N.id).filter(func(o):
+		if not g.nations.has(o) or not g.nations[o].alive or o == foe or g.allied(o, foe):
+			return false
+		var M: Dictionary = g.nations[o]
+		return (M.diff != "easy" or int(Scenario.ai_say(M, "war_at", 0)) > 0) and M.get("stance", "normal") != "threatened" and not Scenario.solo(g, o) \
+			and g.enemies_of(o).all(func(f): return f == foe) and g.truce_left(o, foe) <= 0 and g.war_lock_left(o) <= 0 \
+			and Scenario.lock_why(g, o, foe, "declare") == "" and Scenario.war_why(g, o, foe) == "" and war_why(g, M, foe) == "")
+	out.sort()
+	return out
+
+
+## The Army Power with which N would go to war with foe: its own and its partners'.
+static func joint_power(g: Game, N: Dictionary, foe: int) -> float:
+	var n := army_power(g, N.id)
+	for o in war_partners(g, N, foe):
+		n += army_power(g, o)
+	return n
+
+
+## N declares war on foe, and its partners with it: each in a war of its own where it may declare one, else it comes to N's help.
+static func declare_together(g: Game, N: Dictionary, foe: int) -> bool:
+	var with := war_partners(g, N, foe)
+	if g.declare_war(N.id, foe) == null:
+		return false
+	for o in with:
+		if g.at_war(o, foe):
+			continue
+		if g.declare_why(o, foe) == "":
+			g.declare_war(o, foe)
+		elif g.is_human(foe):
+			g.in_seat(foe, func(): g.help_war(o, N.id, foe))
+		else:
+			g.help_war(o, N.id, foe)
+		g.nations[o].warPlan = null
+	return true
+
+
 ## 0.47.9: war at a scenario's own threshold: with a neighbor its army is war_at percent as strong as (one that holds land
 ## it wants first, then the weakest). Any difficulty; its attitudes and attack orders still say with whom.
 static func consider_war_at(g: Game, N: Dictionary, at: int) -> void:
@@ -3145,11 +3196,11 @@ static func consider_war_at(g: Game, N: Dictionary, at: int) -> void:
 		return
 	var want: Array = Scenario.ai_say(N, "want", [])
 	var holds := func(o): return 0 if want.any(func(p): return g.nation_of(p) == o) else 1
-	var L: Array = g.live_nations().filter(func(o): return o != N.id and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and pw * 100.0 >= def_power(g, o) * at)
+	var L: Array = g.live_nations().filter(func(o): return o != N.id and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and joint_power(g, N, o) * 100.0 >= def_power(g, o) * at)
 	if L.is_empty():
 		return
 	L = JS.stable_sort(L, func(x, y): return (holds.call(x) - holds.call(y)) * 1000000.0 + def_power(g, x) - def_power(g, y))
-	g.declare_war(N.id, L[0])
+	declare_together(g, N, L[0])
 
 
 static func consider_war(g: Game, N: Dictionary, P: Dictionary) -> void:
@@ -3177,19 +3228,16 @@ static func consider_war(g: Game, N: Dictionary, P: Dictionary) -> void:
 		if N.get("warPlan") != null and N.warPlan.target != r:
 			N.warPlan = null
 		return
-	var my_pow := army_power(g, N.id)
-	for o in partners:
-		my_pow += army_power(g, o)
+	partners = war_partners(g, N, r)
+	var my_pow := joint_power(g, N, r)
 	var ok := func(): return not g.allied(N.id, r) and g.nations_border(N.id, r) and g.declare_why(N.id, r) == "" and my_pow > 0 and my_pow >= def_power(g, r) * V104_RIVAL_RATIO[N.diff]
 	if N.get("warPlan") != null:
 		if g.t < N.warPlan.at:
 			N.warCheck = N.warPlan.at
 			return
 		N.warPlan = null
-		if ok.call() and g.declare_war(N.id, r):
-			for o in partners:
-				if not g.at_war(o, r) and g.nations_border(o, r) and g.declare_why(o, r) == "":
-					g.declare_war(o, r)
+		if ok.call():
+			declare_together(g, N, r)
 		return
 	if N.stock.gold < g.W("declareCost").gold + 20 or g.t < N.get("peaceUntil", 0.0) or not ok.call():
 		return
@@ -3211,7 +3259,7 @@ static func consider_war_v103(g: Game, N: Dictionary, P: Dictionary) -> void:
 		N.warPlan = null
 		return
 	var my_pow := army_power(g, N.id)
-	var ok := func(o): return o != N.id and g.alive_nation(o) and not g.allied(N.id, o) and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and my_pow >= def_power(g, o)
+	var ok := func(o): return o != N.id and g.alive_nation(o) and not g.allied(N.id, o) and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and joint_power(g, N, o) >= def_power(g, o)
 	if N.get("warPlan") != null:
 		if g.t < N.warPlan.at:
 			N.warCheck = N.warPlan.at
@@ -3219,7 +3267,7 @@ static func consider_war_v103(g: Game, N: Dictionary, P: Dictionary) -> void:
 		var tg: int = N.warPlan.target
 		N.warPlan = null
 		if ok.call(tg):
-			g.declare_war(N.id, tg)
+			declare_together(g, N, tg)
 		return
 	if my_pow <= 0 or N.stock.gold < g.W("declareCost").gold + 20 or g.t < N.get("peaceUntil", 0.0):
 		return
@@ -3235,7 +3283,7 @@ static func consider_war_base(g: Game, N: Dictionary, P: Dictionary) -> void:
 		N.warPlan = null
 		return
 	var my_pow := army_power(g, N.id)
-	var ok := func(o): return o != N.id and g.alive_nation(o) and not g.allied(N.id, o) and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and my_pow >= 2 * maxf(1.0, def_power(g, o)) and (my_pow - def_power(g, o)) * 10 >= AI_WAR_MARGIN
+	var ok := func(o): return o != N.id and g.alive_nation(o) and not g.allied(N.id, o) and g.nations_border(N.id, o) and g.declare_why(N.id, o) == "" and joint_power(g, N, o) >= 2 * maxf(1.0, def_power(g, o)) and (joint_power(g, N, o) - def_power(g, o)) * 10 >= AI_WAR_MARGIN
 	if N.get("warPlan") != null:
 		if g.t < N.warPlan.at:
 			N.warCheck = N.warPlan.at
@@ -3243,7 +3291,7 @@ static func consider_war_base(g: Game, N: Dictionary, P: Dictionary) -> void:
 		var tg: int = N.warPlan.target
 		N.warPlan = null
 		if ok.call(tg):
-			g.declare_war(N.id, tg)
+			declare_together(g, N, tg)
 		return
 	if my_pow <= 0 or N.stock.gold < g.W("declareCost").gold + 20:
 		return
@@ -3267,8 +3315,8 @@ static func crown_war(g: Game, N: Dictionary) -> void:
 			return
 		var tg: int = N.warPlan.target
 		N.warPlan = null
-		if g.declare_why(N.id, tg) == "" and my_pow >= def_power(g, tg):
-			g.declare_war(N.id, tg)
+		if g.declare_why(N.id, tg) == "" and joint_power(g, N, tg) >= def_power(g, tg):
+			declare_together(g, N, tg)
 		return
 	if my_pow <= 0 or N.stock.gold < g.W("declareCost").gold + 20 or g.t < N.get("peaceUntil", 0.0):
 		return
@@ -3283,7 +3331,7 @@ static func crown_war(g: Game, N: Dictionary) -> void:
 			worth = float(held.size() + (1 if held.has(N.id) else 0))
 		else:
 			worth = float(Victory.raid_pieces_of(g, o))
-		if worth <= 0.0 or my_pow < def_power(g, o) * 1.2:
+		if worth <= 0.0 or joint_power(g, N, o) < def_power(g, o) * 1.2:
 			continue
 		var sc := worth * (2.0 if g.nations_border(N.id, o) else 1.0)
 		if sc > bs:

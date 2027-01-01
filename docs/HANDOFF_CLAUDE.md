@@ -17,6 +17,9 @@ pictures for social media. Details by topic below.
   get a part from 35% of the nation's largest. Two armies of one nation with parts never merge (two "group" ones do).
 - A hunter attacks at 1.1 x what stands there, counting helpers within 3 provinces, and down to 0.77 x after 4 minutes (`PATIENCE`).
   Raiders with nothing left to take join it.
+- `Ai.can_feed`: soldiers in training counted; at peace PEACE_FOOD (2) a payday left over, at war the stock lasts WAR_FOOD (600 s).
+- `Ai.war_partners` / `joint_power` / `declare_together`: allied computers count and declare together (not Easy, threatened, `solo`,
+  at war elsewhere or in a truce); one that may not declare itself comes by `help_war`. Human allies aren't counted.
 - `tests/test_ai.gd` still fails on the crowd / river recordings (the AI plays differently): to be recorded again (RECORD=1, takes over 4 min).
 
 ## 2026-12-30: 0.47.18 (after Daniel's full playthrough of Realm_3A)
