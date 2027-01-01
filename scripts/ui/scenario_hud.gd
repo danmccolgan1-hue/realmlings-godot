@@ -8,7 +8,7 @@ class_name ScenarioHud
 ## - Victory or Defeat: a pop-up with the art (assets/art/ui/scenario_victory.png / scenario_defeat.png when they
 ##   are there; a placeholder until then), the game's stats, and Continue or End Game.
 
-const ART := {"victory": "res://assets/art/ui/scenario_victory.png", "defeat": "res://assets/art/ui/scenario_defeat.png"}
+const ART := {"victory": "res://assets/art/ui/scenario_victory.png", "defeat": "res://assets/art/ui/defeat.png"}
 const STATUS_TEXT := {"active": "", "completed": "✓ Done", "failed": "✗ Failed"}
 
 var game: Game
@@ -330,7 +330,7 @@ func _art(result: String) -> Control:
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(420, 360 if path.contains("victory_") else 200)
+		tr.custom_minimum_size = Vector2(420, 360 if path.contains("victory_") or path.ends_with("defeat.png") else 200)
 		return tr
 	var c := PanelContainer.new()
 	var sb := StyleBoxFlat.new()

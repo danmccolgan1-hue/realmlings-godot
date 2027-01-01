@@ -1298,6 +1298,27 @@
    "ay": 44,
    "scale": 1,
    "tech": "ogrecrush"
+  },
+  "leader_swampling_envoy.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "swampling_envoy"
+  },
+  "ui_crop_staple.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "ui_crop_cash.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "ui_crop_fiber.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
   }
  },
  "leader_swampling_envoy.png": {

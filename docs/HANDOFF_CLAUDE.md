@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.20)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.21)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,18 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2027-01-01: 0.47.21 (Daniel's campaign art batch)
+- `tools/art/campaign_art.py`: his Retro Diffusion pictures (`tools/art/campaign_src/<name>.png`, untouched) into the game's files and
+  manifests; run it again after changing a source, then `--import`. It paints the radiating backgrounds of the 8 campaign portraits
+  (`GLOW`, `backdrop`), colors the blank banner, and colors the forest path after each kind of tree (`retree`: wood, swamp, palms, mangrove).
+- Map signs are `assets/art/marks/common/*.png` (`MapView._mark`, `MapOrders._mark`). Bar frames: `scripts/view/pix_bars.gd`
+  (`PixBars.draw`: ends kept, middle stretched, channel filled). Ways: `MapEffects.draw_under` / `_bridge_art` pick the view by angle.
+- `Duel.hit` stamps `par`, `rip`, `crt` on a soldier beside `blk` (views only: `MapEffects._pop_of`).
+- Briefings: `assets/art/briefings/<scenario id in small letters>.png` is used when a briefing names no background; cut from his
+  2000 x 2000 `Campaign Art/Campaign_<n>_background.png`. Blank button pictures get their word as a Label.
+- New speaker `king_martin` (for a later mission). One Defeat picture serves every race.
+- Not made yet, on purpose (he may want them done another way): see the art tracker sheet.
 
 ## 2027-01-01: 0.47.20 (speakers, campaign artifacts, placed Reliquaries)
 - Speakers who lead no nation: `LEADERS` entries with `"speaker": true` (`data/web/v105.json`); `Scenario.speakers()` lists them for

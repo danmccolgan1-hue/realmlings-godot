@@ -77,12 +77,7 @@ func draw_survey(g: Game, site: Dictionary, t: float) -> void:
 			break
 		var x: float = site.loop[i][0]
 		var y: float = site.loop[i][1]
-		v.draw_line(Vector2(x, y), Vector2(x, y - 18), OL, 4.5, true)
-		v.draw_line(Vector2(x, y), Vector2(x, y - 18), Color("#c99560"), 2.0, true)
-		var fl := PackedVector2Array([Vector2(x, y - 18), Vector2(x + 11, y - 14), Vector2(x, y - 10)])
-		v.draw_colored_polygon(fl, Color("#ff7a59"))
-		fl.append(fl[0])
-		v.draw_polyline(fl, OL, 1.6, true)
+		_mark("survey_stake", Vector2(x, y + 2))
 		acc += site.seg[i]
 
 
@@ -110,13 +105,10 @@ func draw_survey_queue(g: Game, t: float) -> void:
 				v.draw_polyline(ch, Color.WHITE, 3 * k, true)
 				_num(Vector2(x + 15 * k, y - 22 * k), k, i + 1)
 				continue
-			v.draw_line(Vector2(x, y), Vector2(x, y - 30 * k), OL, 6 * k, true)
-			v.draw_line(Vector2(x, y), Vector2(x, y - 30 * k), Color("#c99560"), 3 * k, true)
-			var fl := PackedVector2Array([Vector2(x, y - 30 * k + bob), Vector2(x + 22 * k, y - 24 * k + bob), Vector2(x, y - 16 * k + bob)])
-			v.draw_colored_polygon(fl, Color("#ff7a59"))
-			fl.append(fl[0])
-			v.draw_polyline(fl, OL, 2.2 * k, true)
-			_num(Vector2(x - 12 * k, y - 34 * k), k, i + 1)
+			_mark("order_flag", Vector2(x, y), k)   # (0.47.21: Daniel's flag; the order's number on its plate)
+			var fs := int(13 * k)
+			var n := str(i + 1)
+			v.draw_string(_font(), Vector2(x + 3 * k - _font().get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / 2, y - 25 * k + fs * 0.36), n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, OL)
 
 
 func _num(c: Vector2, k: float, n: int) -> void:
@@ -153,14 +145,9 @@ func draw_move_marks() -> void:
 		var alpha := 1.0 if a < 0.3 else 1.0 - (a - 0.3) / 0.7
 		var r := 16 * UKK * sw
 		var c := Vector2(m.x, m.y)
-		var sq := Vector2(1, 0.62)
 		if a < 0.45:
 			v._ellipse(c, r * (1 + a * 2.2), r * (1 + a * 2.2) * 0.62, Color(1, 0.84, 0.35, 0.8 * (1 - a / 0.45) * alpha), 3.0)
-		for st in [[10 * sqrt(UKK), OL], [6 * sqrt(UKK), Color("#ffc93c")], [2 * sqrt(UKK), Color("#fff3b8")]]:
-			var col: Color = st[1]
-			col.a *= maxf(0, alpha)
-			v.draw_line(c + Vector2(-r, -r) * sq, c + Vector2(r, r) * sq, col, st[0], true)
-			v.draw_line(c + Vector2(r, -r) * sq, c + Vector2(-r, r) * sq, col, st[0], true)
+		_mark("move_mark", c, 1.15 * sw, maxf(0, alpha))
 	v.marks = keep
 
 
@@ -180,20 +167,11 @@ func draw_scout_marks(g: Game, t: float) -> void:
 			continue
 		if u.owner != Game.LOCAL and not g.visible.has(u.prov):
 			continue
-		var x: float = u.x
-		var y: float = u.y - 58 * UKK
-		var K := UKK
-		var eye := PackedVector2Array()
-		for i in 25:
-			var s := float(i) / 24.0
-			var px := -13 * K + 26 * K * s
-			eye.append(Vector2(x + px, y - 11 * K * 2 * s * (1 - s)))
-		for i in range(23, 0, -1):
-			var s := float(i) / 24.0
-			var px := -13 * K + 26 * K * s
-			eye.append(Vector2(x + px, y + 11 * K * 2 * s * (1 - s)))
-		v.draw_colored_polygon(eye, Color.WHITE)
-		eye.append(eye[0])
-		v.draw_polyline(eye, OL, 3 * K, true)
-		v.draw_circle(Vector2(x, y), 4.5 * K, Color("#e0403a"))
-		v.draw_arc(Vector2(x, y), 4.5 * K, 0, TAU, 16, OL, 1.6 * K, true)
+		_mark("spotted", Vector2(u.x, u.y - 58 * UKK + sin(t * 4.0) * 1.5))
+
+
+## One of Daniel's map signs (0.47.21), its anchor on `at`.
+func _mark(name: String, at: Vector2, k := 1.0, alpha := 1.0) -> void:
+	var sp = Art.get_sprite("marks", "common", name + ".png")
+	if sp != null:
+		Art.draw(v, sp, at, k, alpha)

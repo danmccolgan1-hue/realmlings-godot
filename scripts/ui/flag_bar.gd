@@ -64,7 +64,7 @@ func flag_list() -> Array:
 		var s := g.warscore(w, Game.LOCAL)
 		var left: float = Game.WAR_TIMER - (g.t - w.since)
 		if absi(s) >= g.W("total"):
-			out.append({"id": "peace100:%d" % w.id, "img": "peace", "label": "Call for peace", "tip": ("Warscore +100 against the %s: call for peace and take what you want. Left-click to open Diplomacy" if s > 0 else "Warscore −100 against the %s: call for peace (surrender) before they take more. Left-click to open Diplomacy") % g.player_info(o).name})
+			out.append({"id": "peace100:%d" % w.id, "img": "peace", "n": ("+%d" if s > 0 else "−%d") % absi(s), "label": "Call for peace", "tip": ("Warscore +100 against the %s: call for peace and take what you want. Left-click to open Diplomacy" if s > 0 else "Warscore −100 against the %s: call for peace (surrender) before they take more. Left-click to open Diplomacy") % g.player_info(o).name})
 		if left <= WAR_TIMER_SHOW and left > 0 and w.get("parent") == null and not Victory.crowns_on(g):   # (0.32.0: none in Capture All Crowns)
 			out.append({"id": "wpt:%d" % w.id, "img": "wptimer", "warn": true, "n": ceili(left), "label": "White peace", "tip": "The war with the %s ends in white peace in %d s unless a peace deal is made. Left-click to open Diplomacy" % [g.player_info(o).name, ceili(left)]})
 	# (0.44.15, Daniel: no "ready" flags for Grave Robbing, Interdimensional Trading or the Sacred Pyre: each caster
@@ -228,14 +228,14 @@ func _process(_dt: float) -> void:
 
 
 func _flag_button(f: Dictionary) -> Control:
-	# web: flags.js .nf: a 52 × 65 banner (0.40.0: hanging still; the web game swung it ±4°),
+	# web: flags.js .nf: a 52 × 65 banner (0.47.21: Daniel's, 64 × 80 pixels shown one to one; 0.40.0: hanging still; the web game swung it ±4°),
 	# a count in a sun-yellow disc, a label on paper under it, a soft glow (red for warnings)
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = UiKit.wrap(f.tip)
-	var W := 62.0
-	var H := 78.0
+	var W := 64.0
+	var H := 80.0
 	b.custom_minimum_size = Vector2(W + (34.0 if f.get("label") else 0.0), H + (26.0 if f.get("label") else 0.0))
 	var sp = Art.get_sprite("flags", "common", "flag_%s.png" % f.img)
 	var swing := Control.new()   # turns about the top of the pole
@@ -256,6 +256,8 @@ func _flag_button(f: Dictionary) -> Control:
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.size = Vector2(W, H)
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sp:
 		pic.texture = sp.tex
 		glow.texture = sp.tex

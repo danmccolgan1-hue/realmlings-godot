@@ -4,6 +4,7 @@ extends Node2D
 ## (roads, walls, the selection, settlements, buildings and units with the exported art). Only draws; never changes
 ## the game.
 
+const PixBars := preload("res://scripts/view/pix_bars.gd")   # (0.47.21)
 const TER_BASE := {"grassland": Color("#9bd95f"), "forest": Color("#4ba557"), "desert": Color("#f4cd72"), "swamp": Color("#7b9c86")}
 const SEA := Color("#2b7fc4")
 const SAND := Color("#f2dfa2")
@@ -606,9 +607,8 @@ func _wall(i: int) -> void:
 		var w := _wall_hp_shown(i)
 		if w.x < w.y - 0.01:
 			var m := (a + b) / 2 + Vector2(0, -120)
-			_c.draw_rect(Rect2(m - Vector2(32, 2), Vector2(64, 13)), Color("#1d1a22"))
-			_c.draw_rect(Rect2(m - Vector2(30, 0), Vector2(60, 9)), Color("#5a3d2a"))
-			_c.draw_rect(Rect2(m - Vector2(30, 0), Vector2(60 * maxf(0, w.x / w.y), 9)), Color("#e8c33a") if w.x / w.y > 0.5 else Color("#e0503a"))
+			PixBars.draw(_c, "bar_large", m + Vector2(0, 4), 74.0, 0.7, [[0.0, 1.0, Color("#5a3d2a")],
+				[0.0, maxf(0, w.x / w.y), Color("#e8c33a") if w.x / w.y > 0.5 else Color("#e0503a")]])
 
 
 ## A spring that pops a new unit into place: 0 → overshoot → 1 in about a second. web: drawUnitBody / drawArmy
@@ -769,8 +769,8 @@ func _draw_game() -> void:
 			var work := "hammer" if u.build != null else "cast" if kind == game.MAGE and u.get("cast") != null else ""
 			var top_a := Art.draw_unit(self, Art.armored(anim, Art.armor_look(game, kind)), at, _view_th(u, walking2 or working or u.get("cast") != null), walking2, work, t2, float(u.id) * 3.0, usc, ua, Art.in_colors(game, Art.unit_gear(game, kind, anim), int(u.owner)))
 			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
-				_mana_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
-				_cast_bar(u, u.x, u.y - top_a - 3.2 * sqrt(UK_K) * 2 - 12, 18 * UK_K, UK_K)
+				_mana_bar(u, u.x, u.y - top_a - 11, 20 * UK_K, UK_K)
+				_cast_bar(u, u.x, u.y - top_a - 11 - 11.0 * BAR_PX, 20 * UK_K, UK_K)
 		var sp = null if anim != null else _run_sprite(urc, kind, _dir(u.th), t2 * 2.4 + u.id) if walking2 else null
 		if anim == null and sp == null and kind == game.MAGE and u.get("cast") != null:   # web: v78.js castUnitId (staff overhead, the school's lightning)
 			sp = Art.get_sprite("units", urc, "mage_a_cast_%s_%s.png" % [_school_of(u.owner), _dir(u.th)])
@@ -811,8 +811,8 @@ func _draw_game() -> void:
 			Art.draw(self, sp, at, usc, ua)
 			if u.kind == game.MAGE:   # v99: the Mage's mana, just over his hat
 				var top: float = sp.ay / sp.scale
-				_mana_bar(u, u.x, u.y - top - 3.2 * sqrt(UK_K) - 7, 18 * UK_K, UK_K)
-				_cast_bar(u, u.x, u.y - top - 3.2 * sqrt(UK_K) * 2 - 12, 18 * UK_K, UK_K)
+				_mana_bar(u, u.x, u.y - top - 11, 20 * UK_K, UK_K)
+				_cast_bar(u, u.x, u.y - top - 11 - 11.0 * BAR_PX, 20 * UK_K, UK_K)
 		else:
 			draw_circle(at, 18.0, OL)
 		if n > 0 and u.get("monster") == null:   # (a boss is one creature: no number on it)
@@ -832,18 +832,9 @@ func _draw_game() -> void:
 			_bar(at + Vector2(0, -60), clampf(1.0 - (game.next_tick - game.t) / game.TICK, 0.0, 1.0), Color("#c08a4a"))
 		# (0.19: no bar over a building Mason: it hangs over what he builds instead)
 		if u.get("fleeing", false) or u.get("doomAt", 0.0):   # running for it (web: content.js drawFleeMark)
-			var fp := Vector2(u.x + 12, u.y - 36 + sin(t2 * 10) * 1.5)
-			draw_circle(fp, 8, Color("#ff6b5a"))
-			draw_arc(fp, 8, 0, TAU, 20, OL, 2.2, true)
-			draw_string(font if font else ThemeDB.fallback_font, fp + Vector2(-2, 5), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+			_mark("bubble_flee", Vector2(u.x + 14 * UK_K, u.y - 36 * UK_K + sin(t2 * 10) * 1.5))
 		elif u.scouting != null:   # exploring: a "?" bubble (web: drawUnitBody)
-			var bp := Vector2(u.x + 13 * UK_K, u.y - 34 * UK_K + sin(t2 * 4) * 1.5)
-			var tail := PackedVector2Array([bp + Vector2(-4, 6), bp + Vector2(-8, 12), bp + Vector2(0, 7.5)])
-			draw_colored_polygon(tail, Color.WHITE)
-			draw_circle(bp, 8, Color.WHITE)
-			draw_arc(bp, 8, 0, TAU, 20, OL, 2.2, true)
-			draw_polyline(tail, OL, 2.2, true)
-			draw_string(font if font else ThemeDB.fallback_font, bp + Vector2(-3.5, 4.5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, OL)
+			_mark("bubble_ask", Vector2(u.x + 14 * UK_K, u.y - 36 * UK_K + sin(t2 * 4) * 1.5))
 		if u.get("dig") != null:   # quests: clods of earth fly from the hole (Godot only)
 			for k in 3:
 				var ph := fposmod(t2 * 1.6 + k / 3.0, 1.0)
@@ -853,7 +844,7 @@ func _draw_game() -> void:
 			for k in 3:
 				draw_circle(Vector2(u.x + (12 + k * 3) * UK_K, u.y - (18 + k * 4) * UK_K), 1.8 * UK_K, Color("#fff3a6"))
 		if u.get("sieging") != null:   # battering a wall
-			_badge(at + Vector2(-30, -70), "⚒")
+			_mark("badge_siege", at + Vector2(-30, -70))
 	if selected_prov >= 0 and selected_part != "":
 		if selection.is_empty() and game.owned(selected_prov):   # the selected training building's rally point
 			var src := "capital" if selected_part == "settlement" and game.buildings[selected_prov].stage == 2 else selected_part.split("@")[0]
@@ -868,6 +859,7 @@ func _draw_game() -> void:
 
 # --- armies (web: game.js drawArmy, v78.js armyFigures / drawArmyFlag / drawArmyHealth / drawArmyPower) ---
 
+const BAR_PX := 0.85   # map units per pixel of the thin bars (0.47.21)
 const UK_K := 1.5   # the web game's unit scale on the map (UKK)
 
 
@@ -1051,9 +1043,9 @@ func _army(u: Dictionary) -> void:
 			draw_circle(Vector2(sp_.x, sp_.y), 8.0, OL)
 	var top := base.y - (rows - 1) * gy / 2 + 4 * K - (38.0 if figs.any(func(k): return _is_cav(k)) else 33.0) * K
 	_army_flag(u, base.x + half_w + 4 * K, base.y + (rows - 1) * gy / 2 + 2, top - 2 * K, t, K)
-	_army_health(u, base.x, top - 5 * K, minf(56 * K, half_w * 1.6), K)
-	var bar_y := top - 5 * K - 3.2 * sqrt(K) - 4.5
-	var bar_step := 3.2 * sqrt(K) + 5.0
+	_army_health(u, base.x, top - 6 * K, minf(56 * K, half_w * 1.6), K)
+	var bar_step := 11.0 * BAR_PX   # (each frame is 11 pixels tall: they stand on each other)
+	var bar_y := top - 6 * K - bar_step
 	if game.mages_in(u) > 0:   # v99: an army with Mages shows their mana over its health
 		_mana_bar(u, base.x, bar_y, minf(56 * K, half_w * 1.6), K)
 		bar_y -= bar_step
@@ -1061,11 +1053,15 @@ func _army(u: Dictionary) -> void:
 		_mana_bar(u, base.x, bar_y, minf(56 * K, half_w * 1.6), K, game.gelem_left(int(u.owner)) / float(Game.GELEM.life), Color("#56d6e8"))
 		bar_y -= bar_step
 	if game.mages_in(u) > 0:
-		_cast_bar(u, base.x, bar_y - 1.0, minf(56 * K, half_w * 1.6), K)
+		_cast_bar(u, base.x, bar_y, minf(56 * K, half_w * 1.6), K)
 		if u.get("cast") != null:
 			bar_y -= bar_step
 	# 0.47.11: what the army is busy with, over its bars: the white flag of a retreat, the wrench and sword of a retrofit
 	var sign := "retreat" if u.get("retreating", false) or u.get("retreatHome", false) else "retrofit" if u.get("retro") != null else ""
+	if sign == "" and u.get("rest") != null:   # 0.47.21: healing at the Barracks: a green heart; badly hurt: a bandage
+		_mark("ui_healing", Vector2(base.x, bar_y - 6 * K + sin(t * 3.0) * 1.5 * K), 1.3)
+	elif sign == "" and _half_dead(u):
+		_mark("ui_wounded", Vector2(base.x, bar_y - 6 * K), 1.3)
 	if sign != "":
 		var tx = Hud.icon("icons/common/cmd_%s.png" % sign)
 		if tx != null:
@@ -1075,7 +1071,7 @@ func _army(u: Dictionary) -> void:
 	if u.survey != null:
 		_bar(base + Vector2(0, -60), minf(1.0, (game.t - u.survey.t0) / u.survey.dur), Color("#7fc8f0"))
 	if u.get("sieging") != null:
-		_badge(Vector2(base.x - half_w - 14, top), "⚒")
+		_mark("badge_siege", Vector2(base.x - half_w - 18, top))
 		_siege_fx(u, base, K, t)
 	if u.get("pillage") != null:   # 0.19.7: pillaging: torches wave, embers and smoke rise, loot flies (like digging)
 		_pillage_fx(u, base, half_w, top, t, K)
@@ -1172,7 +1168,7 @@ func _sel_ring(c: Vector2, rx: float, ry: float, t: float) -> void:
 ## A caster's mana as a thin blue bar. web: v98.js manaBar
 ## 2026-12-06: a casting Mage's progress, a bar like his mana bar (just over it) in his school's color; nothing when
 ## he isn't casting something that finishes (Harvest and the Forest Spirit go on until stopped).
-func _cast_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
+func _cast_bar(c: Dictionary, x: float, y: float, w: float, _K: float) -> void:
 	var f := -1.0
 	if c.get("cast") != null and is_finite(float(c.cast.dur)) and float(c.cast.dur) > 0:
 		f = (game.t - float(c.cast.t0)) / float(c.cast.dur)
@@ -1184,39 +1180,12 @@ func _cast_bar(c: Dictionary, x: float, y: float, w: float, K: float) -> void:
 	var sc = game.current_school() if c.owner == Game.LOCAL else (game.nations[c.owner].get("school") if game.nations.has(c.owner) else null)
 	var S: Dictionary = GameData.c("SCHOOLS")
 	var col: Color = Color(S[sc].color) if sc != null and S.has(sc) else Color("#b06cff")
-	var h := 3.2 * sqrt(K)
-	var outer := StyleBoxFlat.new()
-	outer.bg_color = OL
-	outer.set_corner_radius_all(int((h + 3) / 2))
-	draw_style_box(outer, Rect2(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3))
-	var inner := StyleBoxFlat.new()
-	inner.bg_color = Color("#2a2433")
-	inner.set_corner_radius_all(int(h / 2))
-	draw_style_box(inner, Rect2(x - w / 2, y, w, h))
-	if f > 0:
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = col
-		fill.set_corner_radius_all(int(h / 2))
-		draw_style_box(fill, Rect2(x - w / 2, y, maxf(h, w * f), h))
+	PixBars.draw(self, "bar_cast", Vector2(x, y + BAR_PX * 2.5), w, BAR_PX, [[0.0, f, col]])   # (0.47.21: Daniel's frame with the blue crystals)
 
 
-func _mana_bar(c: Dictionary, x: float, y: float, w: float, K: float, f_over = null, col := Color("#3f7fe8")) -> void:
-	var h := 3.2 * sqrt(K)
+func _mana_bar(c: Dictionary, x: float, y: float, w: float, _K: float, f_over = null, col := Color("#3f7fe8")) -> void:
 	var f := clampf(Game.mana_of(c) / maxf(1.0, game.mana_cap(c.owner)), 0, 1) if f_over == null else clampf(float(f_over), 0, 1)
-	var outer := StyleBoxFlat.new()
-	outer.bg_color = OL
-	outer.set_corner_radius_all(int((h + 3) / 2))
-	draw_style_box(outer, Rect2(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3))
-	var inner := StyleBoxFlat.new()
-	inner.bg_color = Color("#26324a")
-	inner.set_corner_radius_all(int(h / 2))
-	draw_style_box(inner, Rect2(x - w / 2, y, w, h))
-	if f > 0:
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = col
-		fill.set_corner_radius_all(int(h / 2))
-		draw_style_box(fill, Rect2(x - w / 2, y, maxf(h, w * f), h))
-		draw_rect(Rect2(x - w / 2 + h / 2, y + 0.5, maxf(0, w * f - h), h * 0.3), Color(1, 1, 1, 0.35))
+	PixBars.draw(self, "bar_small", Vector2(x, y + BAR_PX * 2.5), w, BAR_PX, [[0.0, f, col]])
 
 
 ## The nation's flag on the army's banner pole, waving (web: v78.js drawArmyFlag)
@@ -1246,7 +1215,7 @@ func nation_flag(o: int):
 
 
 ## A thin health bar over the army (web: v78.js drawArmyHealth)
-func _army_health(u: Dictionary, x: float, y: float, w: float, K: float) -> void:
+func _army_health(u: Dictionary, x: float, y: float, w: float, _K: float) -> void:
 	var full := 0.0
 	for k in u.troops:
 		if u.troops[k] > 0:
@@ -1257,10 +1226,19 @@ func _army_health(u: Dictionary, x: float, y: float, w: float, K: float) -> void
 		for s2 in u.sol:
 			cur += maxf(0.0, float(s2.hp))
 	var f := clampf(cur / maxf(full, 1.0), 0.0, 1.0)
-	var h := 4.2 * sqrt(K)
-	draw_rect(Rect2(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3), OL)
-	draw_rect(Rect2(x - w / 2, y, w, h), Color("#5a2a26"))
-	draw_rect(Rect2(x - w / 2, y, w * f, h), Color("#5cc95c") if f > 0.5 else Color("#e8c547") if f > 0.25 else Color("#e0533f"))
+	PixBars.draw(self, "bar_small", Vector2(x, y + BAR_PX * 2.5), w, BAR_PX, [[0.0, 1.0, Color("#5a2a26")],
+		[0.0, f, Color("#5cc95c") if f > 0.5 else Color("#e8c547") if f > 0.25 else Color("#e0533f")]])
+
+
+## Has the army lost more than half its health to wounds (0.47.21)?
+func _half_dead(u: Dictionary) -> bool:
+	if float(u.get("wounds", 0.0)) <= 0.0:
+		return false
+	var full := 0.0
+	for k in u.troops:
+		if u.troops[k] > 0:
+			full += u.troops[k] * game.hp_of(u, k)
+	return float(u.wounds) > full * 0.5
 
 
 ## The army's power under it, in a pill (web: v78.js drawArmyPower, gpc.js powerOf, v96.js fmtPow)
@@ -1272,12 +1250,7 @@ func _army_power(u: Dictionary, at: Vector2) -> void:
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * k
 	var h := 13.0 * k * 1.6
 	var r := Rect2(at.x - w / 2, at.y - h / 2, w, h)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#f3e4c4", 0.92) if u.owner == Game.LOCAL else Color("#fae0dc", 0.92)
-	bg.border_color = OL
-	bg.set_border_width_all(maxi(1, int(2 * k)))
-	bg.set_corner_radius_all(int(h / 2))
-	draw_style_box(bg, r)
+	PixBars.draw(self, "plate_power", at, w - 6 * k, h / 18.0, [], Color.WHITE if u.owner == Game.LOCAL else Color("#ffcfc6"))   # (0.47.21: a parchment plate)
 	draw_string(font, Vector2(r.position.x, at.y + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_CENTER, w, fs, OL)
 
 
@@ -1393,9 +1366,7 @@ func _retro_bar(p: int, ic: Array) -> void:
 
 
 func _bar(at: Vector2, f: float, col: Color) -> void:
-	var w := 90.0
-	draw_rect(Rect2(at - Vector2(w / 2 + 3, 3), Vector2(w + 6, 16)), OL)
-	draw_rect(Rect2(at - Vector2(w / 2, 0), Vector2(w * clampf(f, 0, 1), 10)), col)
+	PixBars.draw(self, "bar_large", at + Vector2(0, 5), 84.0, 0.75, [[0.0, f, col]])   # (0.47.21: Daniel's wooden frame)
 
 
 ## The unit drawn nearest a world position (within reach), or null.
@@ -1408,6 +1379,13 @@ func unit_at(at: Vector2):
 			bd = d
 			best = u
 	return best
+
+
+## One of Daniel's map signs (0.47.21), its anchor on `at`.
+func _mark(name: String, at: Vector2, k := 1.0, alpha := 1.0) -> void:
+	var sp = Art.get_sprite("marks", "common", name + ".png")
+	if sp != null:
+		Art.draw(self, sp, at, k, alpha)
 
 
 func _badge(at: Vector2, txt: String) -> void:

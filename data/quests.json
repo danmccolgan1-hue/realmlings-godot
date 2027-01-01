@@ -1225,7 +1225,7 @@
    "rarity": "common",
    "sites": 0,
    "quest": "banditmap",
-   "icon": "jmap",
+   "icon": "bmap",
    "look": {
     "shape": "map",
     "c": "#d9b77a"
@@ -1249,7 +1249,7 @@
    "rarity": "common",
    "sites": 0,
    "quest": "lostmap",
-   "icon": "jmap",
+   "icon": "lmap",
    "look": {
     "shape": "map",
     "c": "#b9a6d6"

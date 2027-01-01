@@ -16,7 +16,7 @@ extends Control
 ##   assets/art/ui/briefing_start.png        the Start button (about 300 x 90); _hover.png and _pressed.png too
 ##   assets/art/ui/briefing_replay.png       the Replay button (about 220 x 70); _hover.png and _pressed.png too
 ##   assets/art/ui/briefing_exit.png         the Exit button (about 220 x 70); _hover.png and _pressed.png too
-##   assets/art/ui/briefing_frame.png        a frame drawn over each portrait (420 x 500, the middle see-through)
+##   assets/art/ui/briefing_frame.png        the frame round each portrait (its corners kept, its sides repeated)
 
 const DIR := "res://scenarios/briefings/"
 const BG_DIR := "res://assets/art/briefings/"
@@ -143,7 +143,9 @@ func _build(can_skip: bool) -> void:
 	bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var bp := BG_DIR + str(data.get("bg", ""))
-	if str(data.get("bg", "")) != "" and ResourceLoader.exists(bp):
+	if str(data.get("bg", "")) == "":   # (0.47.21: none chosen: the picture named after the mission, realm_1.png for Realm_1)
+		bp = BG_DIR + str(data.get("id", sc.get("id", ""))).to_lower() + ".png"
+	if ResourceLoader.exists(bp):
 		bg_rect.texture = load(bp)
 		bg_drawn.hide()
 	add_child(bg_rect)
@@ -285,18 +287,32 @@ func _portrait(l: float, t: float, r: float, b: float) -> Array:
 	stack.clip_contents = true
 	v.add_child(stack)
 	var pic := TextureRect.new()
-	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	stack.add_child(pic)
+	# 0.47.21: Daniel's carved frame round the square portrait, both in the same size of pixel: a 96 x 96 portrait, the
+	# frame 130 x 130 with its corners kept and its sides repeated (its wood covers 4 pixels of the portrait's edge)
+	var fr := NinePatchRect.new()
 	if ResourceLoader.exists(UI_DIR + "briefing_frame.png"):
-		var fr := TextureRect.new()
-		fr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		fr.stretch_mode = TextureRect.STRETCH_SCALE
 		fr.texture = load(UI_DIR + "briefing_frame.png")
-		stack.add_child(fr)
+	fr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fr.patch_margin_left = 24
+	fr.patch_margin_top = 24
+	fr.patch_margin_right = 24
+	fr.patch_margin_bottom = 24
+	fr.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	fr.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	stack.add_child(fr)
+	stack.resized.connect(func():
+		var k := minf(stack.size.x, stack.size.y) / 130.0
+		var o := (stack.size - Vector2(130, 130) * k) / 2
+		fr.size = Vector2(130, 130)
+		fr.scale = Vector2(k, k)
+		fr.position = o
+		pic.position = o + Vector2(16, 16) * k
+		pic.size = Vector2(96, 96) * k)
 	var nm := Label.new()
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.add_theme_font_size_override("font_size", 22)
@@ -321,6 +337,18 @@ func _art_button(art: String, word: String, sz: Vector2, font: int) -> BaseButto
 		tb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tb.focus_mode = Control.FOCUS_NONE
 		tb.custom_minimum_size = sz
+		var w := Label.new()   # (0.47.21: the picture is blank: the word goes on it in the game's own letters)
+		w.text = word
+		w.set_anchors_preset(Control.PRESET_FULL_RECT)
+		w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		w.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		w.add_theme_font_size_override("font_size", font)
+		w.add_theme_color_override("font_color", Color("#f6d97b"))
+		w.add_theme_color_override("font_outline_color", Color("#1d0f08"))
+		w.add_theme_constant_override("outline_size", 8)
+		Fonts.title(w)
+		tb.add_child(w)
 		return tb
 	var b := Button.new()
 	b.text = word

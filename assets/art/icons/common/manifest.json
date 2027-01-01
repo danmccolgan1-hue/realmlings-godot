@@ -1055,6 +1055,41 @@
    "ax": 32.0,
    "ay": 32.0,
    "scale": 1
+  },
+  "art_locket.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "art_darkorb.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "art_council.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "item_bmap.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "item_lmap.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "cmd_page_next.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "cmd_page_prev.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
   }
  }
 }

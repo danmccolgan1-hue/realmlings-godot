@@ -1704,6 +1704,8 @@ static func icon(path: String) -> Texture2D:
 			rp = "icons/%s/%s" % [Art.player_race, path.substr(12)]
 		elif path.begins_with("icons/common/cmd_"):
 			rp = "icons/%s/%s" % [Art.player_race, path.substr(13)]
+		elif path.begins_with("icons/common/ui_crop_"):   # (0.47.21: each race's own crops)
+			rp = "icons/%s/%s" % [Art.player_race, path.substr(13)]
 		if rp != "":
 			if not _tex.has(rp):
 				_tex[rp] = load("res://assets/art/" + rp) if ResourceLoader.exists("res://assets/art/" + rp) else null
@@ -2029,9 +2031,9 @@ func part_commands() -> Array:
 			pg = clampi(int(train_page.get(qkey, 0)), 0, pages - 1)
 			train_page[qkey] = pg
 			kinds = kinds.slice(pg * free.size(), (pg + 1) * free.size())
-			out[13] = {"id": "tpage:-1", "label": "◂\nPrevious", "why": null if pg > 0 else "This is the first page", "name": "Previous designs (page %d of %d)" % [pg + 1, pages],
+			out[13] = {"id": "tpage:-1", "icon_path": "icons/common/cmd_page_prev.png", "label": "◂\nPrevious", "why": null if pg > 0 else "This is the first page", "name": "Previous designs (page %d of %d)" % [pg + 1, pages],
 				"desc": "Show the previous page of designs to train here.", "ok": "Click for the previous page"}
-			out[14] = {"id": "tpage:1", "label": "▸\nNext", "why": null if pg < pages - 1 else ("This is the last page" if pages > 1 else "All your designs fit on one page"), "name": "Next designs (page %d of %d)" % [pg + 1, pages],
+			out[14] = {"id": "tpage:1", "icon_path": "icons/common/cmd_page_next.png", "label": "▸\nNext", "why": null if pg < pages - 1 else ("This is the last page" if pages > 1 else "All your designs fit on one page"), "name": "Next designs (page %d of %d)" % [pg + 1, pages],
 				"desc": "Show the next page of designs to train here.", "ok": "Click for the next page"}
 		for i in mini(kinds.size(), free.size()):
 			var k: String = kinds[i]

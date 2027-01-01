@@ -1212,6 +1212,21 @@
    "ay": 0,
    "scale": 1,
    "kind": "wd-elem"
+  },
+  "ui_crop_staple.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "ui_crop_cash.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
+  },
+  "ui_crop_fiber.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1
   }
  }
 }

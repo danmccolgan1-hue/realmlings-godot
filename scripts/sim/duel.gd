@@ -538,6 +538,7 @@ static func hit(g: Game, b: Dictionary, e: Dictionary, t: Dictionary, mult: floa
 	var ts: Dictionary = t.st
 	var a = e.a
 	var dmg: float = base if base >= 0 else float(st.atk) * float(st.get("str", 1.0)) * BLOW_K * mult
+	var crit := false
 	if base < 0:
 		var home: bool = ctx.ter == "swamp" and g.is_sw(int(e.o))
 		dmg *= g.terrain_mod(ctx.ter, st.get("cav", false) and not st.get("rough", false) and not home, int(e.o) == int(b.defender))
@@ -560,6 +561,7 @@ static func hit(g: Game, b: Dictionary, e: Dictionary, t: Dictionary, mult: floa
 			return 0.0
 		if g.battle_rand.call() < crit_of(st):
 			dmg *= 2.0
+			crit = true
 	if kind != "pure":
 		var sh := "sham" if ts.get("sham", false) else str(ts.get("shield", ""))
 		if BLOCK.has(sh) and kind != "magic":
@@ -569,6 +571,7 @@ static func hit(g: Game, b: Dictionary, e: Dictionary, t: Dictionary, mult: floa
 				return 0.0
 		if (kind == "melee" or kind == "boss") and (ts.get("fam") == "sword" or ts.get("fam") == "thrust") and g.battle_rand.call() < PARRY:
 			dmg *= 0.5
+			t.s.par = g.t   # (0.47.21: for the map's signs, like blk)
 		var red: float = ts.get("red", 0.0)
 		if t.a != null and g.is_wd(int(t.o)) and ctx.ter == "forest" and red > 0 and red < 1:   # (Woodlings: +20% armor in a forest)
 			var ak: float = GameData.c("ARMOR_K")
@@ -592,9 +595,12 @@ static func hit(g: Game, b: Dictionary, e: Dictionary, t: Dictionary, mult: floa
 		return 0.0
 	t.s.hp = float(t.s.hp) - dmg
 	ctx.dmg[1 - ci] += dmg
+	if crit:
+		t.s.crt = g.t
 	# riposte: a thrusting sword with Crushing Blows on, struck by a melee blow that didn't kill
 	if kind == "melee" and not counter and float(t.s.hp) > 0 and int(t.s.stun) <= 0 and ts.get("riposte", false) and t.a != null and g.crushing(t.a, ts) \
 			and g.battle_rand.call() < RIPOSTE:
+		t.s.rip = g.t
 		e.s.stun = maxi(int(e.s.stun), 2)   # (skips its next round: the stun counts down at this round's end)
 		var rb: float = float(ts.atk) * float(ts.get("str", 1.0)) * BLOW_K * RIPOSTE_X
 		hit(g, b, t, e, 1.0, "melee", 1 - ci, ctx, true, rb)

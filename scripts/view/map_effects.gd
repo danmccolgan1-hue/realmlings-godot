@@ -8,6 +8,7 @@ extends RefCounted
 ##   Shockwave and Earthquake casting rings, the moment they strike, stasis bubbles and Mending's pluses.
 ##   web: magic.js drawMagic, gpc.js drawQuakes / drawSpellFx / dustPuff
 
+const PixBars := preload("res://scripts/view/pix_bars.gd")   # (0.47.21)
 const OL := Color("#1d1a22")
 const UKK := 1.5
 const UK := 1.0
@@ -82,23 +83,25 @@ func draw_under(g: Game, t: float) -> void:
 		var b := Vector2(V[e.v[1]][0], V[e.v[1]][1])
 		var m := (a + b) / 2
 		var ang := (b - a).angle()
-		v.draw_set_transform(m, ang, Vector2.ONE)
-		if g.paths[i] == "bridge":   # 2026-12-06: a wooden bridge across the river (web: v99.js bridgeArt)
-			_bridge_art(1.0)
-		elif g.paths[i] == "forest":
-			_disc(Vector2.ZERO, 30, 24, Color("#9bd95f"))
-			_oval(Vector2.ZERO, 30, 24, Color(OL, 0.35), 2.5)
-			v.draw_rect(Rect2(-9, -26, 18, 52), Color("#c9a46b"))
-			for s in [-1, 1]:
-				v.draw_circle(Vector2(s * 22, -14), 4, Color("#5fae4a"))
-				v.draw_circle(Vector2(s * 24, 12), 3, Color("#5fae4a"))
-		else:   # 0.40.0: a tunnel shows the Underground Passage's research icon, upright, on the border
-			v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-			var ti = Art.race_sprite("icons", g.race(g.nation_of(e.a)) if g.nation_of(e.a) >= 0 else Art.player_race, "tech_underworld.png")
-			if ti != null:
-				_disc(m + Vector2(0, 4), 26, 12, Color(0, 0, 0, 0.3))
-				v.draw_texture_rect(ti.tex, Rect2(m - Vector2(28, 30), Vector2(56, 56)), false)
-		v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		if g.paths[i] == "bridge":   # 2026-12-06: a wooden bridge across the river (0.47.21: Daniel's pictures)
+			_bridge_art(m, ang, 1.0)
+		else:   # 0.47.21: the forest path's leafy opening; the Underground Passage's mouth in the rock
+			# 0.47.21: turned to the way you cross (of Daniel's directions the nearest whose mouth shows), the path in the
+			# colors of the trees it opens
+			var way := Vector2.from_angle(ang + PI / 2)
+			if way.y < 0:
+				way = -way
+			var off := rad_to_deg(atan2(way.x, way.y))   # (0: straight down the screen; above 0: to the right)
+			var turn := "front" if absf(off) < 22.5 else "side" if absf(off) > 67.5 else "right" if off > 0 else "left"
+			var kind := "passage"
+			if g.paths[i] == "forest":
+				var wet: bool = g.world.provinces[e.a].terrain == "swamp" or g.world.provinces[e.b].terrain == "swamp"
+				var bog := wet and ("bog" in [str(g.variant_of(e.a)), str(g.variant_of(e.b))])
+				kind = "forest_palms" if str(e.get("style", "")) == "palms" else "forest_mangrove" if bog else "forest_swamp" if wet else "forest_wood"
+			var ps = Art.get_sprite("marks", "common", "%s_%s.png" % [kind, turn])
+			if ps != null:
+				_disc(m + Vector2(0, 24), float(ps.ax) / float(ps.scale) * 0.9, 7, Color(0, 0, 0, 0.2))
+				Art.draw(v, ps, m + Vector2(0, 29))
 	for u in g.units:   # bridges being built: the planks go down one by one (web: v99.js drawMagic)
 		var bu = u.get("build")
 		if bu == null or bu.type != "bridge" or not (g.explored.has(int(bu.prov)) or g.explored.has(int(bu.to))):
@@ -109,9 +112,7 @@ func draw_under(g: Game, t: float) -> void:
 		var re: Dictionary = g.world.edges[ri]
 		var ra := Vector2(V[re.v[0]][0], V[re.v[0]][1])
 		var rb := Vector2(V[re.v[1]][0], V[re.v[1]][1])
-		v.draw_set_transform((ra + rb) / 2, (rb - ra).angle(), Vector2.ONE)
-		_bridge_art(clampf((g.t - float(bu.t0)) / float(bu.dur), 0.0, 1.0))
-		v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		_bridge_art((ra + rb) / 2, (rb - ra).angle(), clampf((g.t - float(bu.t0)) / float(bu.dur), 0.0, 1.0))
 	# the stasis trap (web: S.trap)
 	if g.trap != null and g.visible.has(g.trap.prov):
 		var c: Array = g.G.provs[g.trap.prov].ic
@@ -318,6 +319,16 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 	for f in all:   # 0.43.0: each soldier's health, over his head
 		if f.has("hp"):
 			_hp_bar(Vector2(f.x, f.y - _fig_top(str(f.k))), float(f.hp))
+			var above := Vector2(f.x, f.y - _fig_top(str(f.k)) - 8)
+			if f.get("stun", false):   # 0.47.21: stars over a stunned soldier, swinging round
+				var st = Art.get_sprite("marks", "common", "stun.png")
+				if st != null:
+					Art.draw_xf(v, st, above + Vector2(0, sin(t * 6.0) * 1.0), Vector2(0.75 * (1.0 if int(t * 5.0) % 2 == 0 else -1.0), 0.75))
+			if f.get("pop") is Array:   # 0.47.21: a block, a parry, a riposte or a hard blow pops up and fades
+				var pa: float = float(f.pop[1]) / POP_T
+				var ps = Art.get_sprite("marks", "common", "pop_%s.png" % str(f.pop[0]))
+				if ps != null:
+					Art.draw(v, ps, above - Vector2(0, 4 + 10 * pa), 0.95 * minf(1.0, 0.5 + pa * 4.0), clampf((1.0 - pa) * 2.0, 0.0, 1.0))
 	for f in all:   # 0.43.3: Rock Armor: stones circle every soldier of the army while it holds
 		var rk = f.u.get("rock") if f.u is Dictionary else null
 		if f.has("hp") and rk is Dictionary and float(rk.hp) > 0:
@@ -336,6 +347,18 @@ func draw_battle(g: Game, b: Dictionary, t: float) -> void:
 				_boss_attack(a, Vector2(cx, cy), t, -1 if _camp_dir(b, int(o), bo) < 0 else 1)
 	_battle_marks(cx, cy, t)
 	_side_marks(g, b, cx, cy)
+
+
+const POP_T := 0.6   # seconds a fight sign hangs over a soldier
+
+## The newest thing worth a sign that happened to a soldier in the fight: [which, its age], or null.
+static func _pop_of(g: Game, sd: Dictionary):
+	var best = null
+	for k in [["blk", "block"], ["par", "parry"], ["rip", "riposte"], ["crt", "crit"]]:
+		var age: float = g.t - float(sd.get(k[0], -9.0))
+		if age >= 0.0 and age < POP_T and (best == null or age < float(best[1])):
+			best = [k[1], age]
+	return best
 
 
 ## How high over its feet a battle figure's health bar hangs (a monster: over its own picture).
@@ -405,7 +428,7 @@ func _line_figs(g: Game, b: Dictionary, sides: Dictionary, cx: float, cy: float,
 				var hit_age: float = g.t - float(b.get("hits", {}).get(o, -9.0))
 				var shake := sin(hit_age * 80) * 2.5 if hit_age < 0.25 else 0.0
 				out.append({"risen": sd.get("risen", false) or Art.is_ghoul(g, a if a is Dictionary else {}, int(o), str(sd.k)), "k": k, "gk": ("gar:%d" % o) if sd.k == "gar" else "", "o": o, "dir": dir, "x": xx - dir * swing * 10 + shake, "y": yy, "swing": swing, "u": a if a is Dictionary else {},
-					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0,
+					"ph": ph, "row": row, "blk": g.t - float(sd.get("blk", -9.0)) < 0.3, "stun": int(sd.get("stun", 0)) > 0, "pop": _pop_of(g, sd),
 					"hp": clampf(float(sd.hp) / maxf(1.0, float(sd.mx)), 0.0, 1.0)})
 	return out
 
@@ -580,23 +603,10 @@ func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	var bp: int = b.prov
 	shown_f[bp] = f if not shown_f.has(bp) else float(shown_f[bp]) + (f - float(shown_f[bp])) * 0.15
 	var sf: float = shown_f[bp]
-	var outer := StyleBoxFlat.new()
-	outer.bg_color = Color(0.95, 0.89, 0.77, 0.96)
-	outer.set_corner_radius_all(int((h + 6 * k) / 2))
-	outer.set_border_width_all(int(2.6 * k))
-	outer.border_color = OL
-	v.draw_style_box(outer, Rect2(x - 3 * k, y - 3 * k, w + 6 * k, h + 6 * k))
-	var r := StyleBoxFlat.new()
-	r.bg_color = Color(str(g.player_info(order[1]).color))
-	r.set_corner_radius_all(int(h / 2))
-	v.draw_style_box(r, Rect2(x, y, w, h))
-	var l := StyleBoxFlat.new()
-	l.bg_color = Color(str(g.player_info(order[0]).color))
-	l.set_corner_radius_all(int(h / 2))
-	if sf > 0.02:
-		v.draw_style_box(l, Rect2(x, y, maxf(h, w * sf), h))
-	v.draw_rect(Rect2(x + h / 2, y, w - h, h * 0.35), Color(1, 1, 1, 0.3))
-	v.draw_line(Vector2(x + w * sf, y - 4 * k), Vector2(x + w * sf, y + h + 4 * k), Color.WHITE, 3 * k)
+	PixBars.draw(v, "bar_battle", Vector2(x + w / 2, y + h / 2), w, h / 19.0,   # (0.47.21: Daniel's gold and steel frame)
+		[[0.0, sf, Color(str(g.player_info(order[0]).color))], [sf, 1.0, Color(str(g.player_info(order[1]).color))]])
+	v.draw_rect(Rect2(x + w * sf - 2.5 * k, y, 5 * k, h), OL)
+	v.draw_rect(Rect2(x + w * sf - 1.2 * k, y, 2.4 * k, h), Color("#fff3d6"))
 	var nA := 0
 	var nB := 0
 	for a in camp_a:
@@ -615,7 +625,7 @@ func draw_battle_bar(g: Game, b: Dictionary) -> void:
 	_outlined(tb, Vector2(x + w - 8 * k - fnt.get_string_size(tb, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, y + h / 2 + fs * 0.36), fs, Color.WHITE, OL)
 	var note: String = g.TERRAIN_MOD.get(g.world.provinces[b.prov].terrain, "")
 	var fs2 := int(11 * k)
-	_outlined(note, Vector2(P.ic[0] - fnt.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x / 2, y + h + 13 * k + fs2 * 0.36), fs2, OL, Color.WHITE)
+	_outlined(note, Vector2(P.ic[0] - fnt.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x / 2, y + h + 19 * k + fs2 * 0.36), fs2, OL, Color.WHITE)
 
 
 # --- occupation (0.19.7; web: war.js drawWar) ------------------------------------------------------------------
@@ -700,21 +710,10 @@ func _occ_bars(g: Game) -> void:
 		var h := 16 * k
 		var x: float = c[0] - w / 2
 		var y: float = c[1] + 150 + 40 * k
-		var outer := StyleBoxFlat.new()
-		outer.bg_color = Color("#faf1dc")
-		outer.set_corner_radius_all(int(h / 2 + 2 * k))
-		outer.set_border_width_all(int(2.6 * k))
-		outer.border_color = OL
-		v.draw_style_box(outer, Rect2(x - 2 * k, y - 2 * k, w + 4 * k, h + 4 * k))
-		var f := clampf(float(pr.f), 0.0, 1.0)
-		if f > 0.0:
-			var fill := StyleBoxFlat.new()
-			fill.bg_color = Color(str(g.player_info(int(pr.by)).color))
-			fill.set_corner_radius_all(int(h / 2))
-			v.draw_style_box(fill, Rect2(x, y, maxf(h, w * f), h))
+		PixBars.draw(v, "bar_large", Vector2(c[0], y + h / 2), w, h / 12.0, [[0.0, float(pr.f), Color(str(g.player_info(int(pr.by)).color))]])
 		var label := "Liberating" if int(pr.by) == int(g.buildings[p].owner) else "Occupying"
 		var fs := int(20 * k)
-		_outlined(label, Vector2(c[0] - fnt.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / 2, y - 6 * k), fs, Color.WHITE, OL)
+		_outlined(label, Vector2(c[0] - fnt.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / 2, y - 18 * k), fs, Color.WHITE, OL)
 
 
 func _outlined(s: String, at: Vector2, fs: int, col: Color, ol: Color) -> void:
@@ -1166,10 +1165,7 @@ func _race_magic_over(g: Game, t: float) -> void:
 				var depth := sin(q)   # (-1 behind the army, 1 in front)
 				var x := Vector2(ac.x + cos(q) * ring.x, ac.y - 14 + sin(q) * ring.y - 6 * sin(t * 2.0 + k))
 				Art.fx(v, "rock_armor", x, (k + u.id) % 6, 12.0 * (0.85 + 0.15 * depth), Color(0.72 + 0.28 * (depth + 1) / 2, 0.72 + 0.28 * (depth + 1) / 2, 0.72 + 0.28 * (depth + 1) / 2, 1))
-			var w2 := 44.0
-			var bar2 := Rect2(ac.x - w2 / 2, ac.y + ring.y + 8, w2, 5)
-			v.draw_rect(bar2, OL)
-			v.draw_rect(Rect2(bar2.position + Vector2(1, 1), Vector2((w2 - 2) * clampf(rk.hp / rk.max, 0, 1), 3)), Color("#a8a29a"))
+			PixBars.draw(v, "bar_small", Vector2(ac.x, ac.y + ring.y + 10), 44.0, 0.85, [[0.0, float(rk.hp) / float(rk.max), Color("#a8a29a")]])
 		elif rk != null and rk.hp > 0:
 			for k in 6:
 				var q := t * 0.8 + k * TAU / 6
@@ -1236,23 +1232,23 @@ func _coin_label(at: Vector2, n: int) -> void:
 	v.draw_arc(cc, r - 4, 0, TAU, 20, Color("#c99a2c"), 1.6, true)
 
 
-## A wooden bridge across a river border, in the border's own frame (x along the border, y across it), built to
-## fraction f: its planks, then its rails once finished (web: v99.js bridgeArt).
-func _bridge_art(f: float) -> void:
-	var L := 34.0
-	var W := 13.0
-	var n := maxi(1, roundi(9 * f))
-	v.draw_rect(Rect2(-W - 2, -L + 4, W * 2 + 4, L * 2), Color(0, 0, 0, 0.22))
-	var step := 2 * L / 9
-	for k in mini(n, 9):
-		var r := Rect2(-W, -L + k * step, W * 2, step - 1)
-		v.draw_rect(r, Color("#b98552") if k % 2 else Color("#a8743f"))
-		v.draw_rect(r, OL, false, 1.6)
-	if f >= 1.0:
-		for sd in [-1.0, 1.0]:
-			var x: float = sd * (W + 2)
-			v.draw_line(Vector2(x, -L - 2), Vector2(x, L + 2), OL, 5.0)
-			v.draw_line(Vector2(x, -L - 2), Vector2(x, L + 2), Color("#8a5a30"), 2.6)
-			for y in [-L - 2, 0.0, L + 2]:
-				v.draw_circle(Vector2(x, y), 3.4 + 1.0, OL)
-				v.draw_circle(Vector2(x, y), 3.4, Color("#8a5a30"))
+## A wooden bridge across a river border at m, the border running at angle ang, built to fraction f (0.47.21: Daniel's
+## pictures: the one of his four views nearest to the way you cross, mirrored when it leans the other way; its planks
+## show bit by bit while it is being built).
+func _bridge_art(m: Vector2, ang: float, f: float) -> void:
+	var way := Vector2.from_angle(ang + PI / 2)
+	if way.x < 0:
+		way = -way
+	var deg := rad_to_deg(absf(atan2(way.y, way.x)))
+	var nm := "bridge_side" if deg < 10 else "bridge_diag" if deg < 29 else "bridge_steep" if deg < 62 else "bridge_up"
+	var sp = Art.get_sprite("marks", "common", nm + ".png")
+	if sp == null or f <= 0:
+		return
+	var w: float = sp.tex.get_width()
+	var h: float = sp.tex.get_height()
+	var up := nm == "bridge_up"
+	var src := Rect2(0, h * (1 - f), w, h * f) if up else Rect2(0, 0, w * f, h)
+	var s: float = 1.0 / float(sp.scale)
+	v.draw_set_transform(m, 0, Vector2(-s if way.y > 0 and not up and deg >= 10 else s, s))   # (drawn rising to the right)
+	v.draw_texture_rect_region(sp.tex, Rect2(src.position - Vector2(w, h) / 2, src.size), src)
+	v.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)

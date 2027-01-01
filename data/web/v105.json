@@ -460,6 +460,20 @@
    "full": "Swampling Envoy",
    "say": "#7fb04a"
   },
+  "king_martin": {
+   "race": "realm",
+   "sex": "m",
+   "title": "King",
+   "name": "Martin",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "speaker": true,
+   "bonus": "Speaks in the campaign; leads no nation.",
+   "id": "king_martin",
+   "full": "King Martin",
+   "say": "#5aa0ff"
+  },
   "admiral_acosta": {
    "race": "realm",
    "sex": "m",

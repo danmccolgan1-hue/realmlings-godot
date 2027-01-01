@@ -5,6 +5,14 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.21", "date": "January 1, 2027", "items": [
+		["New art: campaign", "New portraits for everyone who speaks in the campaign, each with a glow behind them, in a carved frame. Mission briefings have their own background pictures and carved buttons. New pictures for the three campaign artifacts and the map pieces."],
+		["New art: map", "Wooden bridges, the mouth of the Underground Passage and the opening of a forest path are pixel art and turn to the way you cross. A forest path has the colors of the trees around it."],
+		["New art: bars", "Pixel-art frames for health, mana, casting, building, surveying, occupation, walls and the battle bar, and a parchment plate for an army's power."],
+		["New art: signs", "New survey stakes, order flags, move mark, siege badge, question and danger bubbles, and the eye over a spotted Wayfinder. A green heart hangs over an army healing at a Barracks, a bandage over one that lost more than half its health."],
+		["New art: battles", "A sign pops up over a soldier who blocks, parries, ripostes or takes a critical hit, and stars circle over a stunned one."],
+		["New art: interface", "New notification banners, Swampling and Woodling crops, arrows for the pages of designs, and a Defeat picture."],
+	]},
 	{"v": "Godot 0.47.20", "date": "January 1, 2027", "items": [
 		["Campaign artifacts", "Three artifacts, yours for good like the bosses': Hisola's Locket (riders eat 1 less food, have 10% more health, and their research costs half), the Orb of Darkness (every 5 minutes, 5 Undead Soldiers rise in your capital with your best sword and armor: a button on the capital's card), and Seraphinous' Council (10 more mana each payday, magic research 25% cheaper)."],
 		["Campaign artifacts", "Nine Lost Map Pieces make a map of the campaign's own: it shows where the Orb of Darkness lies buried."],

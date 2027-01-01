@@ -1182,6 +1182,48 @@
    "ay": 0,
    "scale": 1,
    "id": "rows"
+  },
+  "leader_ensign_martin.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "ensign_martin"
+  },
+  "leader_king_martin.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "king_martin"
+  },
+  "leader_captain_anders.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "captain_anders"
+  },
+  "leader_necromancer_captive.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "necromancer_captive"
+  },
+  "leader_admiral_acosta.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "admiral_acosta"
+  },
+  "leader_seraphinous.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "seraphinous"
+  },
+  "leader_captain_martin.png": {
+   "ax": 0,
+   "ay": 0,
+   "scale": 1,
+   "leader": "captain_martin"
   }
  },
  "leader_ensign_martin.png": {

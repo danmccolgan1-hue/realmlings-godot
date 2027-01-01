@@ -13,7 +13,7 @@
   "flag_army_exhaustion.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_bandits.png": {
    "ax": 0,
@@ -23,57 +23,57 @@
   "flag_denroom.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_dxpeace.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_dxreq.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_dxwar.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_earthquake.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_empty_plots.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_government.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_magic.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_military.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_overlimit.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_peace.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_sp_graverob.png": {
    "ax": 0,
@@ -93,7 +93,7 @@
   "flag_truce.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_tyranny_exhaustion.png": {
    "ax": 0,
@@ -103,12 +103,12 @@
   "flag_upgrade.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   },
   "flag_wptimer.png": {
    "ax": 0,
    "ay": 0,
-   "scale": 2
+   "scale": 1
   }
  }
 }
