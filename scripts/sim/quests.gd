@@ -389,6 +389,8 @@ static func items_of(g, o: int) -> Array:
 
 ## How many of relic `id` nation o keeps in its Reliquaries.
 static func count(g, o: int, id: String) -> int:
+	if is_art(id):   # (0.47.20)
+		return 1 if g.has_art(o, id) else 0
 	return items_of(g, o).filter(func(x): return x == id).size()
 
 
@@ -396,6 +398,7 @@ static func count(g, o: int, id: String) -> int:
 static func deposit(g, o: int, id: String) -> bool:
 	if is_art(id):   # (0.47.20: an artifact is the nation's at once)
 		g.grant_artifact(o, id, {})
+		added(g, o, id)
 		return true
 	var e = room(g, o)
 	if e == null:
@@ -1374,8 +1377,8 @@ static func install_arms() -> void:
 
 ## Nation o carries the Triune Staff (its Mages all carry the nation's Mage gear).
 # ---------------------------------------------------------------------------------------------------------------
-# 0.47.20: the campaign's artifacts (Daniel): found like relics (dug up, dropped by a gang), but never kept in a Reliquary: the
-# finder's nation has them for good from then on, as it has the bosses' (Game.artifacts).
+# 0.47.20: the campaign's artifacts (Daniel): a trigger gives one, a mission starts with one, or a campaign quest's map leads
+# to one (the Orb). Never kept in a Reliquary: the nation has it for good, as it has the bosses' (Game.artifacts).
 const LOCKET := "locket"     # Hisola's Locket: her riders' bonuses, rider research at half its cost
 const ORB := "darkorb"       # Orb of Darkness: the Army of the Dead (Game.raise_dead)
 const COUNCIL := "council"   # Seraphinous' Council: mana, and magic research 25% cheaper

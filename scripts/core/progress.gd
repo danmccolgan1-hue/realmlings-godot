@@ -54,6 +54,14 @@ static func record_win(id: String, v: int, t: float, choices := {}) -> void:
 	write(d)
 
 
+## 0.47.20: whether a mission was ever won as A says ({"mission", "what": a choice or "" for any win, "answer"}).
+static func won_with(A: Dictionary) -> bool:
+	var W: Dictionary = read().won
+	if not W.has(A.get("mission", "")):
+		return false
+	return str(A.get("what", "")) == "" or W[A.mission].get("ever", {}).get(A.what, []).has(str(A.get("answer", "")))
+
+
 ## The game's scenarios of kind (campaign or challenge), in their order: [{path, id, title, blurb, order, needs,
 ## race, leaders}], without their maps (Scenario.header).
 static func scenarios(kind: String, dir := Scenario.DIR) -> Array:

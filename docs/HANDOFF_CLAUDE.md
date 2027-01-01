@@ -12,10 +12,12 @@ pictures for social media. Details by topic below.
 ## 2027-01-01: 0.47.20 (speakers, campaign artifacts, placed Reliquaries)
 - Speakers who lead no nation: `LEADERS` entries with `"speaker": true` (`data/web/v105.json`); `Scenario.speakers()` lists them for
   messages and briefings, `leaders_of` leaves them out. Their portraits `icons/<race>/leader_<id>.png` (96x96) are stand-ins.
-- Artifacts `locket`, `darkorb`, `council`: ITEMS in `quests.json` (so they can be buried or dropped) and ARTIFACTS (`game.gd`, `v95.json`).
+- Artifacts `locket`, `darkorb`, `council`: ITEMS in `quests.json` (the Orb is buried as the prize of the campaign quest `lostmap`, nine `lmap`) and ARTIFACTS (`game.gd`, `v95.json`).
   Picked up, `Quests.deposit` grants them (`grant_artifact(o, id, {})`, `has_art`): permanent, never in a Reliquary. `tech_mult`. The
   Orb: `Game.raise_dead` (a COMMAND; button on the capital's card), kinds "dead-<weapon>-<armor>" made from their name
   (`dead_design`), drawn as Ghouls, never retrofitted. `art_<id>.png` are stand-ins.
+- Ways to get one: trigger effect `artifact` (player, what); `player.artifacts` [{id, after}] (Players tab; `after` as a mission's
+  "Opens after", by any win ever: `Progress.won_with`), set in `_set_up`.
 - A preset building "reliquary" may have `items`. It needs the Quests switch.
 
 ## 2027-01-01: 0.47.19 (war roles, Daniel's "Pac-Man" design)

@@ -87,4 +87,39 @@ func run() -> Array:
 	if b.size() != 1 or b[0].why != null or Hud.icon(b[0].icon_path) == null:
 		errs.append("the capital's card: %s" % [b])
 	hud.free()
+	# the campaign's own map: nine pieces show the Orb's site, digging it up gives the artifact and ends the quest
+	sc.preset.buildings = [{"prov": home, "owner": 1, "type": "reliquary", "items": ["lmap", "lmap", "lmap", "lmap", "lmap", "lmap", "lmap", "lmap"]}]
+	var site := -1
+	for i in sc.map.provinces.size() if sc.map.has("provinces") else 0:
+		if i != home and i != int(sc.computers[0].start):
+			site = i
+	if site < 0:
+		site = range(40).filter(func(x): return x != home and x != int(sc.computers[0].start))[0]
+	sc.preset.digs = [{"prov": site, "item": "darkorb"}]
+	sc.triggers = [{"id": "t1", "name": "", "mode": "and", "repeat": false, "causes": [{"kind": "time", "cmp": "at_least", "n": 1.0}], "effects": [{"kind": "artifact", "player": 1, "what": "council"}]}]
+	Profiles.root = "user://t20/"
+	Progress.write({"won": {"M3": {"ever": {"deal": ["1"]}}}})
+	sc.player.artifacts = [{"id": "locket", "after": {"mission": "M3", "what": "deal", "answer": "1"}}]
+	var nz2 := Scenario.normalize(sc.duplicate(true))
+	if not Scenario.check(nz2).is_empty():
+		errs.append("check 2: %s" % [Scenario.check(nz2)])
+	var g3 := Scenario.start(nz2)
+	g3.started = true
+	if not g3.has_art(1, "locket") or g3.has_art(1, "council") or not g3.digs[site].get("hidden", false):
+		errs.append("the start: artifacts %s, site %s" % [g3.artifacts, g3.digs.get(site)])
+	for i in 60:
+		g3.paused = false
+		g3.step_fixed()
+	if not g3.has_art(1, "council"):
+		errs.append("the trigger gave no artifact")
+	Quests.deposit(g3, 1, "lmap")
+	if not g3.digs[site].get("shown", false) or g3.digs[site].get("hidden", false):
+		errs.append("nine pieces don't show the site: %s, %s" % [g3.digs.get(site), Quests.log_of(g3, 1)])
+	var w3: Dictionary = g3.units.filter(func(x): return x.kind == g3.WAYFINDER and x.owner == 1)[0] if g3.units.any(func(x): return x.kind == g3.WAYFINDER and x.owner == 1) else u
+	Quests.dug_up(g3, w3, site)
+	if not g3.has_art(1, "darkorb") or Quests.log_of(g3, 1).get("lostmap", {}).get("state") != "done" or not Quests.items_of(g3, 1).is_empty():
+		errs.append("the Orb: %s, %s, %s" % [g3.artifacts, Quests.log_of(g3, 1), Quests.items_of(g3, 1)])
+	Progress.write({"won": {"M3": {"ever": {"deal": ["2"]}}}})
+	if Scenario.start(Scenario.normalize(sc.duplicate(true))).has_art(1, "locket"):
+		errs.append("the locket comes without the hard mode")
 	return errs

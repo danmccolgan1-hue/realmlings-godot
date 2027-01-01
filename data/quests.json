@@ -776,6 +776,38 @@
     "gold": 1000
    },
    "reward_text": "+1000 gold"
+  },
+  "lostmap": {
+   "group": "campaign",
+   "title": "The Lost Map",
+   "trigger": {
+    "items": [
+     "lmap"
+    ],
+    "tower": false
+   },
+   "text": "Nine pieces of a map lead to the location of an ancient buried power. Bring all nine to your Reliquary.",
+   "goals": [
+    {
+     "item": "lmap",
+     "n": 9,
+     "label": "Find the Lost Map Pieces"
+    }
+   ],
+   "part2": {
+    "site": "darkorb",
+    "text": "The map is whole. It shows where the power lies buried.",
+    "goals": [
+     {
+      "item": "darkorb",
+      "n": 1,
+      "label": "Dig up what the map leads to"
+     }
+    ]
+   },
+   "done_text": "The buried power is yours.",
+   "reward": {},
+   "reward_text": "Artifact: Orb of Darkness"
   }
  },
  "ITEMS": {
@@ -1209,6 +1241,18 @@
    "look": {
     "shape": "coin",
     "c": "#f2c14e"
+   }
+  },
+  "lmap": {
+   "name": "Lost Map Piece",
+   "plural": "Lost Map Pieces",
+   "rarity": "common",
+   "sites": 0,
+   "quest": "lostmap",
+   "icon": "jmap",
+   "look": {
+    "shape": "map",
+    "c": "#b9a6d6"
    }
   },
   "locket": {

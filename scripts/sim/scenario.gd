@@ -116,6 +116,9 @@ static func normalize(d: Dictionary) -> Dictionary:
 	P.leaders = P.get("leaders", []).map(func(x): return str(x))
 	P.start = int(P.get("start", -1))
 	P.nation = _nation(P.get("nation", {}))
+	P.artifacts = P.get("artifacts", []).map(func(a): return {"id": str(a.id), "after": _after(a.get("after"))})   # (0.47.20)
+	if P.artifacts.is_empty():
+		P.erase("artifacts")
 	d.player = P
 	var C := []
 	for c in d.get("computers", []):
@@ -738,6 +741,9 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			_give_order(g, g.nations[ids[i + 2]], {"kind": "behavior", "what": sc.computers[i].behavior})
 		if bool(sc.computers[i].get("dormant", false)):
 			_give_order(g, g.nations[ids[i + 2]], {"kind": "state", "type": "dormant"})
+	for A in sc.player.get("artifacts", []):   # 0.47.20: what Player 1 starts with, for good or for how an earlier mission was won
+		if Quests.is_art(A.id) and not g.has_art(Game.HOST, A.id) and (A.after.is_empty() or Progress.won_with(A.after)):
+			g.artifacts[Game.HOST] = g.artifacts.get(Game.HOST, []) + [A.id]
 	g.scn_run.events = []   # (the wars it starts with weren't declared)
 	for id in used:
 		var it = Quests.item(id)
@@ -894,6 +900,7 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 #   group round; mode nand: not all of them. Cause fired (what: a trigger's id): it has fired.
 # 0.47.15, effects: free (a computer nation: its leader leaves the Dungeon), storm (player, what: a terrain, type: all | land |
 #   units), sound (what: Sound.mission_sounds).
+# 0.47.20, effect artifact (player, what: Quests.is_art): theirs for good.
 # 0.47.9, effects: behavior (a computer nation; what: a behavior's id: it replaces all its orders), give_prov (player: the new
 #   owner, prov; never a capital), explore (player, prov), meet (player, other), lock (player, other or everyone (0), what: ACTS,
 #   type: prohibit | allow). Behaviors: {"id", "name", "ai": rule set or "", "dormant", "prio": {PRIOS: LEVELS}, "max": provinces
@@ -911,7 +918,7 @@ const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored"
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
 const EFFECTS := ["notify", "victory", "defeat", "quest", "spawn_unit", "spawn_building", "resource", "tech", "timer", "wait",
 	"ask", "state", "plays_as", "attack", "demand", "stance", "ally", "unally", "declare_war", "peace", "guard", "help", "way", "mob",
-	"behavior", "give_prov", "explore", "meet", "lock", "imprison", "free", "storm", "sound"]
+	"behavior", "give_prov", "explore", "meet", "lock", "imprison", "free", "storm", "sound", "artifact"]
 ## 0.47.9: what an AI behavior (sc.behaviors) can say, besides what the effects above do: [[id, what the editor shows]].
 const LEVELS := [["none", "None at all"], ["low", "Low"], ["normal", "Normal"], ["high", "High"]]
 const PRIOS := [["expand", "Expansion"], ["economy", "Economy"], ["army", "Army"], ["research", "Research"]]
@@ -1272,6 +1279,9 @@ static func effect(g: Game, e: Dictionary) -> void:
 			free_leader(g, o)
 		"storm":
 			storm(g, o, what, str(e.get("type", "all")))
+		"artifact":
+			if g.is_nation(o) and Quests.is_art(str(e.get("what", ""))):
+				Quests.deposit(g, o, str(e.what))
 		"sound":
 			_event(g, {"kind": "sound", "what": what})
 		"give_prov":

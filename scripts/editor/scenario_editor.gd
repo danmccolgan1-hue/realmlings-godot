@@ -746,6 +746,11 @@ func _say(t: String) -> void:
 
 # --- Players tab ---
 
+## The campaign's artifacts: [[id, name]].
+func _arts() -> Array:
+	return [Quests.LOCKET, Quests.ORB, Quests.COUNCIL].map(func(k): return [k, str(Game.ARTIFACTS[k].name)])
+
+
 func _fill_players() -> void:
 	UiKit.clear(tab_players)
 	var v := tab_players
@@ -772,6 +777,35 @@ func _fill_players() -> void:
 		grid.add_child(cb)
 	v.add_child(grid)
 	v.add_child(_start_row(1, P.start))
+	# 0.47.20: the artifacts Player 1 starts with, always or only for an earlier mission won a certain way
+	v.add_child(_label("Artifacts Player 1 starts with:", 14))
+	var arts: Array = P.get("artifacts", [])
+	for i in arts.size():
+		var ar := HBoxContainer.new()
+		ar.add_child(_options(_arts(), arts[i].id, func(k): _change(func(): sc.player.artifacts[i].id = k)))
+		ar.add_child(_button("✗", func(): _change(func():
+			sc.player.artifacts.remove_at(i)
+			if sc.player.artifacts.is_empty():
+				sc.player.erase("artifacts")), "Not at the start"))
+		v.add_child(ar)
+		var when := OptionButton.new()
+		when.fit_to_longest_item = false
+		when.clip_text = true
+		when.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		when.tooltip_text = "Only when the player has ever won that mission, with that choice made in it"
+		var L := [["Always", {}]] + after_list.map(func(x): return ["If won: " + str(x[0]), x[1]])
+		var A: Dictionary = arts[i].after
+		if not A.is_empty() and not L.any(func(x): return x[1] == A):
+			L.append(["If won: %s%s (not found here)" % [A.mission, (", %s %s" % [A.what, A.answer]) if A.what != "" else ""], A])
+		for x in L:
+			when.add_item(str(x[0]))
+			when.set_item_metadata(when.item_count - 1, x[1])
+			if x[1] == A:
+				when.select(when.item_count - 1)
+		when.item_selected.connect(func(n): _change(func(): sc.player.artifacts[i].after = when.get_item_metadata(n).duplicate()))
+		v.add_child(when)
+	v.add_child(_button("+ Artifact", func(): _change(func():
+		sc.player.artifacts = sc.player.get("artifacts", []) + [{"id": Quests.LOCKET, "after": {}}]), "One more artifact the player has from the first moment"))
 	for i in sc.computers.size():
 		var C: Dictionary = sc.computers[i]
 		var n: int = i + 2
@@ -1147,7 +1181,7 @@ func _fill_setup() -> void:
 	mb.add_child(mc)
 	var items := [["", "Drops nothing"]]
 	for id in Quests.data().ITEMS:
-		if not Scenario.is_prize(str(id)):
+		if not Scenario.is_prize(str(id)) and not Quests.is_art(str(id)):
 			items.append([str(id), "Drops: " + str(Quests.data().ITEMS[id].name)])
 	var gd := HBoxContainer.new()
 	gd.add_child(_label("     ", 14))
@@ -1157,7 +1191,9 @@ func _fill_setup() -> void:
 	var dr := _tool_row(v, "dig", "Dig site", "Click a province to bury this there (again to take it away). A quest's prize stays hidden until its quest shows it")
 	var relics := [["", "No relic"]]
 	for id in Quests.data().ITEMS:
-		relics.append([str(id), str(Quests.data().ITEMS[id].name) + (" (a quest's prize: hidden)" if Scenario.is_prize(str(id)) else " (artifact)" if Quests.is_art(str(id)) else "")])
+		if Quests.is_art(str(id)) and not Scenario.is_prize(str(id)):   # (0.47.20: triggers give those)
+			continue
+		relics.append([str(id), str(Quests.data().ITEMS[id].name) + (" (a quest's prize: hidden)" if Scenario.is_prize(str(id)) else "")])
 	dr.add_child(_options(relics, t_dig.item, func(k): t_dig.item = k))
 	var dr2 := HBoxContainer.new()
 	for res in ["gold", "wood", "food"]:
@@ -2330,7 +2366,7 @@ func _process(dt: float) -> void:
 
 const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource": "Has resources", "tech": "Has researched",
 	"provinces": "Has provinces", "explored": "Has explored", "alliance": "Is allied with", "war": "Is at war with",
-	"item": "Has in the Reliquary", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
+	"item": "Has in the Reliquary (or has the artifact)", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
 	"choice": "The player chose", "holds": "Holds the province", "met": "Has met (a nation)", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)",
 	"developed": "Has developed a province", "occupies": "Occupies a province (or owns it)", "war_over": "A war of theirs ends (the moment it happens)",
@@ -2345,13 +2381,14 @@ const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory
 	"behavior": "Set a nation's AI behavior (from the AI tab)", "give_prov": "Give a province to a nation", "explore": "Explore a province",
 	"meet": "Two nations meet", "lock": "Prohibit or allow a diplomatic action",
 	"imprison": "Imprison a nation's leader", "free": "Free a nation's leader",
-	"storm": "Storm: wipe out what a player has on a terrain", "sound": "Play a sound",
+	"storm": "Storm: wipe out what a player has on a terrain", "sound": "Play a sound", "artifact": "Give an artifact",
 	"mob": "Spawn a gang, Ghouls or creatures",
 	"way": "Open a way: bridge, Underworld Passage or path through the woods"}
 ## 0.47.6: a line under the ones that need explaining.
 const STEP_NOTE := {
 	"free": "He leaves the Dungeon, and his cell is empty. His nation doesn't wake up or come back: use the other effects for that. Imprison puts him back, even when his nation is gone.",
 	"storm": "Its provinces on that terrain become nobody's, with all that is built there, and its armies and workers there are gone, in anyone's land. Its capital and those in it are spared. Other nations lose nothing.",
+	"artifact": "The nation has it for good, and the player sees it in a pop-up. To start a later mission with it, add it on that mission's Players tab.",
 	"sound": "Your own: put an mp3, ogg or wav in the game's folder scenarios/sounds, then open the scenario again.",
 	"fired": "True from the moment that trigger fires, and for the rest of the mission. Its effects may still be running if it has Waits.",
 	"imprison": "The leader's portrait goes into Player 1's Dungeon (place one on the Setup tab: Building). The nation's wars end and it goes dormant, keeping the land it has left. A leader whose nation Player 1 or an ally annexes goes there by itself.",
@@ -2389,7 +2426,7 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"guard": ["player", "prov"], "help": ["player", "other", "type"],
 	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item", "looks"],
 	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"], "free": ["player"],
-	"storm": ["player", "what", "type"], "sound": ["what"]}
+	"storm": ["player", "what", "type"], "sound": ["what"], "artifact": ["player", "what"]}
 const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"], ["nand", "Not all of these (NAND)"]]
 ## 0.47.13: the word between two causes, by how they are combined.
@@ -3379,11 +3416,13 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 		"tech":
 			return Scenario.techs_of(rc).map(func(t): return [t[0], t[1]])
 		"item", "carried":
-			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k)])
+			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k) + (" (artifact)" if Quests.is_art(k) else "")])
 		"bandits", "bandits_killed":
 			return Scenario.BANDIT_KINDS
 		"storm":
 			return ["swamp", "grassland", "forest", "desert"].map(func(t): return [t, t.capitalize()])
+		"artifact":
+			return _arts()
 		"sound":
 			return Sound.mission_sounds()
 		"fired":
@@ -3453,7 +3492,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 			"item":
 				var IT := [["", "Nothing"]]
 				for id in Quests.data().ITEMS:
-					if not Scenario.is_prize(str(id)):
+					if not Scenario.is_prize(str(id)) and not Quests.is_art(str(id)):
 						IT.append([str(id), str(Quests.data().ITEMS[id].name)])
 				_row(box, "Carries", _options(IT, str(e.get("item", "")), func(x): set.call("item", x)))
 			"looks":   # (0.47.18)
