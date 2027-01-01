@@ -14,12 +14,12 @@ func run() -> Array:
 	var k: String = N.design.inf
 	var up := Ai.food_of(g, k)
 	N.queue.clear()
-	# so many soldiers that one more would lose 30 a payday: 1800 food feed them for ten minutes
+	# so many soldiers that one more would lose about 28 a payday: 60 times that in food feeds them for ten minutes
 	g.units = g.units.filter(func(u): return u.kind != "army")
 	var base := int(Ai.income(g, N).food)
 	Scenario.place_troops(g, L[0], g.capital_of(L[0]), {k: 1})
 	var n := 1
-	while int(Ai.income(g, N).food) - up > -30:
+	while int(Ai.income(g, N).food) - up > -28:
 		n += 1
 		g.units[-1].troops[k] = n
 	var left := int(Ai.income(g, N).food) - up

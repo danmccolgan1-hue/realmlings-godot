@@ -10,7 +10,8 @@ const PORT_NOTES := [
 		["Computer players", "Difficult computers that are outnumbered when a war begins stay together near home and pick off smaller armies."],
 		["Computer players", "Easy and Moderate computers send one Hunter; their other armies are Raiders."],
 		["Computer players", "Computers that fight beside a player follow the largest army on their side with their own largest, and raid with the rest."],
-		["Computer players", "Computers train only soldiers they can feed. At peace some food must be left over each payday; at war their stored food must last 10 minutes."],
+		["Computer players", "Computers train only soldiers they can feed. At peace some food must be left over each payday; at war they may lose up to 30 a payday while their stored food would last 10 minutes."],
+		["Computer players", "A computer that loses food and has less than 500 left sends home just enough soldiers to stop losing it."],
 		["Computer players", "Allied computers count their armies together when they weigh a war, and declare it together."],
 	]},
 	{"v": "Godot 0.47.18", "date": "December 30, 2026", "items": [

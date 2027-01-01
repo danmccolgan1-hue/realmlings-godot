@@ -1982,6 +1982,7 @@ static func train(g: Game, N: Dictionary, P: Dictionary) -> void:
 ## be left over each payday; at war what it has stored must last WAR_FOOD seconds at the loss it would have then.
 const WAR_FOOD := 600.0
 const PEACE_FOOD := 2
+const WAR_LOSS := -30       # (1800 food for ten minutes)
 
 static func food_of(g: Game, k: String) -> int:
 	return int(g.unit_defs[k].get("upkeep", {}).get("food", 0)) if g.unit_defs.has(k) else 0
@@ -1991,7 +1992,9 @@ static func can_feed(g: Game, N: Dictionary, kind: String, war: bool) -> bool:
 	var left: int = int(income(g, N).food) - food_of(g, kind)
 	for q in N.queue:
 		left -= food_of(g, str(q.kind))
-	return left >= PEACE_FOOD or (war and left * WAR_FOOD / g.TICK + float(N.stock.food) >= 0.0)
+	if left >= PEACE_FOOD or not war:
+		return left >= PEACE_FOOD
+	return left >= 0 or (left >= WAR_LOSS and N.stock.food >= FOOD_LOW and left * WAR_FOOD / g.TICK + float(N.stock.food) >= 0.0)
 
 
 # web: v104.js ranged share → v103.js mixed armies → v100.js counters → the standard design
@@ -3511,30 +3514,41 @@ static func v104_ally(g: Game, N: Dictionary, f: int, rv: int) -> void:
 		F.rivalSince = g.t
 
 
-# web: v104.js v104Dismiss: Wary, at peace and short of food: soldiers go home
+# web: v104.js v104Dismiss (there: only Wary, at peace, under 300 food)
+## 0.47.19 (Daniel): a computer with less than FOOD_LOW stored that loses food sends home as many soldiers as it takes to lose
+## none: the weakest for what they eat first; none from a battle, and no Mages. Not in the first minutes, when every nation has
+## little food and is still building its Farms.
+const FOOD_LOW := 500
+const FOOD_START := 300.0
+
 static func v104_dismiss(g: Game, N: Dictionary) -> void:
-	if N.get("stance", "normal") != "wary" or not g.enemies_of(N.id).is_empty() or food(N) >= 0 or N.stock.food > 300:
+	if N.stock.food >= FOOD_LOW or g.t < FOOD_START or Scenario.asleep(g, N.id):
 		return
-	var short := -food(N)
-	var lst := g.units.filter(func(v): return v.kind == "army" and v.owner == N.id and v.get("battle") == null and not v.moving and g.troop_count(v) > 0)
-	var fo := func(k): return int(g.unit_defs[k].get("upkeep", {}).get("food", 0)) if g.unit_defs.has(k) else 0
-	for a in lst:
-		var ks: Array = a.troops.keys().filter(func(k): return k != Game.MAGE)
-		ks = JS.stable_sort(ks, func(x, y): return fo.call(x) - fo.call(y))
-		for k in ks:
-			var f: int = fo.call(k) if g.unit_defs.has(k) and g.unit_defs[k].has("upkeep") and g.unit_defs[k].upkeep.get("food", 0) else 2
-			while short > 0 and a.troops.get(k, 0) > 0:
-				a.troops[k] -= 1
-				short -= f
-			if not a.troops.get(k, 0):
-				a.troops.erase(k)
-			if short <= 0:
-				break
-		if g.troop_count(a) == 0:
-			g.remove_army(a)
-		if short <= 0:
-			break
 	N.income = income(g, N)
+	if food(N) >= 0:
+		return
+	var kinds := {}   # (kind: what one is worth for each food it eats)
+	var lst: Array = armies(g, N).filter(func(a): return a.get("battle") == null)
+	for a in lst:
+		for k in a.troops:
+			if k != Game.MAGE and a.troops[k] > 0 and food_of(g, k) > 0 and not kinds.has(k):
+				kinds[k] = g.raw_strength([{"troops": {k: 1}, "owner": N.id}]) / food_of(g, k)
+	var ks: Array = kinds.keys()
+	ks.sort()
+	ks = JS.stable_sort(ks, func(x, y): return kinds[x] - kinds[y])
+	lst = JS.stable_sort(lst, func(x, y): return g.troop_count(x) - g.troop_count(y))   # (from the smallest armies first)
+	for k in ks:
+		for a in lst:
+			while food(N) < 0 and a.troops.get(k, 0) > 0:
+				var n: int = clampi(-food(N) / food_of(g, k), 1, int(a.troops[k]))
+				a.troops[k] -= n
+				if a.troops[k] <= 0:
+					a.troops.erase(k)
+				if g.troop_count(a) == 0:
+					g.remove_army(a)
+				N.income = income(g, N)
+			if food(N) >= 0:
+				return
 
 
 # ================================================================================================================
