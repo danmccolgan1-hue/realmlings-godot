@@ -324,9 +324,10 @@ func _portrait(l: float, t: float, r: float, b: float) -> Array:
 		pic.size = Vector2(96, 96) * k)
 	var nm := Label.new()
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.add_theme_font_size_override("font_size", 22)
+	nm.add_theme_font_override("font", Fonts.bold)
+	nm.add_theme_font_size_override("font_size", 34)
 	nm.add_theme_color_override("font_outline_color", Color.BLACK)
-	nm.add_theme_constant_override("outline_size", 9)
+	nm.add_theme_constant_override("outline_size", 12)
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(nm)
 	return [box, pic, nm]
@@ -457,21 +458,35 @@ func _next_line() -> void:
 	talk_pitch = 1.12 if L != null and str(L.get("sex", "m")) == "f" else 0.92
 
 
-## The one speaking is lit; the player's leader is dimmed while someone else speaks; the right side shows only
-## whoever is speaking now (nothing while the player's leader speaks). A narrator speaks: no portraits at all (0.47.21).
+## A dialog (0.47.21): the player's leader on the left, the other one on the right, the one speaking lit and the other
+## dimmed, frame and all. The right side keeps whoever spoke there last (before that, whoever will speak first).
+## A narrator speaks: no portraits at all.
 func _show_speaking(id: String) -> void:
-	var me := player_leader()
-	var mine := id == me and id != ""
+	var mine := id == player_leader() and id != ""
 	left_box.visible = id != ""
-	right_box.visible = id != "" and not mine
-	left_pic.modulate = Color.WHITE if mine or id == "" else DIM
-	if id != "" and not mine:
-		right_pic.texture = Hud.leader_icon(id)
-		right_name.text = leader_name(id)
-		right_name.add_theme_color_override("font_color", _color_of(id))
-	else:
-		right_pic.texture = null
-		right_name.text = ""
+	right_box.visible = id != ""
+	var other := id if not mine else _other()
+	right_pic.texture = Hud.leader_icon(other) if other != "" else null
+	right_name.text = leader_name(other) if other != "" else ""
+	right_name.add_theme_color_override("font_color", _color_of(other))
+	_light(left_pic, left_name, mine)
+	_light(right_pic, right_name, id != "" and not mine)
+
+
+## Who stands on the right while the player's leader speaks: the last other speaker, else the next one ("" for none).
+func _other() -> String:
+	var me := player_leader()
+	var lines: Array = data.get("lines", [])
+	for i in range(line_i, -1, -1) + range(line_i + 1, lines.size()):
+		var id := str(lines[i].get("speaker", ""))
+		if id != "" and id != me:
+			return id
+	return ""
+
+
+func _light(pic: TextureRect, nm: Label, on: bool) -> void:
+	pic.get_parent().modulate = Color.WHITE if on else DIM   # (the picture and its frame)
+	nm.modulate = Color.WHITE if on else Color(0.72, 0.72, 0.76)
 
 
 func _process(dt: float) -> void:

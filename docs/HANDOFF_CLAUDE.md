@@ -18,7 +18,8 @@ pictures for social media. Details by topic below.
 - `Duel.hit` stamps `par`, `rip`, `crt` on a soldier beside `blk` (views only: `MapEffects._pop_of`).
 - Briefings: `assets/art/briefings/<scenario id in small letters>.png` is used when a briefing names no background; cut from his
   2000 x 2000 `Campaign Art/Campaign_<n>_background.png`. Blank button pictures get their word as a Label.
-  No boxes behind the portraits (`_bare`), the objectives' half as wide; a narrator's line hides both portraits (`_show_speaking`).
+  No boxes behind the portraits (`_bare`), the objectives' half as wide; a narrator's line hides both portraits; otherwise both stand there, the speaker
+  lit and the other dimmed (`_show_speaking`, `_other`).
 - New speaker `king_martin` (for a later mission). One Defeat picture serves every race.
 - Not made yet, on purpose (he may want them done another way): see the art tracker sheet.
 

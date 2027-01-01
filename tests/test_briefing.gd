@@ -28,8 +28,9 @@ func run() -> Array:
 		errs.append("objectives (from the main quests): %s" % br.obj_text.text)
 	if br.left_pic.texture != Hud.leader_icon("ensign_martin") or br.left_name.text != "Ensign Martin":
 		errs.append("left: not the player's leader (%s)" % br.left_name.text)
-	if br.right_pic.texture != null or br.left_pic.modulate != Color.WHITE:
-		errs.append("line 1 (the player's own): the right should be empty, the left lit")
+	# (0.47.21, Daniel: it is a dialog: the one he talks with stands on the right, dimmed)
+	if br.right_name.text != "Captain Anders" or br.left_pic.get_parent().modulate != Color.WHITE or br.right_pic.get_parent().modulate == Color.WHITE:
+		errs.append("line 1 (the player's own): Anders should stand dimmed on the right, the left lit")
 	br._process(0.025 * 2.5)
 	if br.shown != 3:
 		errs.append("typing: %d letters after 0.0625 s, want 3" % br.shown)
@@ -38,7 +39,7 @@ func run() -> Array:
 	if br.line_i != 0:
 		errs.append("line 1 should wait for a key, not move on by itself")
 	br.skip_ahead()
-	if br.line_i != 1 or br.right_name.text != "Captain Anders" or br.left_pic.modulate == Color.WHITE:
+	if br.line_i != 1 or br.right_name.text != "Captain Anders" or br.left_pic.get_parent().modulate == Color.WHITE or br.right_pic.get_parent().modulate != Color.WHITE:
 		errs.append("line 2: Anders should be on the right, the player dimmed (line %d, %s)" % [br.line_i, br.right_name.text])
 	br.skip_ahead()
 	if br.shown != br.talk.get_total_character_count():
