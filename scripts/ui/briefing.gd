@@ -206,8 +206,7 @@ func _build(can_skip: bool) -> void:
 				return
 			skip_ahead.call_deferred())
 	# the objectives, lower left
-	var ob := _panel(0.03, 0.67, 0.52, 0.96, 0.78)
-	_bare(ob, 22)
+	var ob := _panel(0.03, 0.67, 0.275, 0.96, 0.78)   # (0.47.21: half as wide as before)
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
 	ob.add_child(ov)
@@ -227,8 +226,7 @@ func _build(can_skip: bool) -> void:
 	obj_text.add_theme_color_override("font_outline_color", Color.BLACK)
 	obj_text.add_theme_constant_override("outline_size", 9)
 	obj_text.add_theme_stylebox_override("normal", UiKit.outline_room())
-	obj_text.add_theme_font_size_override("bold_font_size", 23)
-	obj_text.text = "[b]%s[/b]" % CodexWindow.link_bbcode(_objectives())
+	obj_text.text = CodexWindow.link_bbcode(_objectives())
 	obj_text.meta_clicked.connect(_link)
 	ov.add_child(obj_text)
 	# Replay and Start, lower right

@@ -6,7 +6,7 @@ extends Control
 
 const PORT_NOTES := [
 	{"v": "Godot 0.47.21", "date": "January 1, 2027", "items": [
-		["New art: campaign", "New portraits for everyone who speaks in the campaign, each with a glow behind them, in a carved frame. Mission briefings have their own background pictures and carved buttons, no boxes round the portraits and the objectives, and no portraits while the narrator speaks. New pictures for the three campaign artifacts and the map pieces."],
+		["New art: campaign", "New portraits for everyone who speaks in the campaign, each with a glow behind them, in a carved frame. Mission briefings have their own background pictures and carved buttons, no boxes round the portraits, a narrower one for the objectives, and no portraits while the narrator speaks. New pictures for the three campaign artifacts and the map pieces."],
 		["New art: map", "Wooden bridges, the mouth of the Underground Passage and the opening of a forest path are pixel art and turn to the way you cross. A forest path has the colors of the trees around it."],
 		["New art: bars", "Pixel-art frames for health, mana, casting, building, surveying, occupation, walls and the battle bar, and a parchment plate for an army's power."],
 		["New art: signs", "New survey stakes, order flags, move mark, siege badge, question and danger bubbles, and the eye over a spotted Wayfinder. A green heart hangs over an army healing at a Barracks, a bandage over one that lost more than half its health."],
