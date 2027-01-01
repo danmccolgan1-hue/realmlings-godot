@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.19)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.20)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,14 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2027-01-01: 0.47.20 (speakers, campaign artifacts, placed Reliquaries)
+- Speakers who lead no nation: `LEADERS` entries with `"speaker": true` (`data/web/v105.json`); `Scenario.speakers()` lists them for
+  messages and briefings, `leaders_of` leaves them out. Their portraits `icons/<race>/leader_<id>.png` (96x96) are stand-ins.
+- Artifacts (`quests.json` ITEMS `locket`, `darkorb`, `council`: `campaign`, `desc`, a borrowed `icon` until `item_<id>.png` is drawn):
+  `Quests.step_own` works out `g.relic_own` (saved) once a step; `owns`, `tech_mult`. The Orb: `Game.raise_dead` (a COMMAND), kinds
+  "dead-<weapon>-<armor>" made from their name (`dead_design`), drawn as Ghouls, never retrofitted.
+- A preset building "reliquary" may have `items`. It needs the Quests switch.
 
 ## 2027-01-01: 0.47.19 (war roles, Daniel's "Pac-Man" design)
 - `scripts/sim/war_roles.gd` (`WarRoles`), called from `Ai.army_orders`: `update` shares out `a.warRole` (hunter, pincer, shadow,

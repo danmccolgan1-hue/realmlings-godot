@@ -1076,7 +1076,7 @@ func _relic_cell(id: String, empty_desc: String) -> Dictionary:
 	if id == "":
 		return {"id": "slot", "slot": true, "label": "", "why": null, "name": "Empty slot", "desc": empty_desc, "ok": "Empty"}
 	return {"id": "slot", "slot": true, "label": Quests.item_name(id), "why": null, "name": Quests.item_name(id),
-		"desc": "A relic from the old world.", "icon_path": "icons/common/item_%s.png" % Quests.icon_of(id), "ok": "Kept safe"}
+		"desc": str(Quests.item(id).get("desc", "A relic from the old world.")) if Quests.item(id) != null else "", "icon_path": "icons/common/item_%s.png" % Quests.icon_of(id), "ok": "Kept safe"}
 
 
 ## A command's tooltip, like the web game's hover box: name, what it does, cost, and why it can't be used now
@@ -2183,6 +2183,11 @@ func part_commands() -> Array:
 				out[cells[i]] = _relic_cell("", "An empty slot: the next relic your nation finds goes here.")
 			if mine:
 				out[cells[i]].drop = true
+	if e.type == Quests.RELIQUARY and game.owned(prov) and not game.spectator and Quests.items_in(e).has(Quests.ORB):   # 0.47.20
+		var left: float = float(game.cd.get("darkorb", 0.0)) - game.t
+		out[12] = {"id": "raise_dead", "label": "Raise the\ndead" + ("\n%d s" % ceili(left) if left > 0 else ""), "why": game.raise_dead_why(), "name": "Army of the Dead",
+			"desc": "%d Undead Soldiers rise in your capital at once, with the best sword and armor you have researched. Once every 5 minutes. They can't be retrofitted." % Game.DEAD_N,
+			"icon_path": "icons/common/item_%s.png" % Quests.icon_of(Quests.ORB)}
 	var nm2: String = game.BUILD_DEFS[e.type].name
 	out[15] = {"id": "destroy", "label": "Tear down", "why": null, "name": "Tear down the " + nm2,
 		"desc": "Tear down this %s to free its plot. No refund; its upkeep stops. Click twice to confirm." % nm2}
@@ -2506,6 +2511,8 @@ func _press_part(c: Dictionary) -> void:
 	elif id == "shelter":   # 0.42.0
 		game.do("take_shelter", [selection.filter(func(v): return v is Dictionary and (v.kind == game.WAYFINDER or v.kind == Game.MASON)) if not selection.is_empty() else [unit]])
 		select_unit(null)
+	elif id == "raise_dead":   # 0.47.20
+		game.do("raise_dead", [])
 	elif id == "allclear":   # 0.42.0
 		game.do("all_clear", [prov])
 	elif id == "armymgr":   # 0.41.0

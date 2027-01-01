@@ -1299,5 +1299,12 @@
    "scale": 1,
    "tech": "ogrecrush"
   }
+ },
+ "leader_swampling_envoy.png": {
+  "ax": 0,
+  "ay": 0,
+  "scale": 1,
+  "leader": "swampling_envoy",
+  "placeholder": true
  }
 }

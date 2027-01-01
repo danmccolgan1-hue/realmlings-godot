@@ -131,7 +131,11 @@ static func normalize(d: Dictionary) -> Dictionary:
 	var R: Dictionary = d.get("preset", {})
 	var out := {}
 	out.settlements = R.get("settlements", []).map(func(s): return {"prov": int(s.prov), "owner": int(s.owner), "stage": int(s.get("stage", 0))})
-	out.buildings = R.get("buildings", []).map(func(b): return {"prov": int(b.prov), "owner": int(b.owner), "type": str(b.type)})
+	out.buildings = R.get("buildings", []).map(func(b):
+		var x := {"prov": int(b.prov), "owner": int(b.owner), "type": str(b.type)}
+		if not b.get("items", []).is_empty():   # (0.47.20: what a Reliquary holds)
+			x.items = b.items.map(func(i): return str(i))
+		return x)
 	out.units = []
 	for u in R.get("units", []):
 		var x := {"prov": int(u.prov), "owner": int(u.owner)}
@@ -306,8 +310,20 @@ static func leaders_of(rc: String) -> Array:
 	var out := []
 	var LD: Dictionary = GameData.c("LEADERS")
 	for k in LD:
-		if LD[k].race == rc:
+		if LD[k].race == rc and not LD[k].get("speaker", false):
 			out.append([k, ("%s (campaign)" % LD[k].full) if LD[k].get("campaign", false) else "%s the %s" % [LD[k].name, LD[k].title]])
+	return out
+
+
+## 0.47.20: who can speak in a mission: the leaders, and those who lead no nation (LEADERS' "speaker").
+static func speakers() -> Array:
+	var out := []
+	var LD: Dictionary = GameData.c("LEADERS")
+	for k in LD:
+		if LD[k].get("speaker", false):
+			out.append([k, str(LD[k].full)])
+	for rc in RACES:
+		out += leaders_of(rc)
 	return out
 
 
@@ -484,6 +500,8 @@ static func check(sc: Dictionary) -> Array:
 	for b in R.buildings:
 		if held.get(b.prov, -1) != b.owner:
 			errs.append("a %s in province %d, which isn't Player %d's" % [b.type, b.prov, b.owner])
+		elif b.type == Quests.RELIQUARY and not sc.get("switches", {}).get("quests", true):
+			errs.append("a Reliquary in province %d needs the Quests switch on (Switches tab)" % b.prov)
 	for u in R.units:
 		if u.prov < 0 or u.prov >= n or u.owner < 1 or u.owner > players:
 			errs.append("units for Player %d in province %d" % [u.owner, u.prov])
@@ -638,7 +656,8 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			g.surveyed[st.prov] = -10
 	for b in R.buildings:
 		if ok.call(b.owner, b.prov):
-			place_building(g, ids[b.owner], b.prov, b.type)
+			if place_building(g, ids[b.owner], b.prov, b.type) and b.type == Quests.RELIQUARY and not b.get("items", []).is_empty():
+				Quests.reliquary_at(g, b.prov)["items"] = b.items.filter(func(i): return Quests.item(str(i)) != null).slice(0, Quests.slots())
 	for u in R.units:
 		if not ok.call(u.owner, u.prov):
 			continue
@@ -685,6 +704,9 @@ static func _set_up(g: Game, sc: Dictionary, ids: Dictionary) -> void:
 			place_mob(g, gg.prov, str(gg.get("monster", "")), gg.troops, n, gg.drop, bool(gg.get("undead", false)))
 			if gg.drop != "":
 				used[gg.drop] = true
+	for b in R.buildings:   # (0.47.20: and in the Reliquaries)
+		for id in b.get("items", []):
+			used[str(id)] = true
 	for T in sc.triggers:   # (0.47.8: and those of the gangs and creatures still to come)
 		for e in T.effects:
 			if e.kind == "mob" and str(e.get("item", "")) != "":

@@ -64,6 +64,7 @@ var t_civ := "mason"
 var t_gang_design := "d-sword"   # 0.45.1: a Bandit Gang placed by hand: its soldiers, how many, what it drops
 var t_gang_count := 4
 var t_gang_drop := ""
+var t_hold := ""                # 0.47.20: what a placed Reliquary holds
 var t_reserve := 1               # 0.47.9: a plot kept for a trigger, or given back
 var t_gang_undead := false   # 0.47.8: Ghouls; and the creatures
 var t_mob := "ent"
@@ -1063,9 +1064,20 @@ func _fill_setup() -> void:
 	st.add_child(_options(STAGE_TEXT, t_stage, func(k): t_stage = k))
 	var T := Scenario.tables_of(rc)
 	var bl := _tool_row(v, "building", "Building", "Click one of this player's provinces to put this building on a plot")
-	if not T.BUILD_DEFS.has(t_building) and t_building != Dungeons.DUNGEON:
+	if not T.BUILD_DEFS.has(t_building) and not t_building in [Dungeons.DUNGEON, Quests.RELIQUARY]:
 		t_building = "farm"
-	bl.add_child(_options(_buildings(rc), t_building, func(k): t_building = k))
+	bl.add_child(_options(_buildings(rc), t_building, func(k):
+		t_building = k
+		_queue_fill()))
+	if t_building == Quests.RELIQUARY:   # 0.47.20: what lies in it
+		var hold := [["", "Nothing in it"]]
+		for id in Quests.data().ITEMS:
+			hold.append([str(id), "Holds: " + str(Quests.data().ITEMS[id].name)])
+		var rh := HBoxContainer.new()
+		rh.add_child(_label("     ", 14))
+		rh.add_child(_options(hold, t_hold, func(k): t_hold = k))
+		v.add_child(rh)
+		v.add_child(_wrap("Click a province for a Reliquary with that in it; click again to put one more in (9 at most). With \"Nothing in it\", a click on one empties it.", 13))
 	var designs := Scenario.soldiers_of(sc, rc)
 	if not designs.any(func(d): return d[0] == t_design):
 		t_design = designs[1][0]
@@ -1747,12 +1759,32 @@ func _use_tool(p: int, at: Vector2) -> void:
 			if h != for_player:
 				_say("That isn't %s's province (give it a settlement first, or pick the player)." % _player_name(for_player))
 				return
+			if t_building == Quests.RELIQUARY:   # (0.47.20: one in a province: a second click fills it)
+				var there: Array = sc.preset.buildings.filter(func(b): return b.prov == p and b.type == Quests.RELIQUARY)
+				if not there.is_empty():
+					var full: bool = there[0].get("items", []).size() >= Quests.slots()
+					if t_hold != "" and full:
+						_say("That Reliquary is full (%d)." % Quests.slots())
+						return
+					_change(func():
+						if t_hold == "":
+							there[0].erase("items")
+						else:
+							there[0].items = there[0].get("items", []) + [t_hold])
+					_say("%s: the Reliquary holds %s." % [_pname(p), _held_text(there[0])])
+					return
 			var stage := 2 if _holder_is_start(p) else int(sc.preset.settlements.filter(func(s): return s.prov == p)[0].stage)
 			var plots: int = GameData.c("PLOTS_BY_STAGE")[stage] - int(sc.preset.reserved.get(p, 0))
 			if sc.preset.buildings.filter(func(b): return b.prov == p).size() >= plots:
 				_say("No plot left there (%d for a %s)." % [plots, ["outpost", "fort", "capital"][stage]])
 				return
-			_change(func(): sc.preset.buildings.append({"prov": p, "owner": for_player, "type": t_building}))
+			_change(func():
+				var nb := {"prov": p, "owner": for_player, "type": t_building}
+				if t_building == Quests.RELIQUARY and t_hold != "":
+					nb.items = [t_hold]
+				sc.preset.buildings.append(nb))
+			if t_building == Quests.RELIQUARY:
+				_say("%s: a Reliquary with %s." % [_pname(p), _held_text(sc.preset.buildings.back())])
 		"army", "caster":
 			var what: String = t_design if tool == "army" else Game.MAGE
 			var many := t_count if tool == "army" else t_caster_count
@@ -1874,6 +1906,14 @@ func _use_tool(p: int, at: Vector2) -> void:
 				R.units = R.units.filter(func(u): return u.prov != p)
 				for o in R.explored:
 					R.explored[o].erase(p))
+
+
+## What a placed Reliquary holds, in words.
+func _held_text(b: Dictionary) -> String:
+	var n := {}
+	for id in b.get("items", []):
+		n[id] = int(n.get(id, 0)) + 1
+	return ", ".join(n.keys().map(func(id): return Quests.item_name(str(id)) + (" ×%d" % n[id] if n[id] > 1 else ""))) if not n.is_empty() else "nothing in it"
 
 
 func _holder_is_start(p: int) -> bool:
@@ -3320,7 +3360,7 @@ func _types(kind: String) -> Array:
 ## The buildings race rc can have, and a mission's Dungeon (0.47.12).
 func _buildings(rc: String) -> Array:
 	var T := Scenario.tables_of(rc)
-	return T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name]) + [[Dungeons.DUNGEON, "Dungeon (for enemy leaders)"]]
+	return T.BUILD_DEFS.keys().map(func(k): return [k, T.BUILD_DEFS[k].name]) + [[Quests.RELIQUARY, "Reliquary"], [Dungeons.DUNGEON, "Dungeon (for enemy leaders)"]]
 
 
 ## What a cause or effect of kind can name, for player n's race: [[id, text]] (a timer's name is typed instead).
@@ -3495,9 +3535,7 @@ func _step_box(v: VBoxContainer, i: int, list: String, j: int) -> void:
 			"type":
 				_row(box, {"lock": "Do", "stance": "Attitude", "state": "Now", "attack": "When", "demand": "Demands", "help": "Help", "declare_war": "Who fights", "storm": "Takes"}.get(e.kind, "Kind"), _options(_types(e.kind), str(e.get("type", _types(e.kind)[0][0])), func(x): set.call("type", x)))
 			"speaker":
-				var L := [["", "No one"]]
-				for rc in Scenario.RACES:
-					L += Scenario.leaders_of(rc)
+				var L := [["", "No one"]] + Scenario.speakers()
 				_row(box, "Speaker", _options(L, str(e.get("speaker", "")), func(x): set.call("speaker", x)))
 			"title":
 				_row(box, "Title", _edit("the pop-up's title", func(t): set.call("title", t), str(e.get("title", ""))))

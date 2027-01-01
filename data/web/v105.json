@@ -431,6 +431,62 @@
    "id": "captain_anders",
    "full": "Captain Anders",
    "say": "#e8413a"
+  },
+  "necromancer_captive": {
+   "race": "realm",
+   "sex": "m",
+   "title": "Captive",
+   "name": "Necromancer",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "speaker": true,
+   "bonus": "Speaks in the campaign; leads no nation.",
+   "id": "necromancer_captive",
+   "full": "Necromancer Captive",
+   "say": "#9b6bd6"
+  },
+  "swampling_envoy": {
+   "race": "swamp",
+   "sex": "m",
+   "title": "Envoy",
+   "name": "Swampling",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "speaker": true,
+   "bonus": "Speaks in the campaign; leads no nation.",
+   "id": "swampling_envoy",
+   "full": "Swampling Envoy",
+   "say": "#7fb04a"
+  },
+  "admiral_acosta": {
+   "race": "realm",
+   "sex": "m",
+   "title": "Admiral",
+   "name": "Acosta",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "speaker": true,
+   "bonus": "Speaks in the campaign; leads no nation.",
+   "id": "admiral_acosta",
+   "full": "Admiral Acosta",
+   "say": "#4fb3c8"
+  },
+  "seraphinous": {
+   "race": "realm",
+   "sex": "m",
+   "title": "Archmage",
+   "name": "Seraphinous",
+   "start": "none",
+   "emb": "shield",
+   "campaign": true,
+   "speaker": true,
+   "bonus": "Speaks in the campaign; leads no nation.",
+   "id": "seraphinous",
+   "full": "Seraphinous",
+   "say": "#f2dc8a"
   }
  },
  "LUMBER_LEADERS": [

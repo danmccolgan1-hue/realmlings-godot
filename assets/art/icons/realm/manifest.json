@@ -1204,5 +1204,26 @@
   "scale": 1,
   "leader": "captain_anders",
   "placeholder": true
+ },
+ "leader_necromancer_captive.png": {
+  "ax": 0,
+  "ay": 0,
+  "scale": 1,
+  "leader": "necromancer_captive",
+  "placeholder": true
+ },
+ "leader_admiral_acosta.png": {
+  "ax": 0,
+  "ay": 0,
+  "scale": 1,
+  "leader": "admiral_acosta",
+  "placeholder": true
+ },
+ "leader_seraphinous.png": {
+  "ax": 0,
+  "ay": 0,
+  "scale": 1,
+  "leader": "seraphinous",
+  "placeholder": true
  }
 }

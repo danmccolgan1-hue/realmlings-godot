@@ -5,6 +5,11 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.20", "date": "January 1, 2027", "items": [
+		["Campaign artifacts", "Three artifacts that work while they lie in a Reliquary of yours: Hisola's Locket (riders eat 1 less food, have 10% more health, and their research costs half), the Orb of Darkness (every 5 minutes, 5 Undead Soldiers rise in your capital with your best sword and armor: a button on the Reliquary), and Seraphinous' Council (10 more mana each payday, magic research 25% cheaper)."],
+		["Scenario Editor", "New speakers for messages, choices and briefings: Necromancer Captive, Swampling Envoy, Admiral Acosta and Seraphinous."],
+		["Scenario Editor", "The Building tool places a Reliquary for any player, with the relics you choose in it."],
+	]},
 	{"v": "Godot 0.47.19", "date": "January 1, 2027", "items": [
 		["Computer players", "When a war begins, the armies of Difficult computers share out parts for as long as it lasts. The largest is the Hunter and goes for the largest enemy army; the second is the Pincer and comes from another side. Each of the others is, by luck, a Shadow (follows its largest ally), a Raider (takes what is weakly held), a Cutter (closes the ways out) or a Wanderer."],
 		["Computer players", "Difficult computers that are outnumbered when a war begins stay together near home and pick off smaller armies."],

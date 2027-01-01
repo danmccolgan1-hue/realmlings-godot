@@ -43,7 +43,7 @@ func _catalog(errs: Array) -> void:
 	var Q: Dictionary = Quests.data().QUESTS
 	var I: Dictionary = Quests.data().ITEMS
 	var nq := Q.keys().filter(func(k): return str(Q[k].get("group", "")) != "campaign").size()   # (0.45.1: the campaign's own aside)
-	var ni := I.keys().filter(func(k): return str(Q.get(str(I[k].get("quest", "")), {}).get("group", "")) != "campaign").size()
+	var ni := I.keys().filter(func(k): return not I[k].get("campaign", false) and str(Q.get(str(I[k].get("quest", "")), {}).get("group", "")) != "campaign").size()
 	if nq != 21 or ni != 36:
 		errs.append("catalog: %d quests and %d relics, want 21 (19, Jailbreak and the Treasure Hunt) and 36" % [nq, ni])
 	for id in Q:
@@ -53,7 +53,7 @@ func _catalog(errs: Array) -> void:
 			if not I.has(x.item) and x.item != "_convict":
 				errs.append("catalog: %s names a relic %s that doesn't exist" % [id, x.item])
 	for id in I:
-		if id != "star" and not Q.has(str(I[id].quest)):
+		if id != "star" and not I[id].get("campaign", false) and not Q.has(str(I[id].quest)):
 			errs.append("catalog: relic %s belongs to no quest (%s)" % [id, I[id].quest])
 		if not (str(I[id].rarity) in ["common", "uncommon", "rare", "drop"]):
 			errs.append("catalog: relic %s has rarity %s" % [id, I[id].rarity])

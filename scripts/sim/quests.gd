@@ -539,6 +539,7 @@ static func _where_text(where: String, u: Dictionary) -> String:
 ## Every frame (not while paused): Fallen Stars, diggers who walked off, and scouting units opening the chests in
 ## the provinces they stand in.
 static func step(g) -> void:
+	step_own(g)
 	step_stars(g)
 	if not g.ransoms.is_empty():
 		Dungeons.step(g)
@@ -1368,6 +1369,49 @@ static func install_arms() -> void:
 
 
 ## Nation o carries the Triune Staff (its Mages all carry the nation's Mage gear).
+# ---------------------------------------------------------------------------------------------------------------
+# 0.47.20: the campaign's artifacts (Daniel): each works for a nation while it lies in a Reliquary of its own that isn't
+# occupied. Which nation has which is worked out once a step (g.relic_own: {nation: {relic: true}}).
+const LOCKET := "locket"     # Hisola's Locket: her riders' bonuses, rider research at half its cost
+const ORB := "darkorb"       # Orb of Darkness: the Army of the Dead (Game.raise_dead)
+const COUNCIL := "council"   # Seraphinous' Council: mana, and magic research 25% cheaper
+const RIDER_TECHS := ["stable", "horse-breeding", "horse-training", "rep-horsespeed", "rep-cavhp", "charge"]
+const COUNCIL_MANA := 10
+
+static func owns(g, o: int, id: String) -> bool:
+	return not g.relic_own.is_empty() and g.relic_own.get(o, {}).has(id)
+
+
+static func step_own(g) -> void:
+	var out := {}
+	for p in g.extras:
+		if g.occ.has(p):
+			continue
+		for e in g.extras[p]:
+			if e.type == RELIQUARY:
+				for id in items_in(e):
+					if id in [LOCKET, ORB, COUNCIL]:
+						var o: int = g.nation_of(p)
+						if not out.has(o):
+							out[o] = {}
+						out[o][id] = true
+	if out.hash() != g.relic_own.hash():
+		g.relic_own = out
+		g.each_seat(func(): g.compute_income())
+
+
+## What research x costs nation o with its artifacts, as a part of the usual price.
+static func tech_mult(g, o: int, x: Dictionary) -> float:
+	if g.relic_own.is_empty():
+		return 1.0
+	var m := 1.0
+	if str(x.id) in RIDER_TECHS and g.race(o) == "realm" and owns(g, o, LOCKET):
+		m *= 0.5
+	if str(x.tree) == "mag" and owns(g, o, COUNCIL):
+		m *= 0.75
+	return m
+
+
 static func has_triune(g, o: int) -> bool:
 	if not g.seats.has(o):
 		return false

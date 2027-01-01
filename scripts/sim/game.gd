@@ -1411,7 +1411,7 @@ func design_by_id(id: String):
 	for d in scn.get("designs", []):   # (0.47.10: a scenario's own soldiers)
 		if d.id == id:
 			return d
-	return null
+	return dead_design(id)
 
 
 func design_in_use(id: String) -> bool:
@@ -1915,7 +1915,9 @@ func upkeep() -> Dictionary:
 # web: v106.js leaderUpkeepCut(): the Horsemistress' cavalry eat at most 3 food each
 func leader_upkeep_cut(troops: Dictionary, o := ME) -> int:
 	var L = leader_of(o)
-	if L == null or not (L.id in ["hisola", "taal", "cerathon"]):   # (0.44.2: 1 less food each, Cerathon's Champions too)
+	var lid: String = str(L.id) if L != null else ""
+	var riders: bool = lid == "hisola" or Quests.owns(self, o, Quests.LOCKET)   # (0.47.20: Hisola's Locket)
+	if not riders and not (lid in ["taal", "cerathon"]):   # (0.44.2: 1 less food each, Cerathon's Champions too)
 		return 0
 	var cut := 0
 	for k in troops:
@@ -1923,8 +1925,8 @@ func leader_upkeep_cut(troops: Dictionary, o := ME) -> int:
 		if not n or not unit_defs.has(k) or not unit_defs[k].has("upkeep"):
 			continue
 		var f: int = unit_defs[k].upkeep.get("food", 0)
-		if DSTATS.has(k) and DSTATS[k].get("cav", false) and ((L.id == "hisola" and not DSTATS[k].get("ogre", false) and not DSTATS[k].get("champ", false)) \
-				or (L.id == "taal" and DSTATS[k].get("ogre", false)) or (L.id == "cerathon" and DSTATS[k].get("champ", false))):
+		if DSTATS.has(k) and DSTATS[k].get("cav", false) and ((riders and not DSTATS[k].get("ogre", false) and not DSTATS[k].get("champ", false)) \
+				or (lid == "taal" and DSTATS[k].get("ogre", false)) or (lid == "cerathon" and DSTATS[k].get("champ", false))):
 			cut += mini(1, f) * n
 	return cut
 
@@ -4495,7 +4497,7 @@ func tech_cost(x: Dictionary) -> int:
 	var tree_mult: float = GameData.c("GOV_COST_MULT") if x.tree == "gov" else GameData.c("MIL_COST_MULT") if x.tree == "mil" else 1.0
 	var n := provs_of().size() - fully_developed()   # (0.42.0: a fully developed province adds nothing)
 	var cost_mult := 1 + 0.05 * mini(10, maxi(0, n - 10)) + 0.15 * maxi(0, n - 20)
-	return int(JS.round_js(x.cost * rep_mult * tree_mult * cost_mult))
+	return int(JS.round_js(x.cost * rep_mult * tree_mult * cost_mult * Quests.tech_mult(self, ME, x)))
 
 
 ## 0.43.0 garrisons: a fort holds 1 soldier, a capital 2, an outpost none; each development of a fort or capital
@@ -7321,7 +7323,75 @@ func mana_regen(o: int) -> int:
 		r += 4
 	if Quests.has_triune(self, o):   # (the quests' Triune Staff)
 		r += Quests.TRIUNE_REGEN
+	if Quests.owns(self, o, Quests.COUNCIL):   # (0.47.20)
+		r += Quests.COUNCIL_MANA
 	return r
+
+
+# --- 0.47.20: the Orb of Darkness: an Army of the Dead -------------------------------------------------------------
+const DEAD_N := 5
+const DEAD_CD := 300.0
+var relic_own := {}   # the campaign's artifacts each nation has (Quests.step_own)
+
+## The soldier kind "dead-<weapon>-<armor>" as a design (Art and the Armory's numbers read it); null for any other kind.
+static func dead_design(kind: String):
+	if not kind.begins_with("dead-"):
+		return null
+	var x := kind.split("-")
+	if x.size() != 3 or not GameData.c("WEAPONS").has(x[1]) or not GameData.c("ARMORS").has(x[2]):
+		return null
+	return {"id": kind, "name": "Undead Soldier", "type": "inf", "weapon": x[1], "shield": null, "off": null, "armor": x[2], "horse": null,
+		"builtin": false, "race": str(GameData.c("ARMORS")[x[2]].race)}
+
+
+## The dead as nation o would raise them now: the best sword (Swamplings: axe, Woodlings: blade) and the highest armor it has
+## researched: Chain III before Plate II, Plate III before Chain III.
+func dead_kind(o: int) -> String:
+	var rc: String = race(o)
+	var fam: String = {"swamp": "axe", "wood": "thrust"}.get(rc, "sword")
+	var open := func(x: Dictionary) -> bool: return x.get("race") == rc and not x.get("champ", false) and str(x.get("type", "")) != "ornate" \
+		and (x.get("tech") == null or tech_of(o, str(x.tech))) and Quests.gear_unlocked(self, o, x)
+	var W: Dictionary = GameData.c("WEAPONS")
+	var w := ""
+	for k in W:
+		if W[k].fam == fam and open.call(W[k]) and (w == "" or int(W[k].get("tier", 1)) > int(W[w].get("tier", 1))):
+			w = k
+	var A: Dictionary = GameData.c("ARMORS")
+	var a := ""
+	for k in A:
+		if open.call(A[k]) and (a == "" or int(A[k].level) > int(A[a].level) or (int(A[k].level) == int(A[a].level) and float(A[k].armor) > float(A[a].armor))):
+			a = k
+	return "dead-%s-%s" % [w, a]
+
+
+func raise_dead_why():
+	if not Quests.owns(self, ME, Quests.ORB):
+		return "The Orb of Darkness must lie in a Reliquary of yours"
+	if capital < 0 or not owned(capital) or occ.has(capital):
+		return "You need your capital, free of enemies"
+	var left: float = float(cd.get("darkorb", 0.0)) - t
+	return "Ready again in %s" % fmt_time(left) if left > 0 else null
+
+
+## The player raises the Army of the Dead: it stands in the capital at once.
+func raise_dead() -> bool:
+	var why = raise_dead_why()
+	if why != null:
+		toast(str(why) + ".", true)
+		return false
+	var k := dead_kind(ME)
+	register_design(dead_design(k))
+	var a := new_army(capital, {k: DEAD_N})
+	a.name = "Army of the Dead"
+	cd["darkorb"] = t + DEAD_CD
+	sfx("mg_risen", capital)
+	compute_income()
+	toast("The dead rise in %s: %d Undead Soldiers." % [prov_name(capital), DEAD_N], true)
+	return true
+
+
+static func is_dead(k: String) -> bool:
+	return k.begins_with("dead-")
 
 
 # web: magic.js stepMagic(t, dt) + v98.js wrapper
@@ -7429,7 +7499,7 @@ const SAVE_FIELDS := ["battles", "bandit_count", "monster_count", "leader", "cap
 	"harvest_by", "trap", "reveals", "eyes", "haunts", "mana_pool", "mana_prev_t", "mage_gear", "finds", "treasure_rolled",
 	"sp_found", "slot_races", "spyres", "ftraps", "sacreds", "wrocks", "gelems", "sheltered", "setpieces", "travelers", "train_orders", "train_order_seq", "design_seq", "prov_rename", "nations", "players", "my_nation", "race_of", "wars", "truces", "allies", "war_seq", "met", "occ", "occ_prog", "dipl", "war_log", "war_ever", "war_lock", "ai_met", "fallen", "ally_check", "bandit_next", "bandit_waves", "ally_ask", "crop_scan_at", "ai_scout_t", "wf", "known", "explored", "visible", "queues", "rally", "military", "UNIT_SPEED", "open_nbr", "all_nbr",
 	"yields", "look_seed", "tree_border", "debug_cap", "debug_tech", "debug_ok", "reveal_all", "rec", "t", "next_tick", "paused", "last", "started", "seat_names", "paused_by", "seat_dipl", "mp_cd", "variant",
-	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "relic_sends", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen"]
+	"quests_on", "scn", "scn_run", "vic", "mp_game", "quest_pick", "digs", "chests", "chest_at", "relic_sends", "row_seq", "star_next", "stars_fallen", "quest_log", "quest_rate", "quest_unlocks", "flame_walls", "time_warp", "detained", "prisoner_seq", "ransoms", "ransom_seq", "quest_events", "research_pen", "relic_own"]
 
 
 ## The whole game as a plain Dictionary (see SaveCodec for the text form).
@@ -7556,6 +7626,11 @@ static func from_save(d: Dictionary, map: Dictionary = {}) -> Game:
 			g.register_design(x)
 	if g.units.any(func(u): return u.get("troops") is Dictionary and (u.troops.has(BANDIT_GEAR[0].id) or u.troops.has(BANDIT_GEAR[1].id))):   # (2026-12-06: the wave gangs' armored soldiers)
 		g.ensure_bandit_designs()
+	for u in g.units:   # (0.47.20: the Army of the Dead)
+		if u.get("troops") is Dictionary:
+			for k in u.troops:
+				if is_dead(str(k)) and not g.DSTATS.has(k):
+					g.register_design(dead_design(str(k)))
 	# multiplayer: the other human nations, then the host's last (its Mage and names are what the shared tables keep)
 	var sd: Dictionary = d.get("seats", {})
 	for k in sd:
@@ -7763,6 +7838,9 @@ func art_stats(k: String, st: Dictionary, o := ME) -> Dictionary:
 	if not o or o == RAIDERS:
 		return out
 	var L = leader_of(o)
+	if Quests.owns(self, o, Quests.LOCKET) and out.get("cav", false) and not out.get("ogre", false) and not out.get("champ", false) and (L == null or L.id != "hisola"):
+		out = out.duplicate()   # (0.47.20: Hisola's Locket; not twice for Hisola herself)
+		out.hp = out.hp * 1.1
 	if L == null:
 		return out
 	var inf: bool = not out.get("cav", false) and not out.get("ranged", false)
@@ -9526,7 +9604,7 @@ func retro_plan(a: Dictionary, to: String) -> Dictionary:
 	var n := 0
 	for k in a.troops:
 		var c: int = a.troops[k]
-		if k == to or k == MAGE or DSTATS.get(k, {}).get("ranged", false) or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav or not c:
+		if k == to or k == MAGE or is_dead(k) or DSTATS.get(k, {}).get("ranged", false) or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav or not c:
 			continue
 		n += c
 		var rc := retro_cost(k, to)
@@ -9549,7 +9627,7 @@ func retrofit_now(a: Dictionary, to: String) -> int:
 	var cav: bool = DSTATS[to].get("cav", false)
 	var n := 0
 	for k in a.troops.keys():
-		if k == to or k == MAGE or DSTATS.get(k, {}).get("ranged", false) or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav:
+		if k == to or k == MAGE or is_dead(k) or DSTATS.get(k, {}).get("ranged", false) or not DSTATS.has(k) or DSTATS[k].get("cav", false) != cav:
 			continue
 		n += a.troops[k]
 		a.troops[to] = a.troops.get(to, 0) + a.troops[k]
@@ -14015,7 +14093,7 @@ const COMMANDS := ["order", "order_group", "order_build", "cancel_build", "queue
 	"declare_war", "proclaim_enemy", "renounce_enemy", "travelers_choose", "dismiss_quake", "dismiss_news",
 	"answer_demand", "scenario_choice", "set_crop", "set_rally", "hand_to_ai", "take_from_ai", "send_message", "issue_proclamation", "offer_barter", "join_war", "full_war", "declare_war_with", "show_request", "set_paused", "set_auto_tech", "rename_prov", "close_school_popup", "set_auto_mode",
 	"dig_at", "debug_reveal", "debug_resources", "debug_all_tech", "grant_tech", "rec_toggle", "start_dig", "stop_dig", "cast_flamewall", "cast_timewarp", "answer_ransom", "answer_jailbreak",
-	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide", "move_relic", "send_relic"]
+	"start_pillage", "stop_pillage", "set_row_order", "split_kind", "set_stealth", "rename_unit", "unrename_prov", "set_crush", "set_switch", "set_auto_spell", "buy_surplus", "take_shelter", "all_clear", "set_order_recur", "riptide", "move_relic", "send_relic", "raise_dead"]
 
 ## 0.47.3: a player rearranges a Reliquary, or sends a relic to another of theirs (Quests.move_relic, send_relic).
 func move_relic(p: int, a: int, b: int) -> bool:

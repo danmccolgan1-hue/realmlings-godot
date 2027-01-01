@@ -626,7 +626,7 @@ static func retro_targets(g: Game, N: Dictionary, a: Dictionary) -> Dictionary:
 			if g.DSTATS.has(id) and not tgt.has(str(g.DSTATS[id].get("fam", ""))):
 				tgt[str(g.DSTATS[id].fam)] = id
 	for k in a.troops:
-		if not g.DSTATS.has(k) or k == Game.MAGE or g.is_rng(k):
+		if not g.DSTATS.has(k) or k == Game.MAGE or g.is_rng(k) or Game.is_dead(k):
 			continue
 		var s: Dictionary = g.DSTATS[k]
 		if s.get("cav", false) or s.get("fam") == "magic" or s.get("fam") == "boss":
@@ -752,7 +752,7 @@ static func tech_cost(g: Game, N: Dictionary, x: Dictionary) -> int:
 	var tm: float = GameData.c("GOV_COST_MULT") if x.tree == "gov" else GameData.c("MIL_COST_MULT") if x.tree == "mil" else 1.0
 	var n := prov_count(g, N) - g.fully_developed(int(N.id))   # (0.42.0)
 	var cm := 1 + 0.05 * mini(10, maxi(0, n - 10)) + 0.15 * maxi(0, n - 20)
-	return int(JS.round_js(x.cost * rm * tm * cm))
+	return int(JS.round_js(x.cost * rm * tm * cm * Quests.tech_mult(g, int(N.id), x)))
 
 
 # web: wood.js techFor (raceIs: no race, the race, or a list that has it)
