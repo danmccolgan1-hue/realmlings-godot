@@ -36,6 +36,15 @@ func run() -> Array:
 		if b.bg_rect.texture == null:
 			errs.append("%s's briefing has no background" % id)
 		b.free()
+	# a narrator: no portraits; the player's leader: his alone; someone else: both
+	var b2 := Briefing.new({"id": "x", "lines": [{"speaker": "", "text": "a"}, {"speaker": "captain_martin", "text": "b"}, {"speaker": "captain_anders", "text": "c"}]}, {"id": "x", "player": {"leader": "captain_martin"}})
+	var vis := []
+	for i in 3:
+		b2._next_line()
+		vis.append([b2.left_box.visible, b2.right_box.visible])
+	if vis != [[false, false], [true, false], [true, true]]:
+		errs.append("portraits shown while the narrator, the leader and another speak: %s" % [vis])
+	b2.free()
 	# a fight leaves its signs on the soldiers
 	var q0 := Game.QUESTS
 	Game.QUESTS = false

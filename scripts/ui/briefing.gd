@@ -207,6 +207,7 @@ func _build(can_skip: bool) -> void:
 			skip_ahead.call_deferred())
 	# the objectives, lower left
 	var ob := _panel(0.03, 0.67, 0.52, 0.96, 0.78)
+	_bare(ob, 22)
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
 	ob.add_child(ov)
@@ -214,14 +215,20 @@ func _build(can_skip: bool) -> void:
 	oh.text = "Objectives"
 	oh.add_theme_font_size_override("font_size", 28)
 	oh.add_theme_color_override("font_color", Color("#f6d97b"))
+	oh.add_theme_color_override("font_outline_color", Color.BLACK)
+	oh.add_theme_constant_override("outline_size", 10)
 	Fonts.title(oh)
 	ov.add_child(oh)
 	obj_text = RichTextLabel.new()
 	obj_text.bbcode_enabled = true
 	obj_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	obj_text.add_theme_font_size_override("normal_font_size", 22)
-	obj_text.add_theme_color_override("default_color", Color("#efe6cf"))
-	obj_text.text = CodexWindow.link_bbcode(_objectives())
+	obj_text.add_theme_color_override("default_color", Color("#fff6de"))
+	obj_text.add_theme_color_override("font_outline_color", Color.BLACK)
+	obj_text.add_theme_constant_override("outline_size", 9)
+	obj_text.add_theme_stylebox_override("normal", UiKit.outline_room())
+	obj_text.add_theme_font_size_override("bold_font_size", 23)
+	obj_text.text = "[b]%s[/b]" % CodexWindow.link_bbcode(_objectives())
 	obj_text.meta_clicked.connect(_link)
 	ov.add_child(obj_text)
 	# Replay and Start, lower right
@@ -274,11 +281,15 @@ func _panel(l: float, t: float, r: float, b: float, alpha: float) -> PanelContai
 	return p
 
 
+## 0.47.21: no box behind it (Daniel): only its margins stay.
+func _bare(p: PanelContainer, margin: int) -> void:
+	p.add_theme_stylebox_override("panel", UiKit.outline_room(margin))
+
+
 ## A portrait's frame, picture and name: [box, picture, name].
 func _portrait(l: float, t: float, r: float, b: float) -> Array:
 	var box := _panel(l, t, r, b, 0.6)
-	var st: StyleBoxFlat = box.get_theme_stylebox("panel")
-	st.set_content_margin_all(10)
+	_bare(box, 10)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	box.add_child(v)
@@ -317,7 +328,7 @@ func _portrait(l: float, t: float, r: float, b: float) -> Array:
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.add_theme_font_size_override("font_size", 22)
 	nm.add_theme_color_override("font_outline_color", Color.BLACK)
-	nm.add_theme_constant_override("outline_size", 6)
+	nm.add_theme_constant_override("outline_size", 9)
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(nm)
 	return [box, pic, nm]
@@ -449,21 +460,20 @@ func _next_line() -> void:
 
 
 ## The one speaking is lit; the player's leader is dimmed while someone else speaks; the right side shows only
-## whoever is speaking now (empty while the player's leader or a narrator speaks).
+## whoever is speaking now (nothing while the player's leader speaks). A narrator speaks: no portraits at all (0.47.21).
 func _show_speaking(id: String) -> void:
 	var me := player_leader()
 	var mine := id == me and id != ""
+	left_box.visible = id != ""
+	right_box.visible = id != "" and not mine
 	left_pic.modulate = Color.WHITE if mine or id == "" else DIM
-	left_name.modulate = left_pic.modulate
 	if id != "" and not mine:
 		right_pic.texture = Hud.leader_icon(id)
 		right_name.text = leader_name(id)
 		right_name.add_theme_color_override("font_color", _color_of(id))
-		right_box.modulate = Color.WHITE
 	else:
 		right_pic.texture = null
 		right_name.text = ""
-		right_box.modulate = Color(1, 1, 1, 0.35)
 
 
 func _process(dt: float) -> void:
