@@ -2475,6 +2475,7 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 				var d := danger_for(g, N, g.raw_strength([a]))
 				if d.has(a.get("final", -1)) or (not a.path.is_empty() and d.has(a.prov)):
 					a.aiPlanT = -99.0
+	WarRoles.update(g, N, enemies)   # (0.47.19: who hunts, who raids…)
 	var mine := armies(g, N)
 	var cap := g.capital_of(N.id)
 	if cap < 0:
@@ -2487,7 +2488,11 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 		var o = by_prov.get(a.prov)
 		if o != null and o.troops.get(Game.MAGE, 0) > 0 and a.troops.get(Game.MAGE, 0) > 0:
 			continue
+		if o != null and o.has("warRole") and a.has("warRole") and str(o.warRole) + str(a.warRole) != "groupgroup":
+			continue   # (0.47.19: two with parts of their own only pass each other)
 		if o != null:
+			if a.has("warRole"):
+				o.warRole = a.warRole
 			for k in a.troops:
 				o.troops[k] = o.troops.get(k, 0) + a.troops[k]
 			o.grew = now
@@ -2506,7 +2511,7 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 		if a.get("battle") != null:
 			var foes := g.units.filter(func(v): return v.kind == "army" and is_same(v.get("battle"), a.battle) and v.owner != N.id and not v.get("retreating", false))
 			var ours := [a]
-			if str(Scenario.ai_say(N, "together", "")) != "":   # (0.47.18: beside its allies it counts them too)
+			if str(Scenario.ai_say(N, "together", "")) != "" or WarRoles.on(N):   # (0.47.18: beside its allies it counts them too)
 				ours += foes.filter(func(v): return g.allied(N.id, v.owner))
 				foes = foes.filter(func(v): return not g.allied(N.id, v.owner))
 			if g.raw_strength(ours) < 0.35 * g.raw_strength(foes) and g.retreat_to(a) >= 0:
@@ -2536,7 +2541,12 @@ static func army_orders(g: Game, N: Dictionary, P: Dictionary, now: float) -> vo
 		if a.moving and a.get("aiPlanT", -INF) > now - 5:
 			continue
 		a.aiPlanT = now
-		var best := war_goal(g, N, a, enemies)
+		var best := WarRoles.goal(g, N, a, enemies) if WarRoles.on(N) else -1
+		if best >= 0:
+			if not ((a.moving and a.get("final", -1) == best) or (not a.moving and a.prov == best)) and not WarRoles.send(g, N, a, best):
+				g.order(a, cap, true)
+			continue
+		best = war_goal(g, N, a, enemies)
 		var tgt2 := best if best >= 0 else cap
 		if (a.moving and a.get("final", -1) == tgt2) or (not a.moving and a.prov == tgt2):
 			continue

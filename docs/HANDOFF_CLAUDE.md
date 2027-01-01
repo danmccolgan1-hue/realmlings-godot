@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.18)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.19)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,16 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2027-01-01: 0.47.19 (war roles, Daniel's "Pac-Man" design)
+- `scripts/sim/war_roles.gd` (`WarRoles`), called from `Ai.army_orders`: `update` shares out `a.warRole` (hunter, pincer, shadow,
+  raider, cutter, wanderer, group) 1 s after a war begins; `N.warRole` = {kind: roles / group / human, foe, tgt} stays until the
+  nation has no war left. One hunter and one pincer a side (`side_of`): when two sides merge the weaker steps down. Size = raw_strength.
+- Not for a behavior with a posture or `together`; Help and Guard orders go first. Armies under 4 soldiers gather first; later ones
+  get a part from 35% of the nation's largest. Two armies of one nation with parts never merge (two "group" ones do).
+- A hunter attacks at 1.1 x what stands there, counting helpers within 3 provinces, and down to 0.77 x after 4 minutes (`PATIENCE`).
+  Raiders with nothing left to take join it.
+- `tests/test_ai.gd` still fails on the crowd / river recordings (the AI plays differently): to be recorded again (RECORD=1, takes over 4 min).
 
 ## 2026-12-30: 0.47.18 (after Daniel's full playthrough of Realm_3A)
 - `step_war`: a human helper too occupies for the one it helps (`war_lead`), with its own message.

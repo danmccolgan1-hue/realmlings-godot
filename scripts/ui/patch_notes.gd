@@ -5,6 +5,12 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.19", "date": "January 1, 2027", "items": [
+		["Computer players", "When a war begins, the armies of Difficult computers share out parts for as long as it lasts. The largest is the Hunter and goes for the largest enemy army; the second is the Pincer and comes from another side. Each of the others is, by luck, a Shadow (follows its largest ally), a Raider (takes what is weakly held), a Cutter (closes the ways out) or a Wanderer."],
+		["Computer players", "Difficult computers that are outnumbered when a war begins stay together near home and pick off smaller armies."],
+		["Computer players", "Easy and Moderate computers send one Hunter; their other armies are Raiders."],
+		["Computer players", "Computers that fight beside a player follow the largest army on their side with their own largest, and raid with the rest."],
+	]},
 	{"v": "Godot 0.47.18", "date": "December 30, 2026", "items": [
 		["War", "When you help an ally in its war, what you occupy is theirs, in their color, and counts for their warscore."],
 		["War", "Proxy War exhaustion rises half as fast from soldiers lost."],
