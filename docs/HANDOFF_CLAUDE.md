@@ -13,6 +13,8 @@ pictures for social media. Details by topic below.
 - `Game.gate_ctl`: both sides empty: 0 (neutral, white flags, `gate_lets(0, anyone)` is true); one side held: that nation; both: the
   home province's holder, as before. Worked out from the land each time, nothing saved. A Wall of Flame (home -1) stays its caster's.
   `tests/test_v048_walls.gd`.
+- Patch notes: everything about the campaign, its missions, briefings, dialog and the Scenario Editor is out of `PORT_NOTES`, all
+  versions (Daniel's wish). Leave such changes out from now on; this file still lists them.
 - `FlagBar.Cloth`: a notification banner's cloth rows shift by whole pixels, the bar still (`BAR`, `SWAY`).
 - "Your realm has fallen" (`hud.gd`, no scenario, no victory condition) shows `ui/defeat.png`; a pop-up's picture with the meta
   "big" is drawn 420 x 360.
