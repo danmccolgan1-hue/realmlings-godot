@@ -132,24 +132,25 @@ func draw_rally(g: Game, key: String, t: float) -> void:
 	v._army_flag({"owner": Game.LOCAL}, rp.x, rp.y, rp.y - 26 * K, t, K)
 
 
-# web: v78.js drawMoveMarks: one quick swell, then a fade to nothing at 4 s (0.47.22: Daniel; it was 1 s)
-const MARK_S := 4.0
+# web: v78.js drawMoveMarks. 0.47.22 (Daniel): the X fades in 4 frames, each fainter than the one before, and is gone
+const MARK_FRAMES := 4
+const MARK_FRAME_S := 0.15   # (how long each stays)
 
 func draw_move_marks() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	var keep := []
 	for m in v.marks:
 		var a: float = now - m.t0
-		if a >= MARK_S:
+		var f := int(a / MARK_FRAME_S)
+		if f >= MARK_FRAMES:
 			continue
 		keep.append(m)
-		var sw := 0.6 + (a / 0.18) * 0.6 if a < 0.18 else (1.2 - ((a - 0.18) / 0.12) * 0.2 if a < 0.3 else 1.0)
-		var alpha := 1.0 if a < 0.3 else 1.0 - (a - 0.3) / (MARK_S - 0.3)
-		var r := 16 * UKK * sw
+		var alpha := 1.0 - float(f) / MARK_FRAMES
+		var r := 16 * UKK
 		var c := Vector2(m.x, m.y)
 		if a < 0.45:
 			v._ellipse(c, r * (1 + a * 2.2), r * (1 + a * 2.2) * 0.62, Color(1, 0.84, 0.35, 0.8 * (1 - a / 0.45) * alpha), 3.0)
-		_mark("move_mark", c, 1.15 * sw, maxf(0, alpha))
+		_mark("move_mark", c, 1.15, alpha)
 	v.marks = keep
 
 

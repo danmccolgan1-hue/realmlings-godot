@@ -8,7 +8,7 @@ const PORT_NOTES := [
 	{"v": "Godot 0.47.22", "date": "January 1, 2027", "items": [
 		["War", "A garrison gains no soldiers while enemies stand in its province. A besieged capital used to get a new guard every minute, which could keep it from ever being taken."],
 		["Mission briefings", "A briefing opens with its picture, then the level's name in the middle of the screen, which goes up as the briefing begins. Its text boxes leave out the speaker's name, and every briefing ends with \"End of Briefing\"."],
-		["Map", "The X where you send your units fades over 4 seconds."],
+		["Map", "The X where you send your units fades away in 4 quick frames."],
 		["Campaign", "The Lost Map is now the Dark Map, without a quest of its own in the Quest Log. Raiding a Reliquary always yields a Dark Map Piece if one is there."],
 		["Scenario Editor", "A computer nation can take relics at 100 warscore, and triggers have the cause \"A relic is raided from their Reliquary\"."],
 	]},

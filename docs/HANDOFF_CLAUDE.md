@@ -14,7 +14,7 @@ pictures for social media. Details by topic below.
 - Briefing: `opening` ("picture" 2 s, "name" 2 s or a key, "up"), `_end_card` ("End of Briefing"), no speaker's name over the words.
 - Quest `lostmap` is `quiet` (`Quests.quiet`): no pop-ups, not in the Quest Log; nine `lmap` ("Dark Map Piece") show the Orb's site.
 - Raids (`Dungeons.special_peace`) take an `lmap` first. Demand "relics" (`Scenario.DEMANDS`, `ai_demand`, `ai_peace`); cause `raided`.
-- `MapOrders.MARK_S`: the move X fades in 4 s.
+- The move X fades in 4 frames of 0.15 s (`MapOrders.MARK_FRAMES`, `MARK_FRAME_S`).
 
 ## 2027-01-01: 0.47.21 (Daniel's campaign art batch)
 - `tools/art/campaign_art.py`: his Retro Diffusion pictures (`tools/art/campaign_src/<name>.png`, untouched) into the game's files and
