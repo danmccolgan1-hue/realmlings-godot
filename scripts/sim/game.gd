@@ -4548,11 +4548,17 @@ func gar_sync(p: int) -> void:
 	B.gar = clampi(int(B.get("gar", 0)), 0, mx)
 
 
+## 0.47.22 (Daniel): whether enemies of its owner stand in province p: its garrison gains nobody then.
+func gar_besieged(p: int) -> bool:
+	var o := nation_of(p)
+	return units.any(func(u): return u.kind == "army" and u.prov == p and u.owner != o and not u.get("retreating", false) and troop_count(u) > 0 and at_war(u.owner, o))
+
+
 func gar_payday() -> void:
 	for p in buildings.keys():
 		gar_sync(p)
 		var B: Dictionary = buildings[p]
-		if occ.has(p) or int(B.gar) >= gar_max(p) or battles.any(func(x): return x.prov == p):
+		if occ.has(p) or int(B.gar) >= gar_max(p) or battles.any(func(x): return x.prov == p) or gar_besieged(p):
 			B.garPd = 0
 			continue
 		B.garPd = int(B.get("garPd", 0)) + 1
@@ -4563,7 +4569,7 @@ func gar_payday() -> void:
 
 ## Seconds until province p's garrison gains a soldier, and the whole wait (0, 0 when full or not filling).
 func gar_refill(p: int) -> Array:
-	if not buildings.has(p) or occ.has(p) or int(buildings[p].get("gar", 0)) >= gar_max(p):
+	if not buildings.has(p) or occ.has(p) or int(buildings[p].get("gar", 0)) >= gar_max(p) or gar_besieged(p):
 		return [0.0, 0.0]
 	var left := (GAR_EVERY - 1 - int(buildings[p].get("garPd", 0))) * TICK + maxf(0.0, next_tick - t)
 	return [left, GAR_EVERY * TICK]
@@ -12014,6 +12020,9 @@ func ai_peace(w: Dictionary, now: float) -> void:
 		if DM == "gold":
 			make_peace(w, lead, Scenario.money_terms(self, lead))
 			return
+		if DM == "relics" and quests_on and not Quests.items_of(self, loser).is_empty():   # (0.47.22)
+			make_peace(w, lead, {"kind": "raid"})
+			return
 		if sc >= W("total") and not Victory.crowns_held(self, loser).is_empty():   # (0.29.0: Capture All Crowns: the crowns first)
 			make_peace(w, lead, {"kind": "crowns"})
 			return
@@ -12521,8 +12530,12 @@ func ai_demand(w: Dictionary) -> void:
 	if DM == "gold":   # (0.47.6)
 		mine = []
 		terms = Scenario.money_terms(self, foe)
+	var loot: bool = DM == "relics" and quests_on and not Quests.items_of(self, ME).is_empty()   # (0.47.22; with none to take: land)
+	if loot:
+		mine = []
+		terms = {"kind": "raid"}
 	if sc >= W("total"):   # 0.19.7: at 100 warscore they take it without asking
-		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else ("your %d Treasure Map Pieces" % Victory.raid_pieces_of(self, ME)) if pieces_too else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "your whole treasury" if terms.kind == "treasury" else "%d gold" % mini(W("goldTerm"), int(stock.gold))
+		var took: String = ("your crown%s" % ("s" if Victory.crowns_held(self, ME).size() > 1 else "")) if crowns_too else ("your %d Treasure Map Pieces" % Victory.raid_pieces_of(self, ME)) if pieces_too else "relics from your Reliquary" if loot else "%d of your provinces: %s" % [mine.size(), ", ".join(mine.map(func(p): return prov_name(p)))] if not mine.is_empty() else "your whole treasury" if terms.kind == "treasury" else "%d gold" % mini(W("goldTerm"), int(stock.gold))
 		toast("The %s is at 100 warscore and takes %s. You have no say." % [player_info(foe).name, took], true)
 		if on_dialog.is_valid() and ME == view_seat:
 			on_dialog.call("The %s imposes peace" % player_info(foe).name, "They hold 100 warscore and need no answer: they take %s." % took,

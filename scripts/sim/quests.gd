@@ -449,13 +449,19 @@ static func bag(u: Dictionary) -> Array:
 ## A relic for nation o, found by unit u (or null) in province p: into a Reliquary with room, else u's bag, else a
 ## chest on the ground. Returns where it went: "reliquary", "bag" or "chest".
 ## The quests nation o is on whose goals include relic id (0.19.7).
+## 0.47.22: a quest that only does its work (the Dark Map: its pieces show the Orb's site): a mission tells of it in its own
+## words, so the Quest Log and the pop-ups leave it out.
+static func quiet(qid: String) -> bool:
+	return bool(quest(qid).get("quiet", false))
+
+
 static func _active_for(g, o: int, id: String) -> Array:
 	if not g.quests_on or not g.seats.has(o):
 		return []
 	var out := []
 	var L: Dictionary = log_of(g, o)
 	for qid in L:
-		if L[qid].get("state") != "active":
+		if L[qid].get("state") != "active" or quiet(str(qid)):
 			continue
 		for x in goals_of(str(qid), L[qid]):
 			if str(x.item) == id:
@@ -1025,6 +1031,8 @@ static func _won_by_other(g, o: int, qid: String) -> bool:
 static func acquire(g, o: int, qid: String) -> void:
 	log_of(g, o)[qid] = {"state": "active", "t0": g.t, "part": 1}
 	var q: Dictionary = quest(qid)
+	if quiet(qid):
+		return
 	# (0.19.3: the pop-up shows the relic that started it, so the player sees which find the quest is about)
 	var found: Array = q.trigger.items.filter(func(i): return count(g, o, str(i)) + carried(g, o, str(i)) > 0)
 	popup(g, o, "New quest: " + str(q.title), str(q.text) + "\n\n" + goal_text(g, o, qid), "Onward", found.map(func(i): return str(i)))
@@ -1041,7 +1049,11 @@ static func advance(g, o: int, qid: String) -> void:
 		st.part = 2
 		var p := place_prize(g, o, str(q.part2.site))
 		st.site = p
-		popup(g, o, str(q.title), str(q.part2.text) + ("\n\nA dig site has appeared in %s." % g.prov_name(p) if p >= 0 else "") + "\n\n" + goal_text(g, o, qid), "Onward")
+		if quiet(qid):
+			if p >= 0:
+				notice(g, o, "The map is whole: a dig site has appeared in %s." % g.prov_name(p), p)
+		else:
+			popup(g, o, str(q.title), str(q.part2.text) + ("\n\nA dig site has appeared in %s." % g.prov_name(p) if p >= 0 else "") + "\n\n" + goal_text(g, o, qid), "Onward")
 		if goals_met(g, o, qid):
 			complete(g, o, qid)
 		return
@@ -1094,7 +1106,8 @@ static func complete(g, o: int, qid: String) -> void:
 	if rw.get("victory", false):   # (0.29.0: Treasure Hunt: the game's card says it)
 		Victory.treasure_found(g, o)
 		return
-	popup(g, o, "Quest complete: " + str(q.title), str(q.done_text) + "\n\n" + str(q.reward_text), "Splendid")
+	if not quiet(qid):
+		popup(g, o, "Quest complete: " + str(q.title), str(q.done_text) + "\n\n" + str(q.reward_text), "Splendid")
 	# everyone else who had it fails
 	for o2 in g.seat_ids():
 		if o2 == o:

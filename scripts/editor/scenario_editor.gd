@@ -2369,7 +2369,7 @@ const CAUSE_TEXT := {"building": "Has buildings", "unit": "Has units", "resource
 	"item": "Has in the Reliquary (or has the artifact)", "carried": "Carries (a Wayfinder's pack)", "bandits": "Bandits left on the map", "bandits_killed": "Bandits destroyed in a province", "time": "Time has passed", "timer": "A timer reads",
 	"choice": "The player chose", "holds": "Holds the province", "met": "Has met (a nation)", "power": "Has Army Power", "invaded": "Enemy soldiers are in the land of",
 	"declared": "Declares war on (the moment it happens)", "flirt": "Flirts with a leader (the moment it happens)", "growl": "Growls at a leader (the moment it happens)",
-	"developed": "Has developed a province", "occupies": "Occupies a province (or owns it)", "war_over": "A war of theirs ends (the moment it happens)",
+	"developed": "Has developed a province", "occupies": "Occupies a province (or owns it)", "war_over": "A war of theirs ends (the moment it happens)", "raided": "A relic is raided from their Reliquary (the moment it happens)",
 	"jailed": "Their leader is in the Dungeon", "prisoners": "Leaders in the Dungeon", "fired": "A trigger has fired"}
 const EFFECT_TEXT := {"notify": "Message (pauses the game)", "victory": "Victory Card", "defeat": "Defeat Card", "quest": "Set a quest",
 	"spawn_unit": "Spawn units", "spawn_building": "Spawn a building", "resource": "Give resources (less than 0 takes)",
@@ -2393,6 +2393,7 @@ const STEP_NOTE := {
 	"fired": "True from the moment that trigger fires, and for the rest of the mission. Its effects may still be running if it has Waits.",
 	"imprison": "The leader's portrait goes into Player 1's Dungeon (place one on the Setup tab: Building). The nation's wars end and it goes dormant, keeping the land it has left. A leader whose nation Player 1 or an ally annexes goes there by itself.",
 	"occupies": "Its armies hold the province in a war, before any peace. For a nation's capital, pick the province it starts in.",
+	"raided": "Someone who won a war against them takes it in the peace. Have a nation want this with its behavior: At 100 warscore.",
 	"war_over": "However it ended: provinces taken, white peace, or a leader imprisoned.",
 	"behavior": "It replaces everything the nation was told before: its attitudes, attacks, its rally point, whom it helps, and whether it is dormant.",
 	"give_prov": "With its buildings, whoever holds it; an unclaimed one becomes an outpost. A capital can't be given.",
@@ -2416,7 +2417,7 @@ const CAUSE_PARAMS := {"building": ["player", "cmp", "n", "what"], "unit": ["pla
 	"war": ["player", "other"], "item": ["player", "what"], "carried": ["player", "what"], "bandits": ["what", "cmp", "n"], "bandits_killed": ["what", "prov", "cmp", "n"], "time": ["cmp", "n"], "timer": ["what", "cmp", "n"],
 	"choice": ["what", "answer"], "holds": ["player", "prov"], "met": ["player", "other"], "power": ["player", "cmp", "n"], "invaded": ["player", "other"],
 	"declared": ["player", "other"], "flirt": ["player", "other", "n"], "growl": ["player", "other", "mood", "n"],
-	"developed": ["player", "prov", "cmp", "n"], "occupies": ["player", "prov"], "war_over": ["player", "other"], "jailed": ["player"], "prisoners": ["cmp", "n"], "fired": ["what"]}
+	"developed": ["player", "prov", "cmp", "n"], "occupies": ["player", "prov"], "war_over": ["player", "other"], "raided": ["player", "other", "what"], "jailed": ["player"], "prisoners": ["cmp", "n"], "fired": ["what"]}
 const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "defeat": [], "quest": ["what", "status"],
 	"spawn_unit": ["player", "prov", "what", "n"], "spawn_building": ["player", "prov", "what"], "resource": ["player", "what", "n"],
 	"tech": ["player", "what"], "timer": ["what", "type", "n", "show"], "wait": ["n"],
@@ -2427,7 +2428,7 @@ const EFFECT_PARAMS := {"notify": ["speaker", "title", "text"], "victory": [], "
 	"way": ["player", "type", "prov", "to"], "mob": ["what", "n", "prov", "item", "looks"],
 	"behavior": ["player", "what"], "give_prov": ["player", "prov"], "explore": ["player", "prov"], "meet": ["player", "other"], "lock": ["player", "other", "what", "type"], "imprison": ["player"], "free": ["player"],
 	"storm": ["player", "what", "type"], "sound": ["what"], "artifact": ["player", "what"]}
-const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
+const ANYONE := {"met": "Anyone", "lock": "Everyone", "invaded": "Anyone", "declared": "Anyone", "war_over": "Anyone", "raided": "Anyone", "stance": "Everyone", "attack": "Everyone (only for Never)"}   # (these may name no nation in particular: 0)
 const MODE_TEXT := [["and", "All of these (AND)"], ["or", "Any of these (OR)"], ["xor", "Exactly one (XOR)"], ["xand", "All or none (XAND)"], ["nand", "Not all of these (NAND)"]]
 ## 0.47.13: the word between two causes, by how they are combined.
 const JOIN_TEXT := {"and": "AND", "or": "OR", "xor": "OR (only one of them)", "xand": "AND (all or none)", "nand": "AND (but not all)"}
@@ -3415,6 +3416,8 @@ func _whats(kind: String, n: int, is_cause: bool) -> Array:
 			return Scenario.RES.map(func(r): return [r, r.capitalize()])
 		"tech":
 			return Scenario.techs_of(rc).map(func(t): return [t[0], t[1]])
+		"raided":
+			return [["", "Any relic"]] + Quests.c("ITEMS").keys().filter(func(k): return not Quests.is_art(k)).map(func(k): return [k, Quests.item_name(k)])
 		"item", "carried":
 			return Quests.c("ITEMS").keys().map(func(k): return [k, Quests.item_name(k) + (" (artifact)" if Quests.is_art(k) else "")])
 		"bandits", "bandits_killed":

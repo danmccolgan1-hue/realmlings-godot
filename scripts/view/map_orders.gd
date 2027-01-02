@@ -132,17 +132,19 @@ func draw_rally(g: Game, key: String, t: float) -> void:
 	v._army_flag({"owner": Game.LOCAL}, rp.x, rp.y, rp.y - 26 * K, t, K)
 
 
-# web: v78.js drawMoveMarks: one quick swell, then a fade to nothing at 1 s
+# web: v78.js drawMoveMarks: one quick swell, then a fade to nothing at 4 s (0.47.22: Daniel; it was 1 s)
+const MARK_S := 4.0
+
 func draw_move_marks() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	var keep := []
 	for m in v.marks:
 		var a: float = now - m.t0
-		if a >= 1.0:
+		if a >= MARK_S:
 			continue
 		keep.append(m)
 		var sw := 0.6 + (a / 0.18) * 0.6 if a < 0.18 else (1.2 - ((a - 0.18) / 0.12) * 0.2 if a < 0.3 else 1.0)
-		var alpha := 1.0 if a < 0.3 else 1.0 - (a - 0.3) / 0.7
+		var alpha := 1.0 if a < 0.3 else 1.0 - (a - 0.3) / (MARK_S - 0.3)
 		var r := 16 * UKK * sw
 		var c := Vector2(m.x, m.y)
 		if a < 0.45:

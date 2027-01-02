@@ -484,9 +484,12 @@ static func special_peace(g, w: Dictionary, winner: int, terms: Dictionary) -> v
 			for i in n:
 				var pool: Array = Quests.items_of(g, loser)
 				var id: String = pool[int(floor(rr.next() * pool.size()))]
+				if i == 0 and pool.has("lmap"):   # (0.47.22: a raid always finds a Dark Map Piece, if they keep one)
+					id = "lmap"
 				Quests.take(g, loser, id, 1)
 				Quests.give(g, winner, id, null, g.capital_of(winner))
 				got.append(Quests.item_name(id))
+				Scenario.happened(g, "raided", loser, winner, id)
 			Quests.tell(g, winner, "You raid their Reliquary: " + ", ".join(got) + ".")
 			Quests.tell(g, loser, "The %s raided your Reliquary: %s." % [g.player_info(winner).name, ", ".join(got)], true)
 		"freeall":

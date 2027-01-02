@@ -778,8 +778,9 @@
    "reward_text": "+1000 gold"
   },
   "lostmap": {
+   "quiet": true,
    "group": "campaign",
-   "title": "The Lost Map",
+   "title": "The Dark Map",
    "trigger": {
     "items": [
      "lmap"
@@ -791,7 +792,7 @@
     {
      "item": "lmap",
      "n": 9,
-     "label": "Find the Lost Map Pieces"
+     "label": "Find the Dark Map Pieces"
     }
    ],
    "part2": {
@@ -1244,8 +1245,8 @@
    }
   },
   "lmap": {
-   "name": "Lost Map Piece",
-   "plural": "Lost Map Pieces",
+   "name": "Dark Map Piece",
+   "plural": "Dark Map Pieces",
    "rarity": "common",
    "sites": 0,
    "quest": "lostmap",

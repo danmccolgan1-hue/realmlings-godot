@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.21)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.22)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,13 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2027-01-01: 0.47.22 (garrisons under siege, briefing opening, the Dark Map)
+- `Game.gar_besieged(p)`: no garrison refill (`gar_payday`, `gar_refill`) while an enemy army stands in the province.
+- Briefing: `opening` ("picture" 2 s, "name" 2 s or a key, "up"), `_end_card` ("End of Briefing"), no speaker's name over the words.
+- Quest `lostmap` is `quiet` (`Quests.quiet`): no pop-ups, not in the Quest Log; nine `lmap` ("Dark Map Piece") show the Orb's site.
+- Raids (`Dungeons.special_peace`) take an `lmap` first. Demand "relics" (`Scenario.DEMANDS`, `ai_demand`, `ai_peace`); cause `raided`.
+- `MapOrders.MARK_S`: the move X fades in 4 s.
 
 ## 2027-01-01: 0.47.21 (Daniel's campaign art batch)
 - `tools/art/campaign_art.py`: his Retro Diffusion pictures (`tools/art/campaign_src/<name>.png`, untouched) into the game's files and

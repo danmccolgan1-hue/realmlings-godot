@@ -126,7 +126,7 @@ func _icon_row(qid: String) -> Control:
 ## The quests in the order the log shows them: open ones first, then finished, then failed; oldest first in each.
 static func entries(g: Game) -> Array:
 	var L: Dictionary = g.quest_log
-	var ids: Array = L.keys()
+	var ids: Array = L.keys().filter(func(id): return not Quests.quiet(str(id)))
 	ids.sort_custom(func(a, b):
 		var sa: int = ORDER.get(L[a].state, 3)
 		var sb: int = ORDER.get(L[b].state, 3)

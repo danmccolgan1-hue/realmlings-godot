@@ -548,7 +548,7 @@ static func check(sc: Dictionary) -> Array:
 				errs.append("%s: no other trigger picked for \"has fired\"" % nm)
 			elif c.kind == "choice" and not asks.any(func(a): return a.what == str(c.get("what", "")) and a.answers.any(func(x): return x[0] == str(c.get("answer", "")))):
 				errs.append("%s: no such choice or answer (%s)" % [nm, c.get("what", "")])
-			elif c.kind in ["invaded", "declared", "met", "war_over"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
+			elif c.kind in ["invaded", "declared", "met", "war_over", "raided"] and (int(c.get("other", 0)) < 0 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for \"%s\"" % [nm, c.kind])
 			elif c.kind in ["alliance", "war", "flirt", "growl"] and (int(c.get("other", 0)) < 1 or int(c.get("other", 0)) > players or int(c.get("other", 0)) == int(c.get("player", 1))):
 				errs.append("%s: no other player for the %s" % [nm, c.kind])
@@ -900,6 +900,7 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 #   group round; mode nand: not all of them. Cause fired (what: a trigger's id): it has fired.
 # 0.47.15, effects: free (a computer nation: its leader leaves the Dungeon), storm (player, what: a terrain, type: all | land |
 #   units), sound (what: Sound.mission_sounds).
+# 0.47.22, cause raided (player: who lost it, other or anyone (0), what: a relic or "" for any): the moment a peace takes it.
 # 0.47.20, effect artifact (player, what: Quests.is_art): theirs for good.
 # 0.47.9, effects: behavior (a computer nation; what: a behavior's id: it replaces all its orders), give_prov (player: the new
 #   owner, prov; never a capital), explore (player, prov), meet (player, other), lock (player, other or everyone (0), what: ACTS,
@@ -912,7 +913,7 @@ static func place_building(g: Game, o: int, p: int, type: String, reserved := fa
 # Every check is a rule (the same in every copy of the game); the pop-ups are the view's (on_scn).
 
 const CAUSES := ["building", "unit", "resource", "tech", "provinces", "explored", "alliance", "war", "item", "carried", "bandits", "bandits_killed", "time", "timer",
-	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed", "occupies", "war_over", "jailed", "prisoners", "fired"]
+	"choice", "holds", "met", "power", "invaded", "declared", "flirt", "growl", "developed", "occupies", "war_over", "jailed", "prisoners", "fired", "raided"]
 
 ## 0.46.5: which bandits the "bandits" and "bandits_killed" causes count: the gangs, the monsters, or both.
 const BANDIT_KINDS := [["gangs", "Bandit Gangs"], ["monsters", "Monsters"], ["any", "Gangs and monsters"]]
@@ -936,7 +937,8 @@ const STATES := [["dormant", "Dormant (no income, does nothing)"], ["awake", "Aw
 const ATTACKS := [["normal", "By its own judgment"], ["never", "Never"], ["period", "Periodically: this many seconds after a truce ends"],
 	["power", "When its total Army Power reaches a number"], ["target_war", "This many seconds after they declare war on someone else"],
 	["with", "This many seconds after another nation is at war with them"]]
-const DEMANDS := [["normal", "By its own judgment"], ["land", "Land"], ["gold", "Money (300 gold; with Advanced Warfare the whole treasury)"]]
+const DEMANDS := [["normal", "By its own judgment"], ["land", "Land"], ["gold", "Money (300 gold; with Advanced Warfare the whole treasury)"],
+	["relics", "Relics from their Reliquaries (land, if they have none)"]]   # (0.47.22)
 const STANCES := [["normal", "By its own opinion"], ["always", "Always friend"], ["neutral", "Always neutral"], ["enemy", "Always enemy"],
 	["never", "By its opinion, but never allies"]]
 const MOODS := [["any", "However it went"], ["good", "They liked it"], ["bad", "They took it badly"]]
@@ -944,7 +946,7 @@ const ORDER_EFFECTS := ["behavior", "state", "plays_as", "attack", "demand", "st
 const PAIR_EFFECTS := ["meet", "ally", "unally", "declare_war", "peace", "attack", "help"]   # (toward another nation)
 ## 0.47.7: what a way through each kind of closed border is (Game.paths).
 const WAYS := {"river": "bridge", "mountains": "tunnel", "ruins": "tunnel", "trees": "forest", "palms": "forest"}
-const EVENTS := ["declared", "flirt", "growl", "war_over"]   # (causes that are true for the moment it happens)
+const EVENTS := ["declared", "flirt", "growl", "war_over", "raided"]   # (causes that are true for the moment it happens)
 const ANSWERS := ["a", "b", "c", "d"]
 ## 0.47.11: the backgrounds a choice's buttons can have (the effect's "a_color" and so on): [id, name, color]
 const BTN_COLORS := [["", "Parchment (usual)", ""], ["red", "Red", "#a8322b"], ["orange", "Orange", "#c8691f"], ["gold", "Gold", "#e0b23a"], ["green", "Green", "#3f7d3a"],
@@ -1157,6 +1159,9 @@ static func cause(g: Game, c: Dictionary) -> bool:
 			var on := nation(g, c.get("other", 0))
 			return o != 0 and g.scn_run.get("now", []).any(func(e): return (e.kind == "war_over" and ((int(e.by) == o and (on == 0 or int(e.on) == on))
 				or (int(e.on) == o and (on == 0 or int(e.by) == on)))))
+		"raided":   # 0.47.22: the other (0: anyone) took a relic (what; "": any) from o's Reliquaries just now
+			var on := nation(g, c.get("other", 0))
+			return o != 0 and g.scn_run.get("now", []).any(func(e): return e.kind == "raided" and int(e.by) == o and (on == 0 or int(e.on) == on) and (what == "" or str(e.mood) == what))
 		"jailed":   # 0.47.12: o's leader is in Player 1's Dungeon
 			return o != 0 and is_jailed(g, o)
 		"fired":   # 0.47.13: that trigger has fired (once is enough)

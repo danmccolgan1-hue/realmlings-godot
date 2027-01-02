@@ -23,6 +23,11 @@ const BG_DIR := "res://assets/art/briefings/"
 const UI_DIR := "res://assets/art/ui/"
 const LETTER_S := 0.025      # (a letter every 0.025 s, as the in-game dialog)
 const HOLD_S := 1.5          # (unused since 0.46.3: the next line waits for a key or a click)
+const SHOW_BG := 2.0         # 0.47.22 (Daniel): first the picture alone,
+const SHOW_NAME := 2.0       # then the level's name in the middle of the screen (or until a key),
+const NAME_UP := 0.5         # which then goes up to its place, and the briefing begins
+const NAME_BIG := 1.7        # (its size in the middle)
+const END_TEXT := "End of Briefing"
 const DIM := Color(0.42, 0.42, 0.48)
 
 signal started               # Start pressed (or Skip): the level begins
@@ -50,7 +55,6 @@ var right_name: Label
 var left_box: Control
 var right_box: Control
 var talk: RichTextLabel
-var who_label: RichTextLabel
 var obj_text: RichTextLabel
 var title_l: Label
 var start_btn: BaseButton
@@ -123,9 +127,56 @@ func _init(briefing: Dictionary, scenario: Dictionary, g = null, can_skip := fal
 	_build(can_skip)
 
 
+## 0.47.22: the opening: "picture", "name", "up", then "" (the briefing itself).
+var opening := ""
+var open_t := 0.0
+var _screen: Array = []      # everything but the picture, the name and Skip: hidden until the opening is over
+
+
+func _begin_opening() -> void:
+	_screen = get_children().filter(func(c): return c is Control and not c in [bg_drawn, bg_rect, title_l, skip_btn])
+	for c in _screen:
+		c.hide()
+	title_l.hide()
+	opening = "picture"
+	open_t = 0.0
+
+
+func _step_opening(dt: float) -> void:
+	open_t += dt
+	if opening == "picture" and open_t >= SHOW_BG:
+		opening = "name"
+		open_t = 0.0
+		title_l.show()
+	elif opening == "name" and open_t >= SHOW_NAME:
+		opening = "up"
+		open_t = 0.0
+	elif opening == "up" and open_t >= NAME_UP:
+		end_opening()
+		return
+	# the name between the middle of the screen (0) and its place (1)
+	var k := smoothstep(0.0, 1.0, open_t / NAME_UP) if opening == "up" else 0.0
+	title_l.pivot_offset = title_l.size / 2
+	title_l.scale = Vector2.ONE * lerpf(NAME_BIG, 1.0, k)
+	var down := (0.5 - (title_l.anchor_top + title_l.anchor_bottom) / 2) * size.y * (1.0 - k)
+	title_l.offset_top = down
+	title_l.offset_bottom = down
+
+
+func end_opening() -> void:
+	opening = ""
+	title_l.show()
+	title_l.scale = Vector2.ONE
+	title_l.offset_top = 0
+	title_l.offset_bottom = 0
+	for c in _screen:
+		c.show()
+	replay()
+
+
 func _ready() -> void:
 	Sound.music_override = "briefing"   # (its own music: assets/audio/music/briefing.ogg, "Council of War")
-	replay()
+	_begin_opening()
 
 
 func _exit_tree() -> void:
@@ -174,14 +225,6 @@ func _build(can_skip: bool) -> void:
 	var mv := VBoxContainer.new()
 	mv.add_theme_constant_override("separation", 14)
 	mid.add_child(mv)
-	who_label = RichTextLabel.new()
-	who_label.bbcode_enabled = true
-	who_label.add_theme_stylebox_override("normal", UiKit.outline_room())
-	who_label.fit_content = true
-	who_label.scroll_active = false
-	who_label.add_theme_font_size_override("bold_font_size", 30)
-	who_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mv.add_child(who_label)
 	talk = RichTextLabel.new()
 	talk.bbcode_enabled = true
 	talk.add_theme_stylebox_override("normal", UiKit.outline_room())
@@ -436,8 +479,9 @@ func replay() -> void:
 func _next_line() -> void:
 	line_i += 1
 	var lines: Array = data.get("lines", [])
-	if line_i >= lines.size():   # (the last speaker and words stay up until Start, Replay or Exit)
+	if line_i >= lines.size():   # (0.47.22: the end card stays up until Start, Replay or Exit)
 		done = true
+		_end_card()
 		return
 	var ln: Dictionary = lines[line_i]
 	var id := str(ln.get("speaker", ""))
@@ -445,7 +489,7 @@ func _next_line() -> void:
 	var col := _color_of(id)
 	var ch := col.to_html(false)
 	var ol := "#f3ead2" if col.get_luminance() < 0.22 else "#000000"
-	who_label.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, leader_name(id)] if id != "" else ""
+	talk.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	talk.text = "[outline_size=9][outline_color=%s][b][color=#%s]%s[/color][/b][/outline_color][/outline_size]" % [ol, ch, CodexWindow.link_bbcode(str(ln.get("text", "")))]
 	talk.visible_characters = 0
 	typing = 0.0
@@ -456,6 +500,16 @@ func _next_line() -> void:
 	prompt.modulate.a = 0.0
 	var L = GameData.c("LEADERS").get(id)
 	talk_pitch = 1.12 if L != null and str(L.get("sex", "m")) == "f" else 0.92
+
+
+## 0.47.22: the last card of every briefing: "End of Briefing" in the middle of the box.
+func _end_card() -> void:
+	_show_speaking("")
+	speaker_id = ""
+	talk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	talk.text = "[center][outline_size=9][outline_color=#000000][b][color=#f6d97b]%s[/color][/b][/outline_color][/outline_size][/center]" % END_TEXT
+	talk.visible_characters = -1
+	hold = 0.0
 
 
 ## A dialog (0.47.21): the player's leader on the left, the other one on the right, the one speaking lit and the other
@@ -490,7 +544,15 @@ func _light(pic: TextureRect, nm: Label, on: bool) -> void:
 
 
 func _process(dt: float) -> void:
-	if done or line_i < 0:
+	if opening != "":
+		_step_opening(dt)
+		return
+	if line_i < 0:
+		return
+	if done:
+		hold += dt
+		prompt.text = "Press Start when you're ready"
+		prompt.modulate.a = 0.55 + 0.45 * sin(hold * 3.0) if hold > 0.4 else 0.0
 		return
 	var total := talk.get_total_character_count()
 	if shown < total:
@@ -509,7 +571,7 @@ func _process(dt: float) -> void:
 		return
 	# (0.46.3: the line stays up for reading; any key or a click brings the next)
 	hold += dt
-	prompt.text = "Press any key to continue" if line_i < data.get("lines", []).size() - 1 else "Press Start when you're ready"
+	prompt.text = "Press any key to continue"
 	prompt.modulate.a = 0.55 + 0.45 * sin(hold * 3.0) if hold > 0.4 else 0.0
 
 
@@ -525,7 +587,8 @@ func _link(meta) -> void:
 	if not m.begins_with("codex:"):
 		return
 	if game == null:
-		who_label.text = "[i](the Codex would open at: %s)[/i]" % m.substr(6).replace("[", "[lb]")
+		prompt.text = "(the Codex would open at: %s)" % m.substr(6)
+		prompt.modulate.a = 1.0
 		return
 	if codex == null:
 		codex = CodexWindow.new()
@@ -536,6 +599,10 @@ func _link(meta) -> void:
 
 ## A click on the words: the rest of the line at once; once it is all shown, the next line.
 func skip_ahead() -> void:
+	if opening != "":   # (a key sends the level's name up at once; the picture has its two seconds)
+		if opening == "name":
+			open_t = SHOW_NAME
+		return
 	if done:
 		return
 	if shown < talk.get_total_character_count():

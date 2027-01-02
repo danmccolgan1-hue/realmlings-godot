@@ -22,6 +22,7 @@ func run() -> Array:
 	var br := Briefing.new(B, sc, null, false)
 	var root: Window = Engine.get_main_loop().root
 	root.add_child(br)
+	br.end_opening()   # (0.47.22: the picture and the level's name come first)
 	if br.title_l.text != "The Ford":
 		errs.append("title: %s" % br.title_l.text)
 	if br.obj_text.text != "• Hold the Ford":
@@ -45,11 +46,11 @@ func run() -> Array:
 	if br.shown != br.talk.get_total_character_count():
 		errs.append("a click should show the rest of the line")
 	br.skip_ahead()
-	if br.line_i != 2 or br.right_pic.texture != null or br.who_label.text != "":
-		errs.append("line 3 (a narrator): no portrait on the right, no name")
+	if br.line_i != 2 or br.right_pic.texture != null:
+		errs.append("line 3 (a narrator): no portrait on the right")
 	br.skip_ahead()
 	br.skip_ahead()
-	if not br.done:
+	if not br.done or not br.talk.get_parsed_text().contains("End of Briefing"):   # (0.47.22: the end card)
 		errs.append("after the last line it should be done")
 	br.replay()
 	if br.line_i != 0 or br.done:

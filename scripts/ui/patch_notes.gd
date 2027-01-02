@@ -5,6 +5,13 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.22", "date": "January 1, 2027", "items": [
+		["War", "A garrison gains no soldiers while enemies stand in its province. A besieged capital used to get a new guard every minute, which could keep it from ever being taken."],
+		["Mission briefings", "A briefing opens with its picture, then the level's name in the middle of the screen, which goes up as the briefing begins. Its text boxes leave out the speaker's name, and every briefing ends with \"End of Briefing\"."],
+		["Map", "The X where you send your units fades over 4 seconds."],
+		["Campaign", "The Lost Map is now the Dark Map, without a quest of its own in the Quest Log. Raiding a Reliquary always yields a Dark Map Piece if one is there."],
+		["Scenario Editor", "A computer nation can take relics at 100 warscore, and triggers have the cause \"A relic is raided from their Reliquary\"."],
+	]},
 	{"v": "Godot 0.47.21", "date": "January 1, 2027", "items": [
 		["New art: campaign", "New portraits for everyone who speaks in the campaign, each with a glow behind them, in a carved frame. Mission briefings have their own background pictures and carved buttons, no boxes round the portraits, a narrower one for the objectives, and no portraits while the narrator speaks. New pictures for the three campaign artifacts and the map pieces."],
 		["New art: map", "Wooden bridges, the mouth of the Underground Passage and the opening of a forest path are pixel art and turn to the way you cross. A forest path has the colors of the trees around it."],
