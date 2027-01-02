@@ -272,6 +272,11 @@ func set_game(g: Game) -> void:
 		if main:
 			main.save_recording()
 		var who := ("The %s annexed every province you held." % game.player_info(w).name) if w != null and int(w) > 0 else "You hold no land."
+		var fell := []
+		if game.scn.is_empty() and game.vic.is_empty():   # (0.47.23: a mission or a victory condition has its Defeat card)
+			var dp: Texture2D = load("res://assets/art/ui/defeat.png").duplicate()
+			dp.set_meta("big", true)
+			fell = [dp]
 		dialog.ask("Your realm has fallen", who,
 		[{"id": "look", "label": "Show me", "why": null}, {"id": "ok", "label": "OK", "why": null}, {"id": "again", "label": "Start over", "why": null}],
 		func(id):
@@ -279,7 +284,7 @@ func set_game(g: Game) -> void:
 				look_at_prov(game.capital)
 			elif id == "again" and main:
 				main.to_main_menu()
-				main.menu.show_screen("setup"))
+				main.menu.show_screen("setup"), fell)
 	roster.setup(g, self)
 	scn_ui.setup(g, self)
 	if map and cam:

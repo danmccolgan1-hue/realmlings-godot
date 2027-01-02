@@ -1,4 +1,4 @@
-# Handoff for a new Claude conversation (2026-12-13, version 0.47.22)
+# Handoff for a new Claude conversation (2026-12-13, version 0.47.23)
 
 Attach or paste this whole file at the start of a new conversation, or tell Claude: "Read docs/HANDOFF_CLAUDE.md
 in my Realmlings folder and continue from there." Also read the repo's `CLAUDE.md`.
@@ -8,6 +8,10 @@ handoff commit). Since the pixel-art conversion (2026-12-02/03) the last convers
 animated units with weapons drawn in their fists, armor colors, full-size unit art, calmer 3x-finer ground, the
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
+
+## 2027-01-01: 0.47.23 (the Defeat picture in the pop-up)
+- "Your realm has fallen" (`hud.gd`, no scenario, no victory condition) shows `ui/defeat.png`; a pop-up's picture with the meta
+  "big" is drawn 420 x 360.
 
 ## 2027-01-01: 0.47.22 (garrisons under siege, briefing opening, the Dark Map)
 - `Game.gar_besieged(p)`: no garrison refill (`gar_payday`, `gar_refill`) while an enemy army stands in the province.

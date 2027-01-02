@@ -5,6 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
+	{"v": "Godot 0.47.23", "date": "January 1, 2027", "items": [
+		["Defeat", "The Defeat picture also shows when your realm falls in a game without a victory condition."],
+	]},
 	{"v": "Godot 0.47.22", "date": "January 1, 2027", "items": [
 		["War", "A garrison gains no soldiers while enemies stand in its province. A besieged capital used to get a new guard every minute, which could keep it from ever being taken."],
 		["Mission briefings", "A briefing opens with its picture, then the level's name in the middle of the screen, which goes up as the briefing begins. Its text boxes leave out the speaker's name, and every briefing ends with \"End of Briefing\"."],
