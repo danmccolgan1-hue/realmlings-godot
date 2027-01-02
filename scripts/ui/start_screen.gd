@@ -491,6 +491,19 @@ func _row(label: String, content: Control, parent: Container, top := false) -> v
 
 # --- the main menu ---
 
+const UpdatesScript := preload("res://scripts/core/updates.gd")
+var update_btn: Button   # 0.48.0: "Update to <version>", when there is one
+var updates: Node = null
+var newest := ""
+
+
+func show_update(version: String) -> void:
+	newest = version
+	update_btn.text = "UPDATE TO %s\nopens the download page" % version
+	update_btn.tooltip_text = "Version %s: a newer version of Realmlings is out. You have %s. This opens its page on itch.io in your browser." % [version, UpdatesScript.mine()]
+	update_btn.show()
+
+
 func _build_main() -> void:
 	var v: VBoxContainer = screens.main
 	v.custom_minimum_size = Vector2(MAIN_W, 0)   # (0.33.2: the buttons' width)
@@ -534,6 +547,17 @@ func _build_main() -> void:
 		profile_line.queue_free()
 	profile_line = prow
 	add_child(prow)
+	# 0.48.0: a newer version is out on itch.io: a button to its page (hidden until itch.io says so)
+	update_btn = _big("UPDATE", Color("#3e9b4f"), func(): UpdatesScript.open_page(), "opens the download page")
+	update_btn.hide()
+	v.add_child(update_btn)
+	if newest != "":   # (the menu is built again after a profile change: no need to ask twice)
+		show_update(newest)
+	elif updates == null and DisplayServer.get_name() != "headless":
+		updates = UpdatesScript.new()
+		add_child(updates)
+		updates.found.connect(show_update)
+		updates.check()
 	cont_btn = _big("CONTINUE", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
 	v.add_child(_big("SINGLE PLAYER", BLUE, func(): _need_profile("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)

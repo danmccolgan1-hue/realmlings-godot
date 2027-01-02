@@ -19,3 +19,8 @@ tests/_*
 *.x86_64
 *.patch
 __pycache__/
+
+# itch.io upload tool (docs/BUILDING.md)
+tools/itch/*.exe
+tools/itch/*.dll
+tools/itch/*.zip

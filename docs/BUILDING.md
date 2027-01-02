@@ -22,6 +22,25 @@ The project is ready to export: `export_presets.cfg` has a **Windows Desktop** p
 
 Double-click `Realmlings.exe` to play. Nothing else needs installing.
 
+## Share it on itch.io, so the game's Update button sees it
+
+The game asks itch.io for the newest version when its main menu opens, and shows an **Update** button if that is newer.
+itch.io only knows a version when the game was uploaded with its free tool, **butler**.
+
+Once:
+
+1. Put your game's page in `data/update.json`, e.g. `"page": "https://yourname.itch.io/realmlings"`.
+2. Download butler (https://itchio.itch.io/butler), unzip it and put **everything in it** in `tools\itch`.
+3. In PowerShell, in the project folder: `tools\itch\butler.exe login` (your browser opens; log in there).
+
+Every new version: export **Windows Desktop**, then
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\itch\upload_itch.ps1
+```
+
+After the first time, mark the new upload as a Windows download on the game's Edit page, and delete the old file there.
+
 ## Where the game keeps its files on Windows
 
 `%APPDATA%\Godot\app_userdata\Realmlings\`
