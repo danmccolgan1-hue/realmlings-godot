@@ -9,7 +9,11 @@ animated units with weapons drawn in their fists, armor colors, full-size unit a
 original fonts and banners again, Death Mountain redone, about thirty look/interface fixes, and before-and-after
 pictures for social media. Details by topic below.
 
-## 2027-01-01: 0.47.23 (the Defeat picture in the pop-up)
+## 2027-01-02: 0.47.23 (neutral walls, fluttering banners, the Defeat picture in the pop-up)
+- `Game.gate_ctl`: both sides empty: 0 (neutral, white flags, `gate_lets(0, anyone)` is true); one side held: that nation; both: the
+  home province's holder, as before. Worked out from the land each time, nothing saved. A Wall of Flame (home -1) stays its caster's.
+  `tests/test_v04723_walls.gd`.
+- `FlagBar.Cloth`: a notification banner's cloth rows shift by whole pixels, the bar still (`BAR`, `SWAY`).
 - "Your realm has fallen" (`hud.gd`, no scenario, no victory condition) shows `ui/defeat.png`; a pop-up's picture with the meta
   "big" is drawn 420 x 360.
 

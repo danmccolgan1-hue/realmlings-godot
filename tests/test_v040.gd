@@ -82,7 +82,7 @@ func run() -> Array:
 	if g.gate_lets(foe, H):
 		errs.append("a gate opens for a nation without a truce")
 	g.truces[Game.pair_key(foe, H)] = g.t + 100.0
-	if not g.gate_lets(foe, H) or g.gate_lets(0, H):
+	if not g.gate_lets(foe, H) or not g.gate_lets(0, H):   # (0.47.23: a neutral gate lets everyone through)
 		errs.append("truce gates")
 	# --- a Conquered Capital adds a fort
 	var lim := g.fort_limit()

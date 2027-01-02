@@ -227,8 +227,43 @@ func _process(_dt: float) -> void:
 		add_child(_flag_button(f))
 
 
+## 0.47.23 (Daniel): a banner that flutters like the small flags on the map: the cloth's rows shift by whole pixels, more
+## and more toward the hem, while its bar hangs still. Pure look.
+class Cloth extends Control:
+	const BAR := 0.19      # (the part at the top that hangs still)
+	const SWAY := 2.6      # (how far the hem goes, in pixels)
+	var texture: Texture2D = null
+	var phase := 0.0
+	var _step := -1
+
+	func _process(_d: float) -> void:
+		var s := int(Time.get_ticks_msec() / 60.0)   # (about 16 steps a second)
+		if s != _step:
+			_step = s
+			queue_redraw()
+
+	func _draw() -> void:
+		if texture == null:
+			return
+		var ts := texture.get_size()
+		var k := size.y / 80.0
+		var t := _step * 0.06 * 5.0 + phase
+		var y := 0
+		while y < 80:
+			var dx := _dx(y, t)
+			var e := y + 1
+			while e < 80 and _dx(e, t) == dx:
+				e += 1
+			draw_texture_rect_region(texture, Rect2(dx * k, y * k, size.x, (e - y) * k), Rect2(0, y * ts.y / 80.0, ts.x, (e - y) * ts.y / 80.0))
+			y = e
+
+	func _dx(y: int, t: float) -> float:
+		var f := (y / 80.0 - BAR) / (1.0 - BAR)
+		return 0.0 if f <= 0.0 else roundf(sin(t - f * 5.0) * SWAY * sqrt(f))
+
+
 func _flag_button(f: Dictionary) -> Control:
-	# web: flags.js .nf: a 52 × 65 banner (0.47.21: Daniel's, 64 × 80 pixels shown one to one; 0.40.0: hanging still; the web game swung it ±4°),
+	# web: flags.js .nf: a 52 × 65 banner (0.47.21: Daniel's, 64 × 80 pixels shown one to one; 0.47.23: its cloth flutters),
 	# a count in a sun-yellow disc, a label on paper under it, a soft glow (red for warnings)
 	var b := Button.new()
 	b.flat = true
@@ -244,23 +279,21 @@ func _flag_button(f: Dictionary) -> Control:
 	swing.position = Vector2((b.custom_minimum_size.x - W) / 2, 0)
 	swing.pivot_offset = Vector2(W / 2, H * 0.08)
 	b.add_child(swing)
-	var glow := TextureRect.new()   # the glow: the banner again, blurred by scale and tinted
+	var glow := Cloth.new()   # the glow: the banner again, blurred by scale and tinted
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	glow.size = Vector2(W + 8, H + 8)
 	glow.position = Vector2(-4, -4)
 	glow.modulate = Color("#ff6b5b", 0.55) if f.get("warn") else Color("#ffc93c", 0.45)
-	var pic := TextureRect.new()
+	var pic := Cloth.new()
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.size = Vector2(W, H)
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sp:
 		pic.texture = sp.tex
 		glow.texture = sp.tex
+	pic.phase = float(absi(hash(str(f.id))) % 100) / 16.0   # (not all in step)
+	glow.phase = pic.phase
 	swing.add_child(glow)
 	swing.add_child(pic)
 	if f.has("n"):
@@ -292,7 +325,6 @@ func _flag_button(f: Dictionary) -> Control:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.position = Vector2(0, H + 2)
 		b.add_child(l)
-	# (0.40.0: the banners hang still: the swinging was too distracting)
 	var gt := glow.create_tween().set_loops()
 	gt.tween_property(glow, "modulate:a", 0.0, 0.65 if f.get("warn") else 1.3)
 	gt.tween_property(glow, "modulate:a", 0.55 if f.get("warn") else 0.45, 0.65 if f.get("warn") else 1.3)

@@ -5404,13 +5404,26 @@ func wall_between(p: int, q: int):
 
 
 # who controls a wall's gate: the nation of its home province (web: gateCtl)
+# 0.47.23 (Daniel): after a storm a wall goes by who still holds land beside it: nobody, and it is neutral (0: a white
+# flag, its gate lets everyone through); one nation, and the wall is that nation's. A Wall of Flame stays its caster's.
 func gate_ctl(k: String) -> int:
 	var g = gate_own.get(k)
 	if g == null:
 		return 0
+	if g.home >= 0:
+		var s := k.split("_")
+		var a := _holds(int(s[0]))
+		var b := _holds(int(s[1]))
+		if a == 0 or b == 0:
+			return maxi(a, b)
 	if g.home >= 0 and buildings.has(g.home):
 		return occ.get(g.home, buildings[g.home].owner)
 	return g.owner
+
+
+## The nation that holds province p now (an occupier before its owner), 0 for empty land.
+func _holds(p: int) -> int:
+	return int(occ.get(p, buildings[p].owner)) if buildings.has(p) else 0
 
 
 # web: govtech.js pathNbr(u, a, siege): open borders, walls whose gate the unit's nation holds, and (for armies of
@@ -5443,9 +5456,9 @@ func path_nbr0(u: Dictionary, a: int, siege := false) -> Array:
 	return out
 
 
-## 0.40.0: a gate opens for its own nation and for a nation it has a truce with.
+## 0.40.0: a gate opens for its own nation and for a nation it has a truce with. 0.47.23: a neutral one for everyone.
 func gate_lets(ctl: int, o: int) -> bool:
-	return ctl == o or (ctl != 0 and is_nation(ctl) and is_nation(o) and (truce_left(ctl, o) > 0 or allied(ctl, o)))   # (0.44.0: allies too)
+	return ctl == 0 or ctl == o or (ctl != 0 and is_nation(ctl) and is_nation(o) and (truce_left(ctl, o) > 0 or allied(ctl, o)))   # (0.44.0: allies too)
 
 
 # web: govtech.js wallsAt(a): the walls touching each province, rebuilt whenever a wall goes up or comes down

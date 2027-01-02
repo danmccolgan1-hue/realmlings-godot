@@ -5,7 +5,9 @@ extends Control
 ## web: v106.js renderPatchNotes
 
 const PORT_NOTES := [
-	{"v": "Godot 0.47.23", "date": "January 1, 2027", "items": [
+	{"v": "Godot 0.47.23", "date": "January 2, 2027", "items": [
+		["Walls", "A wall with no one's land on either side is neutral: it flies white flags and its gate lets everyone through. If only one nation holds land beside it, the wall is theirs. After a storm, walls used to go back to whoever built them and shut you out."],
+		["Notifications", "The notification banners flutter like the small flags on the map."],
 		["Defeat", "The Defeat picture also shows when your realm falls in a game without a victory condition."],
 	]},
 	{"v": "Godot 0.47.22", "date": "January 1, 2027", "items": [
