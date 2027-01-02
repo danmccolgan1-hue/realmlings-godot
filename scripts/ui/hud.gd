@@ -273,7 +273,7 @@ func set_game(g: Game) -> void:
 			main.save_recording()
 		var who := ("The %s annexed every province you held." % game.player_info(w).name) if w != null and int(w) > 0 else "You hold no land."
 		var fell := []
-		if game.scn.is_empty() and game.vic.is_empty():   # (0.47.23: a mission or a victory condition has its Defeat card)
+		if game.scn.is_empty() and game.vic.is_empty():   # (0.48.0: a mission or a victory condition has its Defeat card)
 			var dp: Texture2D = load("res://assets/art/ui/defeat.png").duplicate()
 			dp.set_meta("big", true)
 			fell = [dp]

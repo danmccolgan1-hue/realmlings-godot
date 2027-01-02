@@ -600,7 +600,7 @@ func _wall(i: int) -> void:
 			var c := a.lerp(b, (k + 0.5) / n)
 			_c.draw_polyline(PackedVector2Array([c + Vector2(-4, -24), c + Vector2(5, -12), c + Vector2(-5, -2), c + Vector2(7, 10)]), Color("#2b2620"), 4.0)
 	var ctl: int = game.gate_ctl(game.link_key(e.a, e.b))
-	var gcol := Color(game.player_info(ctl).color) if ctl else Color.WHITE   # (0.47.23: neutral: a white flag)
+	var gcol := Color(game.player_info(ctl).color) if ctl else Color.WHITE   # (0.48.0: neutral: a white flag)
 	if not _px_gate(a, b, gcol, wk, game.race(int(wo)) if wo != null and int(wo) > 0 else ""):
 		_gate(a, b, gcol)
 	if game.wall_hp.has(i) and (game.visible.has(e.a) or game.visible.has(e.b)):

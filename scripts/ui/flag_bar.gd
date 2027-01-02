@@ -227,7 +227,7 @@ func _process(_dt: float) -> void:
 		add_child(_flag_button(f))
 
 
-## 0.47.23 (Daniel): a banner that flutters like the small flags on the map: the cloth's rows shift by whole pixels, more
+## 0.48.0 (Daniel): a banner that flutters like the small flags on the map: the cloth's rows shift by whole pixels, more
 ## and more toward the hem, while its bar hangs still. Pure look.
 class Cloth extends Control:
 	const BAR := 0.19      # (the part at the top that hangs still)
@@ -247,7 +247,7 @@ class Cloth extends Control:
 			return
 		var ts := texture.get_size()
 		var k := size.y / 80.0
-		var t := _step * 0.06 * 1.25 + phase   # (0.47.23, Daniel: a quarter as fast as the flags on the map)
+		var t := _step * 0.06 * 1.25 + phase   # (0.48.0, Daniel: a quarter as fast as the flags on the map)
 		var y := 0
 		while y < 80:
 			var dx := _dx(y, t)
@@ -263,7 +263,7 @@ class Cloth extends Control:
 
 
 func _flag_button(f: Dictionary) -> Control:
-	# web: flags.js .nf: a 52 × 65 banner (0.47.21: Daniel's, 64 × 80 pixels shown one to one; 0.47.23: its cloth flutters),
+	# web: flags.js .nf: a 52 × 65 banner (0.47.21: Daniel's, 64 × 80 pixels shown one to one; 0.48.0: its cloth flutters),
 	# a count in a sun-yellow disc, a label on paper under it, a soft glow (red for warnings)
 	var b := Button.new()
 	b.flat = true

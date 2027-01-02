@@ -5404,7 +5404,7 @@ func wall_between(p: int, q: int):
 
 
 # who controls a wall's gate: the nation of its home province (web: gateCtl)
-# 0.47.23 (Daniel): after a storm a wall goes by who still holds land beside it: nobody, and it is neutral (0: a white
+# 0.48.0 (Daniel): after a storm a wall goes by who still holds land beside it: nobody, and it is neutral (0: a white
 # flag, its gate lets everyone through); one nation, and the wall is that nation's. A Wall of Flame stays its caster's.
 func gate_ctl(k: String) -> int:
 	var g = gate_own.get(k)
@@ -5456,7 +5456,7 @@ func path_nbr0(u: Dictionary, a: int, siege := false) -> Array:
 	return out
 
 
-## 0.40.0: a gate opens for its own nation and for a nation it has a truce with. 0.47.23: a neutral one for everyone.
+## 0.40.0: a gate opens for its own nation and for a nation it has a truce with. 0.48.0: a neutral one for everyone.
 func gate_lets(ctl: int, o: int) -> bool:
 	return ctl == 0 or ctl == o or (ctl != 0 and is_nation(ctl) and is_nation(o) and (truce_left(ctl, o) > 0 or allied(ctl, o)))   # (0.44.0: allies too)
 

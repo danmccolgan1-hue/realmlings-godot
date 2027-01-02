@@ -1,5 +1,5 @@
 extends RefCounted
-## 0.47.23: a wall goes by who holds land beside it: nobody, and it is neutral and lets everyone through; one nation, and
+## 0.48.0: a wall goes by who holds land beside it: nobody, and it is neutral and lets everyone through; one nation, and
 ## it is that nation's (a storm can empty both sides).
 
 const V19 := preload("res://tests/test_v04719.gd")
