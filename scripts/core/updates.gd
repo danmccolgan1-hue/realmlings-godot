@@ -1,7 +1,7 @@
 class_name Updates
 extends Node
-## 0.48.0 (Daniel): is a newer Realmlings out on itch.io? The main menu asks once when it opens and shows a button that
-## opens the game's page in the browser. data/update.json says where: "page" (https://<name>.itch.io/<game>) and "channel"
+## 0.48.0 (Daniel): is a newer Realmlings out on itch.io? The main menu asks once when it opens and shows a pop-up whose
+## Download button opens the game's page in the browser. data/update.json says where: "page" (https://<name>.itch.io/<game>) and "channel"
 ## (what tools/itch/upload_itch.ps1 sends the builds to; that script reads the same file). Without a page, offline, or with
 ## no answer, nothing shows. itch.io answers {"latest": "0.48.1"}, the --userversion of the newest build.
 ## (Loaded with preload, not by class name: a freshly pulled copy whose editor hasn't rescanned its classes still runs.)

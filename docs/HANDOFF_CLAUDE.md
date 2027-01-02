@@ -15,8 +15,8 @@ pictures for social media. Details by topic below.
   `tests/test_v048_walls.gd`.
 - Patch notes: everything about the campaign, its missions, briefings, dialog and the Scenario Editor is out of `PORT_NOTES`, all
   versions (Daniel's wish). Leave such changes out from now on; this file still lists them.
-- Update button: `scripts/core/updates.gd` asks itch.io (`wharf/latest`, no key needed) for the newest build's `--userversion` when the
-  main menu opens; newer than ours: `StartScreen.show_update`, which opens the page in the browser. `data/update.json` holds the page
+- "Update available" pop-up: `scripts/core/updates.gd` asks itch.io (`wharf/latest`, no key needed) for the newest build's `--userversion` when the
+  main menu opens; newer than ours: `StartScreen.show_update`, Download opens the page in the browser, Close shuts it; once per start, over the main menu only. `data/update.json` holds the page
   and the channel. `tools/itch/upload_itch.ps1` uploads with butler (only such builds have a version; a Private page gives "invalid
   game"). `tests/test_v048_updates.gd`.
 - `FlagBar.Cloth`: a notification banner's cloth rows shift by whole pixels, the bar still (`BAR`, `SWAY`).

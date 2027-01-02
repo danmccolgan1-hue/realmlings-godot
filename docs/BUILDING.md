@@ -22,9 +22,9 @@ The project is ready to export: `export_presets.cfg` has a **Windows Desktop** p
 
 Double-click `Realmlings.exe` to play. Nothing else needs installing.
 
-## Share it on itch.io, so the game's Update button sees it
+## Share it on itch.io, so the game can say "Update available"
 
-The game asks itch.io for the newest version when its main menu opens, and shows an **Update** button if that is newer.
+The game asks itch.io for the newest version when its main menu opens, and offers the download in a pop-up if that is newer.
 itch.io only knows a version when the game was uploaded with its free tool, **butler**.
 
 Once:

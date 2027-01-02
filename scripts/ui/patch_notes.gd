@@ -7,7 +7,7 @@ extends Control
 const PORT_NOTES := [
 	{"v": "Godot 0.48.0", "date": "January 2, 2027", "items": [
 		["Walls", "A wall with no one's land on either side is neutral: it flies white flags and its gate lets everyone through. If only one nation holds land beside it, the wall is theirs."],
-		["Updates", "When a newer version is out, the main menu shows an Update button that opens the download page."],
+		["Updates", "When a newer version is out, a pop-up in the main menu offers the download page."],
 		["Notifications", "The notification banners flutter like the small flags on the map."],
 		["Defeat", "The Defeat picture also shows when your realm falls in a game without a victory condition."],
 	]},

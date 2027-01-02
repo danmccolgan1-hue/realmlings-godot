@@ -1,4 +1,4 @@
-# Upload the exported game to itch.io, so that the game's Update button and the itch app see the new version.
+# Upload the exported game to itch.io, so that the game's update pop-up and the itch app see the new version.
 # Run from the project folder in PowerShell:   powershell -ExecutionPolicy Bypass -File tools\itch\upload_itch.ps1
 # Once before the first time: put butler.exe (https://itchio.itch.io/butler) in tools\itch and run  tools\itch\butler.exe login
 # Every time: export "Windows Desktop" in Godot first (Realmlings.exe, here or in the build folder).
@@ -35,4 +35,4 @@ Copy-Item $exe.FullName "$dir\Realmlings.exe"
 Write-Host "Uploading Realmlings $version (made $($exe.LastWriteTime)) to $target ..."
 & $butler push $dir $target --userversion $version
 if ($LASTEXITCODE -ne 0) { Write-Host "The upload failed (see above)." -ForegroundColor Red; exit 1 }
-Write-Host "Done. Testers with an older version see the Update button the next time they start the game." -ForegroundColor Green
+Write-Host "Done. Testers with an older version see 'Update available' the next time they start the game." -ForegroundColor Green

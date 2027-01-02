@@ -1,5 +1,5 @@
 extends RefCounted
-## 0.48.0: the main menu's Update button: which versions are newer, and which pages count as the game's on itch.io.
+## 0.48.0: the main menu's "Update available" pop-up: which versions are newer, and which pages count as the game's on itch.io.
 
 const U := preload("res://scripts/core/updates.gd")
 

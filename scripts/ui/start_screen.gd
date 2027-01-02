@@ -122,6 +122,7 @@ func end_intro() -> void:
 	for c in [card, logo]:
 		c.modulate.a = 0.0
 		create_tween().tween_property(c, "modulate:a", 1.0, 0.35)
+	_tell_update()
 
 
 func _build_all() -> void:
@@ -208,6 +209,7 @@ func show_screen(n: String) -> void:
 		_fill_scenarios(n)
 	if n.begins_with("camp_"):
 		_fill_campaign(n.trim_prefix("camp_"))
+	_tell_update.call_deferred()
 
 
 # --- remembered choices (web: localStorage realm-map, realm-slots, realm-start, realm-nation, realm-leader) ---
@@ -492,16 +494,35 @@ func _row(label: String, content: Control, parent: Container, top := false) -> v
 # --- the main menu ---
 
 const UpdatesScript := preload("res://scripts/core/updates.gd")
-var update_btn: Button   # 0.48.0: "Update to <version>", when there is one
+# 0.48.0 (Daniel): a pop-up when itch.io has a newer version: once each time the game starts, over the main menu only
+# (not over "Press any key", another window or a game: it waits for the menu)
 var updates: Node = null
-var newest := ""
+var newest := ""          # the newer version, until the player has been told
 
 
 func show_update(version: String) -> void:
 	newest = version
-	update_btn.text = "UPDATE TO %s\nopens the download page" % version
-	update_btn.tooltip_text = "Version %s: a newer version of Realmlings is out. You have %s. This opens its page on itch.io in your browser." % [version, UpdatesScript.mine()]
-	update_btn.show()
+	_tell_update()
+
+
+func _tell_update() -> void:
+	if newest == "" or not is_visible_in_tree() or intro >= 0.0 or page != "main" or modal != null:
+		return
+	var W := _open_modal("Update available", 460)
+	var l := _lbl("Realmlings %s is out. You have %s." % [newest, UpdatesScript.mine()], 18, INK)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(420, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	W.body.add_child(l)
+	newest = ""
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_btn("Download", Color("#3e9b4f"), func():
+		UpdatesScript.open_page()
+		_close_modal()))
+	row.add_child(_btn("Close", PURPLE, _close_modal))
+	W.body.add_child(row)
 
 
 func _build_main() -> void:
@@ -547,17 +568,12 @@ func _build_main() -> void:
 		profile_line.queue_free()
 	profile_line = prow
 	add_child(prow)
-	# 0.48.0: a newer version is out on itch.io: a button to its page (hidden until itch.io says so)
-	update_btn = _big("UPDATE", Color("#3e9b4f"), func(): UpdatesScript.open_page(), "opens the download page")
-	update_btn.hide()
-	v.add_child(update_btn)
-	if newest != "":   # (the menu is built again after a profile change: no need to ask twice)
-		show_update(newest)
-	elif updates == null and DisplayServer.get_name() != "headless":
+	if updates == null and DisplayServer.get_name() != "headless":   # (once: the menu is built again after a profile change)
 		updates = UpdatesScript.new()
 		add_child(updates)
 		updates.found.connect(show_update)
 		updates.check()
+		visibility_changed.connect(_tell_update)
 	cont_btn = _big("CONTINUE", Color("#3e9b4f"), func(): main.load_from(main.AUTOSAVE), "your last autosave")
 	v.add_child(cont_btn)
 	v.add_child(_big("SINGLE PLAYER", BLUE, func(): _need_profile("single"), "", false))   # (0.28.1: the Campaign, a Custom Game, Challenges, the Tutorial)
