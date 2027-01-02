@@ -247,7 +247,7 @@ class Cloth extends Control:
 			return
 		var ts := texture.get_size()
 		var k := size.y / 80.0
-		var t := _step * 0.06 * 2.5 + phase   # (0.47.23, Daniel: half as fast as the flags on the map)
+		var t := _step * 0.06 * 1.25 + phase   # (0.47.23, Daniel: a quarter as fast as the flags on the map)
 		var y := 0
 		while y < 80:
 			var dx := _dx(y, t)
